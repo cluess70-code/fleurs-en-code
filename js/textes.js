@@ -35,6 +35,7 @@ const TEXTES = {
   hippocampe: 'Un hippocampe et son petit se tiennent dans le courant. Chez eux, c’est le père qui porte les bébés, dans une poche sur le ventre.',
   meduse: 'Des méduses montent lentement dans le noir. Elles n’ont ni cerveau, ni cœur, ni os, et sont faites presque entièrement d’eau.',
   // Les animaux
+  savane: 'Éléphants, girafes, zèbres, gazelles, lions, hippopotames et flamants se partagent un point d’eau, et un léopard se repose dans l’acacia. Chaque animal est modelé en volume, avec une vraie démarche. Clique : tout le monde part au galop. Les rayures d’un zèbre sont uniques, comme nos empreintes digitales.',
   dragon: 'Un dragon couvert d’écailles ondule devant la lune. Dans les légendes d’Asie, il porte chance et commande à la pluie.',
   lion: 'Un lion devant le soleil de la savane, la crinière au vent. Son rugissement peut s’entendre à huit kilomètres.',
   renard: 'Un renard assis dans la neige, entre les bouleaux. L’hiver, il chasse à l’oreille : il entend les souris bouger sous la neige.',

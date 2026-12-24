@@ -53,11 +53,12 @@ void main(){
 #endif
 }`;
 const VS_SOLIDE = `layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec2 c; uniform float uType; out vec2 q; out vec3 N, W; out float vG, vK; out vec3 vC; out vec4 vO;
-void main(){ q = c; vG = 0.; vK = uType; vC = vec3(1.); W = monde(a);
+PLIE
+void main(){ q = c; vG = 0.; vK = uType; vC = PLACE; vec3 m = n, b = plie(a, c, m); W = monde(b);
 #ifdef OMBRE
   gl_Position = uOmbre*vec4(W, 1.);
 #else
-  N = tourne(uTourne, n); vO = uOmbre*vec4(W, 1.); gl_Position = uVue*vec4(W, 1.);
+  N = tourne(uTourne, m); vO = uOmbre*vec4(W, 1.); gl_Position = uVue*vec4(W, 1.);
 #endif
 }`;
 const FS_OMBRE = `#version 300 es
@@ -108,9 +109,9 @@ const terrain = (x0, x1, z0, z1, n, m, h = () => 0) => {
 
 // ---------- L'atelier : il garde les modèles et dessine la scène, d'abord vue de la lumière (les ombres), puis de la caméra ----------
 const VENT = 'vec3 vent(vec3 p){ return p; }', CREUX = 'float creux(vec3 p, vec3 n){ return 1.; }', AIR = 'vec3 air(vec3 c, vec3 p){ return c; }';
-const monter = (gl, outils, { matiere, vent = VENT, creux = CREUX, air = AIR, carte = 1024 }) => {
+const monter = (gl, outils, { matiere, vent = VENT, creux = CREUX, air = AIR, plie = null, carte = 1024 }) => {                    // plie : fait marcher un solide, en pliant ses pattes point par point
   const fs = FS.replace('BRUIT', outils.BRUIT).replace('MATIERE', [creux, air, matiere].join('\n')), tete = COMMUN.replace('VENT', vent), nuit = tete.replace('precision highp int;', 'precision highp int;\n#define OMBRE\n');
-  const paire = vs => [outils.programme(tete + vs, fs), outils.programme(nuit + vs, FS_OMBRE)], prog = { feuillet: paire(VS_FEUILLET), tube: paire(VS_TUBE), solide: paire(VS_SOLIDE) };
+  const paire = vs => [outils.programme(tete + vs, fs), outils.programme(nuit + vs, FS_OMBRE)], prog = { feuillet: paire(VS_FEUILLET), tube: paire(VS_TUBE), solide: paire(VS_SOLIDE.replace('PLIE', plie || 'vec3 plie(vec3 a, vec2 c, inout vec3 n){ return a; }').replace('PLACE', plie ? 'a' : 'vec3(1.)')) };
   const grilles = new Map(), grille = (n, m) => {
     const cle = n + 'x' + m; if (grilles.has(cle)) return grilles.get(cle); const p = [], x = []; for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) p.push(i / n, k / m * 2 - 1); for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const q = i * (m + 1) + k; x.push(q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1); }
     const v = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(p), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(x), gl.STATIC_DRAW); const g = { v, e, nb: x.length }; grilles.set(cle, g); return g;
@@ -138,7 +139,7 @@ const monter = (gl, outils, { matiere, vent = VENT, creux = CREUX, air = AIR, ca
           prog[genre][k].utiliser(com); const P = prog[genre][k];
           for (const p of poses) {
             const l = p.m[genre]; if (!l || (k && p.muet) || p.g <= 0) continue; const c = p.k || [GRIS, GRIS, GRIS];
-            P.mettre({ uLieu: p.o || ZERO, uTourne: p.q || DROIT, uTaille: p.s ?? 1, uG: p.g ?? 1, uOuvre: p.ouvre ?? 1, uNage: p.nage ?? 0, ...(k ? {} : { uK1: c[0], uK2: c[1], uK3: c[2] || c[1] }), ...(genre === 'solide' ? { uType: p.m.type } : {}) });
+            P.mettre({ uLieu: p.o || ZERO, uTourne: p.q || DROIT, uTaille: p.s ?? 1, uG: p.g ?? 1, uOuvre: p.ouvre ?? 1, uNage: p.nage ?? 0, ...(k ? {} : { uK1: c[0], uK2: c[1], uK3: c[2] || c[1] }), ...(genre === 'solide' ? { uType: p.m.type } : {}), ...p.u });
             if (genre === 'solide') { gl.bindVertexArray(l); gl.drawElements(gl.TRIANGLES, p.m.nb, gl.UNSIGNED_INT, 0); } else { const v = l.vaos[k]; gl.bindVertexArray(v.vao); gl.drawElementsInstanced(gl.TRIANGLES, v.nb, gl.UNSIGNED_SHORT, 0, l.n); }
           }
         }
