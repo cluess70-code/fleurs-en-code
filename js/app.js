@@ -282,7 +282,7 @@ let horloge = 0;
 function enBoucle() { return Math.max(horloge, performance.now() - 40); }
 function rendre() {
   if (!moteur || !creation) return;
-  const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, l = Math.max(1, Math.round((toile.parentNode.clientWidth || 512) * (enPage ? d : Math.max(d, 1.25)))), h = Math.round(l * 632 / 576);
+  const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, large = toile.parentNode.clientWidth || 512, l = Math.max(1, Math.round(enPage ? large * d : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(l * 632 / 576);
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   if (!prise) { angle[0] += elan[0]; elan[0] *= .95; }

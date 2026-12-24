@@ -24,8 +24,9 @@ h2:focus{outline:none}
 #barre{position:sticky;top:0;z-index:5;height:var(--barre);display:flex;align-items:center;justify-content:space-between;gap:var(--ecart);padding:0 var(--bord);pointer-events:none}
 #barre>*{pointer-events:auto}
 /* Un voile flouté efface ce qui défile derrière les pastilles */
-#barre::before{content:"";position:absolute;z-index:-1;inset:0 0 -26px;background:linear-gradient(color-mix(in srgb,var(--mur) 88%,transparent) 45%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);opacity:0;transition:opacity .4s}
+#barre::before{content:"";position:absolute;z-index:-1;inset:0 0 -26px;background:linear-gradient(color-mix(in srgb,var(--mur) 88%,transparent) 45%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent);opacity:0;transition:opacity .4s}
 .descendu #barre::before{opacity:1}
+.descendu #barre :is(a,button){-webkit-backdrop-filter:none;backdrop-filter:none}
 #salles{display:flex;gap:8px}
 .marque,#salles a,#hasard{display:flex;align-items:center;min-height:46px;padding:0 20px;white-space:nowrap;text-decoration:none;color:var(--encre);border:1px solid color-mix(in srgb,var(--encre) 22%,transparent);border-radius:99px;background:var(--verre);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);transition:background .25s,color .25s,border-color .25s}
 .marque{font-size:15px}
