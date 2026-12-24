@@ -10,10 +10,10 @@ void main(){ uv = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(uv
 
   const FS_FLOU = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
-uniform sampler2D uImg; uniform vec2 uPas;
+uniform sampler2D uImg; uniform vec2 uPas, uPart;   // uPart : la part de la texture qui est remplie
 void main(){
   vec3 c = vec3(0.); float s = 0.;
-  for(int i=-6;i<=6;i++){ float g = exp(-float(i*i)/14.); c += g*texture(uImg, uv+uPas*float(i)).rgb; s += g; }
+  for(int i=-6;i<=6;i++){ float g = exp(-float(i*i)/14.); c += g*texture(uImg, min((uv+uPas*float(i))*uPart, uPart - .5/vec2(textureSize(uImg, 0)))).rgb; s += g; }
   o = vec4(c/s, 1.);
 }`;
 
@@ -21,22 +21,23 @@ void main(){
   const FS_ASCII = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D uScene, uGlyphes, uHalo, uHaloLarge;
-uniform vec2 uGrille; uniform float uNb, uT; uniform vec3 uEtape; uniform vec4 uCadre; uniform vec3 uLoupe;   // cadre de l'image dans la toile ; déborder autour, netteté des caractères
+uniform vec2 uGrille, uGrille2; uniform float uNb, uT, uPassage; uniform vec3 uEtape; uniform vec4 uCadre, uLoupe;   // cadre de l'image dans la toile ; déborder autour, netteté des caractères dans chaque grille
+uniform vec4 uZone, uZoneH;   // de l'image entière à la partie redessinée en fin : échelle, décalage
 uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 // Hors de l'image, on étire les couleurs de son bord.
 vec2 bord(vec2 p){ vec2 q = p - .5; return .5 + sign(q)*(min(abs(q), .5) - .12*max(abs(q) - .5, 0.)); }
-void main(){
-  vec2 w = ((gl_FragCoord.xy - uCadre.xy)/uCadre.zw - .5)*(1. - .045*uMusique.x*uMusique.w) + .5;                     // les graves poussent l'image vers toi
-  vec2 g = w*uGrille, id = floor(g), f = g-id;
-  vec3 c = vec3(0.);
-  for(int y=0;y<3;y++) for(int x=0;x<3;x++) c += texture(uScene, (id+(vec2(x,y)+.5)/3.)/uGrille).rgb;
+vec3 scene(vec2 p){ vec2 b = .5/vec2(textureSize(uScene, 0)); return texture(uScene, clamp(p*uZone.xy + uZone.zw, b, 1. - b)).rgb; }
+vec3 halo(sampler2D s, vec2 p){ vec2 b = .5/vec2(textureSize(s, 0)); return texture(s, clamp(p*uZoneH.xy + uZoneH.zw, b, 1. - b)).rgb; }
+vec3 lettres(vec2 w, vec2 uGrille, float net, out vec3 c, out float encre, out vec2 f, out vec2 q){
+  vec2 g = w*uGrille, id = floor(g); f = g - id; c = vec3(0.);
+  for(int y=0;y<3;y++) for(int x=0;x<3;x++) c += scene((id+(vec2(x,y)+.5)/3.)/uGrille);
   c /= 9.;
   // En plein écran, les couleurs de l'image se prolongent en caractères jusqu'aux bords.
-  vec2 m = (id + .5)/uGrille, q = abs(m - .5); float hors = max(uLoupe.x*smoothstep(.40, .5, q.x), uLoupe.y*smoothstep(.40, .5, q.y));
+  vec2 m = (id + .5)/uGrille; q = abs(m - .5); float hors = max(uLoupe.x*smoothstep(.40, .5, q.x), uLoupe.y*smoothstep(.40, .5, q.y));
   if (hors > 0.) {
     vec3 s = vec3(0.); vec2 e = bord(m), pas = uLoupe.yx*.05*smoothstep(.45, .8, max(q.x, q.y)) + uLoupe.xy*.012;
-    for (float i = -3.; i < 4.; i++) s += texture(uHaloLarge, e + pas*i).rgb/7.;
+    for (float i = -3.; i < 4.; i++) s += halo(uHaloLarge, e + pas*i)/7.;
     c = mix(c, s*mix(1., .38, smoothstep(.5, 1.1, max(q.x, q.y))), hors);
   }
   float l = max(c.r, max(c.g, c.b));
@@ -45,14 +46,20 @@ void main(){
   // On passe d'un caractère au suivant en fondu : le mouvement ne saute plus de case en case.
   float i = min(floor(k), uNb-2.);
   vec2 a = vec2((i+f.x)/uNb, 1.-f.y), dx = dFdx(w*uGrille)/vec2(uNb,1.), dy = dFdy(w*uGrille)/vec2(uNb,1.);
-  float encre = mix(textureGrad(uGlyphes, a, dx, dy).r, textureGrad(uGlyphes, a + vec2(1./uNb,0.), dx, dy).r, smoothstep(0., 1., k-i));
-  vec3 col = c*mix(.42 + .95*encre, .10 + 1.45*encre, uLoupe.z)*(1. + .30*uMusique.x + .8*uMusique.z*step(.86, h(id + floor(uT*9.))));
+  encre = mix(textureGrad(uGlyphes, a, dx, dy).r, textureGrad(uGlyphes, a + vec2(1./uNb,0.), dx, dy).r, smoothstep(0., 1., k-i));
+  return c*mix(.42 + .95*encre, .10 + 1.45*encre, net)*(1. + .30*uMusique.x + .8*uMusique.z*step(.86, h(id + floor(uT*9.))));
+}
+void main(){
+  vec2 w = ((gl_FragCoord.xy - uCadre.xy)/uCadre.zw - .5)*(1. - .045*uMusique.x*uMusique.w) + .5;                     // les graves poussent l'image vers toi
+  // Quand on s'approche, une grille plus fine prend le relais en fondu.
+  vec3 c; float encre, net = uLoupe.z; vec2 f, q; vec3 col = lettres(w, uGrille, uLoupe.z, c, encre, f, q);
+  if (uPassage > 0.) { vec3 c2; float e2; vec2 f2, q2; col = mix(col, lettres(w, uGrille2, uLoupe.w, c2, e2, f2, q2), uPassage); net = mix(net, uLoupe.w, uPassage); }
   col = mix(vec3(dot(col, vec3(.3, .59, .11))), col, 1. + .35*uMusique.y);
-  vec2 v = bord(w); col = max(col, 0.) + (texture(uHalo, v).rgb*.24 + texture(uHaloLarge, v).rgb*.26*(1. - .5*smoothstep(.5, 1.1, max(q.x, q.y))))*(1. + .8*uMusique.x)*(1. - .55*uLoupe.z);
+  vec2 v = bord(w); col = max(col, 0.) + (halo(uHalo, v)*.24 + halo(uHaloLarge, v)*.26*(1. - .5*smoothstep(.5, 1.1, max(q.x, q.y))))*(1. + .8*uMusique.x)*(1. - .55*net);
   // L'envers du décor : 0 la scène calculée, 1 les cases, 2 les caractères, 3 la lumière. Un trait descend d'une étape à l'autre.
   if (uEtape.x < 3.) {
     float y = 1. - w.y, e = uEtape.x + step(y, uEtape.y); vec2 b = abs(f - .5);
-    if (e < 1.) col = texture(uScene, w).rgb*1.2; else if (e < 2.) col = c*1.25*(b.x < .45 && b.y < .46 ? 1. : .35); else if (e < 3.) col = c*(.10 + 1.5*encre);
+    if (e < 1.) col = scene(w)*1.2; else if (e < 2.) col = c*1.25*(b.x < .45 && b.y < .46 ? 1. : .35); else if (e < 3.) col = c*(.10 + 1.5*encre);
     col += vec3(1., .86, .62)*uEtape.z*exp(-abs(y - uEtape.y)*uGrille.y*1.4);
   }
   o = vec4(1.-exp(-col*1.45), 1.);
@@ -105,14 +112,15 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     if (!gl) return null;
 
     // Lance la compilation sans l'attendre : la carte graphique travaille pendant que la page reste fluide.
-    const lances = new Map();
+    const lances = new Map(); let grain = 1;       // grain : de combien la scène est agrandie par rapport à sa taille normale
     const lancer = (vs, fs) => {
+      if (vs.includes('gl_PointSize')) vs = vs.replace(/gl_PointSize\s*=\s*([^;]+);/g, 'gl_PointSize = ($1)*uGrain;').replace(/^#version 300 es\n/, '#version 300 es\nuniform highp float uGrain;\n');
       const cle = vs + fs; if (lances.has(cle)) return lances.get(cle);
       const p = gl.createProgram(), morceaux = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
-      gl.linkProgram(p); lances.set(cle, { p, morceaux }); return lances.get(cle);
+      gl.linkProgram(p); lances.set(cle, { p, morceaux, cle }); return lances.get(cle);
     };
     const programme = (vs, fs) => {
-      const { p, morceaux } = lancer(vs, fs); lances.delete(vs + fs);
+      const { p, morceaux, cle } = lancer(vs, fs); lances.delete(cle);
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) for (const s of morceaux) if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
       const u = {};
@@ -131,7 +139,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
           else gl['uniform' + v.length + 'fv'](x.l, v);
         }
       };
-      return { utiliser(vals) { gl.useProgram(p); mettre(vals || {}); }, mettre };
+      return { utiliser(vals) { gl.useProgram(p); if (u.uGrain) gl.uniform1f(u.uGrain.l, grain); mettre(vals || {}); }, mettre };
     };
 
     const cible = (w, h, prof) => {
@@ -143,12 +151,12 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
       if (prof) {
-        const r = gl.createRenderbuffer();
+        const r = prof = gl.createRenderbuffer();
         gl.bindRenderbuffer(gl.RENDERBUFFER, r);
         gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
         gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r);
       }
-      return { tex, fb, w, h };
+      return { tex, fb, w, h, r: prof };
     };
 
     // Planche des caractères, du plus sombre au plus lumineux.
@@ -214,6 +222,16 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     const points = n => { gl.bindVertexArray(vide); gl.drawArrays(gl.POINTS, 0, n); };
     const outils = { programme, plein, vide, VS_PLEIN, BRUIT, ENTETE, maille, rubans, additif, alpha, communs, points, lier };
 
+    // La partie de l'image à redessiner en fin, comptée en cases de la grille normale (par blocs de 8, avec une marge pour la lumière autour).
+    let fine = null;
+    const zone = (s, D, vue) => {
+      const [G, V] = s.grille, bloc = (a, n) => Math.max(0, Math.floor(a * n / 8 - .5) * 8), fin = (a, n) => Math.min(n, Math.ceil(a * n / 8 + .5) * 8), x0 = bloc(vue[0], G), y0 = bloc(vue[1], V), nx = Math.max(8, fin(vue[2], G) - x0), ny = Math.max(8, fin(vue[3], V) - y0), q = 3 * D, px = Math.ceil(nx * q), py = Math.ceil(ny * q);
+      if (!fine || fine.q !== q || fine.nx < nx || fine.ny < ny || fine.nx > nx * 2.2 + 48) {
+        if (fine) { for (const k of ['scene', 'a', 'b', 'c', 'd']) { gl.deleteTexture(fine[k].tex); gl.deleteFramebuffer(fine[k].fb); if (fine[k].r) gl.deleteRenderbuffer(fine[k].r); } }
+        const X = Math.ceil(nx / 16 + 1) * 16, Y = Math.ceil(ny / 16 + 1) * 16; fine = { q, nx: X, ny: Y, scene: cible(X * q, Y * q, true), a: cible(X, Y), b: cible(X, Y), c: cible(X >> 2, Y >> 2), d: cible(X >> 2, Y >> 2) };
+      }
+      return { part: [nx / fine.nx, ny / fine.ny], fenetre: [-x0 * q, -y0 * q, Math.round(G * q), Math.round(V * q)], image: [G / fine.nx, V / fine.ny, -x0 / fine.nx, -y0 / fine.ny] };
+    };
     const pretes = new Map();
     let actuelle = null;
 
@@ -235,22 +253,26 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       },
       rendre(t, options) {
         const s = actuelle; if (!s) return;
-        const vers = (dst, src, dx, dy) => {
-          gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); gl.viewport(0, 0, dst.w, dst.h);
-          lier(0, src.tex); flou.utiliser({ uImg: 0, uPas: [dx / dst.w, dy / dst.h] }); plein();
-        };
-        gl.bindFramebuffer(gl.FRAMEBUFFER, s.scene.fb); gl.viewport(0, 0, s.scene.w, s.scene.h);
-        gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        const apres = s.dessiner(t, options);
-        gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-        vers(s.a, s.scene, 1, 0); vers(s.b, s.a, 0, .8);      // halo serré
-        vers(s.c, s.b, 1, 0); vers(s.d, s.c, 0, 1);           // halo large
         const but = options.vers || { fb: null, w: canvas.width, h: canvas.height }, [x, y, l, h] = options.cadre || [0, 0, but.w, but.h], etape = options.etape ?? 3, reste = etape % 1;   // le cadre peut dépasser de la toile : c'est le zoom
+        const bas = but.h - y - h, [G, V] = s.grille, detail = options.detail || [1, 1, 0], D = Math.max(detail[0], detail[1]);
+        // De près, seule la partie visible est redessinée, avec d'autant plus de cases : de vrais détails apparaissent, pour le même travail.
+        let c = s, z = null; if (D > 1) z = zone(s, D, [-x / l, -bas / h, (but.w - x) / l, (but.h - bas) / h]), c = fine;
+        const voir = z ? z.part : [1, 1], vers = (dst, src, dx, dy, part = [1, 1]) => {
+          const dl = z ? Math.ceil(dst.w * part[0]) : dst.w, dh = z ? Math.ceil(dst.h * part[1]) : dst.h; gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb); gl.viewport(0, 0, dl, dh);
+          lier(0, src.tex); flou.utiliser({ uImg: 0, uPas: [dx / dl, dy / dh], uPart: part }); plein();
+        };
+        gl.bindFramebuffer(gl.FRAMEBUFFER, c.scene.fb); if (z) gl.viewport(...z.fenetre); else gl.viewport(0, 0, s.scene.w, s.scene.h);
+        gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        grain = z ? D : 1; const apres = s.dessiner(t, options); grain = 1;
+        gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+        vers(c.a, c.scene, 1, 0, voir); vers(c.b, c.a, 0, .8, voir);      // halo serré
+        vers(c.c, c.b, 1, 0, voir); vers(c.d, c.c, 0, 1, voir);           // halo large
         gl.bindFramebuffer(gl.FRAMEBUFFER, but.fb); gl.viewport(0, 0, but.w, but.h);
-        lier(0, s.scene.tex); lier(1, glyphes); lier(2, s.b.tex); lier(3, s.d.tex);
-        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uCadre: [x, but.h - y - h, l, h], uLoupe: [...(options.deborde || [0, 0]), options.net || 0], uEtape: [Math.floor(etape), reste ? (reste * but.h - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
+        lier(0, c.scene.tex); lier(1, glyphes); lier(2, c.b.tex); lier(3, c.d.tex);
+        const net = k => { const px = l / G / k / (options.points || 1); return options.net === undefined ? 0 : Math.min(1, Math.max(0, (px - 6) / 7)); }, tout = [1, 1, 0, 0];
+        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: [G * detail[0], V * detail[0]].map(Math.round), uGrille2: [G * detail[1], V * detail[1]].map(Math.round), uPassage: detail[2], uZone: z ? z.image : tout, uZoneH: z ? z.image : tout, uNb: RAMPE.length, uT: t, uCadre: [x, bas, l, h], uLoupe: [...(options.deborde || [0, 0]), net(detail[0]), net(detail[1])], uEtape: [Math.floor(etape), reste ? (reste * but.h - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
         plein();
-        gl.viewport(x, but.h - y - h, l, h); if (apres) apres();                                    // détails nets, par-dessus les caractères
+        gl.viewport(x, bas, l, h); if (apres) apres();                                    // détails nets, par-dessus les caractères
         gl.disable(gl.BLEND);
       },
     };

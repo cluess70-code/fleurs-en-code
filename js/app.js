@@ -136,10 +136,10 @@ const situer = () => {
   for (const a of $('salles').children) a.toggleAttribute('aria-current', !!s && a.hash === '#' + (s.dataset.lien || s.id));
   const a = $('salles').querySelector('[aria-current]'), n = $('salles'); if (a && n.scrollWidth > n.clientWidth) n.scrollTo({ left: a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
 };
-let pause = 0;
+let pause = 0, defile = 0;                       // defile : le dernier défilement, pour ne rien préparer de lourd pendant qu'on se déplace
 const projeter = () => { if (film.situer(!enPage)) { if (vive) vive.boite.classList.remove('vive'); vive = null; if (!film.actif) { film.rendreToile(); toile.style.display = 'none'; if (!enPage) animer(cadres.find(visible) || cadres[0]); } } };
 addEventListener('resize', () => projeter());
-addEventListener('scroll', () => { situer(); projeter(); clearTimeout(pause); pause = setTimeout(() => tourDeRole(true), 180); }, { passive: true });
+addEventListener('scroll', () => { defile = performance.now(); situer(); projeter(); clearTimeout(pause); pause = setTimeout(() => tourDeRole(true), 180); }, { passive: true });
 addEventListener('resize', () => { ici = undefined; situer(); });
 $('hasard').addEventListener('click', () => { const l = CREATIONS.filter(c => c !== creation); location.hash = l[Math.floor(Math.random() * l.length)].id; });
 Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
@@ -473,13 +473,13 @@ function enBoucle() { return Math.max(horloge, performance.now() - 40); }
 function rendre() {
   if (enVisite) { if (!calme) visite.image(enBoucle()); return; }
   if (!moteur || !creation) return; if (film.actif) { for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07; film.rendre(finesse, souris); return; }
-  const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, large = toile.parentNode.clientWidth || 512, haut = toile.parentNode.clientHeight, r = loupe.plein ? Math.min(d, Math.sqrt(2.8e6 * finesse / (large * haut))) : d, l = Math.max(1, Math.round(enPage ? large * r : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(loupe.plein ? haut * r : l * 632 / 576);
+  const d = Math.min(devicePixelRatio || 1, enPage ? 2 : 1.5) * finesse, large = toile.parentNode.clientWidth || 512, haut = toile.parentNode.clientHeight, r = loupe.plein ? Math.min(d, Math.sqrt(2.8e6 * finesse / (large * haut))) : d, l = Math.max(1, Math.round(enPage ? large * r : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(loupe.plein ? haut * r : l * 632 / 576);
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   suivre();
   const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enPage && !fige ? loupe.viser(l, h) : { cadre: ouverture(l, h) }) });
+  moteur.rendre(t, { palette, graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
 }
 addEventListener('peinture', () => { if (calme) rendre(); });          // sans boucle, un tableau dont les coups de pinceau arrivent tard doit être redessiné
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
@@ -503,9 +503,9 @@ if (moteur && !calme) {
   const file = new Set(), oeil = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { file.add(cadres.find(k => k.boite === e.target).c); oeil.unobserve(e.target); } }, { rootMargin: '30%' });
   for (const k of cadres) oeil.observe(k.boite);
   setInterval(() => {
-    const [c] = file; if (!c || document.hidden || enPage) return; file.delete(c);
-    const essayer = f => { try { f(); } catch (e) { console.error(c.id, e); } };
-    essayer(() => moteur.chauffer(c)); setTimeout(() => essayer(() => moteur.preparer(c)), 2500);
+    const [c] = file; if (!c || document.hidden || enPage || performance.now() - defile < 500) return; file.delete(c);
+    const calmer = f => { if (performance.now() - defile < 500) setTimeout(() => calmer(f), 600); else f(); }, essayer = f => { try { f(); } catch (e) { console.error(c.id, e); } };
+    essayer(() => moteur.chauffer(c)); setTimeout(() => calmer(() => essayer(() => moteur.preparer(c))), 2500);
   }, 450);
 }
 
