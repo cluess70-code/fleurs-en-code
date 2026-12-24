@@ -12,13 +12,14 @@ function forme(OS, x, y, z, info) {
   return d;
 }
 // Sème les poils sur la surface, puis demande à l'animal leur longueur, leur couleur et leur sens.
-function semer(d) {
+function* semis(d) {
   const r = Moteur.hasard(8), OS = [], j = a => (r() * 2 - 1) * a, l = [], info = {};
   const L = { r, j, os(a, b, ra, rb, o = {}) { const e = o.e || [1, 1, 1], bx = (b[0] - a[0]) / e[0], by = (b[1] - a[1]) / e[1], bz = (b[2] - a[2]) / e[2]; OS.push({ a, b, ra, rb, zone: 0, k: 9, sens: [0, -1, 0], q: 0, tete: 0, poids: 1, ...o, e, em: Math.min(...e), bx, by, bz, n2: bx * bx + by * by + bz * bz || 1, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, cz: (a[2] + b[2]) / 2, loin: e.every(v => v === 1) ? Math.hypot(bx, by, bz) / 2 + Math.max(ra, rb) : 0 }); },
     deux(f) { f(-1); f(1); },
     brin(p, n, dir, long, large, k = 0, noir = 0, o = {}) { l.push(...p, long, ...n, k, ...dir, o.r ?? r(), o.tete || 0, o.q || 0, noir, large); } };
   d.os(L); const poids = OS.map(o => (Math.hypot(o.bx * o.e[0], o.by * o.e[1], o.bz * o.e[2]) + (o.ra + o.rb) * Math.max(o.e[0], o.e[1])) * (o.ra + o.rb) * Math.max(o.e[0], o.e[1]) * o.poids), total = poids.reduce((a, b) => a + b);
   for (let essai = 0, n0 = l.length; l.length < d.nb * 16 + n0 && essai < d.nb * 5; essai++) {
+    if (essai % 60 === 59) yield;
     let v = r() * total, i = 0; while ((v -= poids[i]) > 0 && i < OS.length - 1) i++;
     const o = OS[i], h = r() * 1.2 - .1, R = o.ra + (o.rb - o.ra) * h, a = r() * 6.283, c = r() * 2 - 1, s = Math.sqrt(1 - c * c);
     let x = o.a[0] + (o.bx * h + R * s * Math.cos(a)) * o.e[0], y = o.a[1] + (o.by * h + R * c) * o.e[1], z = o.a[2] + (o.bz * h + R * s * Math.sin(a)) * o.e[2], D = forme(OS, x, y, z);
@@ -33,6 +34,11 @@ function semer(d) {
   }
   return new Float32Array(l);
 }
+// Le semis avance par petites tranches en arrière-plan, pour que l'ouverture d'un animal ne marque aucun arrêt.
+const attente = [];
+const semer = d => { while (!d.poils) avancer(d); return d.poils; }, avancer = d => { const e = d.semis.next(); if (e.done) { d.poils = e.value; d.semis = null; } };
+const suite = () => { for (const fin = performance.now() + 4; attente.length && performance.now() < fin;) { if (attente[0].poils) attente.shift(); else avancer(attente[0]); } if (attente.length) setTimeout(suite, 24); };
+addEventListener('load', () => setTimeout(suite, 1500));
 const POSE = `
 uniform float uT; uniform vec2 uAngle, uSouris, uTete, uVue; uniform vec3 uClic, uCou; uniform vec4 uLieu;
 mat2 r2(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
@@ -71,12 +77,12 @@ void main(){
   vec3 c = mix(uTon*1.25, uTon*.42, smoothstep(.25*uIris, uIris, r)); c *= .85 + .25*sin(atan(e.y, e.x)*22.); c = mix(c, vec3(.01), smoothstep(.05, .0, pu)); c = mix(c, uOeil > 1.5 ? vec3(.88) : vec3(.02), smoothstep(uIris - .06, uIris + .06, r));
   c += smoothstep(.20, .10, length(l.xy - vec2(-.26, .32)))*step(0., l.z) + .4*smoothstep(.12, .04, length(l.xy - vec2(.25, -.25)))*step(0., l.z); if (abs(l.y) > .96 - cl) c = uTon*.10; o = vec4(c, 1.);
 }`;
-const bete = d => FLORE.mise(d, {
+const bete = d => { d.semis = semis(d); attente.push(d); FLORE.mise(d, {
   source: d.os.toString() + '\n' + d.peau.toString() + '\n' + forme.toString() + '\n' + VS + '\n' + FS,
   preparer(gl, outils) {
     const { programme, plein, VS_PLEIN, ENTETE, communs, alpha, maille } = outils, pose = POSE.replace('GESTE', d.geste || 'vec3 geste(vec3 p, float q, float tete){ p += vec3(.5, .6, 0.)*sin(uT*1.6)*smoothstep(-160., 0., p.y)*(1. - tete); return p; }'), avec = s => s.replace('POSE', pose);
     const fond = programme(VS_PLEIN, ENTETE + d.fond), devant = d.devant && programme(VS_PLEIN, ENTETE + d.devant), poil = programme(avec(VS), FS), boule = programme(avec(VS_BOULE), FS_BOULE), nuee = FLORE.essaims(d.essaims, gl, outils), mBoule = maille(12, 16), vao = gl.createVertexArray(), tete = [0, 0]; let nb = 0, avant = 0;
-    d.poils ||= semer(d); nb = d.poils.length / 16; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d.poils, gl.STATIC_DRAW); for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(i + 1, 1); }
+    semer(d); nb = d.poils.length / 16; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d.poils, gl.STATIC_DRAW); for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(i + 1, 1); }
     const V = { x: 288, y: 316, ech: 1.7, lacet: 0, tang: 0, ...d.vue };
     return (t, o) => {
       const u = communs(t, o, this.palettes[o.palette]), c = u.uClic, w = c[2] < 2.5, dt = Math.max(0, Math.min(.1, t - avant)), am = d.regard || [.5, .28]; avant = t;
@@ -91,6 +97,6 @@ const bete = d => FLORE.mise(d, {
       gl.disable(gl.DEPTH_TEST); if (devant) { alpha(); devant.utiliser(u); plein(); } nuee(u);
     };
   },
-});
+}); };
 return { bete };
 })();
