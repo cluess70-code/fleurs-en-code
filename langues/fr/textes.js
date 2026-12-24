@@ -34,6 +34,17 @@ const TEXTES = {
   koi: 'Des carpes koï vues du dessus, entre les nénuphars. Elles descendent de carpes ordinaires, choisies pour leurs couleurs par des éleveurs japonais.',
   hippocampe: 'Un hippocampe et son petit se tiennent dans le courant. Chez eux, c’est le père qui porte les bébés, dans une poche sur le ventre.',
   meduse: 'Des méduses montent lentement dans le noir. Elles n’ont ni cerveau, ni cœur, ni os, et sont faites presque entièrement d’eau.',
+  // Les paysages
+  montblanc: 'Sa forme vient de vraies mesures d’altitude : chaque arête est à sa place. Clique : une avalanche descend vers Chamonix. Le mont Blanc culmine à environ 4 806 mètres, et ce chiffre change un peu à chaque mesure, car le sommet est une épaisse calotte de glace.',
+  fuji: 'La vraie forme du volcan, vu du lac Kawaguchi, avec des cerisiers et une pagode à cinq étages. Avec 3 776 mètres, c’est le point le plus haut du Japon. Sa dernière éruption date de 1707, et Hokusai l’a dessiné encore et encore dans les années 1830.',
+  kilimandjaro: 'La plus haute montagne d’Afrique, 5 895 mètres, reconstruite d’après de vraies mesures. Des éléphants, des girafes et des zèbres traversent la plaine à ses pieds. En montant, on passe de la savane à la forêt tropicale, puis à la lande, au désert de pierre et à la glace.',
+  mer: 'Un trois-mâts en plein océan, avec des dauphins qui jouent devant la proue. La houle est la somme de quatre vagues de longueurs différentes, calculées en direct. Les océans couvrent environ 71 % de la Terre.',
+  amazonie: 'Un fleuve serpente entre des milliers de cimes, et des aras traversent le ciel par deux, comme ils le font souvent dans la nature. L’Amazonie est la plus grande forêt tropicale du monde : elle s’étend sur neuf pays et territoires.',
+  sahara: 'Des dunes sculptées par le vent, une caravane et une oasis où l’eau affleure. Le Sahara est le plus grand désert chaud du monde, mais les dunes n’en couvrent qu’un quart environ : le reste est surtout fait de roche et de cailloux.',
+  canyon: 'La vraie forme du canyon, avec chaque couche de roche dans sa couleur. Le Colorado l’a creusé pendant des millions d’années. Près du fond, certaines roches ont presque 1,8 milliard d’années.',
+  fjord: 'Le Geirangerfjord, en Norvège, avec son vrai relief. Un glacier a creusé la vallée, puis la mer l’a remplie. Le groupe de cascades sur la falaise s’appelle les Sept Sœurs.',
+  halong: 'Des îles de calcaire couvertes de jungle sortent tout droit de l’eau, et des jonques naviguent entre elles. En vietnamien, Ha Long signifie « le dragon qui descend » : selon la légende, un dragon a créé les îles pour protéger le pays.',
+  iguazu: 'L’eau se jette d’une falaise en fer à cheval, à la frontière entre l’Argentine et le Brésil. Les chutes s’étendent sur près de 3 kilomètres et se divisent en environ 275 cascades, selon la saison. La partie la plus profonde s’appelle la Gorge du Diable.',
   // Les animaux
   savane: 'Éléphants, girafes, zèbres, gazelles, lions, hippopotames et flamants se partagent un point d’eau, et un léopard se repose dans l’acacia. Chaque animal est modelé en volume, avec une vraie démarche. Clique : tout le monde part au galop. Les rayures d’un zèbre sont uniques, comme nos empreintes digitales.',
   dragon: 'Un dragon couvert d’écailles ondule devant la lune. Dans les légendes d’Asie, il porte chance et commande à la pluie.',

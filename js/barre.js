@@ -1,5 +1,5 @@
 // La barre du haut : la fleur ramène à l'accueil, un projecteur éclaire l'onglet où l'on est,
-// et « Les galeries » ouvre les sept salles, chacune derrière sa porte.
+// et « Les galeries » ouvre les huit salles, chacune derrière sa porte.
 const Barre = (() => {
   'use strict';
   // La fleur du logo est calculée case par case, comme les images du site : huit pétales et un cœur doré.

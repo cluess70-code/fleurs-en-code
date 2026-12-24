@@ -35,6 +35,17 @@ const TEXTES = {
   koi: 'Koi seen from above, among the water lilies. They descend from ordinary carp, chosen for their colors by Japanese breeders.',
   hippocampe: 'A seahorse and its little one hold steady in the current. With seahorses, it’s the father who carries the babies, in a pouch on his belly.',
   meduse: 'Jellyfish rise slowly through the dark. They have no brain, no heart and no bones, and are made almost entirely of water.',
+  // Landscapes
+  montblanc: 'Its shape comes from real elevation measurements, so every ridge is in its place. Click: an avalanche rolls down toward Chamonix. Mont Blanc rises to about 4,806 meters, and the figure changes a little with each survey, because the summit is a thick cap of ice.',
+  fuji: 'The volcano’s true shape, seen from Lake Kawaguchi with cherry trees and a five-story pagoda. At 3,776 meters, it is the highest point in Japan. It last erupted in 1707, and Hokusai drew it again and again in the 1830s.',
+  kilimandjaro: 'The highest mountain in Africa, 5,895 meters, rebuilt from real measurements. Elephants, giraffes and zebras cross the plain at its feet. Walking up, you go from savanna to rainforest, then moorland, stone desert and ice.',
+  mer: 'A three-masted ship in the open ocean, with dolphins playing around the bow. Each swell is the sum of four waves of different lengths, all calculated live. Oceans cover about 71% of the Earth.',
+  amazonie: 'A river winds through thousands of treetops, and macaws cross the sky in pairs, as they often do in the wild. The Amazon is the largest tropical rainforest in the world: it stretches over nine countries and territories.',
+  sahara: 'Dunes shaped by the wind, a caravan and an oasis where the water reaches the surface. The Sahara is the largest hot desert in the world, but sand dunes cover only about a quarter of it: the rest is mostly rock and gravel.',
+  canyon: 'The real shape of the canyon, with each layer of rock in its own color. The Colorado River carved it over millions of years. Near the bottom, some of the rocks are almost 1.8 billion years old.',
+  fjord: 'The Geirangerfjord, in Norway, with its real relief. A glacier dug the valley, then the sea flooded it. The group of waterfalls on the cliff is called the Seven Sisters.',
+  halong: 'Limestone islands covered in jungle rise straight out of the water, with junks sailing between them. In Vietnamese, Ha Long means “descending dragon”: legend says a dragon created the islands to protect the country.',
+  iguazu: 'Water pours over a horseshoe of cliffs on the border between Argentina and Brazil. The falls are nearly 3 kilometers wide and split into about 275 separate cascades, depending on the season. The deepest part is called the Devil’s Throat.',
   // Animals
   savane: 'Elephants, giraffes, zebras, gazelles, lions, hippos and flamingos share a waterhole, while a leopard rests in the acacia. Every animal is modeled in 3D, with a true walk of its own. Click: they all break into a gallop. A zebra’s stripes are unique, like our fingerprints.',
   dragon: 'A dragon covered in scales ripples in front of the moon. In Asian legends, it brings good luck and commands the rain.',

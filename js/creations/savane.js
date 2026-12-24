@@ -53,6 +53,7 @@ vec3 plie(vec3 a, vec2 c, inout vec3 n){
   else if (id > 5.5 && id < 6.5) { float w = clamp((uOs.z*1.25 - a.y)/max(uOs.z, 1.), 0., 1.); a.z += w*w*10.*sin(uT*2.1 + uNage) * step(0., uOs.z); }
   a.y += amp*abs(uOs.z)*.010*sin(uNage*2.); return a;
 }`;
+Object.assign(CHAIR, { BETES, MARCHE: PLIE });
 const MATIERE = `
 uniform float uNuit, uMir; uniform vec3 uHerbe;
 vec2 cellules(vec3 p){ vec3 i = floor(p), f = fract(p); float a = 9., b = 9.; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 c = vec3(float(x), float(y), float(z)); float d = length(c + .15 + .7*vec3(h3(i + c), h3(i + c + 17.), h3(i + c + 31.)) - f); if (d < a) { b = a; a = d; } else b = min(b, d); } return vec2(a, b); }

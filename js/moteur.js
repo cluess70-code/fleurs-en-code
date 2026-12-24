@@ -146,7 +146,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       if (prof) {
         const r = prof = gl.createRenderbuffer();
         gl.bindRenderbuffer(gl.RENDERBUFFER, r);
-        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
         gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, r);
       }
       return { tex, fb, w, h, r: prof };
@@ -213,7 +213,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     // Réglages communs à toutes les créations.
     const communs = (t, o, pal) => ({ uT: t, uGraine: (o.graine || 0) % 997, uAngle: o.angle || [0, 0], uSouris: o.souris || [0, 0], uClic: o.clic || [0, 0, 99], uA: pal.a, uB: pal.b, uC: pal.c, uD: pal.d });
     const points = n => { gl.bindVertexArray(vide); gl.drawArrays(gl.POINTS, 0, n); };
-    const outils = { programme, plein, vide, VS_PLEIN, BRUIT, ENTETE, maille, rubans, additif, alpha, communs, points, lier };
+    const outils = { programme, plein, vide, VS_PLEIN, BRUIT, ENTETE, maille, rubans, additif, alpha, communs, points, lier, cible };
 
     // La partie de l'image à redessiner en fin, comptée en cases de la grille normale (par blocs de 8, avec une marge pour la lumière autour).
     let fine = null;

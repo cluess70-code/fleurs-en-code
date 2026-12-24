@@ -1,8 +1,8 @@
-// La visite : un musée en 3D où l'on avance de halte en halte, avec des flèches posées au sol. Un hall à huit côtés, sept salles autour, toutes les créations aux murs.
+// La visite : un musée en 3D où l'on avance de halte en halte, avec des flèches posées au sol. Un hall à huit côtés, une salle derrière chacun, toutes les créations aux murs.
 // Mètres : x vers la droite, y vers le haut, z vers l'arrière. Chaque salle a son repère : u en travers, v en profondeur depuis le centre du hall.
 window.Visite = (() => {
   const COTE = 9, A = COTE / 2 * (1 + Math.SQRT2), MUR = .4, V0 = A + MUR, LONG = 17, V1 = V0 + LONG, DEMI = 4.3, HAUT = 5.2, HALL = 7.4, YEUX = 1.65, PORTE = [2.3, 2.5, 4.7];   // porte : demi-largeur, début de l'arche, sommet
-  const VEDETTES = { jardin: 'bouquet', arbres: 'millenaire', eau: 'barriere', animaux: 'savane', ciel: 'systeme', nuit: 'metropole', tableaux: 'nuit-etoilee' };   // l'œuvre géante au fond de chaque salle
+  const VEDETTES = { jardin: 'bouquet', arbres: 'millenaire', eau: 'barriere', animaux: 'savane', paysages: 'montblanc', ciel: 'systeme', nuit: 'metropole', tableaux: 'nuit-etoilee' };   // l'œuvre géante au fond de chaque salle
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), borne = (x, a, b) => Math.max(a, Math.min(b, x)), tour = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   const VUE = `#version 300 es
@@ -134,7 +134,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
       const poser = (id, u, vv, n, l) => { const [x, z] = monde(u, vv), c = trouver(id), h = l * 632 / 576, y = l > 3 ? 2.62 : 1.95; oeuvres.push({ c, x, z, y, l, h, u, v: vv, n: [r[0] * n[0] + d[0] * n[1], r[1] * n[0] + d[1] * n[1]], nl: n, teinte: rgb(c.teinte), geant: l > 3 }); };
       const place = (k, n) => V0 + (n > 4 ? 1.9 + k * 3.3 : 2.35 + k * 4.1);
       g.forEach((id, k) => poser(id, -DEMI, place(k, g.length), [1, 0], 2.2)); poser(VEDETTES[s.id], 0, V1, [0, -1], 3.95); [...dr].reverse().forEach((id, k) => poser(id, DEMI, place(dr.length - 1 - k, dr.length), [-1, 0], 2.2));
-      const o = { ...s, i, a, d, r, monde, oeuvres, couleur: rgb(s.mur).map(x => x * .92 + .02), filet: rgb({ jardin: '#ff8fc0', arbres: '#8be08f', eau: '#5fe0e6', animaux: '#ff9a5c', ciel: '#9aa4ff', nuit: '#c79bff', tableaux: '#ffcf6e' }[s.id] || '#ffd9a8') };
+      const o = { ...s, i, a, d, r, monde, oeuvres, couleur: rgb(s.mur).map(x => x * .92 + .02), filet: rgb({ jardin: '#ff8fc0', arbres: '#8be08f', eau: '#5fe0e6', animaux: '#ff9a5c', paysages: '#a8e6ff', ciel: '#9aa4ff', nuit: '#c79bff', tableaux: '#ffcf6e' }[s.id] || '#ffd9a8') };
       for (const e of oeuvres) e.salle = o; return o;
     });
     const plat = ([x, z], y = 0) => [x, y, z], pans = [];
@@ -142,7 +142,6 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
       const { monde, d, r } = s, pd = plat(d), pr = plat(r), neg = v => v.map(x => -x), sur = (n, f) => s.oeuvres.filter(e => e.nl[0] === n[0] && e.nl[1] === n[1]).map(e => ({ x: f(e), e }));
       pans.push({ s, o: plat(monde(-DEMI, V1)), u: neg(pd), n: r, t: [LONG, HAUT], sur: sur([1, 0], e => V1 - e.v) }, { s, o: plat(monde(DEMI, V0)), u: pd, n: neg(r), t: [LONG, HAUT], sur: sur([-1, 0], e => e.v - V0) }, { s, o: plat(monde(-DEMI, V1)), u: pr, n: neg(d), t: [DEMI * 2, HAUT], sur: sur([0, -1], e => e.u + DEMI) }, { s, o: plat(monde(DEMI, V0)), u: neg(pr), n: d, t: [DEMI * 2, HAUT], sur: [], porte: DEMI }, { s, hall: true, o: plat(monde(-COTE / 2, A)), u: pr, n: neg(d), t: [COTE, HALL], sur: [], porte: COTE / 2 });
     }
-    pans.push({ hall: true, entree: true, o: [COTE / 2, 0, A], u: [-1, 0, 0], n: [0, -1], t: [COTE, HALL], sur: [] });
     // Le mur de gauche se lit de l'entrée vers le fond, puis l'œuvre géante, puis le mur de droite en revenant.
     return { lieux, pans, oeuvres: lieux.flatMap(s => s.oeuvres), entree: rgb(entree) };
   };
@@ -150,7 +149,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
   const POUFS = [[-1.9, V0 + 5.2], [1.9, V0 + 10.6]];
   // Les haltes : huit autour de la fleur du hall, une devant chaque porte, et trois au milieu de chaque salle.
   const jalonner = musee => {
-    const hall = Array.from({ length: 8 }, (_, i) => { const a = (i - 3) * Math.PI / 4, s = musee.lieux[i], R = s ? 7.2 : 8.6; return { x: Math.sin(a) * R, z: -Math.cos(a) * R, cap: s ? a : 0, hall: true, nom: s ? `Go to the door: ${s.nom}` : 'The museum entrance', liens: [] }; });
+    const hall = Array.from({ length: 8 }, (_, i) => { const a = (i - 3) * Math.PI / 4, s = musee.lieux[i], R = 7.2; return { x: Math.sin(a) * R, z: -Math.cos(a) * R, cap: a, hall: true, nom: `Go to the door: ${s.nom}`, liens: [] }; });
     hall.forEach((h, i) => h.liens.push(hall[(i + 7) % 8], hall[(i + 1) % 8]));
     for (const s of musee.lieux) {
       s.haltes = [[1.6, `Enter: ${s.nom}`], [7.9, 'The middle of the room'], [12.6, 'The far end of the room']].map(([v, nom]) => { const [x, z] = s.monde(0, V0 + v); return { x, z, cap: s.a, s, nom, liens: [] }; });
@@ -182,7 +181,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
       const couper = (t, l) => { const lignes = ['']; for (const m of t.split(' ')) { const k = lignes.length - 1, e = (lignes[k] + ' ' + m).trim(); if (x.measureText(e).width > l && lignes[k]) lignes.push(m); else lignes[k] = e; } return lignes; };
       musee.oeuvres.forEach((e, i) => { e.cartel = [(i % 4) / 4, Math.floor(i / 4) / 16, .25, 1 / 16]; const cx = (i % 4) * 512 + 256, cy = Math.floor(i / 4) * 128; x.font = '700 31px Unbounded, sans-serif'; const l = couper(e.c.nom, 480); let y = cy + 34; for (const t of l) { x.fillText(t, cx, y, 490); y += 36; } if (e.c.artiste) { x.font = '500 27px Figtree, sans-serif'; x.globalAlpha = .8; x.fillText(`${e.c.artiste}, ${e.c.date}`, cx, y + 2, 490); x.globalAlpha = 1; } });
       cartels = texture(c); const d = document.createElement('canvas'); d.width = 1024; d.height = 1024; const z = d.getContext('2d'); z.fillStyle = '#fff'; z.textAlign = 'center'; z.textBaseline = 'middle'; z.font = '700 92px Unbounded, sans-serif'; z.letterSpacing = '-3px';
-      [...musee.lieux.map(s => s.nom), 'Fleurs en code'].forEach((t, i) => z.fillText(t, 512, i * 128 + 64, 1000)); enseignes = texture(d);
+      musee.lieux.map(s => s.nom).forEach((t, i) => z.fillText(t, 512, i * 128 + 64, 1000)); enseignes = texture(d);
     }; ecrire();
 
     // ---------- L'œuvre vivante : celle qu'on regarde est redessinée par le moteur, en direct ----------
@@ -200,7 +199,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     };
 
     // ---------- Le visiteur ----------
-    const moi = { x: 0, z: 8.6, cap: 0, haut: .03 }; let elan = 0, trajet = null, ici = haltes.entree, zoom = 1, zoomVise = 1, virage = null, lens = [1, 1, 0, 0], decalage = 0, cible = null, margeH = 0, margeB = 0, hauteur = 1;
+    const moi = { x: 0, z: 7.2, cap: 0, haut: .03 }; let elan = 0, trajet = null, ici = haltes.entree, zoom = 1, zoomVise = 1, virage = null, lens = [1, 1, 0, 0], decalage = 0, cible = null, margeH = 0, margeB = 0, hauteur = 1;
     const avant = c => [Math.sin(c), -Math.cos(c)];
     const objectif = (l, h) => { [margeH, margeB] = marges(l, h); let fy = Math.tan(31 * Math.PI / 180); if (fy * l / h < .53) fy = Math.min(1.02, .53 * h / l); hauteur = h; return [h / l / fy * zoom, zoom / fy, 0, decalage]; };
     // L'endroit d'où l'on voit bien une œuvre, au-dessus du bandeau du bas.
@@ -224,11 +223,11 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     const voir = e => { chauffer(e); affiner(e.salle); cible = null; aller(poste(e)); cible = e; ici = { e, x: poste(e).x, z: poste(e).z, s: e.salle }; };
     let attendue = null; const chauffer = e => { if (chauffee === e || calme) return; chauffee = e; try { moteur.chauffer(e.c); } catch { /* la création se préparera à l'arrivée */ } };
     // Vers une halte : on regarde où l'on va, sauf si l'on recule.
-    const cheminer = h => {
+    const cheminer = (h, face) => {
       const a = Math.atan2(h.x - moi.x, moi.z - h.z), recule = Math.abs(tour(a - moi.cap)) > 1.75, voisine = ici.liens && ici.liens.includes(h); if (h.s) affiner(h.s);
-      cible = null; const cap = !voisine || (h.hall && ici.hall) ? h.cap : recule ? moi.cap : h.s && !ici.hall ? h.cap + (Math.abs(tour(a - h.cap)) > 1.6 ? Math.PI : 0) : a; ici = h; aller({ x: h.x, z: h.z, cap, haut: .02 }, voisine);
+      cible = null; const cap = face !== undefined ? face : !voisine || (h.hall && ici.hall) ? h.cap : recule ? moi.cap : h.s && !ici.hall ? h.cap + (Math.abs(tour(a - h.cap)) > 1.6 ? Math.PI : 0) : a; ici = h; aller({ x: h.x, z: h.z, cap, haut: .02 }, voisine);
     };
-    const entrer = s => cheminer(s ? s.haltes[0] : haltes.entree);
+    const entrer = s => s ? cheminer(s.haltes[0]) : cheminer(haltes.entree, 0);       // dans le hall, on arrive face à la fleur
     // Les passages possibles depuis l'endroit où l'on est.
     const passages = () => {
       const l = [], vers = (x, z, nom, f, a = Math.atan2(x - moi.x, moi.z - z)) => { if (l.every(q => Math.abs(tour(q.a - a)) > .5)) l.push({ a, nom, f }); }, halte = h => vers(h.x, h.z, h.nom, () => cheminer(h)), oeuvre = e => vers(e.x, e.z, `See: ${e.c.nom}`, () => voir(e));
@@ -349,7 +348,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     const textes = ({ salles, vue, vus, haut }, my) => {
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); P.image.utiliser({ ...vue, uImg: 0, uV: haut, uTexte: 1, uPlein: 0, uFlou: 0 });
       if (cartels !== noir) { lier(0, cartels); for (const s of salles) for (const e of s.oeuvres) { const d = Math.hypot(e.x - moi.x, e.z - moi.z); if (d > 13 || (moi.x - e.x) * e.n[0] + (moi.z - e.z) * e.n[1] < 0) continue; const u = [e.n[1], 0, -e.n[0]], l = 1.72, k = e.geant ? 3.12 : 0, y = e.geant ? 1.25 : .19; P.image.mettre({ uO: [e.x + e.n[0] * .02 + u[0] * (k - l / 2), y, e.z + e.n[1] * .02 + u[2] * (k - l / 2)], uU: u, uTaille: [l, .43], uBout: e.cartel, uFilet: [1, .95, .91], uClair: borne((13 - d) / 3, 0, 1) * .95 }); carre(); } }
-      if (enseignes !== noir) { lier(0, enseignes); for (const p of vus) if (p.hall) { const i = p.s ? p.s.i : 7, l = p.s ? 5.6 : 8, h = l / 8, k = p.t[0] / 2 - l / 2; P.image.mettre({ uO: [p.o[0] + p.u[0] * k + p.n[0] * .03, p.s ? 5.25 : 3.1, p.o[2] + p.u[2] * k + p.n[1] * .03], uU: p.u, uTaille: [l, h], uBout: [0, i / 8, 1, 1 / 8], uFilet: p.s ? p.s.filet.map(x => x * .55 + .45) : [1, .95, .91], uClair: .96 }); carre(); } }
+      if (enseignes !== noir) { lier(0, enseignes); for (const p of vus) if (p.hall) { const i = p.s.i, l = 5.6, h = l / 8, k = p.t[0] / 2 - l / 2; P.image.mettre({ uO: [p.o[0] + p.u[0] * k + p.n[0] * .03, 5.25, p.o[2] + p.u[2] * k + p.n[1] * .03], uU: p.u, uTaille: [l, h], uBout: [0, i / 8, 1, 1 / 8], uFilet: p.s.filet.map(x => x * .55 + .45), uClair: .96 }); carre(); } }
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE); lier(0, glyphes); P.fleur.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uTailleP: ecran.h * .05 * lens[1] }); gl.drawArrays(gl.POINTS, 0, 160); gl.depthMask(true); gl.disable(gl.BLEND);
     };
     const debut = performance.now(); const FIN = [1.5, 1.5, 0], GROS = [1, 1, 0]; let fin = FIN, fondu = 0, tours = 0, capAvant = 0, tAvant = 0;

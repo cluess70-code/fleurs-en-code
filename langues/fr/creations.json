@@ -869,6 +869,126 @@
     "Lave",
     "Violet"
    ]
+  },
+  "montblanc": {
+   "nom": "Le mont Blanc",
+   "envie": "Je veux le mont Blanc",
+   "autre": "Reneiger un peu",
+   "astuce": "Glisse pour faire le tour du sommet en volant, clique pour déclencher une avalanche.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "fuji": {
+   "nom": "Le mont Fuji",
+   "envie": "Je veux le mont Fuji",
+   "autre": "Un autre printemps",
+   "astuce": "Glisse pour faire le tour du volcan, clique pour soulever les pétales de cerisier.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "kilimandjaro": {
+   "nom": "Le Kilimandjaro",
+   "envie": "Je veux le Kilimandjaro",
+   "autre": "Une autre savane",
+   "astuce": "Glisse pour faire le tour du volcan, clique pour presser les troupeaux.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "mer": {
+   "nom": "La pleine mer",
+   "envie": "Je veux la pleine mer",
+   "autre": "Une autre traversée",
+   "astuce": "Glisse pour naviguer autour du navire, clique et les dauphins sautent ensemble.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "amazonie": {
+   "nom": "La forêt amazonienne",
+   "envie": "Je veux l’Amazonie",
+   "autre": "Un autre méandre",
+   "astuce": "Glisse pour survoler la canopée, clique pour faire s’envoler les aras.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "sahara": {
+   "nom": "Le Sahara",
+   "envie": "Je veux le Sahara",
+   "autre": "Laisser le vent refaire le camp",
+   "astuce": "Glisse pour faire le tour de l’oasis, clique pour lever une tempête de sable.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "canyon": {
+   "nom": "Le Grand Canyon",
+   "envie": "Je veux le Grand Canyon",
+   "autre": "Un autre bord du canyon",
+   "astuce": "Glisse pour planer au-dessus du canyon, clique pour y faire filer l’ombre d’un nuage.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "fjord": {
+   "nom": "Un fjord de Norvège",
+   "envie": "Je veux un fjord de Norvège",
+   "autre": "Une autre chute de neige",
+   "astuce": "Glisse pour survoler le fjord, clique pour faire sonner la corne du bateau et s’envoler les mouettes.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "halong": {
+   "nom": "La baie d’Ha Long",
+   "envie": "Je veux la baie d’Ha Long",
+   "autre": "Une autre brume du matin",
+   "astuce": "Glisse pour passer entre les îles, clique pour allumer les lanternes flottantes.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "iguazu": {
+   "nom": "Les chutes d’Iguazu",
+   "envie": "Je veux les chutes d’Iguazu",
+   "autre": "Une autre saison des pluies",
+   "astuce": "Glisse pour faire le tour du fer à cheval, clique pour gonfler les chutes.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
   }
  }
 }

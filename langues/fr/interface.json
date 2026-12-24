@@ -41,8 +41,8 @@
    "en": "type=\"button\">Surprise me"
   },
   {
-   "fr": "aria-label=\"Les sept salles\"",
-   "en": "aria-label=\"The seven rooms\""
+   "fr": "aria-label=\"Les huit salles\"",
+   "en": "aria-label=\"The eight rooms\""
   },
   {
    "fr": "Envie de savoir comment tout ça est fabriqué&nbsp;? <a href=\"#envers\">Voir l’envers du décor</a>",
@@ -165,8 +165,8 @@
    "en": "Your turn"
   },
   {
-   "fr": "Soixante-dix créations t’attendent, toutes fabriquées ainsi. Tu peux changer leurs couleurs, les toucher, ou dessiner la tienne avec un prénom.",
-   "en": "Seventy creations are waiting for you, all made this way. You can change their colors, play with them, or draw your own from a name."
+   "fr": "Quatre-vingts créations t’attendent, toutes fabriquées ainsi. Tu peux changer leurs couleurs, les toucher, ou dessiner la tienne avec un prénom.",
+   "en": "Eighty creations are waiting for you, all made this way. You can change their colors, play with them, or draw your own from a name."
   },
   {
    "fr": "Ouvrir l’atelier</a>",
@@ -181,8 +181,8 @@
    "en": "Step into the museum"
   },
   {
-   "fr": "Promène-toi en 3D dans les sept salles, avec toutes les images accrochées aux murs.",
-   "en": "Wander through the seven rooms in 3D, with every image hanging on the walls."
+   "fr": "Promène-toi en 3D dans les huit salles, avec toutes les images accrochées aux murs.",
+   "en": "Wander through the eight rooms in 3D, with every image hanging on the walls."
   },
   {
    "fr": "Commencer la visite",
@@ -501,6 +501,14 @@
   {
    "fr": "De l’étang jusqu’aux grands fonds.",
    "en": "From the pond to the deep sea."
+  },
+  {
+   "fr": "nom: 'Les paysages'",
+   "en": "nom: 'Landscapes'"
+  },
+  {
+   "fr": "Dix grands lieux de la Terre. Glisse pour en faire tout le tour.",
+   "en": "Ten great places on Earth. Drag to travel all the way around each one."
   },
   {
    "fr": "nom: 'Les animaux'",

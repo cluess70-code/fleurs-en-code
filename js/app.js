@@ -44,6 +44,7 @@ const SALLES = [
   { id: 'jardin', nom: 'Garden', mur: '#5a1240', phrase: 'Things that grow, bloom and fly away.', ids: ['bouquet', 'lys', 'rose', 'tournesol', 'lotus', 'orchidee', 'coquelicot', 'dahlia', 'pissenlit', 'tulipe', 'papillon'] },
   { id: 'arbres', nom: 'Trees', mur: '#124226', phrase: 'From bonsai to baobab, through the seasons.', ids: ['millenaire', 'cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
   { id: 'eau', nom: 'Water', mur: '#00474f', phrase: 'From the pond to the deep sea.', ids: ['barriere', 'baleine', 'tortue', 'vague', 'recif', 'dauphin', 'pieuvre', 'koi', 'hippocampe', 'meduse'] },
+  { id: 'paysages', nom: 'Landscapes', mur: '#1d4a63', phrase: 'Ten great places on Earth. Drag to travel all the way around each one.', ids: ['montblanc', 'fuji', 'kilimandjaro', 'mer', 'amazonie', 'sahara', 'canyon', 'fjord', 'halong', 'iguazu'] },
   { id: 'animaux', nom: 'Animals', mur: '#6b1019', phrase: 'Fur, feathers and scales, placed one by one.', ids: ['savane', 'dragon', 'lion', 'renard', 'paon', 'chouette', 'panda', 'elephant', 'ara', 'chat'] },
   { id: 'ciel', nom: 'Sky', mur: '#24288a', phrase: 'Looking up, farther and farther out.', ids: ['systeme', 'montgolfieres', 'saturne', 'aurore', 'eclipse', 'trounoir', 'terre', 'orage', 'fusee', 'galaxie'] },
   { id: 'nuit', nom: 'Night', mur: '#1b1038', phrase: 'Things that only come out after sunset.', ids: ['metropole', 'lanternes', 'chateau', 'granderoue', 'ville', 'train', 'phare', 'campement', 'lucioles', 'artifice'] },
@@ -242,7 +243,7 @@ const visite = (() => {
     }
     if (e.toucher) Son.clic(e.toucher.c.id);
   };
-  // Le plan : le hall au centre, sept salles autour, et un point pour dire où l'on est.
+  // Le plan : le hall au centre, une salle derrière chaque côté, et un point pour dire où l'on est.
   const plan = () => {
     const N = 'http://www.w3.org/2000/svg', svg = document.createElementNS(N, 'svg'), noeud = (nom, attr, parent) => { const n = document.createElementNS(N, nom); for (const k in attr) n.setAttribute(k, attr[k]); parent.append(n); return n; }, R = Visite.V1 + 1, f = (x, z) => `${x.toFixed(1)} ${z.toFixed(1)}`; svg.setAttribute('viewBox', `${-R} ${-R} ${2 * R} ${2 * R}`);
     const lieu = (id, nom, d, ton, href) => { const a = noeud('a', { href, 'aria-label': nom }, svg); noeud('title', {}, a).textContent = nom; noeud('path', { d, style: `--ton:${ton}` }, a); points[id] = a; };

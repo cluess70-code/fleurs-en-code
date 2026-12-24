@@ -1,6 +1,6 @@
 # Fleurs en code
 
-Animated illustrations drawn entirely in code, in seven rooms: garden, trees, water, animals, sky, night and paintings.
+Animated illustrations drawn entirely in code, in eight rooms: garden, trees, water, landscapes, animals, sky, night and paintings.
 
 Live site: https://cluess70-code.github.io/fleurs-en-code/
 
@@ -8,6 +8,7 @@ On your computer, double-click `index.html`. There is nothing to install.
 
 - `js/moteur.js`: turns any scene into glowing characters.
 - `js/creations/`: the creations (shapes, colors, motion). Shared tools are in `js/flore.js` (flowers, trees), `js/faune.js` (animals), `js/relief.js` and `js/chair.js` (3D masterpieces).
+- `js/paysage.js`: the landscape engine (land, sky, water, clouds, camera that circles the scene). `js/reliefs.js` holds the real shape of five places, prepared by `outils/reliefs.py` from public elevation data.
 - `js/creations/tableaux.js` and `js/tableaux/`: nine famous paintings, repainted stroke by stroke. The strokes are computed in advance by `outils/peindre.py` and `outils/plans.py` from a reproduction; the site loads no photo of them.
 - `js/app.js`: gallery, rooms, buttons, cards. `js/barre.js`: top bar. `js/loupe.js`: full screen and zoom. `js/envers.js`: behind the scenes. `js/visite.js`: the 3D museum. `js/atelier.js`: the studio.
 - `js/sens.js` and `js/son.js`: microphone, camera and sound. Nothing starts without a click and nothing leaves the browser.
@@ -17,4 +18,4 @@ On your computer, double-click `index.html`. There is nothing to install.
 
 To add a creation: copy a file from `js/creations/`, change its `id`, `nom` and `envie`, add `img/<id>.jpg`, a text in `js/textes.js`, a `<script>` line in `index.html`, then its `id` in `SALLES` at the top of `js/app.js`.
 
-Credits: sample photo by Stefan van der Walt (CC0). Paintings in the public domain (Van Gogh, Hokusai, Leonardo da Vinci, Munch, Vermeer, Klimt, Matejko, Friedrich, Monet), after Wikimedia Commons reproductions. Continent outlines: Natural Earth (public domain). Fonts: Unbounded, Figtree, Mona Sans, JetBrains Mono (OFL).
+Credits: sample photo by Stefan van der Walt (CC0). Paintings in the public domain (Van Gogh, Hokusai, Leonardo da Vinci, Munch, Vermeer, Klimt, Matejko, Friedrich, Monet), after Wikimedia Commons reproductions. Elevation: Terrain Tiles (Mapzen, Registry of Open Data on AWS), built from SRTM and GMTED2010 (U.S. Geological Survey), ETOPO1 (NOAA), EU-DEM (produced using Copernicus data and information funded by the European Union) and Kartverket (Norway). Continent outlines: Natural Earth (public domain). Fonts: Unbounded, Figtree, Mona Sans, JetBrains Mono (OFL).
