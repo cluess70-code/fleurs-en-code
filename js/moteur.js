@@ -125,7 +125,8 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       const mettre = vals => {
         for (const n in vals) {
           const x = u[n], v = vals[n]; if (!x) continue;
-          if (x.t === gl.SAMPLER_2D) gl.uniform1i(x.l, v);
+          if (x.t === gl.SAMPLER_2D || x.t === gl.SAMPLER_2D_SHADOW) gl.uniform1i(x.l, v);
+          else if (x.t === gl.FLOAT_MAT4) gl.uniformMatrix4fv(x.l, false, v);
           else if (x.t === gl.FLOAT) gl.uniform1f(x.l, v);
           else gl['uniform' + v.length + 'fv'](x.l, v);
         }

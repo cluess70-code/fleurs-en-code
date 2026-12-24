@@ -79,6 +79,7 @@ h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(5
 .duo .rang{padding-left:calc(var(--bord) + var(--carte) + var(--ecart))}
 .envie{position:absolute;z-index:1;left:14px;bottom:14px;padding:11px 20px;border-radius:99px;font-weight:600;background:var(--encre);color:var(--mur);opacity:0;translate:0 10px;transition:opacity .3s,translate .45s cubic-bezier(.2,.8,.2,1)}
 .vive .envie{opacity:1;translate:0}
+.maitresse{position:absolute;z-index:1;left:14px;top:14px;padding:7px 15px;border-radius:99px;font-size:15px;font-weight:600;color:var(--encre);background:color-mix(in srgb,var(--mur) 72%,transparent);backdrop-filter:blur(8px)}
 .cartel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding-top:14px}
 h3{font-size:clamp(17px,1.45vw,21px);line-height:1.15}
 .cartel p{grid-column:1/-1;color:var(--doux);font-size:16px}
@@ -412,10 +413,11 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #planVisite{width:104px;right:14px;top:calc(var(--barre) + 2px)}
   .ou{left:18px}
   .devant :is(.ou,#planVisite){opacity:0;pointer-events:none}
-  #fiche{bottom:76px;width:calc(100% - 20px);grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-radius:24px;max-height:calc(42svh - 84px);overflow-y:auto;overscroll-behavior:contain}
+  #fiche{bottom:76px;width:calc(100% - 20px);grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-radius:24px;max-height:calc(42svh - 84px);grid-template-rows:minmax(0,1fr) auto}
+  #fiche .texte{max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
   #fiche p{font-size:15.5px}
   #fiche h3,#fiche #ficheArtiste:not(:empty){display:block;margin:0}
-  #fiche .deux{grid-template-columns:1fr 1fr;position:sticky;bottom:0}
+  #fiche .deux{grid-template-columns:1fr 1fr}
   #fiche .deux>*{padding-inline:8px;font-size:15px;background:color-mix(in srgb,var(--mur) 70%,#000)}
   #fiche .deux .fort{background:var(--encre)}
   #commandes{bottom:14px;width:calc(100% - 20px);justify-content:space-between;gap:6px}

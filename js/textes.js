@@ -1,6 +1,7 @@
 // Le petit texte de chaque création. Pour les tableaux, c'est l'histoire de l'œuvre d'origine.
 const TEXTES = {
   // Le jardin
+  bouquet: 'Vingt espèces de fleurs, près de 6 500 pétales et feuilles, un vase bleu et blanc, un nid et quelques visiteurs. C’est un clin d’œil aux peintres hollandais du XVIIe siècle, qui réunissaient dans un même vase des fleurs de saisons différentes : un bouquet qu’on ne pouvait voir qu’en peinture.',
   lys: 'Trois lys ouverts et un bouton, serrés dans un voile de fumée. Un vrai lys semble avoir six pétales, mais trois d’entre eux sont des sépales, qui protégeaient la fleur en bouton.',
   rose: 'Quarante-six pétales s’enroulent en spirale autour du cœur. Chacun se courbe un peu plus que le précédent, et c’est ce qui donne à la rose sa forme.',
   tournesol: 'Au centre de la grande fleur, 420 graines sont rangées selon le même angle que dans la nature. C’est lui qui fait apparaître les spirales.',

@@ -25,7 +25,7 @@ const charger = (c, depart) => {
 
 // ---------- La galerie : des salles, chacune avec la couleur de ses murs et une rangée qui défile ----------
 const SALLES = [
-  { id: 'jardin', nom: 'Le jardin', mur: '#5a1240', phrase: 'Ce qui pousse, éclôt et s’envole.', ids: ['lys', 'rose', 'tournesol', 'lotus', 'orchidee', 'coquelicot', 'dahlia', 'pissenlit', 'tulipe', 'papillon'] },
+  { id: 'jardin', nom: 'Le jardin', mur: '#5a1240', phrase: 'Ce qui pousse, éclôt et s’envole.', ids: ['bouquet', 'lys', 'rose', 'tournesol', 'lotus', 'orchidee', 'coquelicot', 'dahlia', 'pissenlit', 'tulipe', 'papillon'] },
   { id: 'arbres', nom: 'Les arbres', mur: '#124226', phrase: 'Du bonsaï au baobab, au fil des saisons.', ids: ['cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
   { id: 'eau', nom: 'L’eau', mur: '#00474f', phrase: 'De l’étang jusqu’aux grands fonds.', ids: ['baleine', 'tortue', 'vague', 'recif', 'dauphin', 'pieuvre', 'koi', 'hippocampe', 'meduse'] },
   { id: 'animaux', nom: 'Les animaux', mur: '#6b1019', phrase: 'Poils, plumes et écailles, posés un par un.', ids: ['dragon', 'lion', 'renard', 'paon', 'chouette', 'panda', 'elephant', 'ara', 'chat'] },
@@ -54,7 +54,7 @@ for (const s of SALLES) {
   lien.href = '#' + s.id; $('salles').append(lien); sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, defile); defile.append(rang); if (s.ids.length < 3) sec.classList.add('duo');
   for (const c of s.ids.map(trouver)) {
     const carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'), h3 = el('h3', '', c.nom), tons = el('div', 'tons');
-    a.href = '#' + c.id; a.append(el('span', 'envie', c.envie)); const k = accrocher(c, a);
+    a.href = '#' + c.id; a.append(el('span', 'envie', c.envie)); if (c.maitresse) a.append(el('span', 'maitresse', 'Pièce maîtresse')); const k = accrocher(c, a);
     // Les pastilles essaient une couleur directement sur le mur.
     for (const [id, p] of Object.entries(c.palettes)) {
       const b = el('button'); b.style.setProperty('--ton', pastille(c, p)); b.title = p.nom; b.setAttribute('aria-label', `${c.nom} : ${p.nom}`); b.setAttribute('aria-pressed', id === Object.keys(c.palettes)[0]);
@@ -185,7 +185,7 @@ const visite = (() => {
     }
     if ('devant' in e) {
       const x = e.devant; $('fiche').hidden = !x; $('visite').classList.toggle('devant', !!x);
-      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = TEXTES[x.c.id] || ''; $('versPage').href = '#' + x.c.id; $('fiche').scrollTop = 0; ambiance(); }
+      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = TEXTES[x.c.id] || ''; $('versPage').href = '#' + x.c.id; $('fiche').firstElementChild.scrollTop = 0; ambiance(); }
     }
     if (e.toucher) Son.clic(e.toucher.c.id);
   };
