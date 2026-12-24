@@ -77,7 +77,7 @@ for (const s of SALLES) {
 }
 const cadreDe = c => cadres.findLast(k => k.c === c);
 // Fait glisser la rangée jusqu'au groupe de trois où se trouve une image.
-const glisser = k => { const carte = k.boite.parentNode, rang = carte.parentNode; if (!rang.classList.contains('rang')) return; const l = [...rang.children], n = innerWidth > 820 ? 3 : 1, i = l.indexOf(carte); rang.scrollTo({ left: l[i - i % n].offsetLeft - l[0].offsetLeft, behavior: 'instant' }); };
+const glisser = k => { const carte = k.boite.parentNode, rang = carte.parentNode; if (!rang.classList.contains('rang')) return; const l = [...rang.children], n = innerWidth > 580 ? 3 : 1, i = l.indexOf(carte); rang.scrollTo({ left: l[i - i % n].offsetLeft - l[0].offsetLeft, behavior: 'instant' }); };
 
 const lienAtelier = el('a', '', 'L’atelier'); lienAtelier.href = '#atelier'; $('salles').append(lienAtelier);
 ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').src = 'img/atelier.jpg';
@@ -92,7 +92,7 @@ const animer = k => {
   if (voulue[k.c.id]) palette = voulue[k.c.id]; if (k.c === ATELIER) palette = atelier.ton();
   k.boite.querySelector('img').after(toile); rendre(); toile.style.display = 'block';
 };
-const visible = k => { const b = k.boite.getBoundingClientRect(), m = (b.top + b.bottom) / 2, x = (b.left + b.right) / 2; return m > 0 && m < innerHeight && x > 0 && x < innerWidth; };
+const visible = k => { const b = k.boite.getBoundingClientRect(), x = (b.left + b.right) / 2, h = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); return h > b.height * .4 && x > 0 && x < innerWidth; };
 // Sans survol, les images à l'écran s'animent à tour de rôle.
 const tourDeRole = force => {
   if (enPage || calme || document.hidden || (vive && visible(vive) && (force === true || performance.now() - touche < 6000))) return;
