@@ -162,7 +162,7 @@ new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); })
 let avant = 0, lent = 0;
 const boucle = maintenant => {
   const dt = maintenant - avant; avant = maintenant;
-  if (dt > 24 && dt < 250 && !document.hidden) lent++; else if (lent) lent -= .5;
+  if (dt > 42 && dt < 250 && !document.hidden) lent++; else if (lent) lent -= .5;
   if (lent > 60 && finesse > .6) { finesse -= .2; lent = 0; }
   if (force === null && toile.style.display === 'block') rendre();
   requestAnimationFrame(boucle);
