@@ -8,7 +8,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 
 - `js/moteur.js` : transforme n'importe quelle scène en caractères lumineux.
 - `js/creations/` : un fichier par création (formes, couleurs, mouvement).
-- `js/app.js` : la galerie, les salles, les boutons, la souris. `js/titre.js` : le grand titre en caractères. `polices/` : Mona Sans et JetBrains Mono (licence OFL). `style.css` : la mise en page.
+- `js/app.js` : la galerie, les salles, les boutons, la souris. `js/titre.js` : le grand titre en caractères. `polices/` : Unbounded, Figtree, Mona Sans et JetBrains Mono (licence OFL). `style.css` : la mise en page.
 - `js/atelier.js` : l'atelier, qui dessine un mot ou une photo du visiteur. Tout reste dans son navigateur.
 - `img/` : les images fixes de la galerie, une par création.
 

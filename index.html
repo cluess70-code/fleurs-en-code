@@ -7,7 +7,7 @@
 <meta name="description" content="Choisis une image et regarde le code la dessiner.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header id="barre">
@@ -40,10 +40,6 @@
       <a id="apercu" class="image" href="#atelier" aria-label="Ouvrir l’atelier"></a>
     </div>
   </section>
-  <footer>
-    <p>Aucune vidéo ici. Chaque image est calculée en direct par ton navigateur, et son code est public.</p>
-    <a href="https://github.com/cluess70-code/fleurs-en-code">Voir le code sur GitHub</a>
-  </footer>
 </main>
 
 <main id="piece" class="piece" hidden>
@@ -99,24 +95,40 @@
   </aside>
 </main>
 
+<footer id="pied">
+  <div class="plan">
+    <div class="apropos">
+      <p>Fleurs en code est une galerie gratuite d’illustrations vivantes. Chacune est dessinée en direct par ton navigateur, caractère par caractère, sans vidéo ni publicité.</p>
+      <a class="fort" href="#atelier">Créer la tienne</a>
+    </div>
+    <nav id="plan" aria-label="Plan du site"></nav>
+  </div>
+  <canvas id="signature" aria-hidden="true"></canvas>
+  <div class="bas">
+    <p>© 2026 Fleurs en code, par <a href="https://github.com/cluess70-code">cluess70-code</a></p>
+    <details><summary>Crédits</summary><p>Contours des continents : Natural Earth. Photo du chat : Stefan van der Walt. Polices libres : Unbounded, Figtree, Mona Sans et JetBrains Mono.</p></details>
+    <button id="haut" type="button">Retour en haut</button>
+  </div>
+</footer>
+
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=7"></script>
-<script src="js/creations/lys.js?v=7"></script>
-<script src="js/creations/terre.js?v=7"></script>
-<script src="js/creations/papillon.js?v=7"></script>
-<script src="js/creations/meduse.js?v=7"></script>
-<script src="js/creations/galaxie.js?v=7"></script>
-<script src="js/creations/koi.js?v=7"></script>
-<script src="js/creations/baleine.js?v=7"></script>
-<script src="js/creations/cerisier.js?v=7"></script>
-<script src="js/creations/aurore.js?v=7"></script>
-<script src="js/creations/artifice.js?v=7"></script>
-<script src="js/creations/dragon.js?v=7"></script>
-<script src="js/creations/renard.js?v=7"></script>
-<script src="js/atelier.js?v=7"></script>
-<script src="js/titre.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/moteur.js?v=8"></script>
+<script src="js/creations/lys.js?v=8"></script>
+<script src="js/creations/terre.js?v=8"></script>
+<script src="js/creations/papillon.js?v=8"></script>
+<script src="js/creations/meduse.js?v=8"></script>
+<script src="js/creations/galaxie.js?v=8"></script>
+<script src="js/creations/koi.js?v=8"></script>
+<script src="js/creations/baleine.js?v=8"></script>
+<script src="js/creations/cerisier.js?v=8"></script>
+<script src="js/creations/aurore.js?v=8"></script>
+<script src="js/creations/artifice.js?v=8"></script>
+<script src="js/creations/dragon.js?v=8"></script>
+<script src="js/creations/renard.js?v=8"></script>
+<script src="js/atelier.js?v=8"></script>
+<script src="js/titre.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

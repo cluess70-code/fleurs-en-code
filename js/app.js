@@ -86,7 +86,7 @@ setInterval(tourDeRole, 5000);
 // Les murs changent de couleur quand on passe d'une salle à l'autre.
 let ici = null;
 const situer = () => {
-  if (enPage) return; let s = null; for (const x of document.querySelectorAll('.salle')) if (x.getBoundingClientRect().top < innerHeight * .55) s = x;
+  document.body.classList.toggle('descendu', scrollY > 40); if (enPage) return; let s = null; for (const x of document.querySelectorAll('.salle')) if (x.getBoundingClientRect().top < innerHeight * .55) s = x;
   if (s === ici) return; ici = s; peindre(s ? s.dataset.mur : ENTREE);
   for (const a of $('salles').children) a.toggleAttribute('aria-current', !!s && a.hash === '#' + (s.dataset.lien || s.id));
 };
@@ -95,6 +95,16 @@ addEventListener('scroll', () => { situer(); clearTimeout(pause); pause = setTim
 addEventListener('resize', () => { ici = undefined; situer(); });
 $('hasard').addEventListener('click', () => { const l = CREATIONS.filter(c => c !== creation); location.hash = l[Math.floor(Math.random() * l.length)].id; });
 Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
+
+// Le bas de page : le plan du site, puis le nom écrit une dernière fois en caractères.
+for (const [titre, href, liens] of [...SALLES.map(s => [s.nom, s.id, s.ids.map(i => [trouver(i).nom, '#' + i])]),
+  ['Le site', '', [['Accueil', '#'], ['L’atelier', '#atelier'], ['Code sur GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
+  const col = el('div'), h = el('h2'), ul = el('ul'); if (href) { const a = el('a', '', titre); a.href = '#' + href; h.append(a); } else h.textContent = titre;
+  for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
+  col.append(h, ul); $('plan').append(col);
+}
+$('haut').addEventListener('click', () => scrollTo({ top: 0 }));
+Titre.dessiner($('signature'), ['Fleurs en code'], calme);
 
 // ---------- Page d'une création ----------
 const couleurs = () => {

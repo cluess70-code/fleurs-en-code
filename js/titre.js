@@ -3,10 +3,10 @@ window.Titre = (() => {
   const RAMPE = [...'·-~:=+≡*#■'], N = RAMPE.length;
   function dessiner(toile, lignes, calme) {
     const c = toile.getContext('2d'), planche = document.createElement('canvas'), souris = [-1e4, -1e4], lisse = [-1e4, -1e4];
-    let cases = [], cw = 6, ch = 7.6, force = 0, but = 0, debut = 0, vu = true, dernier = 0;
+    let cases = [], cw = 6, ch = 7.6, force = 0, but = 0, debut = 0, vu = false, ouvert = false, dernier = 0;
     const preparer = () => {
       const W = toile.clientWidth, H = toile.clientHeight, d = Math.min(devicePixelRatio || 1, 2); if (!W) return;
-      toile.width = W * d; toile.height = H * d; cw = Math.max(3.4, W / 178); ch = cw * 1.28;
+      toile.width = W * d; toile.height = H * d; cw = lignes.length > 1 ? Math.max(3.4, W / 178) : Math.max(2, W / 330); ch = cw * 1.28;
       const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d', { willReadFrequently: true });
       x.textBaseline = 'alphabetic'; x.font = '800 expanded 100px "Mona Sans", sans-serif';
       const large = Math.max(...lignes.map(l => x.measureText(l).width)), taille = 100 * W * .985 / large; x.font = `800 expanded ${taille}px "Mona Sans", sans-serif`;
@@ -36,7 +36,7 @@ window.Titre = (() => {
     const lancer = () => { preparer(); debut = performance.now(); if (calme) image(debut + 9000); else requestAnimationFrame(boucle); };
     document.fonts.load('800 expanded 100px "Mona Sans"').then(lancer, lancer);
     let l0 = 0; new ResizeObserver(() => { if (toile.clientWidth && toile.clientWidth !== l0) { l0 = toile.clientWidth; preparer(); if (calme) image(debut + 9000); } }).observe(toile);
-    new IntersectionObserver(e => { vu = e[0].isIntersecting; }).observe(toile);
+    new IntersectionObserver(e => { vu = e[0].isIntersecting; if (vu && !ouvert) { ouvert = true; debut = performance.now(); } }).observe(toile);
     addEventListener('pointermove', e => {
       if (e.pointerType !== 'mouse' || !vu) return; const b = toile.getBoundingClientRect(), p = [e.clientX - b.left, e.clientY - b.top], dans = p[0] > -40 && p[1] > -40 && p[0] < b.width + 40 && p[1] < b.height + 40;
       if (dans && !but && force < .05) lisse.splice(0, 2, ...p); if (dans) souris.splice(0, 2, ...p); but = dans ? 1 : 0;
