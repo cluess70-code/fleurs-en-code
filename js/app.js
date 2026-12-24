@@ -186,7 +186,7 @@ Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
 {
   const rampe = $('plan').firstElementChild, volets = [];
   for (const [id, titre, liens] of [...SALLES.map(s => [s.id, s.nom, s.ids.map(i => [trouver(i).nom, '#' + i])]),
-    ['site', 'The site', [['Home', '#'], ['3D museum tour', '#visite'], ['Behind the scenes', '#envers'], ['Studio', '#atelier'], ['Code', '#codes'], ['My room', '#favoris'], ['About', '#apropos'], ['TikTok', 'https://www.tiktok.com/@fleursencode'], ['Source on GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
+    ['site', 'The site', [['Home', '#'], ['3D museum tour', '#visite'], ['Behind the scenes', '#envers'], ['Studio', '#atelier'], ['Music', '#musique'], ['Code', '#codes'], ['My room', '#favoris'], ['About', '#apropos'], ['TikTok', 'https://www.tiktok.com/@fleursencode'], ['Source on GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
     const b = el('button'), volet = el('div', 'volet'), ul = el('ul'); b.type = 'button'; b.innerHTML = Barre.dessin(id); b.append(el('span', '', titre)); volet.id = 'plan-' + id; volet.inert = true; b.setAttribute('aria-expanded', false); b.setAttribute('aria-controls', volet.id);
     if (id !== 'site') liens.unshift(['Visit this room', '#' + id]);
     for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
@@ -224,7 +224,7 @@ const fonds = Fonds.creer({
 });
 for (const id of ['ouvrirFond', 'ouvrirFond2']) $(id).addEventListener('click', () => { if (moteur && moteur.prete(creation)) fonds.ouvrir(); });
 const aimer = Favoris.bouton($('aimer'), () => (creation && !OUVRAGES.includes(creation) ? creation : null));
-const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte', 'codes', 'visite', 'favoris', 'apropos']) $(n).hidden = n !== id; fonds.fermer(); document.body.classList.toggle('enVisite', id === 'visite'); if (id !== 'visite') visite.quitter(); if (film.actif) projeter(); loupe.quitter(); };
+const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte', 'codes', 'visite', 'favoris', 'apropos', 'musique']) $(n).hidden = n !== id; if (id !== 'musique') musique.quitter(); fonds.fermer(); document.body.classList.toggle('enVisite', id === 'visite'); if (id !== 'visite') visite.quitter(); if (film.actif) projeter(); loupe.quitter(); };
 const rejouer = () => { debut = performance.now(); if (calme) rendre(); };
 const ouvrir = c => {
   const deVisite = !$('visite').hidden;
@@ -321,6 +321,15 @@ const apropos = () => {
   enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('apropos'); peindre(ENTREE); barre.situer('#apropos');
   scrollTo({ top: 0, behavior: 'instant' }); document.title = 'About, Fleurs en code';
 };
+// La page « Music » : la création choisie pour chaque morceau danse à côté du code.
+const musique = Musique.creer({ $, calme, contexte: () => Son.allumer(), choisir: m => {
+  const c = trouver(m.creation); peindre(salleDe(c).mur); document.documentElement.style.setProperty('--teinte', c.teinte);
+  const ok = charger(c, 0); toile.style.display = ok ? 'block' : 'none'; toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadreMusique').append(toile); if (!$('cadreMusique').clientWidth) { toile.style.display = 'none'; return; } $('cadreMusique').style.backgroundImage = ok ? '' : `url("${image(c)}")`; if (ok) rendre();
+} });
+const ecouter = () => {
+  enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('musique'); barre.situer('#musique'); musique.ouvrir(new URLSearchParams(location.hash.split('?')[1] || '').get('id'));
+  scrollTo({ top: 0, behavior: 'instant' }); document.title = 'Music, Fleurs en code';
+};
 // La salle du visiteur : les créations qu'il a aimées, vivantes comme sur les autres murs.
 const salon = (() => {
   let mes = [];
@@ -338,10 +347,10 @@ const salon = (() => {
   return { ouvrir() { enPage = false; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('favoris'); peindre('#4a1230'); barre.situer('#favoris'); ranger(); scrollTo({ top: 0, behavior: 'instant' }); document.title = 'My room, Fleurs en code'; setTimeout(tourDeRole, 300, true); } };
 })();
 const router = premier => {
-  const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { codes(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; }
+  const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { codes(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; } if (id === 'musique') { ecouter(); return; }
   const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
   if (!c && !enPage && !premier && !$('accueil').hidden) return;                               // simple défilement dans la galerie
-  const deCarte = !$('carte').hidden || !$('favoris').hidden && !c || !$('apropos').hidden || !$('codes').hidden || !$('visite').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
+  const deCarte = !$('carte').hidden || !$('favoris').hidden && !c || !$('apropos').hidden || !$('codes').hidden || !$('visite').hidden || !$('musique').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
   if (premier || calme || deCarte || !document.startViewTransition) { agir(); return; }
   // L'image choisie quitte le mur et grandit jusqu'à sa place dans la page.
   const page = x => OUVRAGES.includes(x) ? $('cadreAtelier') : $('cadre'), de = enPage ? page(creation) : (vive && vive.c === c && visible(vive) ? vive : cadreDe(c)).boite; de.style.viewTransitionName = 'image';
@@ -358,7 +367,7 @@ for (const [quoi, titre, noms] of [['heure', 'Time of day', Heure.PHASES], ['sai
 $('reglerHeure').addEventListener('beforetoggle', e => { const b = $('heure').getBoundingClientRect(), s = e.target.style; s.left = Math.max(12, Math.min(b.left, innerWidth - Math.min(460, innerWidth - 24) - 12)) + 'px'; s.bottom = innerHeight - b.top + 12 + 'px'; });
 Heure.lancer(() => { $('nomHeure').textContent = Heure.nom(); peindre(murVoulu); });
 
-addEventListener('hashchange', () => { router(false); if (visite.active) $('musee').focus({ preventScroll: true, focusVisible: false }); else if (!$('favoris').hidden) $('titreFavoris').focus({ preventScroll: true }); else if (enPage) $(!$('visite').hidden ? 'titreVisite' : !$('codes').hidden ? 'titreCodes' : !$('apropos').hidden ? 'titreApropos' : !$('carte').hidden ? 'pour' : creation === ATELIER ? 'titreAtelier' : 'nom').focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { router(false); if (visite.active) $('musee').focus({ preventScroll: true, focusVisible: false }); else if (!$('favoris').hidden) $('titreFavoris').focus({ preventScroll: true }); else if (enPage) $(!$('visite').hidden ? 'titreVisite' : !$('codes').hidden ? 'titreCodes' : !$('apropos').hidden ? 'titreApropos' : !$('musique').hidden ? 'titreMusique' : !$('carte').hidden ? 'pour' : creation === ATELIER ? 'titreAtelier' : 'nom').focus({ preventScroll: true }); });
 
 // ---------- Les cartes à offrir : tout tient dans l'adresse, rien n'est enregistré ----------
 const cartes = (() => {
@@ -597,7 +606,7 @@ function rendre() {
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   suivre();
-  const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
+  const son = Son.musique.lire() || musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
   moteur.rendre(t, { palette, vie: varier(), graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
 }

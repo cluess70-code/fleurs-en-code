@@ -627,6 +627,34 @@
   {
    "fr": "Ordinateur",
    "en": "Computer"
+  },
+  {
+   "fr": "Musique",
+   "en": "Music"
+  },
+  {
+   "fr": "Jouer",
+   "en": "Play"
+  },
+  {
+   "fr": "Reprendre au début",
+   "en": "Start over"
+  },
+  {
+   "fr": "Aller au morceau complet",
+   "en": "Skip to the full mix"
+  },
+  {
+   "fr": "Chaque ligne est un instrument, écrit en direct, et elle s’allume quand elle joue. Glissez un nombre, cliquez une case, ou cliquez le numéro d’une ligne pour la couper : vous l’entendez aussitôt.",
+   "en": "Every line is an instrument, written live, and it lights up when it plays. Drag a number, click a step, or click a line’s number to mute it: you hear it right away."
+  },
+  {
+   "fr": "Le code qui joue",
+   "en": "The code being played"
+  },
+  {
+   "fr": "Morceaux",
+   "en": "Tracks"
   }
  ],
  "js/app.js": [
@@ -1325,6 +1353,36 @@
   {
    "fr": "Hiver, poil épais",
    "en": "Winter, thick coat"
+  }
+ ],
+ "js/musique.js": [
+  {
+   "fr": "Des accords chauds, une basse ronde et une cloche qui leur répond. Le moment lent de la nuit, quand personne ne veut rentrer.",
+   "en": "Warm chords, a round bass and a bell that answers them. The slow part of the night, when nobody wants to go home."
+  },
+  {
+   "fr": "Un accord, un motif, une grosse caisse très lourde. Presque rien ne change, sauf le filtre, qui s’ouvre comme une porte.",
+   "en": "One chord, one pattern, one very heavy kick. Almost nothing changes, except the filter, which opens like a door."
+  },
+  {
+   "fr": "Une seule ligne de basse dont le filtre siffle en s’ouvrant. Dans les années 1980, ce son est né d’un bouton tourné trop loin. Glissez « lowpass » et faites-le vous-même.",
+   "en": "A single bass line whose filter whistles as it opens. In the 1980s, this sound came from turning one knob too far. Drag “lowpass” and do it yourself."
+  },
+  {
+   "fr": "Un long accord qui respire, puis une pluie de notes prises à l’intérieur. Fermez les yeux quand la mélodie arrive.",
+   "en": "A long chord that breathes, then a rain of notes picked from inside it. Close your eyes when the melody comes in."
+  },
+  {
+   "fr": "Couper ou remettre cette ligne",
+   "en": "Mute or unmute this line"
+  },
+  {
+   "fr": "Pause",
+   "en": "Pause"
+  },
+  {
+   "fr": "Reprendre",
+   "en": "Resume"
   }
  ]
 }

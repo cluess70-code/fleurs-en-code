@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
 <header id="barre">
@@ -21,8 +21,9 @@
   <nav id="salles" aria-label="Main menu">
     <i id="faisceau" aria-hidden="true"></i>
     <button id="ouvrirGaleries" type="button" aria-expanded="false" aria-controls="galeries"><span class="panneau"><span>Galleries</span><span id="salleIci"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
-    <a href="#visite">Museum tour</a>
+    <a href="#visite"><span><span class="long">Museum </span>tour</span></a>
     <a href="#atelier">Studio</a>
+    <a href="#musique">Music</a>
     <a href="#codes">Code</a>
   </nav>
   <div class="droite"><a id="maSalle" href="#favoris" aria-label="My room" title="My room"></a><button id="hasard" type="button"><span>Surprise me</span></button></div>
@@ -102,6 +103,30 @@
     <button id="oeuvreApres" class="rond" type="button" aria-label="Next artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
   </div>
   <div id="sansVisite" hidden><p>The 3D tour needs WebGL 2, which is turned off in this browser. All the images are waiting for you in the gallery.</p><a class="fort" href="#jardin">Go to the gallery</a></div>
+</main>
+
+<main id="musique" hidden>
+  <div class="platine">
+    <section id="ecran" aria-label="The code being played">
+      <div id="partition"></div>
+      <canvas id="onde" aria-hidden="true"></canvas>
+      <button id="grandJouer" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="jouer" d="M8 5.2v13.6a.9.9 0 0 0 1.4.75l10-6.8a.9.9 0 0 0 0-1.5l-10-6.8A.9.9 0 0 0 8 5.2z"/><path class="pause" d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+    </section>
+    <div id="platines">
+      <button id="jouerMusique" class="fort" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="jouer" d="M8 5.2v13.6a.9.9 0 0 0 1.4.75l10-6.8a.9.9 0 0 0 0-1.5l-10-6.8A.9.9 0 0 0 8 5.2z"/><path class="pause" d="M8.5 5.5v13M15.5 5.5v13"/></svg><span>Play</span></button>
+      <button id="debutMusique" type="button">Start over</button>
+      <button id="pleinMusique" type="button"><span><span class="long">Skip to the </span>full mix</span></button>
+      <div class="avancee"><i id="avancee"></i><p id="oueEst"></p></div>
+    </div>
+  </div>
+  <div class="pochette">
+    <div id="cadreMusique"></div>
+    <h2 id="titreMusique" tabindex="-1">Music</h2>
+    <p id="styleMusique"></p>
+    <p id="texteMusique"></p>
+    <p class="doux">Every line is an instrument, written live, and it lights up when it plays. Drag a number, click a step, or click a line’s number to mute it: you hear it right away.</p>
+    <div id="morceaux" role="group" aria-label="Tracks"></div>
+  </div>
 </main>
 
 <main id="codes" hidden>
@@ -301,57 +326,59 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=43"></script>
-<script src="js/moteur.js?v=43"></script>
-<script src="js/creations/tableaux.js?v=43"></script>
-<script src="js/creations/lys.js?v=43"></script>
-<script src="js/creations/terre.js?v=43"></script>
-<script src="js/creations/papillon.js?v=43"></script>
-<script src="js/creations/meduse.js?v=43"></script>
-<script src="js/creations/galaxie.js?v=43"></script>
-<script src="js/creations/koi.js?v=43"></script>
-<script src="js/creations/baleine.js?v=43"></script>
-<script src="js/creations/cerisier.js?v=43"></script>
-<script src="js/creations/aurore.js?v=43"></script>
-<script src="js/creations/artifice.js?v=43"></script>
-<script src="js/creations/dragon.js?v=43"></script>
-<script src="js/creations/renard.js?v=43"></script>
-<script src="js/flore.js?v=43"></script>
-<script src="js/faune.js?v=43"></script>
-<script src="js/relief.js?v=43"></script>
-<script src="js/chair.js?v=43"></script>
-<script src="js/creations/fleurs.js?v=43"></script>
-<script src="js/creations/bouquet.js?v=43"></script>
-<script src="js/creations/millenaire.js?v=43"></script>
-<script src="js/creations/barriere.js?v=43"></script>
-<script src="js/creations/systeme.js?v=43"></script>
-<script src="js/creations/metropole.js?v=43"></script>
-<script src="js/creations/savane.js?v=43"></script>
-<script src="js/reliefs.js?v=43"></script>
-<script src="js/paysage.js?v=43"></script>
-<script src="js/creations/montagnes.js?v=43"></script>
-<script src="js/creations/natures.js?v=43"></script>
-<script src="js/creations/arbres.js?v=43"></script>
-<script src="js/creations/nuits.js?v=43"></script>
-<script src="js/creations/animaux.js?v=43"></script>
-<script src="js/creations/eaux.js?v=43"></script>
-<script src="js/creations/ciels.js?v=43"></script>
-<script src="js/atelier.js?v=43"></script>
-<script src="js/fleuriste.js?v=43"></script>
-<script src="js/trace.js?v=43"></script>
-<script src="js/titre.js?v=43"></script>
-<script src="js/sens.js?v=43"></script>
-<script src="js/orchestre.js?v=43"></script>
-<script src="js/son.js?v=43"></script>
-<script src="js/heure.js?v=43"></script>
-<script src="js/envers.js?v=43"></script>
-<script src="js/loupe.js?v=43"></script>
-<script src="js/textes.js?v=43"></script>
-<script src="js/visite.js?v=43"></script>
-<script src="js/barre.js?v=43"></script>
-<script src="js/favoris.js?v=43"></script>
-<script src="js/fonds.js?v=43"></script>
-<script src="js/acceleration.js?v=43"></script>
-<script src="js/app.js?v=43"></script>
+<script src="js/vivant.js?v=44"></script>
+<script src="js/moteur.js?v=44"></script>
+<script src="js/creations/tableaux.js?v=44"></script>
+<script src="js/creations/lys.js?v=44"></script>
+<script src="js/creations/terre.js?v=44"></script>
+<script src="js/creations/papillon.js?v=44"></script>
+<script src="js/creations/meduse.js?v=44"></script>
+<script src="js/creations/galaxie.js?v=44"></script>
+<script src="js/creations/koi.js?v=44"></script>
+<script src="js/creations/baleine.js?v=44"></script>
+<script src="js/creations/cerisier.js?v=44"></script>
+<script src="js/creations/aurore.js?v=44"></script>
+<script src="js/creations/artifice.js?v=44"></script>
+<script src="js/creations/dragon.js?v=44"></script>
+<script src="js/creations/renard.js?v=44"></script>
+<script src="js/flore.js?v=44"></script>
+<script src="js/faune.js?v=44"></script>
+<script src="js/relief.js?v=44"></script>
+<script src="js/chair.js?v=44"></script>
+<script src="js/creations/fleurs.js?v=44"></script>
+<script src="js/creations/bouquet.js?v=44"></script>
+<script src="js/creations/millenaire.js?v=44"></script>
+<script src="js/creations/barriere.js?v=44"></script>
+<script src="js/creations/systeme.js?v=44"></script>
+<script src="js/creations/metropole.js?v=44"></script>
+<script src="js/creations/savane.js?v=44"></script>
+<script src="js/reliefs.js?v=44"></script>
+<script src="js/paysage.js?v=44"></script>
+<script src="js/creations/montagnes.js?v=44"></script>
+<script src="js/creations/natures.js?v=44"></script>
+<script src="js/creations/arbres.js?v=44"></script>
+<script src="js/creations/nuits.js?v=44"></script>
+<script src="js/creations/animaux.js?v=44"></script>
+<script src="js/creations/eaux.js?v=44"></script>
+<script src="js/creations/ciels.js?v=44"></script>
+<script src="js/atelier.js?v=44"></script>
+<script src="js/fleuriste.js?v=44"></script>
+<script src="js/trace.js?v=44"></script>
+<script src="js/titre.js?v=44"></script>
+<script src="js/sens.js?v=44"></script>
+<script src="js/orchestre.js?v=44"></script>
+<script src="js/son.js?v=44"></script>
+<script src="js/heure.js?v=44"></script>
+<script src="js/envers.js?v=44"></script>
+<script src="js/loupe.js?v=44"></script>
+<script src="js/textes.js?v=44"></script>
+<script src="js/visite.js?v=44"></script>
+<script src="js/barre.js?v=44"></script>
+<script src="js/favoris.js?v=44"></script>
+<script src="js/fonds.js?v=44"></script>
+<script src="js/acceleration.js?v=44"></script>
+<script src="js/platine.js?v=44"></script>
+<script src="js/musique.js?v=44"></script>
+<script src="js/app.js?v=44"></script>
 </body>
 </html>

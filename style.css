@@ -636,3 +636,44 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   .porte b{font-size:15px}
 }
 .portesAtelier{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ---------- La musique : un pupitre de code qui s'éclaire quand il joue ---------- */
+#musique{padding:clamp(6px,1.4vh,16px) var(--bord) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,min(25vw,390px));gap:clamp(24px,3.4vw,56px);align-items:start}
+.platine{display:grid;gap:16px}
+#ecran{position:relative;border-radius:var(--rond);padding:clamp(14px,1.8vw,26px) clamp(12px,1.8vw,28px) 0;background:color-mix(in srgb,var(--mur) 42%,#07040c);isolation:isolate}
+#ecran::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 0 70px 6px color-mix(in srgb,var(--teinte) 60%,transparent);opacity:calc(.22 + var(--coup,0)*.62)}
+#partition{display:grid;gap:clamp(6px,.9vh,11px);font:500 clamp(13px,.98vw,15px)/1.45 "JetBrains Mono",Consolas,Menlo,monospace}
+.piste{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;position:relative}
+.piste::before{content:"";position:absolute;inset:-3px -10px;border-radius:14px;background:var(--teinte);opacity:calc(var(--eclat,0)*.13);pointer-events:none}
+.piste .num{grid-row:1/4;align-self:stretch;min-height:44px;width:34px;padding:0;border:0;border-radius:10px;align-items:flex-start;padding-top:1px;font:inherit;color:var(--doux)}
+.piste .num i{font-style:normal;opacity:.75}.piste .num:hover{background:color-mix(in srgb,var(--encre) 14%,transparent);color:var(--encre)}
+.piste .mot{color:var(--doux);opacity:.86}.piste .mot::before{content:"// "}
+.piste .code{white-space:pre-wrap;overflow-wrap:break-word;color:var(--doux);min-height:1.5em}
+.piste .m{color:var(--teinte);font-weight:700}.piste .t{color:color-mix(in srgb,var(--encre) 88%,var(--teinte))}
+.piste .case{color:var(--encre);border-radius:4px;cursor:pointer;box-shadow:0 0 0 1.5px transparent;padding:1px 0}.piste .case.vide{opacity:.55}
+.piste .case.sonne{background:var(--encre);color:#120a14;opacity:1;box-shadow:0 0 0 1.5px var(--encre),0 0 14px var(--teinte)}
+.piste .n{white-space:nowrap;color:var(--encre);font-weight:700;cursor:ew-resize;touch-action:pan-y;border-bottom:1.5px dotted color-mix(in srgb,var(--teinte) 80%,transparent);-webkit-user-select:none;user-select:none}
+.piste .n:is(:hover,.tenu){color:var(--teinte)}
+.piste .jauge::before{content:"";display:inline-block;width:4.6em;height:.62em;margin:0 .55em 0 .2em;border-radius:9px;vertical-align:.02em;background:linear-gradient(90deg,var(--teinte) calc(var(--v)*100%),color-mix(in srgb,var(--encre) 24%,transparent) 0)}
+.piste.tape .code::after{content:"";display:inline-block;width:.6ch;height:1.15em;background:var(--encre);vertical-align:-.22em}
+.piste .roule{width:100%;height:clamp(15px,1.9vh,22px);margin-top:3px}
+.piste.coupee .code{opacity:.42}.piste.coupee .code::before{content:"// "}.piste.coupee .num{color:var(--teinte)}
+#musique:not(.ecoutee) .piste{opacity:.34;pointer-events:none}.ecoutee .piste.attente{visibility:hidden}
+#onde{display:block;width:100%;height:clamp(34px,6vh,58px);margin-top:6px}
+#grandJouer{position:absolute;inset:0;margin:auto;width:112px;height:112px;padding:0;border:0;border-radius:50%;background:var(--encre);color:var(--mur);box-shadow:0 10px 60px rgb(0 0 0/.5);transition:scale .3s cubic-bezier(.3,1.5,.5,1)}
+#grandJouer svg{width:52px;height:52px;fill:currentColor}#grandJouer .pause{display:none}
+@media(hover:hover){#grandJouer:hover{scale:1.07}}
+#platines{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#platines svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-linecap:round;stroke-width:0}#platines .pause{stroke-width:3.400}
+#platines :is([aria-pressed=false] .pause,[aria-pressed=true] .jouer){display:none}#jouerMusique{min-width:122px}
+.avancee{flex:1 1 200px;display:grid;gap:7px;margin-left:8px;font-size:16px;color:var(--doux)}
+.avancee i{height:4px;border-radius:9px;background:linear-gradient(90deg,var(--encre) calc(var(--v,0)*100%),color-mix(in srgb,var(--encre) 22%,transparent) 0)}
+.pochette{display:grid;gap:10px}
+#cadreMusique{aspect-ratio:576/500;border-radius:var(--rond);overflow:hidden;background:center/cover;display:grid;place-items:center;margin-bottom:8px}#cadreMusique canvas{width:100%;height:auto}
+.pochette h2{font-size:clamp(28px,2.5vw,40px)}#styleMusique{font-weight:600;color:var(--teinte)}.pochette .doux{color:var(--doux);font-size:16px}
+#morceaux{display:grid;gap:6px;margin-top:8px}
+.morceau{justify-content:flex-start;text-align:left;gap:14px;padding:7px 16px 7px 7px;border:0;border-radius:18px;font-weight:600}
+.morceau img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none}.morceau span{display:grid;line-height:1.25}.morceau small{font-size:15px;font-weight:400;color:var(--doux)}
+.morceau:is(:hover,[aria-current]){background:var(--verre)}
+@media(max-width:820px){#musique{grid-template-columns:minmax(0,1fr);gap:22px}.pochette{order:-1;gap:6px}#cadreMusique,.pochette .doux,#grandJouer{display:none}#morceaux{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;margin:6px calc(var(--bord)*-1) 0;padding:0 var(--bord) 4px;scrollbar-width:none}.morceau{background:color-mix(in srgb,var(--encre) 9%,transparent)}
+  :is(#salles,#platines) .long{display:none}#salles a>span,#pleinMusique>span{text-transform:capitalize}#ecran{padding-inline:10px}#partition{font-size:12.5px;gap:9px}.piste{grid-template-columns:28px minmax(0,1fr);column-gap:6px}.piste .num{width:28px}#platines{position:sticky;bottom:10px;z-index:2;padding:8px;border-radius:26px;background:var(--verre);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}#platines button{flex:1 1 auto;min-width:0;padding:8px 11px;gap:7px;font-size:16px}.avancee{flex-basis:100%;margin:0 6px 2px}.avancee p{font-size:15px}}

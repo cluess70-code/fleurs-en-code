@@ -1,0 +1,116 @@
+// La platine : joue une musique écrite en code. Aucun enregistrement, chaque son est fabriqué ici, au moment où sa ligne le demande.
+// Une ligne ressemble à   bass("a1 d2 f1 e1").rhythm("x..x ..o.").lowpass(380).duck(.6)
+//   un motif de frappes  : x frappe, X frappe forte, o une octave au-dessus, _ tient la note, . se tait
+//                          (avec arp, un chiffre choisit la note de l'accord)
+//   une suite de notes   : avec rhythm, une note (ou un accord) par mesure ; sans rhythm, les notes de la mesure, et | sépare les mesures
+window.Platine = (() => {
+  'use strict';
+  const hz = n => 440 * 2 ** ((n - 69) / 12), borne = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  // ---------- Lire les notes et les accords ----------
+  const LETTRES = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, hauteur = s => LETTRES[s[0].toLowerCase()] + (s[1] === '#' ? 1 : s[1] === 'b' ? -1 : 0);
+  const lireNote = s => { const m = /^([a-g][#b]?)(\d)$/.exec(s); return m ? hauteur(m[1]) + 12 * (+m[2] + 1) : null; };
+  const QUALITES = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], maj9: [4, 7, 11, 14], m9: [3, 7, 10, 14], add9: [0, 4, 7, 14], 6: [0, 4, 7, 9], sus2: [0, 2, 7], sus4: [0, 5, 7] };
+  // Chaque note de l'accord se range près de la même hauteur : d'un accord à l'autre, les doigts bougent à peine.
+  const lireAccord = (s, centre) => { const m = /^([A-G][#b]?)(maj7|maj9|m7|m9|add9|sus2|sus4|m|7|6)?$/.exec(s); if (!m) return null; const r = hauteur(m[1]); return QUALITES[m[2] || ''].map(i => { const c = (r + i) % 12; return c + 12 * Math.ceil((centre - 6 - c) / 12); }).sort((a, b) => a - b); };
+  const FRAPPES = new Set(['kick', 'clap', 'snare', 'hat', 'open', 'shaker', 'rim', 'conga', 'ride', 'rumble']);
+  const CENTRES = { chord: 64, stab: 60, pad: 62, arp: 64 };
+
+  // Découpe un motif en cases : { mesures: [[{ texte, de, a }]] }, avec la place de chaque case dans le texte.
+  const couper = (texte, frappes) => { const mesures = [[]]; for (const m of texte.matchAll(frappes ? /[xXo_.\d]|\|/g : /[^\s|]+|\|/g)) if (m[0] === '|') mesures.push([]); else mesures[mesures.length - 1].push({ x: m[0], de: m.index }); return mesures.filter(m => m.length); };
+  // Ce qu'une ligne doit jouer pendant une mesure : [{ pas (en seizièmes), long, notes, fort, i (case du motif), j (case du rythme) }]
+  const lire = (ligne, mesure) => {
+    const { instrument: k, motif, rhythm } = ligne, out = [], frappes = FRAPPES.has(k), notesDe = x => { const n = lireNote(x); return n !== null ? [n] : lireAccord(x, CENTRES[k] || 60); };
+    if (frappes || rhythm) {
+      const M = couper(frappes ? motif : rhythm, true), cases = M[mesure % M.length] || [], u = 16 / cases.length; let i = 0, notes = null;
+      if (!frappes) { const S = couper(motif, false).flat(); i = mesure % S.length; const x = S[i]; notes = x && notesDe(x.x); if (!notes) return out; }
+      cases.forEach((c, j) => { if (c.x === '_') { const d = out[out.length - 1]; if (d && d.fin === j) { d.long += u; d.fin = j + 1; } return; } if (c.x === '.') return; out.push({ pas: j * u, long: u, fin: j + 1, notes: notes && (/\d/.test(c.x) ? [notes[c.x % notes.length] + 12 * Math.floor(c.x / notes.length)] : notes.map(n => n + (c.x === 'o' ? 12 : 0))), fort: c.x === 'X', i: frappes ? c.de : S0(ligne, i), j: frappes ? -1 : c.de }); });
+      return out;
+    }
+    const M = couper(motif, false), cases = M[mesure % M.length] || [], u = 16 / cases.length;
+    cases.forEach((c, j) => { if (c.x === '_') { const d = out[out.length - 1]; if (d && d.fin === j) { d.long += u; d.fin = j + 1; } return; } const notes = c.x === '.' ? null : notesDe(c.x); if (notes) { const d = out[out.length - 1]; out.push({ pas: j * u, long: u, fin: j + 1, notes, fort: false, i: c.de, j: -1, glisse: !!d && d.fin === j && d.long > u }); } });
+    return out;
+  };
+  const S0 = (ligne, i) => couper(ligne.motif, false).flat()[i].de;
+
+  // ---------- Fabriquer les sons ----------
+  const creer = (ctx, arrivee) => {
+    const sr = ctx.sampleRate, memoire = {}, tampon = (nom, duree, f) => memoire[nom] || (memoire[nom] = (() => { const b = ctx.createBuffer(1, Math.ceil(sr * duree), sr), d = b.getChannelData(0); let m = 1e-6; for (let i = 0; i < d.length; i++) { d[i] = f(i / sr, i); m = Math.max(m, Math.abs(d[i])); } for (let i = 0; i < d.length; i++) d[i] *= Math.min(1, (d.length - i) / (sr * .01)) / m; return b; })());
+    const hasard = () => Math.random() * 2 - 1, passeHaut = k => { let b = 0; return x => { b += (x - b) * k; return x - b; }; }, passeBas = k => { let b = 0; return x => (b += (x - b) * k); };
+    const carres = [2050, 3074, 3673, 4218, 5412, 8000], metal = t => { let s = 0; for (const f of carres) s += Math.sign(Math.sin(2 * Math.PI * f * t)); return s / 6; };
+    const FAIRE = {
+      kick: () => { let ph = 0; const h = passeHaut(.3); return tampon('kick', .55, t => { ph += 2 * Math.PI * (47 + 175 * Math.exp(-t * 38) + 60 * Math.exp(-t * 11)) / sr; return Math.tanh(1.9 * Math.sin(ph) * Math.exp(-t * 6.2)) + .30 * h(hasard()) * Math.exp(-t * 320); }); },
+      clap: () => { const h = passeHaut(.16), b = passeBas(.42); return tampon('clap', .34, t => { const s = b(h(hasard())); let e = .9 * Math.exp(-Math.max(0, t - .030) * 19) * (t > .030 ? 1 : 0); for (const d of [0, .011, .021]) if (t >= d) e = Math.max(e, .8 * Math.exp(-(t - d) * 210)); return s * e; }); },
+      snare: () => { const h = passeHaut(.22); return tampon('snare', .26, t => .6 * h(hasard()) * Math.exp(-t * 20) + .55 * Math.sin(2 * Math.PI * (185 * t + 1.6 * (1 - Math.exp(-t * 60)))) * Math.exp(-t * 26)); },
+      hat: () => { const h = passeHaut(.72); return tampon('hat', .07, t => h(.55 * metal(t) + .7 * hasard()) * Math.exp(-t * 78)); },
+      open: () => { const h = passeHaut(.68); return tampon('open', .34, t => h(.6 * metal(t) + .6 * hasard()) * Math.exp(-t * 11.5)); },
+      shaker: () => { const h = passeHaut(.6), b = passeBas(.7); return tampon('shaker', .10, t => b(h(hasard())) * Math.min(1, t / .018) * Math.exp(-Math.max(0, t - .018) * 52)); },
+      rim: () => tampon('rim', .07, t => (Math.sin(2 * Math.PI * 1720 * t) + .7 * Math.sin(2 * Math.PI * 820 * t)) * Math.exp(-t * 85)),
+      conga: () => { let ph = 0; return tampon('conga', .30, t => { ph += 2 * Math.PI * (212 + 60 * Math.exp(-t * 50)) / sr; return (Math.sin(ph) + .22 * Math.sin(ph * 1.52)) * Math.exp(-t * 15) + .12 * hasard() * Math.exp(-t * 160); }); },
+      ride: () => { const h = passeHaut(.55); return tampon('ride', .60, t => h(metal(t * 1.31) + .22 * hasard()) * (.65 * Math.exp(-t * 26) + .35 * Math.exp(-t * 6))); },
+      rumble: () => { const b = passeBas(.012), c = passeBas(.02); let ph = 0; return tampon('rumble', .22, t => { ph += 2 * Math.PI * 43.65 / sr; return (.9 * Math.sin(ph) + 5 * c(b(hasard()))) * Math.min(1, t / .012) * Math.exp(-t * 11); }); },
+    };
+    // La table : tout s'y mélange, la salle et l'écho compris.
+    const somme = ctx.createGain(), chaud = ctx.createWaveShaper(), serre = ctx.createDynamicsCompressor(), volume = ctx.createGain(), oeil = ctx.createAnalyser(); chaud.curve = Float32Array.from({ length: 2048 }, (_, i) => { const x = i / 1023.5 - 1; return Math.tanh(1.25 * x) / Math.tanh(1.25); });
+    somme.gain.value = .68; serre.threshold.value = -9; serre.ratio.value = 4; serre.attack.value = .004; serre.release.value = .13; oeil.fftSize = 2048; oeil.smoothingTimeConstant = .5; somme.connect(chaud).connect(serre).connect(volume); volume.connect(oeil); volume.connect(arrivee);
+    const salle = ctx.createConvolver(), retour = ctx.createGain(), creux = ctx.createBiquadFilter(); { const n = Math.ceil(sr * 2.4), b = ctx.createBuffer(2, n, sr); for (const c of [0, 1]) { const d = b.getChannelData(c), doux = passeBas(.45); for (let i = 0; i < n; i++) d[i] = doux(hasard()) * Math.exp(-i / sr * 2.9) * Math.min(1, i / (sr * .012)); } salle.buffer = b; } creux.type = 'highpass'; creux.frequency.value = 260; retour.gain.value = .9; salle.connect(creux).connect(retour).connect(somme);
+    const echoG = ctx.createDelay(2), echoD = ctx.createDelay(2), rappel = ctx.createGain(), voile = ctx.createBiquadFilter(), entree = ctx.createGain(), pg = ctx.createStereoPanner(), pd = ctx.createStereoPanner(); voile.type = 'bandpass'; voile.frequency.value = 1500; voile.Q.value = .35; rappel.gain.value = .52; pg.pan.value = -.7; pd.pan.value = .7; entree.connect(echoG); echoG.connect(voile).connect(echoD); echoD.connect(rappel).connect(echoG); echoG.connect(pg).connect(somme); echoD.connect(pd).connect(somme);
+    // Le dosage de base de chaque instrument, mesuré pour que rien n'écrase le reste.
+    const NIVEAUX = { kick: .60, rumble: .60, bass: .80, acid: 1.05, chord: 1.9, stab: 2.3, pad: 3.2, pluck: 2.1, arp: 2.1, bell: 1.5, lead: 2.2, voice: 2.2, hat: 1.9, open: 1.7, shaker: 2, ride: 1.8, clap: 1.5, snare: 1.4, rim: 1.5, conga: 1.3 };
+    const pistes = new Map(), courbes = {}; let seizieme = .125;
+    const piste = l => {
+      let p = pistes.get(l.id); if (p) return p; const n = (t, q) => { const f = ctx.createBiquadFilter(); f.type = t; f.Q.value = q; return f; };
+      p = { bus: ctx.createGain(), haut: n('highpass', .6), bas: n('lowpass', .8), g: ctx.createGain(), pan: ctx.createStereoPanner(), creuse: ctx.createGain(), versSalle: ctx.createGain(), versEcho: ctx.createGain() }; p.haut.frequency.value = 20; p.bas.frequency.value = 15000; p.versSalle.gain.value = p.versEcho.gain.value = 0;
+      p.bus.connect(p.haut).connect(p.bas).connect(p.g).connect(p.creuse).connect(p.pan).connect(somme); p.pan.connect(p.versSalle).connect(salle); p.pan.connect(p.versEcho).connect(entree); pistes.set(l.id, p); return p;
+    };
+    const regler = (l, t, net) => { const p = piste(l), r = l.reglages, va = (a, v) => { if (!net && a.vise === v) return; a.vise = v; net ? a.setValueAtTime(v, t) : a.setTargetAtTime(v, t, .03); }; va(p.g.gain, (r.gain ?? .6) * (NIVEAUX[l.instrument] || 1)); va(p.pan.pan, r.pan || 0); va(p.versSalle.gain, r.room || 0); va(p.versEcho.gain, r.echo || 0); va(p.haut.frequency, r.highpass || 20); if (!PAR_NOTE.has(l.instrument)) va(p.bas.frequency, r.lowpass || 15000); };
+    const PAR_NOTE = new Set(['bass', 'acid', 'pluck', 'arp', 'stab']);
+    const corde = (type, f, det, t, fin, vers, v = 1) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = det; g.gain.value = v; o.connect(g).connect(vers); o.start(t); o.stop(fin); return o; };
+    const forme = (t, { a = .004, tient = 0, d = .3, v = 1, s = 0, long = 0, r = .08 }) => { const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); if (s) { g.gain.setTargetAtTime(v * s, t + a, d / 3); g.gain.setTargetAtTime(0, t + long, r / 3); } else g.gain.setTargetAtTime(0, t + a + tient, d / 4); return g; };
+    const grave = (t, f0, f1, d, q) => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = q; f.frequency.setValueAtTime(borne(f0, 30, 15000), t); f.frequency.setTargetAtTime(borne(f1, 30, 15000), t + .003, d / 3); return f; };
+    const JEUX = {
+      bass(p, r, n, t, d, v) { const f = hz(n), c = r.lowpass || 500, long = Math.max(.08, d * .92), e = forme(t, { d: .25, s: .72, long, r: .07, v }), k = grave(t, c * 3.2, c, .16, 2.2), fin = t + long + .2; corde('sawtooth', f, -4, t, fin, k, .42); corde('square', f, 5, t, fin, k, .22); k.connect(e); corde('sine', f, 0, t, fin, e, .62); e.connect(p.bus); },
+      // La ligne acide : une seule voix, un filtre qui siffle, et la note qui glisse vers la suivante quand elle est tenue.
+      acid(p, r, n, t, d, v, e0) { const f = hz(n), c = r.lowpass || 500, q = r.squelch ?? 14, fort = e0.fort || n >= (r.accent || 1e3), long = d * (e0.long > 1 ? 1.02 : .62), g = forme(t, { a: .003, d: .2, s: .8, long, r: .04, v: v * (fort ? 1.2 : .92) }), fin = t + long + .12, k = grave(t, c * (fort ? 6 : 4.2), c, r.decay || .22, q), k2 = grave(t, c * (fort ? 7 : 5), c * 1.6, r.decay || .22, .6), s = ctx.createWaveShaper(); s.curve = courbes.acide ||= Float32Array.from({ length: 1024 }, (_, i) => Math.tanh(2.6 * (i / 511.5 - 1))); const o = corde('sawtooth', f, 0, t, fin, k, .5); if (p.avant && e0.glisse) { o.frequency.setValueAtTime(p.avant, t); o.frequency.exponentialRampToValueAtTime(f, t + .055); } p.avant = f; k.connect(k2).connect(s).connect(g).connect(p.bus); },
+      // L'accord de maison : un piano électrique, une cloche douce posée sur un son rond.
+      chord(p, r, n, t, d, v) { const f = hz(n), long = Math.max(.12, d), e = forme(t, { a: .004, d: .5, s: .45, long, r: .22, v: v * .34 }), fin = t + long + .5; const o = corde('sine', f, 0, t, fin, e, 1), m = ctx.createOscillator(), mg = ctx.createGain(); m.frequency.value = f; mg.gain.setValueAtTime(f * 1.5, t); mg.gain.setTargetAtTime(f * .25, t, .10); m.connect(mg).connect(o.frequency); m.start(t); m.stop(fin); corde('sawtooth', f, 7, t, fin, e, .16); corde('sawtooth', f, -7, t, fin, e, .16); e.connect(p.bus); },
+      stab(p, r, n, t, d, v) { const f = hz(n), c = r.lowpass || 1400, e = forme(t, { a: .003, d: r.decay || .34, v: v * .34 }), k = grave(t, c * 2.4, c * .45, r.decay || .30, 3), fin = t + (r.decay || .34) * 1.8 + .1; corde('sawtooth', f, -9, t, fin, k, .5); corde('sawtooth', f, 9, t, fin, k, .5); corde('square', f / 2, 0, t, fin, k, .18); k.connect(e).connect(p.bus); },
+      pad(p, r, n, t, d, v) { const f = hz(n), e = forme(t, { a: Math.min(.5, d * .3), d: .6, s: .85, long: d * .97, r: .7, v: v * .17 }), fin = t + d + 1.2; for (const x of [-13, -4, 5, 12]) corde('sawtooth', f, x, t, fin, e, .5); corde('triangle', f / 2, 0, t, fin, e, .5); e.connect(p.bus); },
+      pluck(p, r, n, t, d, v) { const f = hz(n), c = r.lowpass || 1800, e = forme(t, { a: .002, d: r.decay || .30, v: v * .55 }), k = grave(t, c * 2.6, c * .4, (r.decay || .30) * .7, 4), fin = t + (r.decay || .3) * 1.8 + .1; corde('sawtooth', f, 6, t, fin, k, .45); corde('square', f, -6, t, fin, k, .30); k.connect(e).connect(p.bus); },
+      bell(p, r, n, t, d, v) { const f = hz(n), tient = r.decay || 1.1, e = forme(t, { a: .003, d: tient, v: v * .42 }), fin = t + tient * 1.8, o = corde('sine', f, 0, t, fin, e, 1), m = ctx.createOscillator(), g = ctx.createGain(); m.frequency.value = f * 3.01; g.gain.setValueAtTime(f * 2.2, t); g.gain.setTargetAtTime(0, t, tient * .16); m.connect(g).connect(o.frequency); m.start(t); m.stop(fin); corde('sine', f * 2, 3, t, fin, e, .16); e.connect(p.bus); },
+      lead(p, r, n, t, d, v) { const f = hz(n), long = Math.max(.1, d * .95), e = forme(t, { a: .012, d: .3, s: .7, long, r: .16, v: v * .28 }), fin = t + long + .4; for (const x of [-11, 0, 11]) { const o = corde('sawtooth', f, x, t, fin, e, .42); if (d > .3) { const l = ctx.createOscillator(), a = ctx.createGain(); l.frequency.value = 5.2; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(11, t + .5); l.connect(a).connect(o.detune); l.start(t); l.stop(fin); } } e.connect(p.bus); },
+      // Une voix sans personne : une onde qui passe par trois filtres, comme la gorge façonne un « ah ».
+      voice(p, r, n, t, d, v) { const f = hz(n), long = Math.max(.12, d * .95), e = forme(t, { a: .03, d: .3, s: .75, long, r: .18, v: v * 1.1 }), s = ctx.createGain(), fin = t + long + .5; for (const x of [-8, 7]) { const o = corde('sawtooth', f, x, t, fin, s, .4); o.frequency.setValueAtTime(f * .94, t); o.frequency.exponentialRampToValueAtTime(f, t + .07); } for (const [a, q, g] of [[760, 7, 1], [1180, 9, .6], [2750, 11, .26]]) { const b = ctx.createBiquadFilter(), w = ctx.createGain(); b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(a * .72, t); b.frequency.linearRampToValueAtTime(a, t + .11); w.gain.value = g; s.connect(b).connect(w).connect(e); } e.connect(p.bus); },
+    };
+    JEUX.arp = JEUX.pluck;
+    return {
+      ctx, oeil, volume, regler,
+      temps(s, bpm) { seizieme = s; echoG.delayTime.value = echoD.delayTime.value = Math.min(1.9, 60 / bpm * .75); },
+      // Joue un événement d'une ligne ; la grosse caisse creuse aussi les lignes qui demandent .duck()
+      jouer(l, e, t, lignes) {
+        const p = piste(l), v = e.fort ? 1.25 : 1; if (FRAPPES.has(l.instrument)) {
+          const b = FAIRE[l.instrument](), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = l.reglages.tune || 1; g.gain.value = v * (['hat', 'shaker', 'ride'].includes(l.instrument) ? .78 + .3 * (e.pas % 4 === 2 ? 1 : e.pas % 4 === 0 ? .55 : .2) : 1); s.connect(g).connect(p.bus); s.start(t);
+          if (l.instrument === 'kick') for (const x of lignes) if (x.reglages.duck) { const c = piste(x).creuse.gain, bas = 1 - borne(x.reglages.duck, 0, 1); c.cancelScheduledValues(t); c.setTargetAtTime(bas, t, .006); c.setTargetAtTime(1, t + .05, seizieme * 1.05); }
+          return;
+        }
+        for (const [i, n] of e.notes.entries()) JEUX[l.instrument](p, l.reglages, n, t + (e.notes.length > 1 ? i * .004 : 0), e.long * seizieme, v, e);
+      },
+      fermer() { volume.gain.cancelScheduledValues(ctx.currentTime); volume.gain.setTargetAtTime(0, ctx.currentTime, .05); setTimeout(() => volume.disconnect(), 700); },
+    };
+  };
+
+  // ---------- Suivre la partition : quelles lignes sont écrites, et ce que le code change au fil des mesures ----------
+  // geste : [mesure, 'ecrire', id] · [mesure, 'couper' | 'rendre', ...ids] · [mesure, 'glisser', id, réglage, valeur, durée] · [mesure, 'recopier', id, 'motif' | 'rhythm', texte]
+  const TAPE = 1;                                   // mesures pour taper une ligne avant qu'elle sonne
+  const depart = m => m.lignes.map(l => ({ ...l, reglages: { ...l.reglages }, ecrite: false, sonne: Infinity, coupee: false, tenu: {} }));
+  const appliquer = (lignes, g, vite) => {
+    const [m, quoi, ...r] = g, de = id => lignes.find(l => l.id === id);
+    if (quoi === 'ecrire') { const l = de(r[0]); if (!l.tenu.coupee) l.coupee = false; if (!l.ecrite) l.sonne = m + (vite ? 0 : TAPE); l.ecrite = true; } else if (quoi === 'couper' || quoi === 'rendre') { for (const id of r) { const l = de(id); if (!l.tenu.coupee) l.coupee = quoi === 'couper'; } }
+    else if (quoi === 'glisser') { const [id, k, v, d] = r, l = de(id); if (!l.tenu[k]) { if (vite) l.reglages[k] = v; else (l.pentes ||= {})[k] = { de: l.reglages[k], a: v, m, d }; } } else if (quoi === 'recopier') { const [id, k, v] = r, l = de(id); if (!l.tenu[k]) l[k] = v; }
+  };
+  const pentes = (l, m) => { for (const k in l.pentes || {}) { const p = l.pentes[k], x = borne((m - p.m) / p.d, 0, 1); if (l.tenu[k]) { delete l.pentes[k]; continue; } l.reglages[k] = p.de > 50 ? Math.round(p.de * (p.a / p.de) ** x) : Math.round((p.de + (p.a - p.de) * x) * 100) / 100; if (x >= 1) delete l.pentes[k]; } };
+  // L'état exact à une mesure donnée, comme si on avait tout écouté depuis le début.
+  const etatA = (m, mesure) => { const L = depart(m); for (const g of m.gestes) if (g[0] < mesure) { appliquer(L, g); for (const l of L) pentes(l, mesure); } for (const l of L) if (l.ecrite) l.sonne = Math.min(l.sonne, mesure); return L; };
+
+  return { creer, lire, couper, depart, appliquer, pentes, etatA, FRAPPES, TAPE, lireNote, lireAccord };
+})();
