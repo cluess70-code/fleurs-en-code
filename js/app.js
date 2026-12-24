@@ -21,21 +21,23 @@ const charger = (c, depart) => {
   try { moteur.charger(c); return true; } catch (e) { console.error(c.id, e); return false; }
 };
 
-// ---------- La galerie : quatre salles de trois créations, chacune avec la couleur de ses murs ----------
+// ---------- La galerie : des salles, chacune avec la couleur de ses murs et une rangée qui défile ----------
 const SALLES = [
-  { id: 'jardin', nom: 'Le jardin', mur: '#5a1240', phrase: 'Ce qui pousse, éclôt et s’envole.', ids: ['lys', 'papillon', 'cerisier'] },
+  { id: 'jardin', nom: 'Le jardin', mur: '#5a1240', phrase: 'Ce qui pousse, éclôt et s’envole.', ids: ['lys', 'rose', 'tournesol', 'lotus', 'orchidee', 'coquelicot', 'dahlia', 'pissenlit', 'tulipe', 'papillon'] },
+  { id: 'arbres', nom: 'Les arbres', mur: '#124226', phrase: 'Du bonsaï au baobab, au fil des saisons.', ids: ['cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
   { id: 'eau', nom: 'L’eau', mur: '#00474f', phrase: 'De l’étang jusqu’aux grands fonds.', ids: ['koi', 'baleine', 'meduse'] },
+  { id: 'animaux', nom: 'Les animaux', mur: '#6b1019', phrase: 'Un dragon de légende et un renard des neiges.', ids: ['dragon', 'renard'] },
   { id: 'ciel', nom: 'Le ciel', mur: '#24288a', phrase: 'En levant les yeux, de plus en plus loin.', ids: ['aurore', 'terre', 'galaxie'] },
-  { id: 'nuit', nom: 'La nuit', mur: '#6b1019', phrase: 'Ce qui ne se montre qu’après le coucher du soleil.', ids: ['dragon', 'renard', 'artifice'] },
+  { id: 'nuit', nom: 'La nuit', mur: '#1b1038', phrase: 'Ce qui ne se montre qu’après le coucher du soleil.', ids: ['lanternes', 'ville', 'phare', 'campement', 'lucioles', 'artifice'] },
 ];
 const ENTREE = '#4f0d1a', salleDe = c => SALLES.find(s => s.ids.includes(c.id)) || SALLES[0];
 CREATIONS.sort((a, b) => SALLES.flatMap(s => s.ids).indexOf(a.id) - SALLES.flatMap(s => s.ids).indexOf(b.id));
 const peindre = mur => { document.documentElement.style.setProperty('--mur', mur); document.querySelector('meta[name=theme-color]').content = mur; };
 const el = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; };
 const pastille = (c, p) => `rgb(${(p.rose || p[c.pastille || 'b']).map(x => Math.min(255, Math.round(x * 290))).join()})`;
-const photo = c => { const i = new Image(576, 632); i.src = image(c); i.alt = ''; return i; };
+const photo = c => { const i = new Image(576, 632); i.loading = 'lazy'; i.src = image(c); i.alt = ''; return i; };
 
-// Un cadre peut accueillir la toile animée : la grande image de l'entrée, puis les douze de la galerie.
+// Un cadre peut accueillir la toile animée : la grande image de l'entrée, puis toutes celles de la galerie.
 const cadres = []; const voulue = {};
 const accrocher = (c, boite) => {
   const k = { c, boite }; cadres.push(k); boite.append(photo(c)); boite.style.setProperty('--teinte', c.teinte);
@@ -45,8 +47,8 @@ const accrocher = (c, boite) => {
 };
 accrocher(trouver('dragon'), $('vedette'));
 for (const s of SALLES) {
-  const lien = el('a', '', s.nom), sec = el('section', 'salle'), tete = el('header'), h = el('h2', '', s.nom), rang = el('div', 'rang');
-  lien.href = '#' + s.id; $('salles').append(lien); sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, rang);
+  const lien = el('a', '', s.nom), sec = el('section', 'salle'), tete = el('header'), h = el('h2', '', s.nom), rang = el('div', 'rang'), defile = el('div', 'defile');
+  lien.href = '#' + s.id; $('salles').append(lien); sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, defile); defile.append(rang); if (s.ids.length < 3) sec.classList.add('duo');
   for (const c of s.ids.map(trouver)) {
     const carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'), h3 = el('h3', '', c.nom), tons = el('div', 'tons');
     a.href = '#' + c.id; a.append(el('span', 'envie', c.envie)); const k = accrocher(c, a);
@@ -58,9 +60,24 @@ for (const s of SALLES) {
     }
     cartel.append(h3, tons, el('p', '', c.astuce)); carte.append(a, cartel); rang.append(carte);
   }
+  // Une flèche de chaque côté fait glisser la rangée, trois images à la fois.
+  if (s.ids.length > 3) {
+    rang.tabIndex = -1; const fleches = [['gauche', -1, 'Images précédentes'], ['droite', 1, 'Images suivantes']].map(([cote, sens, nom]) => {
+      const b = el('button', 'fleche ' + cote); b.type = 'button'; b.setAttribute('aria-label', `${nom} : ${s.nom}`); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg>';
+      b.addEventListener('click', () => { const pas = rang.children[1].offsetLeft - rang.children[0].offsetLeft, n = Math.max(1, Math.round((rang.clientWidth - 60) / pas)), i = Math.round(rang.scrollLeft / pas); rang.scrollTo({ left: (i + sens * n) * pas, behavior: calme ? 'instant' : 'smooth' }); });
+      defile.append(b); return b;
+    });
+    const bouts = () => { const fin = rang.scrollWidth - rang.clientWidth; fleches[0].classList.toggle('bout', rang.scrollLeft < 8); fleches[1].classList.toggle('bout', rang.scrollLeft > fin - 8); fleches[0].disabled = rang.scrollLeft < 8; fleches[1].disabled = rang.scrollLeft > fin - 8; };
+    let repos = 0; rang.addEventListener('scroll', () => { bouts(); clearTimeout(repos); repos = setTimeout(() => tourDeRole(true), 180); }, { passive: true }); new ResizeObserver(bouts).observe(rang);
+  }
+  // Les images coupées par le bord de l'écran s'estompent, pour que les trois du moment ressortent.
+  const bord = new IntersectionObserver(l => { for (const e of l) e.target.classList.toggle('loin', e.intersectionRatio < .9); }, { root: rang, threshold: [0, .5, .9, 1], rootMargin: '900px 0px' });
+  for (const carte of rang.children) bord.observe(carte);
   $('galerie').append(sec);
 }
 const cadreDe = c => cadres.findLast(k => k.c === c);
+// Fait glisser la rangée jusqu'au groupe de trois où se trouve une image.
+const glisser = k => { const carte = k.boite.parentNode, rang = carte.parentNode; if (!rang.classList.contains('rang')) return; const l = [...rang.children], n = innerWidth > 820 ? 3 : 1, i = l.indexOf(carte); rang.scrollTo({ left: l[i - i % n].offsetLeft - l[0].offsetLeft, behavior: 'instant' }); };
 
 const lienAtelier = el('a', '', 'L’atelier'); lienAtelier.href = '#atelier'; $('salles').append(lienAtelier);
 ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').src = 'img/atelier.jpg';
@@ -75,7 +92,7 @@ const animer = k => {
   if (voulue[k.c.id]) palette = voulue[k.c.id]; if (k.c === ATELIER) palette = atelier.ton();
   k.boite.querySelector('img').after(toile); rendre(); toile.style.display = 'block';
 };
-const visible = k => { const b = k.boite.getBoundingClientRect(), m = (b.top + b.bottom) / 2; return m > 0 && m < innerHeight; };
+const visible = k => { const b = k.boite.getBoundingClientRect(), m = (b.top + b.bottom) / 2, x = (b.left + b.right) / 2; return m > 0 && m < innerHeight && x > 0 && x < innerWidth; };
 // Sans survol, les images à l'écran s'animent à tour de rôle.
 const tourDeRole = force => {
   if (enPage || calme || document.hidden || (vive && visible(vive) && (force === true || performance.now() - touche < 6000))) return;
@@ -89,6 +106,7 @@ const situer = () => {
   document.body.classList.toggle('descendu', scrollY > 40); if (enPage) return; let s = null; for (const x of document.querySelectorAll('.salle')) if (x.getBoundingClientRect().top < innerHeight * .55) s = x;
   if (s === ici) return; ici = s; peindre(s ? s.dataset.mur : ENTREE);
   for (const a of $('salles').children) a.toggleAttribute('aria-current', !!s && a.hash === '#' + (s.dataset.lien || s.id));
+  const a = $('salles').querySelector('[aria-current]'), n = $('salles'); if (a && n.scrollWidth > n.clientWidth) n.scrollTo({ left: a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
 };
 let pause = 0;
 addEventListener('scroll', () => { situer(); clearTimeout(pause); pause = setTimeout(() => tourDeRole(true), 180); }, { passive: true });
@@ -135,7 +153,7 @@ const fermer = salle => {
   const c = creation, etait = enPage; enPage = false; $('piece').hidden = $('atelier').hidden = true; $('accueil').hidden = false;
   document.title = 'Fleurs en code'; touche = performance.now(); vive = null; toile.style.display = 'none';
   if (c && etait) for (const [i, x] of [...cadreDe(c).boite.parentNode.querySelectorAll('.tons button')].entries()) x.setAttribute('aria-pressed', Object.keys(c.palettes)[i] === palette);
-  const k = c && etait && (!salle || salle.ids.includes(c.id)) && location.hash !== '#' ? cadreDe(c) : null;
+  const k = c && etait && (!salle || salle.ids.includes(c.id)) && location.hash !== '#' ? cadreDe(c) : null; if (k) glisser(k);
   if (salle) $(salle.id).scrollIntoView({ behavior: 'instant' }); else if (k && location.hash) k.boite.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' });
   ici = undefined; situer(); animer(k && visible(k) ? k : cadres.find(visible) || cadres[0]);
 };
@@ -291,7 +309,7 @@ function rendre() {
 }
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
 // Si l'ordinateur peine, on réduit la finesse de l'image plutôt que la fluidité.
-const proche = k => { const b = k.boite.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };
+const proche = k => { const b = k.boite.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight && b.right > 0 && b.left < innerWidth; };
 let avant = 0, lent = 0;
 const boucle = maintenant => {
   const dt = maintenant - avant; avant = horloge = maintenant;
@@ -303,8 +321,12 @@ const boucle = maintenant => {
 router(true);
 if (!calme) requestAnimationFrame(boucle);
 document.fonts.load('900 expanded 100px "Mona Sans"').then(() => { ATELIER.etat.version++; }, () => {});
-// Prépare les autres créations en douceur, pour que le survol réponde tout de suite.
-if (moteur && !calme) [...CREATIONS, ATELIER].forEach((c, i) => setTimeout(() => { try { moteur.preparer(c); } catch (e) { console.error(c.id, e); } }, 1500 + i * 700));
+// Prépare en douceur les créations qui approchent de l'écran, pour que le survol réponde tout de suite.
+if (moteur && !calme) {
+  const file = new Set(), oeil = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { file.add(cadres.find(k => k.boite === e.target).c); oeil.unobserve(e.target); } }, { rootMargin: '30%' });
+  for (const k of cadres) oeil.observe(k.boite);
+  setInterval(() => { const [c] = file; if (!c || document.hidden || enPage) return; file.delete(c); try { moteur.preparer(c); } catch (e) { console.error(c.id, e); } }, 600);
+}
 
 // Pour vérifier une image précise depuis la console : figer(4.5), puis figer(null).
 window.figer = (t, options = {}) => { force = t; if (options.palette) palette = options.palette; if (options.graine !== undefined) graine = options.graine; rendre(); };

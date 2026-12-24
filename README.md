@@ -1,6 +1,6 @@
 # Fleurs en code
 
-Des illustrations animées, dessinées entièrement par du code : lys, Terre, papillons, méduses, galaxie, carpes koï, baleine, cerisier, aurore boréale, dragon, renard, feu d'artifice.
+Des illustrations animées, dessinées entièrement par du code, dans six salles : le jardin, les arbres, l'eau, les animaux, le ciel et la nuit.
 
 Le site en ligne : https://cluess70-code.github.io/fleurs-en-code/
 
@@ -8,6 +8,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 
 - `js/moteur.js` : transforme n'importe quelle scène en caractères lumineux.
 - `js/creations/` : un fichier par création (formes, couleurs, mouvement).
+- `js/flore.js` : les outils communs aux fleurs, aux arbres et aux scènes de nuit (pétales en 3D, branches, feuilles, essaims de lumières). Leurs descriptions sont dans `fleurs.js`, `arbres.js` et `nuits.js`.
 - `js/app.js` : la galerie, les salles, les boutons, la souris. `js/titre.js` : le grand titre en caractères. `polices/` : Unbounded, Figtree, Mona Sans et JetBrains Mono (licence OFL). `style.css` : la mise en page.
 - `js/atelier.js` : l'atelier, qui dessine un mot ou une photo du visiteur. Tout reste dans son navigateur.
 - `img/` : les images fixes de la galerie, une par création.
