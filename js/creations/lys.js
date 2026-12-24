@@ -263,7 +263,7 @@ function preparer(gl, { programme, plein, vide, VS_PLEIN }) {
   const dessinePetale = maille(56, 22), dessineRuban = maille(40, 4);
   let scene = null, graineActuelle = null;
 
-  return function dessiner(t, { graine = 0, palette = 'rose' } = {}) {
+  return function dessiner(t, { graine = 0, palette = 'rose', souris = [0, 0], angle = [0, 0] } = {}) {
     if (graine !== graineActuelle) { scene = composer(graine); graineActuelle = graine; }
     const P = PALETTES[palette], VENT = 5;
     const vent = y => VENT * Math.sin(t * .7 + y * .006) * ((632 - y) / 632) ** 2;
@@ -315,7 +315,8 @@ function preparer(gl, { programme, plein, vide, VS_PLEIN }) {
       const ne = elan((t - f.debut) / .5); if (t < f.debut) continue;
       const b = (doux((t - f.ouvre) / 1.1) + .05 * Math.sin(Math.PI * borne((t - f.ouvre - .7) / .9))) * (1 + .012 * Math.sin(t * .9 + i * 2));
       const centre = [f.centre[0] + vent(f.centre[1]), f.centre[1]];
-      const incl = [.13 * Math.sin(t * .55 + i * 1.4), .07 * Math.sin(t * .43 + i)];
+      const tour = (x, m) => m * Math.tanh(x / m);          // on peut l'incliner, sans la retourner
+      const incl = [.13 * Math.sin(t * .55 + i * 1.4) + souris[0] * .16 + tour(angle[0], .6), .07 * Math.sin(t * .43 + i) - souris[1] * .10 + tour(angle[1], .4)];
       petales(f.petales.map(p => ({ ...p, large: p.large * ne, pointe: p.pointe.map(x => x * (.25 + .75 * ne)) })),
         { uCentre: centre, uAxe: f.axe, uIncl: incl, uOuvert: b, uBouton: 0 });
 
@@ -349,7 +350,7 @@ function preparer(gl, { programme, plein, vide, VS_PLEIN }) {
 }
 
 CREATIONS.push({
-  id: 'lys', nom: 'Lys lumineux', largeur: 576, hauteur: 632, palettes: PALETTES,
+  id: 'lys', nom: 'Les lys', envie: 'Je veux une fleur', autre: 'Générer une autre fleur', teinte: '#e58bb0', largeur: 576, hauteur: 632, palettes: PALETTES,
   source: [VS_PETALE, FS_PETALE, FS_FUMEE].join('\n\n'), preparer,
 });
 }

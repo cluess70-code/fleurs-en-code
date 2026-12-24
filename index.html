@@ -3,38 +3,60 @@
 <head>
 <meta charset="utf-8">
 <title>Fleurs en code</title>
-<meta name="claude:search" content="Page qui génère des illustrations animées entièrement en code. On choisit une création, une couleur, puis on génère une nouvelle fleur. Deux lys roses lumineux et un bouton poussent sur fond noir, faits de caractères façon ASCII art, avec de la fumée et le code affiché dessous.">
+<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code. Un menu en mosaïque propose des lys, la Terre, des papillons, des méduses, des carpes koï, une galaxie, un cerisier et une aurore boréale. Chaque image est faite de petits caractères lumineux sur fond noir ; on change sa couleur, on en génère une autre et on joue avec à la souris.">
+<meta name="description" content="Choisis une image et regarde le code la dessiner.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
+<main id="accueil">
+  <header>
+    <h1>Que <span>veux-tu</span> voir&nbsp;?</h1>
+    <p>Choisis, et le code le dessine devant toi.</p>
+    <button id="hasard">Surprends-moi</button>
+  </header>
+  <nav id="mosaique" aria-label="Créations"></nav>
+</main>
+
+<main id="piece" hidden>
   <section id="scene" aria-label="Illustration animée">
-    <canvas id="toile" role="img" aria-label="Deux lys lumineux et un bouton qui s'ouvrent dans la fumée"></canvas>
-    <p id="erreur" hidden>Ce navigateur ne peut pas afficher l'animation (WebGL 2 est désactivé). Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
+    <div id="cadre"></div>
     <pre id="code" aria-hidden="true"></pre>
   </section>
   <aside>
-    <h1>Fleurs en code</h1>
-    <fieldset>
-      <legend>Création</legend>
-      <div id="creations"></div>
-    </fieldset>
+    <a id="retour" href="#">Toutes les créations</a>
+    <div>
+      <h2 id="nom" tabindex="-1"></h2>
+      <p id="astuce"></p>
+    </div>
     <fieldset>
       <legend>Couleur</legend>
       <div id="couleurs"></div>
     </fieldset>
     <div class="actions">
-      <button id="generer" class="fort">Générer une autre fleur</button>
+      <button id="generer" class="fort"></button>
       <button id="rejouer">Rejouer</button>
       <button id="origine" hidden>Revenir à la première</button>
     </div>
-    <label class="bascule"><input type="checkbox" id="voirCode" checked> Afficher le code sous la fleur</label>
+    <label class="bascule"><input type="checkbox" id="voirCode" checked> Afficher le code</label>
+    <div class="suite"><a id="avant"></a><a id="apres"></a></div>
   </aside>
 </main>
+
+<canvas id="toile" role="img"></canvas>
+<p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
+
 <script src="js/moteur.js"></script>
 <script src="js/creations/lys.js"></script>
+<script src="js/creations/terre.js"></script>
+<script src="js/creations/papillon.js"></script>
+<script src="js/creations/meduse.js"></script>
+<script src="js/creations/galaxie.js"></script>
+<script src="js/creations/koi.js"></script>
+<script src="js/creations/cerisier.js"></script>
+<script src="js/creations/aurore.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

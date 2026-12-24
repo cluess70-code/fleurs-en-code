@@ -1,5 +1,6 @@
 // Moteur commun : dessine une scène WebGL2, puis la convertit en caractères lumineux.
-// Chaque création fournit : { id, nom, largeur, hauteur, palettes, source, preparer(gl, outils) -> dessiner(t, options) }
+// Chaque création fournit : { id, nom, envie, autre, largeur, hauteur, palettes, source, preparer(gl, outils) -> dessiner(t, options) }
+// options : { graine, palette, souris: [-1..1, -1..1], angle: [lacet, tangage], clic: [x, y, age] }
 window.CREATIONS = [];
 
 window.Moteur = (() => {
@@ -36,6 +37,48 @@ void main(){
   col += texture(uHalo, uv).rgb*.24 + texture(uHaloLarge, uv).rgb*.26;
   o = vec4(1.-exp(-col*1.45), 1.);
 }`;
+
+  // Fonctions GLSL partagées par les créations.
+  const BRUIT = `
+float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
+float h2(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float h3(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p, p.yzx+33.33); return fract((p.x+p.y)*p.z); }
+float bruit(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+float bruit(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x), f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x), f.y), f.z); }
+float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*bruit(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
+float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*bruit(p); p=p.yzx*2.03+1.7; a*=.5; } return s; }
+mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
+`;
+  // En-tête des créations dessinées pixel par pixel : p va de (0,0) en haut à gauche à (576,632).
+  const ENTETE = `#version 300 es
+precision highp float; precision highp int;
+in vec2 uv; out vec4 o;
+uniform float uT, uGraine; uniform vec2 uAngle, uSouris; uniform vec3 uClic, uA, uB, uC, uD;
+${BRUIT}
+#define P vec2(uv.x*576., (1.-uv.y)*632.)
+`;
+
+  // Tiges, branches, antennes : des rubans courbes, tous dessinés en une seule fois.
+  const VS_RUBAN = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 a; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1; layout(location=3) in vec4 i2; layout(location=4) in vec2 i3;
+uniform float uT; uniform vec2 uDecal, uEchelle; uniform vec4 uVent;   // vent : force, vitesse, y du sol, hauteur
+out vec4 vC; out float vA;
+void main(){
+  float g = smoothstep(0., 1., (uT-i3.x)/i3.y), s = a.x*g;
+  vec2 A=i0.xy, B=i0.zw, C=i1.xy, p = mix(mix(A,B,s),mix(B,C,s),s), T = normalize(mix(B-A,C-B,s)+1e-4);
+  p += vec2(-T.y,T.x)*a.y*mix(i1.z,i1.w,a.x);
+  float h = clamp((uVent.z-p.y)/uVent.w, 0., 1.5);
+  p.x += uVent.x*sin(uT*uVent.y + p.y*.008 + p.x*.004)*h*h;
+  p = uDecal + p*uEchelle; vA = a.y; vC = i2; if (g <= 0.) p = vec2(-999.);
+  gl_Position = vec4(p.x/288.-1., 1.-p.y/316., 0., 1.);
+}`;
+  const FS_RUBAN = `#version 300 es
+precision highp float; in vec4 vC; in float vA; out vec4 o;
+void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
 
   function creer(canvas) {
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
@@ -109,18 +152,61 @@ void main(){
     const plein = () => { gl.bindVertexArray(vide); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     const lier = (i, tex) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); };
 
+    const maille = (n, m) => {
+      const pts = [], idx = [];
+      for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) pts.push(i / n, k / m * 2 - 1);
+      for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const q = i * (m + 1) + k; idx.push(q, q + 1, q + m + 1, q + 1, q + m + 2, q + m + 1); }
+      const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+      const dessiner = (nb = 1) => { gl.bindVertexArray(vao); gl.drawElementsInstanced(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0, nb); };
+      dessiner.vao = vao;
+      return dessiner;
+    };
+
+    let pRuban = null;
+    // Chaque ruban : { a, b, c, l: [début, fin], t, d, rgb, alpha }
+    const rubans = () => {
+      pRuban ||= programme(VS_RUBAN, FS_RUBAN);
+      const m = maille(10, 2), tampon = gl.createBuffer(); let nb = 0;
+      gl.bindVertexArray(m.vao); gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
+      [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]].forEach(([loc, n, dec]) => {
+        gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 56, dec); gl.vertexAttribDivisor(loc, 1);
+      });
+      return {
+        remplir(liste) {
+          nb = liste.length; gl.bindBuffer(gl.ARRAY_BUFFER, tampon);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(liste.flatMap(e => [...e.a, ...e.b, ...e.c, ...e.l, ...e.rgb, e.alpha ?? 1, e.t || 0, e.d || .01])), gl.DYNAMIC_DRAW);
+        },
+        dessiner(t, { decal = [0, 0], echelle = [1, 1], vent = [0, 0, 632, 632] } = {}) {
+          pRuban.utiliser({ uT: t, uDecal: decal, uEchelle: echelle, uVent: vent }); m(nb);
+        },
+      };
+    };
+    const additif = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); };
+    const alpha = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); };
+    // Réglages communs à toutes les créations.
+    const communs = (t, o, pal) => ({ uT: t, uGraine: (o.graine || 0) % 997, uAngle: o.angle || [0, 0], uSouris: o.souris || [0, 0], uClic: o.clic || [0, 0, 99], uA: pal.a, uB: pal.b, uC: pal.c, uD: pal.d });
+    const points = n => { gl.bindVertexArray(vide); gl.drawArrays(gl.POINTS, 0, n); };
+    const outils = { programme, plein, vide, VS_PLEIN, BRUIT, ENTETE, maille, rubans, additif, alpha, communs, points, lier };
+
+    const pretes = new Map();
     let actuelle = null;
 
     return {
+      preparer(creation) { const avant = actuelle; try { this.charger(creation); } finally { actuelle = avant; } },
       charger(creation) {
-        const W = creation.largeur, H = creation.hauteur;
+        actuelle = pretes.get(creation.id); if (actuelle) return;
+        const W = creation.largeur || 576, H = creation.hauteur || 632;
         const cols = Math.round(W / 3.0), rows = Math.round(H / 3.85);
         actuelle = {
           grille: [cols, rows],
           scene: cible(cols * 3, rows * 3, true),
           a: cible(cols, rows), b: cible(cols, rows), c: cible(cols >> 2, rows >> 2), d: cible(cols >> 2, rows >> 2),
-          dessiner: creation.preparer(gl, { programme, plein, vide, VS_PLEIN, W, H }),
+          dessiner: creation.preparer(gl, outils),
         };
+        pretes.set(creation.id, actuelle);
       },
       rendre(t, options) {
         const s = actuelle; if (!s) return;
@@ -143,5 +229,7 @@ void main(){
       },
     };
   }
-  return { creer };
+  // Hasard reproductible : la même graine redonne toujours la même image.
+  const hasard = graine => () => { graine = (graine + 0x6D2B79F5) | 0; let t = Math.imul(graine ^ graine >>> 15, 1 | graine); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  return { creer, hasard };
 })();
