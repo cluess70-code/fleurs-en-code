@@ -514,14 +514,13 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   .scene,.scene.seul{position:static;height:auto;--l:min(100%,520px)}
   #piece{grid-template-columns:minmax(0,1fr);gap:0}
   #piece .scene{--l:100%}
-  #mesFavoris{grid-template-columns:repeat(2,minmax(0,1fr))}#mesFavoris :is(.envie,.maitresse,.cartel p){display:none}#mesFavoris .cartel{grid-template-columns:1fr}#piece .commandes{justify-content:center;flex-wrap:wrap}#piece .commandes>*{flex:none}#formats .choix span{font-size:13px}.ouverture,.volets{grid-template-columns:minmax(0,1fr)}.ouverture .image{justify-self:start}
+  #mesFavoris{grid-template-columns:repeat(2,minmax(0,1fr))}#mesFavoris :is(.envie,.maitresse,.cartel p){display:none}#mesFavoris .cartel{grid-template-columns:1fr}#piece .commandes{justify-content:center;flex-wrap:wrap}#piece .commandes #outils{flex:1 0 100%}#formats .choix span{font-size:13px}.ouverture,.volets{grid-template-columns:minmax(0,1fr)}.ouverture .image{justify-self:start}
   /* Au téléphone, l'image de l'atelier reste sous les yeux pendant qu'on règle */
   #atelier .scene{position:sticky;top:var(--barre);z-index:3;--l:min(100%,calc(40svh*576/632));margin:0 calc(var(--bord)*-1);padding:0 var(--bord) 6px;background:var(--mur);border-radius:0 0 28px 28px}
   .plein #atelier .scene{z-index:9}#consigne{display:none}#atelier .reglette{justify-content:center}#atelier .pupitre{width:100%;padding-bottom:4px}
   #cadre{flex:none;height:min(66svh,118vw)}
   #piece .pupitre{height:auto;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:12px}
   #piece .reglette{order:-1;align-items:stretch}
-  #piece .commandes{flex-wrap:nowrap}
   #outils{flex:1}#outils button{flex:1}#outils .texte{flex:3;padding:0 10px}
   .suite{max-width:none;justify-content:space-between}.suite a{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
   #code{height:112px}
