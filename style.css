@@ -215,6 +215,17 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 #erreur{position:fixed;z-index:9;left:16px;right:16px;bottom:16px;margin:auto;max-width:560px;padding:14px 22px;border-radius:20px;background:var(--encre);color:var(--mur)}
 
 ::view-transition-group(image){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+/* Le dehors : la lumière de l'heure et ce qui tombe du ciel, derrière la page */
+.dehors{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#astre{position:absolute;z-index:-1;pointer-events:none;width:clamp(150px,17vw,270px);aspect-ratio:1;left:29vw;bottom:clamp(120px,22vh,230px)}
+.accroche .deux{display:flex;flex-wrap:wrap;gap:12px;width:max-content;max-width:calc(100vw - 2*var(--bord))}
+#heure{background:var(--verre);border:1px solid color-mix(in srgb,var(--encre) 30%,transparent);padding-inline:20px}
+#heure:hover{border-color:var(--encre)}
+#heure i{width:14px;height:14px;border-radius:50%;background:#ffd98a}
+[data-heure=aube] #heure i{background:#ffa59a}[data-heure=soir] #heure i{background:#ff8a4a}[data-heure=nuit] #heure i{background:none;box-shadow:inset 5px -2px 0 0 #dfe6ff}
+[popover]{position:fixed;inset:auto;width:min(460px,calc(100vw - 24px));margin:0;padding:24px;color:var(--encre);background:color-mix(in srgb,#000 24%,var(--mur));border:1.5px solid var(--trait);border-radius:var(--rond);font-size:17px}
+[popover]:popover-open{display:grid;gap:18px}
+
 @media(max-width:1280px){#salles{gap:5px}.marque,#salles a,#hasard{padding:0 13px;font-size:16px}.marque{font-size:13px}#plan{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1080px) and (min-width:821px){#hasard{display:none}#salles a{padding:0 11px;font-size:15px}}
 @media(max-width:820px){
@@ -226,6 +237,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #salles a{flex:none;min-height:40px;padding:0 14px;font-size:15px}
   #entree{min-height:0;display:block;padding:0}
   #vedette{height:auto;max-width:none;width:100%}
+  #astre{left:auto;right:2vw;bottom:-6px;width:130px}
   #entree h1{position:relative;left:auto;top:auto;width:auto;margin:-21vw var(--bord) 0}
   .accroche{padding:22px var(--bord) 0;max-width:560px}
   .bas details{order:3;flex:1 1 100%}

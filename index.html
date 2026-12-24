@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <header id="barre">
@@ -27,7 +27,8 @@
     <h1><canvas id="titre" aria-hidden="true"></canvas><span>Fleurs en code</span></h1>
     <div class="accroche">
       <p>Des images vivantes, dessinées caractère par caractère. Choisis-en une, change ses couleurs, touche-la&nbsp;: elle réagit.</p>
-      <a class="fort" href="#jardin">Visiter la galerie</a>
+      <div class="deux"><a class="fort" href="#jardin">Visiter la galerie</a><button id="heure" type="button" popovertarget="reglerHeure"><i></i><span id="nomHeure">Nuit</span></button></div>
+      <div id="reglerHeure" popover><p>Le musée suit ton heure et ta saison. Tu peux aussi les choisir.</p></div>
     </div>
   </section>
   <section id="jouer" class="salle" data-mur="#6d2410">
@@ -173,31 +174,32 @@
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=17"></script>
-<script src="js/creations/lys.js?v=17"></script>
-<script src="js/creations/terre.js?v=17"></script>
-<script src="js/creations/papillon.js?v=17"></script>
-<script src="js/creations/meduse.js?v=17"></script>
-<script src="js/creations/galaxie.js?v=17"></script>
-<script src="js/creations/koi.js?v=17"></script>
-<script src="js/creations/baleine.js?v=17"></script>
-<script src="js/creations/cerisier.js?v=17"></script>
-<script src="js/creations/aurore.js?v=17"></script>
-<script src="js/creations/artifice.js?v=17"></script>
-<script src="js/creations/dragon.js?v=17"></script>
-<script src="js/creations/renard.js?v=17"></script>
-<script src="js/flore.js?v=17"></script>
-<script src="js/faune.js?v=17"></script>
-<script src="js/creations/fleurs.js?v=17"></script>
-<script src="js/creations/arbres.js?v=17"></script>
-<script src="js/creations/nuits.js?v=17"></script>
-<script src="js/creations/animaux.js?v=17"></script>
-<script src="js/creations/eaux.js?v=17"></script>
-<script src="js/creations/ciels.js?v=17"></script>
-<script src="js/atelier.js?v=17"></script>
-<script src="js/titre.js?v=17"></script>
-<script src="js/sens.js?v=17"></script>
-<script src="js/son.js?v=17"></script>
-<script src="js/app.js?v=17"></script>
+<script src="js/moteur.js?v=18"></script>
+<script src="js/creations/lys.js?v=18"></script>
+<script src="js/creations/terre.js?v=18"></script>
+<script src="js/creations/papillon.js?v=18"></script>
+<script src="js/creations/meduse.js?v=18"></script>
+<script src="js/creations/galaxie.js?v=18"></script>
+<script src="js/creations/koi.js?v=18"></script>
+<script src="js/creations/baleine.js?v=18"></script>
+<script src="js/creations/cerisier.js?v=18"></script>
+<script src="js/creations/aurore.js?v=18"></script>
+<script src="js/creations/artifice.js?v=18"></script>
+<script src="js/creations/dragon.js?v=18"></script>
+<script src="js/creations/renard.js?v=18"></script>
+<script src="js/flore.js?v=18"></script>
+<script src="js/faune.js?v=18"></script>
+<script src="js/creations/fleurs.js?v=18"></script>
+<script src="js/creations/arbres.js?v=18"></script>
+<script src="js/creations/nuits.js?v=18"></script>
+<script src="js/creations/animaux.js?v=18"></script>
+<script src="js/creations/eaux.js?v=18"></script>
+<script src="js/creations/ciels.js?v=18"></script>
+<script src="js/atelier.js?v=18"></script>
+<script src="js/titre.js?v=18"></script>
+<script src="js/sens.js?v=18"></script>
+<script src="js/son.js?v=18"></script>
+<script src="js/heure.js?v=18"></script>
+<script src="js/app.js?v=18"></script>
 </body>
 </html>

@@ -33,7 +33,7 @@ const SALLES = [
 ];
 const ENTREE = '#4f0d1a', salleDe = c => SALLES.find(s => s.ids.includes(c.id)) || SALLES[0];
 CREATIONS.sort((a, b) => SALLES.flatMap(s => s.ids).indexOf(a.id) - SALLES.flatMap(s => s.ids).indexOf(b.id));
-const peindre = mur => { document.documentElement.style.setProperty('--mur', mur); document.querySelector('meta[name=theme-color]').content = mur; };
+let murVoulu = ENTREE; const peindre = voulu => { murVoulu = voulu; const mur = Heure.teinter(voulu); document.documentElement.style.setProperty('--mur', mur); document.querySelector('meta[name=theme-color]').content = mur; };
 const el = (nom, classe, texte) => { const e = document.createElement(nom); if (classe) e.className = classe; if (texte) e.textContent = texte; return e; };
 const pastille = (c, p) => `rgb(${(p.rose || p[c.pastille || 'b']).map(x => Math.min(255, Math.round(x * 290))).join()})`;
 const photo = c => { const i = new Image(576, 632); i.loading = 'lazy'; i.src = image(c); i.alt = ''; return i; };
@@ -174,6 +174,15 @@ const router = premier => {
   tr.finished.finally(() => { if (vers) vers.style.viewTransitionName = ''; });
   tr.ready.catch(() => {});
 };
+// ---------- Le musée suit l'heure et la saison du visiteur, qui peut aussi les choisir ----------
+for (const [quoi, titre, noms] of [['heure', 'Heure', Heure.PHASES], ['saison', 'Saison', Heure.SAISONS]]) {
+  const f = el('fieldset'), puces = el('div', 'puces'); f.append(el('legend', '', titre), puces);
+  for (const [id, nom] of [['', 'La vraie'], ...Object.entries(noms)]) { const l = el('label', 'choix'), i = el('input'); i.type = 'radio'; i.name = quoi; i.checked = !id; i.addEventListener('change', () => Heure.choisir(quoi, id)); l.append(i, el('span', '', nom)); puces.append(l); }
+  $('reglerHeure').append(f);
+}
+$('reglerHeure').addEventListener('beforetoggle', e => { const b = $('heure').getBoundingClientRect(), s = e.target.style; s.left = Math.max(12, Math.min(b.left, innerWidth - Math.min(460, innerWidth - 24) - 12)) + 'px'; s.bottom = innerHeight - b.top + 12 + 'px'; });
+Heure.lancer(() => { $('nomHeure').textContent = Heure.nom(); peindre(murVoulu); });
+
 addEventListener('hashchange', () => { router(false); if (enPage) $(!$('carte').hidden ? 'pour' : creation === ATELIER ? 'titreAtelier' : 'nom').focus({ preventScroll: true }); });
 
 // ---------- Les cartes à offrir : tout tient dans l'adresse, rien n'est enregistré ----------
