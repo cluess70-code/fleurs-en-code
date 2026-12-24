@@ -44,7 +44,7 @@ const SALLES = [
   { id: 'arbres', nom: 'Les arbres', mur: '#124226', phrase: 'Du bonsaï au baobab, au fil des saisons.', ids: ['millenaire', 'cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
   { id: 'eau', nom: 'L’eau', mur: '#00474f', phrase: 'De l’étang jusqu’aux grands fonds.', ids: ['barriere', 'baleine', 'tortue', 'vague', 'recif', 'dauphin', 'pieuvre', 'koi', 'hippocampe', 'meduse'] },
   { id: 'animaux', nom: 'Les animaux', mur: '#6b1019', phrase: 'Poils, plumes et écailles, posés un par un.', ids: ['dragon', 'lion', 'renard', 'paon', 'chouette', 'panda', 'elephant', 'ara', 'chat'] },
-  { id: 'ciel', nom: 'Le ciel', mur: '#24288a', phrase: 'En levant les yeux, de plus en plus loin.', ids: ['montgolfieres', 'saturne', 'aurore', 'eclipse', 'trounoir', 'terre', 'orage', 'fusee', 'galaxie'] },
+  { id: 'ciel', nom: 'Le ciel', mur: '#24288a', phrase: 'En levant les yeux, de plus en plus loin.', ids: ['systeme', 'montgolfieres', 'saturne', 'aurore', 'eclipse', 'trounoir', 'terre', 'orage', 'fusee', 'galaxie'] },
   { id: 'nuit', nom: 'La nuit', mur: '#1b1038', phrase: 'Ce qui ne se montre qu’après le coucher du soleil.', ids: ['lanternes', 'chateau', 'granderoue', 'ville', 'train', 'phare', 'campement', 'lucioles', 'artifice'] },
   { id: 'tableaux', nom: 'Les tableaux', mur: '#3d2412', phrase: 'Neuf chefs-d’œuvre repeints coup par coup d’après l’original, puis ouverts en relief.', ids: ['nuit-etoilee', 'grande-vague', 'joconde', 'cri', 'perle', 'baiser', 'stanczyk', 'voyageur', 'soleil-levant'] },
 ];

@@ -45,6 +45,7 @@ const TEXTES = {
   ara: 'Un grand perroquet rouge, perché dans la jungle. Les aras vivent souvent en couple pendant des années et volent côte à côte.',
   chat: 'Un chat sur un mur, au-dessus des toits. Il voit dans la nuit avec environ six fois moins de lumière que nous.',
   // Le ciel
+  systeme: 'Les huit planètes, leurs grandes lunes, 1 500 astéroïdes, une comète et une petite sonde partie en 1977, à retrouver dans le ciel. Clique : le temps s’accélère. Les tailles et les distances sont resserrées, car à la vraie échelle les planètes seraient invisibles : le Soleil pèse à lui seul plus de 99 % de l’ensemble.',
   montgolfieres: 'Des ballons montent au-dessus des montagnes. Le premier voyage avec des passagers humains a eu lieu à Paris en 1783, dans un ballon des frères Montgolfier.',
   saturne: 'Saturne et ses anneaux, faits de glace et de roche. Ils sont immenses, mais par endroits épais d’une dizaine de mètres seulement.',
   aurore: 'Des voiles de lumière dansent au-dessus d’un lac. Une aurore naît quand des particules venues du Soleil frappent l’air, très haut au-dessus des pôles.',
