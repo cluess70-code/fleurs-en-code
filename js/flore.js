@@ -83,7 +83,8 @@ const fleur = d => mise(d, {
           petale(k, az, ouv, courbe, long, large, o = {}) { P.push(k, az, o.r || 0, o.h || 0, ouv, courbe, long, large, o.creux ?? .6, o.onde ?? .3, o.forme ?? 1.2, o.pointe ?? .7, o.ne ?? 0, r(), o.type || 0, 0); },
           grain(k, A, B, ra, rb, type = 0, g = r()) { G.push(...A, ra, ...B, rb, type, k, g, 0); },
           feuille(x, y, long, large, lacet, tang, roulis, o = {}) { const k = L.tete(x, y, 1, lacet, tang, { roulis, suit: 0, bal: .4, retard: .3, ...o }); L.petale(k, 0, 1.45, o.courbe ?? .35, long, large, { creux: .5, onde: o.onde ?? .25, forme: .85, pointe: 1, type: 9 }); return k; },
-          tige(a, b, c, l0, l1, rgb = [.16, .36, .14], t = 0, d = 1.6) { tiges.push({ a, b, c, l: [l0, l1], rgb, t, d }); },
+          tige(a, b, c, l0, l1, rgb = [.16, .36, .14], t = 0, d = 1.6) { if (a[1] >= 630) { const k = 380 / Math.max(40, a[1] - b[1]), p = [a[0] - (b[0] - a[0]) * k * .5, a[1] + 380]; tiges.push({ a: p, b: [a[0] - (b[0] - a[0]) * k * .42, a[1] + 170], c: a, l: [l0 * 1.08, l0], rgb, t: 0, d: .2 }); }   // la tige continue sous le cadre, pour les écrans tout en hauteur
+            tiges.push({ a, b, c, l: [l0, l1], rgb, t, d }); },
         };
         d.composer(L, g0); nP = P.length / 16; nG = G.length / 12; bois.remplir(tiges);
         gl.bindBuffer(gl.ARRAY_BUFFER, tP); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, tG); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(G), gl.STATIC_DRAW);

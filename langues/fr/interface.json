@@ -567,6 +567,66 @@
   {
    "fr": "Dessine ici",
    "en": "Draw here"
+  },
+  {
+   "fr": "Ma salle",
+   "en": "My room"
+  },
+  {
+   "fr": "Les créations que tu aimes, réunies sur un mur. Cette salle vit dans ton navigateur : toi seul·e la vois.",
+   "en": "The creations you love, together on one wall. This room lives in your browser: only you can see it."
+  },
+  {
+   "fr": "Cette salle t'attend. Touche le cœur d'une création pour l'accrocher ici.",
+   "en": "This room is waiting for you. Tap the heart on any creation to hang it here."
+  },
+  {
+   "fr": "Tout a commencé avec une fleur",
+   "en": "It started with one flower"
+  },
+  {
+   "fr": "Comment une image est faite",
+   "en": "How an image is made"
+  },
+  {
+   "fr": "Ce que sont les tableaux",
+   "en": "What the paintings are"
+  },
+  {
+   "fr": "Ce sur quoi tu peux compter",
+   "en": "What you can count on"
+  },
+  {
+   "fr": "Les nouvelles créations prennent aussi vie sur TikTok.",
+   "en": "New creations also come to life on TikTok."
+  },
+  {
+   "fr": "Prendre le fond d'écran",
+   "en": "Get the wallpaper"
+  },
+  {
+   "fr": "Enregistrer le fond d'écran",
+   "en": "Save the wallpaper"
+  },
+  {
+   "fr": "Saisir un autre moment",
+   "en": "Catch another moment"
+  },
+  {
+   "fr": "Cet écran",
+   "en": "This screen"
+  },
+  {
+   "fr": "Téléphone",
+   "en": "Phone"
+  },
+  {
+   "fr": "Tablette",
+   "en": "Tablet"
+  },
+  {
+   "fr": "Ordinateur",
+   "en": "Computer"
   }
  ],
  "js/app.js": [

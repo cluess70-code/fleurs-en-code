@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 <header id="barre">
@@ -25,7 +25,7 @@
     <a href="#atelier">Studio</a>
     <a href="#codes">Code</a>
   </nav>
-  <button id="hasard" type="button"><span>Surprise me</span></button>
+  <div class="droite"><a id="maSalle" href="#favoris" aria-label="My room" title="My room"></a><button id="hasard" type="button"><span>Surprise me</span></button></div>
   <div id="galeries" inert><div id="portes" role="group" aria-label="The eight rooms"></div><p>Curious how it’s all made? <a href="#envers">Go behind the scenes</a></p></div>
 </header>
 <div id="voile"></div>
@@ -109,13 +109,38 @@
   <div id="listeCodes"></div>
 </main>
 
+<main id="favoris" hidden>
+  <header><h2 id="titreFavoris" tabindex="-1">My room</h2><p id="motFavoris"></p></header>
+  <div id="mesFavoris"></div>
+</main>
+
+<main id="apropos" hidden>
+  <div class="ouverture">
+    <div>
+      <h2 id="titreApropos" tabindex="-1">It started with one flower</h2>
+      <p>A single bloom, drawn on a screen with nothing but dots, dashes and stars. It moved, it opened, and it raised a question: how far can you go with only characters?</p>
+      <p>Fleurs en code is the answer so far. The flower became a garden, then the garden got neighbors: a sea, a night sky, a savanna, mountains you can walk around, and paintings that repaint themselves in front of you.</p>
+    </div>
+    <a class="image" href="#lotus" aria-label="Open the lotus"><img src="img/lotus.jpg" alt="" width="576" height="632"></a>
+  </div>
+  <div class="volets">
+    <section><h3>How an image is made</h3><p>There is no video here. Your browser computes a small scene many times a second, splits it into tiny squares, then picks one character for each square: a dot for the shadows, a solid block for the light. Colors and a soft glow do the rest.</p><p>Zoom in on any image and you will see the characters.</p><a class="bouton" href="#envers">Go behind the scenes</a></section>
+    <section><h3>What the paintings are</h3><p>The nine paintings are in the public domain. Their brushstrokes were worked out from reproductions of the originals, then laid down again one by one. They are tributes, not copies of the canvas.</p><a class="bouton" href="#tableaux">See the paintings</a></section>
+    <section><h3>What you can count on</h3><p>The site is free, with no account and no ads. Your photos, your drawings, your voice and your favorites stay in your browser. Microphone and camera only start if you ask.</p><a class="bouton" href="#atelier">Make your own</a></section>
+  </div>
+  <div class="suivre">
+    <p>New creations also come to life on TikTok.</p>
+    <div><a class="bouton fort" href="https://www.tiktok.com/@fleursencode" target="_blank" rel="noopener">Follow @fleursencode</a><a class="bouton" href="https://github.com/cluess70-code/fleurs-en-code" target="_blank" rel="noopener">Read the source code</a></div>
+  </div>
+</main>
+
 <main id="piece" class="piece" hidden>
   <section id="scene" class="scene" aria-label="Animated illustration">
     <div id="cadre" class="image"><canvas id="apercuCamera" aria-hidden="true" hidden></canvas></div>
     <div class="pupitre">
       <pre id="code" aria-hidden="true"></pre>
       <div class="reglette">
-        <div class="commandes"><button id="voirCode" type="button" aria-pressed="true" aria-label="Show the code" title="Show the code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/></svg></button></div>
+        <div class="commandes"><button id="aimer"></button><button id="ouvrirFond" type="button" aria-label="Get the wallpaper" title="Get the wallpaper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/></svg></button><button id="voirCode" type="button" aria-pressed="true" aria-label="Show the code" title="Show the code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/></svg></button></div>
         <nav class="suite" aria-label="Other creations"><a id="avant"></a><a id="apres"></a></nav>
       </div>
     </div>
@@ -154,7 +179,7 @@
 <main id="atelier" class="piece" hidden>
   <section class="scene seul" aria-label="Your animated image">
     <div id="cadreAtelier" class="image"><p id="invite" aria-hidden="true">Draw here</p></div>
-    <div class="pupitre seul"><div class="reglette"><div class="commandes"><button id="revoir" type="button" title="Replay" aria-label="Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500"/></svg></button></div><p id="consigne"></p></div></div>
+    <div class="pupitre seul"><div class="reglette"><div class="commandes"><button id="ouvrirFond2" type="button" aria-label="Get the wallpaper" title="Get the wallpaper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/></svg></button><button id="revoir" type="button" title="Replay" aria-label="Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500"/></svg></button></div><p id="consigne"></p></div></div>
   </section>
   <aside>
     <h2 id="titreAtelier" tabindex="-1">The studio</h2>
@@ -241,6 +266,17 @@
   </form>
 </dialog>
 
+<dialog id="fond" aria-labelledby="titreFond">
+  <form method="dialog">
+    <h2 id="titreFond">Get the wallpaper</h2>
+    <div class="vitrine"><canvas id="apercuFond" aria-hidden="true"></canvas></div>
+    <div id="formats" role="radiogroup" aria-label="Format"></div>
+    <div class="deux"><button id="prendreFond" class="fort" type="button">Save the wallpaper</button><button id="autreInstant" type="button">Catch another moment</button></div>
+    <p class="note" id="noteFond" role="status"></p>
+    <button class="fermer" value="fermer" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  </form>
+</dialog>
+
 <footer id="pied">
   <div class="plan">
     <div class="apropos">
@@ -252,6 +288,7 @@
   <canvas id="signature" aria-hidden="true"></canvas>
   <div class="bas">
     <p>© 2026 Fleurs en code, by <a href="https://github.com/cluess70-code">cluess70-code</a></p>
+    <a href="https://www.tiktok.com/@fleursencode" target="_blank" rel="noopener">TikTok</a>
     <details><summary>Credits</summary><p>Continent outlines: Natural Earth. Cat photo: Stefan van der Walt. Open fonts: Unbounded, Figtree, Mona Sans and JetBrains Mono.</p></details>
     <button id="haut" type="button">Back to top</button>
   </div>
@@ -260,54 +297,56 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/moteur.js?v=39"></script>
-<script src="js/creations/tableaux.js?v=39"></script>
-<script src="js/creations/lys.js?v=39"></script>
-<script src="js/creations/terre.js?v=39"></script>
-<script src="js/creations/papillon.js?v=39"></script>
-<script src="js/creations/meduse.js?v=39"></script>
-<script src="js/creations/galaxie.js?v=39"></script>
-<script src="js/creations/koi.js?v=39"></script>
-<script src="js/creations/baleine.js?v=39"></script>
-<script src="js/creations/cerisier.js?v=39"></script>
-<script src="js/creations/aurore.js?v=39"></script>
-<script src="js/creations/artifice.js?v=39"></script>
-<script src="js/creations/dragon.js?v=39"></script>
-<script src="js/creations/renard.js?v=39"></script>
-<script src="js/flore.js?v=39"></script>
-<script src="js/faune.js?v=39"></script>
-<script src="js/relief.js?v=39"></script>
-<script src="js/chair.js?v=39"></script>
-<script src="js/creations/fleurs.js?v=39"></script>
-<script src="js/creations/bouquet.js?v=39"></script>
-<script src="js/creations/millenaire.js?v=39"></script>
-<script src="js/creations/barriere.js?v=39"></script>
-<script src="js/creations/systeme.js?v=39"></script>
-<script src="js/creations/metropole.js?v=39"></script>
-<script src="js/creations/savane.js?v=39"></script>
-<script src="js/reliefs.js?v=39"></script>
-<script src="js/paysage.js?v=39"></script>
-<script src="js/creations/montagnes.js?v=39"></script>
-<script src="js/creations/natures.js?v=39"></script>
-<script src="js/creations/arbres.js?v=39"></script>
-<script src="js/creations/nuits.js?v=39"></script>
-<script src="js/creations/animaux.js?v=39"></script>
-<script src="js/creations/eaux.js?v=39"></script>
-<script src="js/creations/ciels.js?v=39"></script>
-<script src="js/atelier.js?v=39"></script>
-<script src="js/fleuriste.js?v=39"></script>
-<script src="js/trace.js?v=39"></script>
-<script src="js/titre.js?v=39"></script>
-<script src="js/sens.js?v=39"></script>
-<script src="js/orchestre.js?v=39"></script>
-<script src="js/son.js?v=39"></script>
-<script src="js/heure.js?v=39"></script>
-<script src="js/envers.js?v=39"></script>
-<script src="js/loupe.js?v=39"></script>
-<script src="js/textes.js?v=39"></script>
-<script src="js/visite.js?v=39"></script>
-<script src="js/barre.js?v=39"></script>
-<script src="js/acceleration.js?v=39"></script>
-<script src="js/app.js?v=39"></script>
+<script src="js/moteur.js?v=40"></script>
+<script src="js/creations/tableaux.js?v=40"></script>
+<script src="js/creations/lys.js?v=40"></script>
+<script src="js/creations/terre.js?v=40"></script>
+<script src="js/creations/papillon.js?v=40"></script>
+<script src="js/creations/meduse.js?v=40"></script>
+<script src="js/creations/galaxie.js?v=40"></script>
+<script src="js/creations/koi.js?v=40"></script>
+<script src="js/creations/baleine.js?v=40"></script>
+<script src="js/creations/cerisier.js?v=40"></script>
+<script src="js/creations/aurore.js?v=40"></script>
+<script src="js/creations/artifice.js?v=40"></script>
+<script src="js/creations/dragon.js?v=40"></script>
+<script src="js/creations/renard.js?v=40"></script>
+<script src="js/flore.js?v=40"></script>
+<script src="js/faune.js?v=40"></script>
+<script src="js/relief.js?v=40"></script>
+<script src="js/chair.js?v=40"></script>
+<script src="js/creations/fleurs.js?v=40"></script>
+<script src="js/creations/bouquet.js?v=40"></script>
+<script src="js/creations/millenaire.js?v=40"></script>
+<script src="js/creations/barriere.js?v=40"></script>
+<script src="js/creations/systeme.js?v=40"></script>
+<script src="js/creations/metropole.js?v=40"></script>
+<script src="js/creations/savane.js?v=40"></script>
+<script src="js/reliefs.js?v=40"></script>
+<script src="js/paysage.js?v=40"></script>
+<script src="js/creations/montagnes.js?v=40"></script>
+<script src="js/creations/natures.js?v=40"></script>
+<script src="js/creations/arbres.js?v=40"></script>
+<script src="js/creations/nuits.js?v=40"></script>
+<script src="js/creations/animaux.js?v=40"></script>
+<script src="js/creations/eaux.js?v=40"></script>
+<script src="js/creations/ciels.js?v=40"></script>
+<script src="js/atelier.js?v=40"></script>
+<script src="js/fleuriste.js?v=40"></script>
+<script src="js/trace.js?v=40"></script>
+<script src="js/titre.js?v=40"></script>
+<script src="js/sens.js?v=40"></script>
+<script src="js/orchestre.js?v=40"></script>
+<script src="js/son.js?v=40"></script>
+<script src="js/heure.js?v=40"></script>
+<script src="js/envers.js?v=40"></script>
+<script src="js/loupe.js?v=40"></script>
+<script src="js/textes.js?v=40"></script>
+<script src="js/visite.js?v=40"></script>
+<script src="js/barre.js?v=40"></script>
+<script src="js/favoris.js?v=40"></script>
+<script src="js/fonds.js?v=40"></script>
+<script src="js/acceleration.js?v=40"></script>
+<script src="js/app.js?v=40"></script>
 </body>
 </html>

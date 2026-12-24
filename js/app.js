@@ -74,20 +74,22 @@ const annoncer = c => {
   $('phrase').textContent = c.artiste ? `Look closely: this ${nom} is repainted stroke by stroke, then drawn with nothing but characters. Everything is computed before your eyes.` : `Look closely: this ${nom} is made of nothing but characters. No video, no photo. Everything is computed before your eyes.`;
 };
 annoncer(affiche.c);
-for (const s of SALLES) {
-  const sec = el('section', 'salle'), tete = el('header'), h = el('h2', '', s.nom), rang = el('div', 'rang'), defile = el('div', 'defile');
-  sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, defile); defile.append(rang); if (s.ids.length < 3) sec.classList.add('duo');
-  for (const c of s.ids.map(trouver)) {
+// Une carte du mur : l'image, son cœur et son cartel.
+const faireCarte = c => {
     const carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'), h3 = el('h3', '', c.nom), tons = el('div', 'tons');
-    a.href = '#' + c.id; a.append(el('span', 'envie', c.envie)); if (c.maitresse) a.append(el('span', 'maitresse', 'Masterpiece')); const k = accrocher(c, a);
+    a.href = '#' + c.id; a.append(el('span', 'envie', c.envie)); const coeur = el('button'); Favoris.bouton(coeur, () => c); if (c.maitresse) a.append(el('span', 'maitresse', 'Masterpiece')); const k = accrocher(c, a);
     // Les pastilles essaient une couleur directement sur le mur.
     for (const [id, p] of Object.entries(c.palettes)) {
       const b = el('button'); b.style.setProperty('--ton', pastille(c, p)); b.title = p.nom; b.setAttribute('aria-label', `${c.nom}: ${p.nom}`); b.setAttribute('aria-pressed', id === Object.keys(c.palettes)[0]);
       b.addEventListener('click', () => { voulue[c.id] = id; for (const x of tons.children) x.setAttribute('aria-pressed', x === b); touche = performance.now(); if (vive !== k) animer(k); palette = id; if (calme) rendre(); });
       tons.append(b);
     }
-    cartel.append(h3, tons, el('p', '', c.artiste ? `${c.artiste}, ${c.date}` : c.astuce)); carte.append(a, cartel); rang.append(carte);
-  }
+    cartel.append(h3, tons, el('p', '', c.artiste ? `${c.artiste}, ${c.date}` : c.astuce)); carte.append(a, coeur, cartel); return [carte, k];
+};
+for (const s of SALLES) {
+  const sec = el('section', 'salle'), tete = el('header'), h = el('h2', '', s.nom), rang = el('div', 'rang'), defile = el('div', 'defile');
+  sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, defile); defile.append(rang); if (s.ids.length < 3) sec.classList.add('duo');
+  for (const c of s.ids.map(trouver)) rang.append(faireCarte(c)[0]);
   // Une flèche de chaque côté fait glisser la rangée, trois images à la fois.
   if (s.ids.length > 3) {
     rang.tabIndex = -1; const fleches = [['gauche', -1, 'Previous images'], ['droite', 1, 'Next images']].map(([cote, sens, nom]) => {
@@ -167,12 +169,12 @@ if (!calme) setInterval(() => {
 // Les murs changent de couleur quand on passe d'une salle à l'autre.
 let ici = null;
 const situer = () => {
-  document.body.classList.toggle('descendu', scrollY > 40); if (enPage) return; let s = null; for (const x of document.querySelectorAll('.salle')) if (x.getBoundingClientRect().top < innerHeight * .55) s = x;
+  document.body.classList.toggle('descendu', scrollY > 40); if (enPage || $('accueil').hidden) return; let s = null; for (const x of document.querySelectorAll('.salle')) if (x.getBoundingClientRect().top < innerHeight * .55) s = x;
   if (s === ici) return; ici = s; peindre(s ? s.dataset.mur : ENTREE);
   barre.situer(s ? '#' + (s.dataset.lien || s.id) : '');
 };
 let pause = 0, defile = 0;                       // defile : le dernier défilement, pour ne rien préparer de lourd pendant qu'on se déplace
-const projeter = () => { if (film.situer(!enPage)) { if (vive) vive.boite.classList.remove('vive'); vive = null; if (!film.actif) { film.rendreToile(); toile.style.display = 'none'; if (!enPage) animer(cadres.find(visible) || cadres[0]); } } };
+const projeter = () => { if (film.situer(!enPage && !$('accueil').hidden)) { if (vive) vive.boite.classList.remove('vive'); vive = null; if (!film.actif) { film.rendreToile(); toile.style.display = 'none'; if (!enPage) animer(cadres.find(visible) || cadres[0]); } } };
 addEventListener('resize', () => projeter());
 addEventListener('scroll', () => { defile = performance.now(); situer(); projeter(); clearTimeout(pause); pause = setTimeout(() => tourDeRole(true), 180); }, { passive: true });
 addEventListener('resize', () => { ici = undefined; situer(); });
@@ -183,7 +185,7 @@ Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
 {
   const rampe = $('plan').firstElementChild, volets = [];
   for (const [id, titre, liens] of [...SALLES.map(s => [s.id, s.nom, s.ids.map(i => [trouver(i).nom, '#' + i])]),
-    ['site', 'The site', [['Home', '#'], ['3D museum tour', '#visite'], ['Behind the scenes', '#envers'], ['Studio', '#atelier'], ['Code', '#codes'], ['Source on GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
+    ['site', 'The site', [['Home', '#'], ['3D museum tour', '#visite'], ['Behind the scenes', '#envers'], ['Studio', '#atelier'], ['Code', '#codes'], ['My room', '#favoris'], ['About', '#apropos'], ['TikTok', 'https://www.tiktok.com/@fleursencode'], ['Source on GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
     const b = el('button'), volet = el('div', 'volet'), ul = el('ul'); b.type = 'button'; b.innerHTML = Barre.dessin(id); b.append(el('span', '', titre)); volet.id = 'plan-' + id; volet.inert = true; b.setAttribute('aria-expanded', false); b.setAttribute('aria-controls', volet.id);
     if (id !== 'site') liens.unshift(['Visit this room', '#' + id]);
     for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
@@ -205,7 +207,17 @@ const couleurs = () => {
     i.addEventListener('change', () => { palette = voulue[creation.id] = id; if (calme) rendre(); });
   }
 };
-const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte', 'codes', 'visite']) $(n).hidden = n !== id; document.body.classList.toggle('enVisite', id === 'visite'); if (id !== 'visite') visite.quitter(); if (film.actif) projeter(); loupe.quitter(); };
+// Une image fixe à n'importe quelle taille : la toile la dessine, puis reprend aussitôt sa place.
+const fonds = Fonds.creer({
+  saisir: () => ({ t: Math.max(calme ? FIN : 0, (performance.now() - debut) / 1000), palette, graine, souris: [...souris], angle: [...angle], clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)] }),
+  dessiner(l, h, instant, vue, prendre) {
+    const [l0, h0] = [toile.width, toile.height]; toile.width = l; toile.height = h; moteur.rendre(instant.t, { ...instant, ...(enAtelier() && { lettrage }), ...vue }); prendre(toile); toile.width = l0; toile.height = h0; rendre();
+  },
+  nom: () => 'fleurs-en-code-' + (enAtelier() ? 'studio' : creation.nom.replace(/^The /, '').normalize('NFD').replace(/[^\w ]/g, '').trim().replace(/ +/g, '-').toLowerCase()),
+});
+for (const id of ['ouvrirFond', 'ouvrirFond2']) $(id).addEventListener('click', () => { if (moteur && moteur.prete(creation)) fonds.ouvrir(); });
+const aimer = Favoris.bouton($('aimer'), () => (creation && !OUVRAGES.includes(creation) ? creation : null));
+const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte', 'codes', 'visite', 'favoris', 'apropos']) $(n).hidden = n !== id; fonds.fermer(); document.body.classList.toggle('enVisite', id === 'visite'); if (id !== 'visite') visite.quitter(); if (film.actif) projeter(); loupe.quitter(); };
 const rejouer = () => { debut = performance.now(); if (calme) rendre(); };
 const ouvrir = c => {
   const deVisite = !$('visite').hidden;
@@ -220,7 +232,7 @@ const ouvrir = c => {
   if (attend) moteur.attendre(c).then(() => { if (creation !== c || !enPage || $('piece').hidden) return; try { moteur.charger(c); } catch (e) { console.error(c.id, e); return; } debut = performance.now(); toile.style.display = 'block'; $('cadre').style.backgroundImage = ''; rendre(); });
   toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadre').append(toile); loupe.installer();
   toile.style.display = ok ? 'block' : 'none'; $('cadre').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
-  jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = c.nom + ' in code';
+  aimer(); jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = c.nom + ' in code';
   const essai = new URLSearchParams(location.hash.split('?')[1] || '').get('essai'); for (const b of $('jeux').querySelectorAll('button')) b.classList.toggle('appel', b.id === essai); if (essai === 'offrir') cartes.composer();
 };
 const fermer = salle => {
@@ -297,11 +309,32 @@ const codes = () => {
   }
   scrollTo({ top: 0, behavior: 'instant' }); document.title = 'Code, Fleurs en code';
 };
+// La page « About » : l'histoire du projet.
+const apropos = () => {
+  enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('apropos'); peindre(ENTREE); barre.situer('#apropos');
+  scrollTo({ top: 0, behavior: 'instant' }); document.title = 'About, Fleurs en code';
+};
+// La salle du visiteur : les créations qu'il a aimées, vivantes comme sur les autres murs.
+const salon = (() => {
+  let mes = [];
+  const dire = () => { const n = Favoris.liste.filter(trouver).length; $('motFavoris').textContent = n ? 'The creations you love, together on one wall. This room lives in your browser: only you can see it.' : 'This room is waiting for you. Tap the heart on any creation to hang it here.'; $('vide').hidden = !!n; };
+  const ranger = () => {
+    if (vive && mes.includes(vive)) { vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; document.body.append(toile); }
+    for (const k of mes) cadres.splice(cadres.indexOf(k), 1); mes = Favoris.liste.map(trouver).filter(Boolean).map(c => { const [carte, k] = faireCarte(c); cadres.splice(cadres.indexOf(k), 1); cadres.unshift(k); k.carte = carte; return k; }); $('mesFavoris').replaceChildren(...mes.map(k => k.carte)); dire();
+  };
+  const vide = el('a', 'bouton', 'Browse the galleries'); vide.id = 'vide'; vide.href = '#jardin'; $('favoris').append(vide);
+  const compter = () => { const n = Favoris.liste.filter(trouver).length; $('maSalle').innerHTML = Favoris.COEUR + (n ? `<b>${n}</b>` : ''); $('maSalle').classList.toggle('plein', !!n); $('maSalle').setAttribute('aria-label', n ? `My room, ${n} ${n > 1 ? 'creations' : 'creation'}` : 'My room'); };
+  Favoris.suivre(id => {
+    compter(); if ($('favoris').hidden) return; const k = mes.find(k => k.c.id === id); if (!k || Favoris.a(id)) { ranger(); return; }
+    (calme ? Promise.resolve() : k.carte.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .9 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished).then(() => { if (!Favoris.a(id)) ranger(); });
+  }); compter();
+  return { ouvrir() { enPage = false; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('favoris'); peindre('#4a1230'); barre.situer('#favoris'); ranger(); scrollTo({ top: 0, behavior: 'instant' }); document.title = 'My room, Fleurs en code'; setTimeout(tourDeRole, 300, true); } };
+})();
 const router = premier => {
-  const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { codes(); return; } if (id === 'visite') { visite.ouvrir(); return; }
+  const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { codes(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; }
   const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
-  if (!c && !enPage && !premier) return;                               // simple défilement dans la galerie
-  const deCarte = !$('carte').hidden || !$('codes').hidden || !$('visite').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
+  if (!c && !enPage && !premier && !$('accueil').hidden) return;                               // simple défilement dans la galerie
+  const deCarte = !$('carte').hidden || !$('favoris').hidden && !c || !$('apropos').hidden || !$('codes').hidden || !$('visite').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
   if (premier || calme || deCarte || !document.startViewTransition) { agir(); return; }
   // L'image choisie quitte le mur et grandit jusqu'à sa place dans la page.
   const page = x => OUVRAGES.includes(x) ? $('cadreAtelier') : $('cadre'), de = enPage ? page(creation) : (vive && vive.c === c && visible(vive) ? vive : cadreDe(c)).boite; de.style.viewTransitionName = 'image';
@@ -318,7 +351,7 @@ for (const [quoi, titre, noms] of [['heure', 'Time of day', Heure.PHASES], ['sai
 $('reglerHeure').addEventListener('beforetoggle', e => { const b = $('heure').getBoundingClientRect(), s = e.target.style; s.left = Math.max(12, Math.min(b.left, innerWidth - Math.min(460, innerWidth - 24) - 12)) + 'px'; s.bottom = innerHeight - b.top + 12 + 'px'; });
 Heure.lancer(() => { $('nomHeure').textContent = Heure.nom(); peindre(murVoulu); });
 
-addEventListener('hashchange', () => { router(false); if (visite.active) $('musee').focus({ preventScroll: true, focusVisible: false }); else if (enPage) $(!$('visite').hidden ? 'titreVisite' : !$('codes').hidden ? 'titreCodes' : !$('carte').hidden ? 'pour' : creation === ATELIER ? 'titreAtelier' : 'nom').focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { router(false); if (visite.active) $('musee').focus({ preventScroll: true, focusVisible: false }); else if (!$('favoris').hidden) $('titreFavoris').focus({ preventScroll: true }); else if (enPage) $(!$('visite').hidden ? 'titreVisite' : !$('codes').hidden ? 'titreCodes' : !$('apropos').hidden ? 'titreApropos' : !$('carte').hidden ? 'pour' : creation === ATELIER ? 'titreAtelier' : 'nom').focus({ preventScroll: true }); });
 
 // ---------- Les cartes à offrir : tout tient dans l'adresse, rien n'est enregistré ----------
 const cartes = (() => {
@@ -406,7 +439,7 @@ const atelier = (() => {
     }
     for (const [id, oui] of [['partFleur', mode === 'fleur'], ['partDessin', mode === 'dessin'], ['partMot', mode === 'mot'], ['partPhoto', mode === 'photo'], ['partEffets', ouvrage() === ATELIER], ['partSignes', !!lettrage.texte]]) $(id).hidden = !oui;
     for (const i of document.getElementsByName('signes')) i.checked = !!i.value === !!lettrage.texte; $('gros').value = lettrage.gros; if (lettrage.texte) $('signes').value = lettrage.texte;
-    $('consigne').textContent = CONSIGNES[mode]; $('invite').hidden = mode !== 'dessin' || !D.exemple; $('cadreAtelier').classList.toggle('feuille', mode === 'dessin'); chiffres(); appliquer();
+    $('consigne').textContent = CONSIGNES[mode]; $('ouvrirFond2').hidden = mode === 'photo'; $('invite').hidden = mode !== 'dessin' || !D.exemple; $('cadreAtelier').classList.toggle('feuille', mode === 'dessin'); chiffres(); appliquer();
   };
   // Passe d'un ouvrage à l'autre sans quitter la page.
   const installer = () => { const c = ouvrage(); if (creation !== c || !toile.parentNode.isSameNode($('cadreAtelier'))) { const ok = charger(c, 0); $('cadreAtelier').prepend(toile); loupe.installer(); toile.style.display = ok ? 'block' : 'none'; } };
