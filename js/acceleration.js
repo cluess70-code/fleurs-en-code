@@ -10,19 +10,19 @@ const Acceleration = (() => {
     return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(nom) ? 'logicielle' : '';
   };
   const ETAPES = {
-    Edge: ['Ouvre le menu « … », puis « Paramètres ».', 'Va dans « Système et performances ».', 'Active « Utiliser l’accélération graphique si disponible ».', 'Redémarre Edge.'],
-    Firefox: ['Ouvre le menu ☰, puis « Paramètres ».', 'Descends jusqu’à « Performances » et décoche les paramètres recommandés.', 'Coche « Utiliser l’accélération graphique matérielle si disponible ».', 'Redémarre Firefox.'],
-    Chrome: ['Ouvre le menu ⋮, puis « Paramètres ».', 'Va dans « Système ».', 'Active « Utiliser l’accélération graphique si disponible ».', 'Clique sur « Relancer ».'],
+    Edge: ['Open the “…” menu, then “Settings”.', 'Go to “System and performance”.', 'Turn on “Use graphics acceleration when available”.', 'Restart Edge.'],
+    Firefox: ['Open the ☰ menu, then “Settings”.', 'Scroll to “Performance” and uncheck “Use recommended performance settings”.', 'Turn on hardware acceleration.', 'Restart Firefox.'],
+    Chrome: ['Open the ⋮ menu, then “Settings”.', 'Go to “System”.', 'Turn on “Use graphics acceleration when available”.', 'Click “Relaunch”.'],
   };
   const navigateur = () => /Edg\//.test(navigator.userAgent) ? 'Edge' : /Firefox\//.test(navigator.userAgent) ? 'Firefox' : /Chrome\//.test(navigator.userAgent) ? 'Chrome' : '';
   const memoire = (ecrire) => { try { if (ecrire) localStorage.setItem(CLE, 'vu'); return localStorage.getItem(CLE); } catch { return null; } };
   const prevenir = sansMoteur => {
     const e = sansMoteur ? 'absente' : etat(); if (!e || (e !== 'absente' && memoire())) return;
     const boite = document.getElementById('acceleration'), nom = navigateur(), liste = boite.querySelector('ol'), mobile = /Android|iPhone|iPad/.test(navigator.userAgent);
-    boite.querySelector('b').textContent = e === 'absente' ? 'Tu vois des images fixes' : 'Les animations risquent de saccader';
-    boite.querySelector('p').textContent = (e === 'absente' ? 'Ton navigateur ne peut pas lancer les animations\u00a0: ' : 'Ton navigateur dessine sans ta carte graphique\u00a0: ') + (nom && !mobile ? 'l’accélération graphique est sans doute désactivée. La réactiver prend une minute.' : 'essaie avec une version récente de Chrome, Edge, Firefox ou Safari.');
+    boite.querySelector('b').textContent = e === 'absente' ? 'You’re seeing still images' : 'The animations may stutter';
+    boite.querySelector('p').textContent = (e === 'absente' ? 'Your browser can’t run the animations: ' : 'Your browser is drawing without your graphics card: ') + (nom && !mobile ? 'graphics acceleration is probably turned off. Turning it back on takes a minute.' : 'try a recent version of Chrome, Edge, Firefox or Safari.');
     if (nom && !mobile) for (const t of ETAPES[nom]) { const li = document.createElement('li'); li.textContent = t; liste.append(li); } else liste.hidden = true;
-    boite.querySelector('summary').textContent = 'Comment y remédier';
+    boite.querySelector('summary').textContent = 'How to fix it';
     boite.querySelector('button').addEventListener('click', () => { boite.hidden = true; memoire(true); });
     boite.hidden = false;
   };

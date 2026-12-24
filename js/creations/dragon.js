@@ -2,7 +2,7 @@
 {
 const COURBE = `
 uniform float uT, uNe, uGraine, uGueule; uniform vec2 uAngle, uSouris; uniform vec3 uK[11];
-// L'échine passe par onze points (Catmull-Rom), et une onde la parcourt de la tête à la queue.
+// The spine passes through eleven points (Catmull-Rom), and a wave runs along it from head to tail.
 vec3 echine(float s){
   float u = s + (1. - uNe)*1.25, f = min(u, 1.)*8.; int i = int(clamp(floor(f), 0., 7.)); float x = f - float(i);
   vec3 a = uK[i], b = uK[i+1], c = uK[i+2], d = uK[i+3];
@@ -11,7 +11,7 @@ vec3 echine(float s){
   float o = u*15. - uT*1.5, k = 4. + 11.*smoothstep(0., .3, s);
   return p + vec3(.25*cos(o), sin(o), .8*cos(o))*k + vec3(6.*sin(uT*.5), 7.*sin(uT*.8), 0.);
 }
-void repere(float s, out vec3 C, out vec3 T, out vec3 U, out vec3 S){          // T vers la tête, U vers le dos
+void repere(float s, out vec3 C, out vec3 T, out vec3 U, out vec3 S){          // T toward the head, U toward the back
   C = echine(s); T = normalize(echine(s - .008) - echine(s + .008));
   vec3 r = vec3(0., .88, .48); U = normalize(r - T*dot(r, T)); S = cross(T, U);
 }
@@ -27,14 +27,14 @@ const CORPS = `
 float bosse(float x, float c, float l){ x = (x - c)*l; return exp(-x*x); }
 vec3 surface(vec2 a){
   float an = a.y*3.14159, co = cos(an), si = sin(an), x = clamp(a.x, 0., 1.); vec3 C, T, U, S, p;
-  if (uPiece < .5) { repere(x, C, T, U, S); return C + (U*co + S*si)*rayon(x); }              // corps
+  if (uPiece < .5) { repere(x, C, T, U, S); return C + (U*co + S*si)*rayon(x); }              // body
   repere(0., C, T, U, S);
-  if (uPiece < 1.5) {                                                                          // crâne et museau
+  if (uPiece < 1.5) {                                                                          // skull and snout
     float bout = sqrt(clamp(1. - pow(max(x - .86, 0.)/.14, 2.), 0., 1.))*sqrt(clamp((x + .02)/.10, 0., 1.));
     float h = mix(25., 11., smoothstep(.36, .64, x)) + 8.*bosse(x, .36, 8.) + 7.*bosse(x, .86, 10.);
     float b = mix(20., 4., smoothstep(.05, .34, x)), l = mix(25., 14., smoothstep(.34, .64, x)) + 5.*bosse(x, .88, 9.) + 4.*bosse(x, .34, 9.);
     p = vec3(x*112. - 6., (co > 0. ? co*h : co*b)*bout, si*l*bout);
-  } else {                                                                                     // mâchoire
+  } else {                                                                                     // jaw
     float bout = sqrt(clamp(1. - pow(max(x - .8, 0.)/.2, 2.), 0., 1.));
     p = machoire(vec3(26. + x*66., -9. + (co > 0. ? co*2. : co*mix(11., 6., x))*bout, si*mix(19., 10., x)*bout));
   }
@@ -50,7 +50,7 @@ void main(){
 }`;
 const FS = `#version 300 es
 precision highp float; in vec2 q; in vec3 N; in float vR; out vec4 o; uniform float uPiece, uT, uFeu; uniform vec3 uA, uB, uC, uD;
-// Des écailles en arcs : chaque rang recouvre le suivant. Rend (lumière de l'écaille, liseré).
+// Arc-shaped scales: each row overlaps the next. Returns (light on the scale, rim).
 vec2 ecailles(vec2 p){
   vec2 m = vec2(0.);
   for (float k = 1.; k >= 0.; k--) {
@@ -65,17 +65,17 @@ void main(){
   vec2 e = uPiece < .5 ? ecailles(vec2(-q.x*66., q.y*7.)) : ecailles(vec2(-q.x*10., q.y*7.));
   vec3 c = mix(uA, uB, e.x*e.x)*1.25 + mix(uB, uC, .55)*e.y*.55;
   if (uPiece < .5) {
-    c = mix(c, uC*.62, smoothstep(.62, .2, abs(q.y))*.30*e.x);                                // reflet doré sur le dos
+    c = mix(c, uC*.62, smoothstep(.62, .2, abs(q.y))*.30*e.x);                                // golden sheen on the back
     float v = smoothstep(.42, .56, bas), pl = fract(q.x*78.);
-    c = mix(c, uC*(.40 + .55*smoothstep(0., .6, pl))*mix(1., .35, smoothstep(.90, 1., pl)), v);   // plaques du ventre
+    c = mix(c, uC*(.40 + .55*smoothstep(0., .6, pl))*mix(1., .35, smoothstep(.90, 1., pl)), v);   // belly plates
   } else if (uPiece < 1.5) {
     float s = q.x, k = abs(q.y);
-    c = mix(c, uC*.85, smoothstep(.47, .52, k)*smoothstep(.62, .56, k)*step(.28, s));          // babines
-    c = mix(c, vec3(.34, .03, .03), smoothstep(.60, .64, k)*step(.28, s));                     // palais
-    c = mix(c, uC, smoothstep(.05, .02, abs(k - .20 - .25*abs(s - .40)))*step(abs(s - .40), .13));   // arcade
+    c = mix(c, uC*.85, smoothstep(.47, .52, k)*smoothstep(.62, .56, k)*step(.28, s));          // lips
+    c = mix(c, vec3(.34, .03, .03), smoothstep(.60, .64, k)*step(.28, s));                     // palate
+    c = mix(c, uC, smoothstep(.05, .02, abs(k - .20 - .25*abs(s - .40)))*step(abs(s - .40), .13));   // brow
     vec2 y = vec2((s - .43)*13.5, (k - .315)*11.); float d = length(y);
     c = mix(c, vec3(.02), smoothstep(1.35, 1.1, d)); c = mix(c, vec3(1., .86, .30)*1.3, smoothstep(1., .8, d)); c = mix(c, vec3(.05, 0., 0.), smoothstep(.34, .2, abs(y.x))*step(d, .9));
-    c = mix(c, vec3(.03, .0, .0), smoothstep(.055, .03, length(vec2(s - .915, (k - .20)*.5))));   // naseau
+    c = mix(c, vec3(.03, .0, .0), smoothstep(.055, .03, length(vec2(s - .915, (k - .20)*.5))));   // nostril
     if (d < 1.) { o = vec4(c, 1.); return; }
   } else { c = mix(c, uC*.7, smoothstep(.40, .60, bas)); c = mix(c, vec3(.55, .07, .06), smoothstep(-.1, -.5, bas)); }
   c = c*(.34 + 1.35*jour) + uD*contre*.9;
@@ -155,19 +155,19 @@ function parer(graine) {
   const brin = (A, B, C, r0, r1, s, teinte, souple = 0) => l.push(...A, r0, ...B, r1, ...C, souple, s, teinte);
   for (const c of [-1, 1]) {
     brin([16, 22, c * 11], [-8, 52, c * 24], [-62, 62, c * 34], 6.5, 1.2, 0, 0); brin([-8, 45, c * 21], [-10, 62, c * 30], [-34, 82, c * 32], 4, .8, 0, 0);
-    brin([10, 14, c * 21], [2, 24, c * 40], [-24, 26, c * 52], 7, .8, 0, 3);                                        // oreilles
-    brin([98, 5, c * 14], [150, 34, c * 48], [70, 78, c * 104], 2.6, .7, 0, 0, 17);                                 // moustaches
+    brin([10, 14, c * 21], [2, 24, c * 40], [-24, 26, c * 52], 7, .8, 0, 3);                                        // ears
+    brin([98, 5, c * 14], [150, 34, c * 48], [70, 78, c * 104], 2.6, .7, 0, 0, 17);                                 // whiskers
     for (let k = 0; k < 5; k++) brin([48 + k * 11, -3, c * (14 - k * .6)], [49 + k * 11, -8, c * 13], [47 + k * 11, k === 3 ? -19 : -13, c * 12], 2.6, .3, 0, 2);
     for (let k = 0; k < 4; k++) brin([52 + k * 11, -9, c * (13 - k)], [53 + k * 11, -3, c * 12], [52 + k * 11, k === 3 ? 6 : 1, c * 11], 2.4, .3, -1, 2);
   }
-  for (let k = 0; k < 14; k++) brin([34 + r() * 40, -18, j(9)], [26 + r() * 30, -34, j(12)], [r() * 34 - 4, -52 - r() * 20, j(20)], 2.8, .3, -1, 1, 6);   // barbe
-  for (let k = 0; k < 110; k++) {                                                                                  // crinière
+  for (let k = 0; k < 14; k++) brin([34 + r() * 40, -18, j(9)], [26 + r() * 30, -34, j(12)], [r() * 34 - 4, -52 - r() * 20, j(20)], 2.8, .3, -1, 1, 6);   // beard
+  for (let k = 0; k < 110; k++) {                                                                                  // mane
     const a = j(2.2), x = 16 - r() * 46, L = 40 + r() * 52, y = Math.cos(a), z = Math.sin(a);
     brin([x, y * 21, z * 22], [x - L * .4, y * 42 + 6, z * 42], [x - L, y * 40 + j(12) + 6, z * 44 + j(12)], 4.6, .3, 0, 1, 8);
   }
   for (let k = 0; k < 74; k++) { const s = .035 + k / 74 * .93, h = (24 + 9 * (k % 2)) * (1 - s * .45), y = R(s) * .9; brin([4, y, 0], [-2, y + h * .8, 0], [-h * 1.1, y + h * 1.25, 0], 7.5 * (1 - s * .5), .4, s, 1, 3); }
-  for (let k = 0; k < 26; k++) brin([0, 0, 0], [-26, j(16), j(12)], [-56 - r() * 46, j(40), j(26)], 4, .3, .975, 1, 12);   // panache de la queue
-  for (const s of [.20, .60]) for (const c of [-1, 1]) {                                                           // pattes
+  for (let k = 0; k < 26; k++) brin([0, 0, 0], [-26, j(16), j(12)], [-56 - r() * 46, j(40), j(26)], 4, .3, .975, 1, 12);   // tail plume
+  for (const s of [.20, .60]) for (const c of [-1, 1]) {                                                           // legs
     const b = R(s), d = c > 0 ? 8 : -6, G = [14 + d, -b - 36, c * (b + 15)];
     brin([-6, -b * .35, c * b * .6], [-34 + d, -b - 6, c * (b + 22)], G, 13, 6, s, 3);
     for (let k = 0; k < 4; k++) { const e = (k - 1.5) * 9; brin([G[0] - 4, G[1] + 3, G[2]], [G[0] + 14, G[1] + 3 - Math.abs(e) * .2, G[2] + e], [G[0] + 25, G[1] - 12, G[2] + e * 1.5], 4.8, .4, s, k === 9 ? 3 : 2); }
@@ -184,13 +184,13 @@ function tracer(graine) {
 }
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'dragon', nom: 'Le dragon', envie: 'Je veux un dragon', autre: 'Appeler un autre dragon', teinte: '#ff9a5c',
-  astuce: 'Clique pour qu’il crache du feu, glisse pour tourner autour.',
+  id: 'dragon', nom: 'The dragon', envie: 'I want a dragon', autre: 'Summon another dragon', teinte: '#ff9a5c',
+  astuce: 'Click to make it breathe fire, drag to turn around it.',
   palettes: {
     jade: pal('Jade', [.01,.17,.17], [.08,.66,.46], [1,.82,.42], [1,.36,.16]),
-    braise: pal('Braise', [.26,.03,.05], [.92,.17,.08], [1,.82,.40], [1,.58,.22]),
-    glace: pal('Glace', [.04,.13,.34], [.28,.62,.96], [.93,.98,1], [.50,.76,1]),
-    nuit: pal('Améthyste', [.10,.05,.25], [.50,.28,.88], [1,.72,.88], [.90,.36,.86]),
+    braise: pal('Ember', [.26,.03,.05], [.92,.17,.08], [1,.82,.40], [1,.58,.22]),
+    glace: pal('Ice', [.04,.13,.34], [.28,.62,.96], [.93,.98,1], [.50,.76,1]),
+    nuit: pal('Amethyst', [.10,.05,.25], [.50,.28,.88], [1,.72,.88], [.90,.36,.86]),
   },
   source: parer.toString() + '\n' + COURBE.trim() + '\n' + CORPS.trim() + '\n' + FS,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, additif, maille }) {

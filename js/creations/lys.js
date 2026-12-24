@@ -16,39 +16,39 @@ float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s += a*bruit(p); p = 
 void main(){
   vec2 p = vec2(uv.x*2.9, uv.y*2.3) + uGraine;
   float t = uT*.055;
-  // On déforme l'espace deux fois : c'est ce qui plie la fumée comme un voile.
+  // Space is warped twice: that is what folds the smoke like a veil.
   vec2 q = vec2(fbm(p + vec2(0., -t*1.6)), fbm(p + vec2(5.2, 1.3 - t)));
   vec2 r = vec2(fbm(p*.9 + 2.6*q + vec2(1.7, 9.2) + t), fbm(p*.9 + 2.6*q + vec2(8.3, 2.8) - t));
   float n = fbm(p*.8 + 2.4*r);
   float pli = abs(sin(n*11.));
   float bord = pow(1. - pli, 9.);
   float voile = smoothstep(.36, .60, r.x)*(.25 + .75*pli);
-  float drap = fract(n*5.5); drap = .10 + .90*drap*drap*smoothstep(1., .93, drap);   // plis nets, comme un tissu
-  // Où la fumée se tient autour du bouquet : x, y, largeur, hauteur.
+  float drap = fract(n*5.5); drap = .10 + .90*drap*drap*smoothstep(1., .93, drap);   // sharp folds, like fabric
+  // Where the smoke sits around the bouquet: x, y, width, height.
   float zone = 0.; vec2 e = uv + (r-.5)*.22;
   vec4 N[6] = vec4[6](vec4(.10,.13,.24,.18), vec4(.44,.93,.22,.20), vec4(.92,.74,.16,.34), vec4(.84,.24,.21,.24), vec4(.10,.52,.10,.16), vec4(.42,.25,.20,.16));
   for(int i=0;i<6;i++){ vec2 k = (e-N[i].xy)/N[i].zw; zone += exp(-dot(k,k)); }
   zone = smoothstep(.22, .85, zone);
   vec2 d = uv - vec2(.57, 0.);
-  float depart = smoothstep(0., .9, uAge - 1.7*length(d*vec2(1.,.95)));   // la fumée part du pied
-  float sol = smoothstep(.0, .10, uv.y)*smoothstep(0., .07, uv.x)*smoothstep(1., .93, uv.x)*smoothstep(1., .95, uv.y);   // s'efface aux bords
+  float depart = smoothstep(0., .9, uAge - 1.7*length(d*vec2(1.,.95)));   // the smoke starts at the base
+  float sol = smoothstep(.0, .10, uv.y)*smoothstep(0., .07, uv.x)*smoothstep(1., .93, uv.x)*smoothstep(1., .95, uv.y);   // fades at the edges
   vec3 c = uFumee*(voile*drap*1.9 + bord*.75*voile + .10)*zone*depart*sol;
   o = vec4(c, 1.);
 }`;
 
 const VS_PETALE = `#version 300 es
 precision highp float;
-layout(location=0) in vec2 a;            // a.x : 0 = coeur, 1 = pointe ; a.y : -1..1 en travers
+layout(location=0) in vec2 a;            // a.x: 0 = heart, 1 = tip; a.y: -1..1 across
 uniform vec2 uCentre, uPointe, uAxe, uTorsion, uIncl;
 uniform float uOuvert, uLarge, uCreux, uBombe, uPhase, uProf, uPli, uBouton, uT;
 out vec2 sv; out vec3 vN; out float vR;
-const float PLI = .50;                   // au-delà, le bord du pétale se rabat
+const float PLI = .50;                   // beyond this, the edge of the petal folds back
 
 vec3 nervure(float s){
   float L = length(uPointe), b = uOuvert;
-  vec3 p1f = vec3(uAxe*L*.36 + uPointe*.20, 10.),  p2f = vec3(uAxe*L*.62 + uPointe*.10, 14.);     // fermé
+  vec3 p1f = vec3(uAxe*L*.36 + uPointe*.20, 10.),  p2f = vec3(uAxe*L*.62 + uPointe*.10, 14.);     // closed
   vec2 cote = vec2(-uPointe.y, uPointe.x)/L*uBombe;
-  vec3 p1 = vec3(uPointe*(.46+.20*uBouton) + uAxe*L*.13 + cote, 58.), p2 = vec3(uPointe, uProf);              // ouvert
+  vec3 p1 = vec3(uPointe*(.46+.20*uBouton) + uAxe*L*.13 + cote, 58.), p2 = vec3(uPointe, uProf);              // open
   p1 = mix(p1f, p1, b); p2 = mix(p2f, p2, b);
   return (2.*s*(1.-s)*p1 + s*s*p2)*mix(.36, 1., smoothstep(0., .8, b));
 }
@@ -99,15 +99,15 @@ void main(){
   float veine = pow(.5 + .5*cos(v*22. + 2.5*s*sign(v)), 6.);
   c += uRose*.40*veine*smoothstep(1., .3, s);
   c = mix(c, uIrise, .26*smoothstep(.55, .95, sin(s*7. + v*3. + uPhase*2.)));
-  c = mix(c, uIrise, .85*pow(1.-face, 1.4));                              // reflet de verre, selon l'angle
+  c = mix(c, uIrise, .85*pow(1.-face, 1.4));                              // glassy sheen, depending on the angle
   c += uIrise*.35*smoothstep(.55, 1., a);
   float q = v*sign(uPli), rabat = uPli == 0. ? 0. : step(.50, q)*smoothstep(.15,.4,s)*abs(uPli);
-  c = mix(c, mix(uRose, uIrise, .75), rabat*.8);                          // envers du pétale, plus mauve
+  c = mix(c, mix(uRose, uIrise, .75), rabat*.8);                          // back of the petal, more mauve
   float grain = h(floor(gl_FragCoord.xy/3.));
   c *= .86 + .28*grain;
   c += vec3(.30,.10,.22)*step(.975, h(floor(gl_FragCoord.xy/3.) + 9.));
 
-  float gorge = 1.-smoothstep(44., 100., vR + 30.*a + 9.*sin(v*9.+uPhase)); // coeur crème, en rayons
+  float gorge = 1.-smoothstep(44., 100., vR + 30.*a + 9.*sin(v*9.+uPhase)); // cream heart, in rays
   gorge = max(gorge*(1.-uBouton), (1.-smoothstep(.15,.55,uOuvert))*.85);
   c = mix(c, uCoeur, gorge*.94);
   float centre = exp(-v*v*70.)*smoothstep(.75,.1,s);
@@ -212,10 +212,10 @@ const TIGES = [
 ];
 
 const PALETTES = {
-  rose:   { nom: 'Rose',   rose: [.67,.24,.38], sombre: [.40,.12,.20], irise: [.62,.40,.66], coeur: [.88,.83,.77], lisere: [1,.90,.97], fumee: [.50,.23,.32] },
-  corail: { nom: 'Corail', rose: [.80,.31,.17], sombre: [.54,.13,.08], irise: [.82,.42,.50], coeur: [.84,.78,.60], lisere: [1,.94,.86], fumee: [.50,.25,.18] },
-  ivoire: { nom: 'Ivoire', rose: [.70,.67,.64], sombre: [.42,.42,.46], irise: [.58,.66,.84], coeur: [.74,.78,.52], lisere: [1,.99,.95], fumee: [.32,.33,.40] },
-  bleu:   { nom: 'Bleu',   rose: [.24,.38,.84], sombre: [.10,.16,.52], irise: [.54,.48,.94], coeur: [.74,.78,.82], lisere: [.90,.96,1], fumee: [.20,.27,.50] },
+  rose:   { nom: 'Pink',   rose: [.67,.24,.38], sombre: [.40,.12,.20], irise: [.62,.40,.66], coeur: [.88,.83,.77], lisere: [1,.90,.97], fumee: [.50,.23,.32] },
+  corail: { nom: 'Coral', rose: [.80,.31,.17], sombre: [.54,.13,.08], irise: [.82,.42,.50], coeur: [.84,.78,.60], lisere: [1,.94,.86], fumee: [.50,.25,.18] },
+  ivoire: { nom: 'Ivory', rose: [.70,.67,.64], sombre: [.42,.42,.46], irise: [.58,.66,.84], coeur: [.74,.78,.52], lisere: [1,.99,.95], fumee: [.32,.33,.40] },
+  bleu:   { nom: 'Blue',   rose: [.24,.38,.84], sombre: [.10,.16,.52], irise: [.54,.48,.94], coeur: [.74,.78,.82], lisere: [.90,.96,1], fumee: [.20,.27,.50] },
 };
 
 const borne = x => Math.min(1, Math.max(0, x));
@@ -350,7 +350,7 @@ function preparer(gl, { programme, plein, vide, VS_PLEIN }) {
 }
 
 CREATIONS.push({
-  id: 'lys', nom: 'Les lys', envie: 'Je veux une fleur', autre: 'Générer une autre fleur', astuce: 'Glisse dessus pour tourner autour des fleurs.', teinte: '#e58bb0', largeur: 576, hauteur: 632, palettes: PALETTES,
+  id: 'lys', nom: 'Lilies', envie: 'I want a flower', autre: 'Generate another flower', astuce: 'Drag to turn around the flowers.', teinte: '#e58bb0', largeur: 576, hauteur: 632, palettes: PALETTES,
   source: [VS_PETALE, FS_PETALE, FS_FUMEE].join('\n\n'), preparer,
 });
 }

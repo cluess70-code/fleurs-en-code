@@ -24,16 +24,16 @@ float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
 void main(){
   int k = int(i3.x + .5); vec4 pl = uPlans[k], vie = uVie[k]; float n = i3.w/255., m = h1(n*97. + i0.x*31. + i0.y*57.), an = i1.z/255.*3.14159, l = i1.x*.5, w = i1.y*.2;
   vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1)*2. - 1., d = vec2(cos(an), sin(an)), p = (i0/65535. - .5)*uTaille;
-  vS = uStyle > 1.5 && i3.y < 1.5 ? 0. : uStyle;                                                                                        // les gros coups du dessous restent des coups de pinceau
+  vS = uStyle > 1.5 && i3.y < 1.5 ? 0. : uStyle;                                                                                        // the big strokes underneath stay brushstrokes
   float g = smoothstep(0., 1., (uT - .25 - i3.z/255.*6.6)/.45); vA = 1.;
-  if (vS > .5 && vS < 1.5) { l *= 1.5; w *= 1.55; if (i3.y > 3.5) l = 0.; }                                       // gros pinceau
-  if (vS > 1.5 && vS < 2.5) { float r = clamp(sqrt(l*w)*.95, 2.4, 11.); l = r; w = r; p += (vec2(m, h1(m*9.)) - .5)*2.5; }   // petits points
-  if (vS > 2.5) { l = w = clamp(w*1.5, 3.4, 15.); an = 0.; d = vec2(1., 0.); p = (floor(p/l) + .5)*l; }                 // mosaïque
-  // Les coups fins vivent : ils glissent le long de leur propre trait, s'effacent puis reviennent.
+  if (vS > .5 && vS < 1.5) { l *= 1.5; w *= 1.55; if (i3.y > 3.5) l = 0.; }                                       // big brush
+  if (vS > 1.5 && vS < 2.5) { float r = clamp(sqrt(l*w)*.95, 2.4, 11.); l = r; w = r; p += (vec2(m, h1(m*9.)) - .5)*2.5; }   // small dots
+  if (vS > 2.5) { l = w = clamp(w*1.5, 3.4, 15.); an = 0.; d = vec2(1., 0.); p = (floor(p/l) + .5)*l; }                 // mosaic
+  // The fine strokes are alive: they slide along their own line, fade, then come back.
   float fin = smoothstep(.5, 2.5, i3.y)*smoothstep(7., 9., uT);
   if (vie.x > 0. && vS < 2.5) { float ph = fract(uT*vie.y*(.7 + .6*m) + n); vec2 v = vie.zw; for (int j = 0; j < 6; j++) { vec2 e = p - uTourb[j].xy; if (uTourb[j].z > 0.) v += vec2(-e.y, e.x)/uTourb[j].z*uTourb[j].w*4.*exp(-dot(e, e)/uTourb[j].z/uTourb[j].z); } vec2 sens = d*(dot(d, v) < 0. ? -1. : 1.); p += sens*(ph - .5)*vie.x*fin; vA *= mix(1., smoothstep(0., .22, ph)*smoothstep(1., .78, ph), fin); }
-  vec4 bo = uBouge[k]; p += vec2(cos(uT*bo.z + bo.w), sin(uT*bo.z + bo.w + p.x*.012))*bo.xy*smoothstep(6., 10., uT);                          // la houle, le balancement des barques
-  float r = length(p - uClic.xy), on = uClic.z < 4. ? exp(-pow((r - uClic.z*260.)/46., 2.))*exp(-uClic.z*.8) : 0.; p += normalize(p - uClic.xy + .01)*on*9.;   // l'onde d'un clic
+  vec4 bo = uBouge[k]; p += vec2(cos(uT*bo.z + bo.w), sin(uT*bo.z + bo.w + p.x*.012))*bo.xy*smoothstep(6., 10., uT);                          // the swell, the rocking boats
+  float r = length(p - uClic.xy), on = uClic.z < 4. ? exp(-pow((r - uClic.z*260.)/46., 2.))*exp(-uClic.z*.8) : 0.; p += normalize(p - uClic.xy + .01)*on*9.;   // the ripple from a click
   p += d*c.x*l*.5*g + vec2(-d.y, d.x)*c.y*w*.5*g;
   vB = abs(p) - uTaille*.5;
   float z = pl.x*uOuvert*250. + pl.y*on*26. + on*10.; if (uOmbre > .5) { p = p*(1. + .02*uOuvert) + vec2(9., 14.)*uOuvert; z = max(0., z - pl.w*uOuvert*250.); vA *= step(i3.y, 1.5); }
@@ -42,12 +42,12 @@ void main(){
 const FS_COUP = `#version 300 es
 precision highp float; in vec2 q, vB; in vec3 vC; in float vA, vN, vL; flat in float vS; out vec4 o; uniform float uOmbre, uStyle, uForce, uClair, uVif; uniform vec3 uA, uB, uC;
 void main(){
-  if (max(vB.x, vB.y) > .5) discard;                                                                // la toile s'arrête au cadre
+  if (max(vB.x, vB.y) > .5) discard;                                                                // the canvas stops at the frame
   float a, poil = 0.;
   if (vS > 2.5) a = step(max(abs(q.x), abs(q.y)), .90); else if (vS > 1.5) a = smoothstep(1., .75, length(q));
   else { float x = abs(q.x), bout = smoothstep(1., 1. - .55/max(vL, 1.), x + .10*sin(q.y*9. + vN*40.)/max(vL, 1.)); poil = sin(q.y*(11. + 7.*vN) + vN*60. + q.x*1.5)*.5 + .5; a = bout*smoothstep(1., .72, abs(q.y)); }
   if (uOmbre > .5) { o = vec4(0., 0., 0., a*vA*.075); return; }
-  vec3 c = vC*(vS > .5 ? 1. : .93 + .14*poil + .07*q.y);                                       // les poils du pinceau, et le relief de la pâte
+  vec3 c = vC*(vS > .5 ? 1. : .93 + .14*poil + .07*q.y);                                       // the bristles, and the relief of the paint
   float l = dot(c, vec3(.3, .59, .11)); c = max(mix(vec3(l), c, uVif), 0.); c = mix(c*c*(3. - 2.*c), c, .45)*uClair; vec3 t = l < .5 ? mix(uA, uB, l*2.) : mix(uB, uC, l*2. - 1.); o = vec4(mix(c, t, uForce), a*vA);
 }`;
 // Le cadre doré : un profil de moulure qui fait le tour de la toile.
@@ -85,11 +85,11 @@ void main(){
   o = vec4(c*smoothstep(0., .9, uT), 1.);
 }`;
 
-const TONS = m => ({ originale: { nom: 'D’origine', a: [0, 0, 0], b: m.ton, c: [1, 1, 1], d: [0, 0, 0] }, nuit: { nom: 'Bleu nuit', a: [.01, .02, .12], b: [.14, .34, .86], c: [.92, .97, 1], d: [.80, 0, 0] }, sepia: { nom: 'Sépia', a: [.09, .04, .02], b: [.70, .42, .20], c: [1, .94, .80], d: [.88, 0, 0] }, neon: { nom: 'Néon', a: [.10, .01, .28], b: [1, .16, .52], c: [1, .94, .36], d: [.72, 0, 0] } });
+const TONS = m => ({ originale: { nom: 'Original', a: [0, 0, 0], b: m.ton, c: [1, 1, 1], d: [0, 0, 0] }, nuit: { nom: 'Midnight blue', a: [.01, .02, .12], b: [.14, .34, .86], c: [.92, .97, 1], d: [.80, 0, 0] }, sepia: { nom: 'Sepia', a: [.09, .04, .02], b: [.70, .42, .20], c: [1, .94, .80], d: [.88, 0, 0] }, neon: { nom: 'Neon', a: [.10, .01, .28], b: [1, .16, .52], c: [1, .94, .36], d: [.72, 0, 0] } });
 // plans : distance de chaque plan (0 au fond, 1 tout devant) ; vie : [longueur du glissement, vitesse, sens x, sens y]
 const tableau = d => CREATIONS.push({
-  ...d, envie: 'Je veux le voir se peindre', autre: 'Changer de pinceau', palettes: TONS(d), source: VS_COUP.split('\n').slice(4).join('\n') + FS_COUP,
-  astuce: 'Clique pour séparer les plans, puis fais glisser pour tourner autour.', repos: 1,
+  ...d, envie: 'Watch it being painted', autre: 'Change brushes', palettes: TONS(d), source: VS_COUP.split('\n').slice(4).join('\n') + FS_COUP,
+  astuce: 'Click to pull the layers apart, then drag to turn around them.', repos: 1,
   preparer(gl, { programme, plein, vide, alpha, VS_PLEIN, ENTETE, communs }) {
     const pMur = programme(VS_PLEIN, ENTETE + FS_MUR), pCadre = programme(VS_CADRE, FS_CADRE), pToile = programme(VS_TOILE, FS_TOILE), pCoup = programme(VS_COUP, FS_COUP); if (!pMur.utiliser) { TABLEAUX.demander(d.id, () => {}); return; }
     const vao = gl.createVertexArray(), tampon = gl.createBuffer(), debuts = []; let nb = 0;
@@ -117,23 +117,23 @@ const tableau = d => CREATIONS.push({
     };
   },
 });
-tableau({ id: 'nuit-etoilee', nom: 'La Nuit étoilée', artiste: 'Vincent van Gogh', date: '1889', teinte: '#7fa6ff', pastille: 'b', ton: [.16, .34, .72], mur: [.13, .10, .22], taille: [492, 387], plans: [0, .22, .48, .70, 1],
+tableau({ id: 'nuit-etoilee', nom: 'The Starry Night', artiste: 'Vincent van Gogh', date: '1889', teinte: '#7fa6ff', pastille: 'b', ton: [.16, .34, .72], mur: [.13, .10, .22], taille: [492, 387], plans: [0, .22, .48, .70, 1],
   vie: { 0: [15, .30, 1, -.1], 1: [8, .22, 0, 0], 2: [5, .10, 1, 0], 4: [6, .16, 0, -1] }, bouge: { 4: [1.6, 0, .7, 0] },
   tourbillons: [[2, -65, 70, 1], [106, 0, 34, 1], [203, -122, 52, -1], [-68, 14, 40, -1], [-190, -175, 30, 1], [60, -155, 30, -1]] });
-tableau({ id: 'grande-vague', nom: 'La Grande Vague de Kanagawa', artiste: 'Katsushika Hokusai', date: 'vers 1831', teinte: '#8fc3e8', pastille: 'b', ton: [.30, .48, .66], mur: [.09, .14, .22], clair: .84, taille: [492, 330], plans: [0, .14, .36, .62, .84, 1],
+tableau({ id: 'grande-vague', nom: 'The Great Wave off Kanagawa', artiste: 'Katsushika Hokusai', date: 'c. 1831', teinte: '#8fc3e8', pastille: 'b', ton: [.30, .48, .66], mur: [.09, .14, .22], clair: .84, taille: [492, 330], plans: [0, .14, .36, .62, .84, 1],
   vie: { 0: [5, .08, 1, 0], 2: [6, .22, -1, 0], 3: [7, .26, .6, -1], 4: [7, .24, 1, 0], 5: [8, .24, -1, 0] }, bouge: { 2: [2, 2.4, .8, 0], 3: [3.2, 1.8, .7, 1], 4: [2.6, 3.2, .8, 2.2], 5: [3.4, 3.6, .9, 3.6] } });
-tableau({ id: 'perle', nom: 'La Jeune Fille à la perle', artiste: 'Johannes Vermeer', date: 'vers 1665', teinte: '#f0c878', pastille: 'b', ton: [.72, .50, .26], mur: [.10, .17, .17], taille: [463, 548], plans: [0, .24, .46, .60, .70, .82],
+tableau({ id: 'perle', nom: 'Girl with a Pearl Earring', artiste: 'Johannes Vermeer', date: 'c. 1665', teinte: '#f0c878', pastille: 'b', ton: [.72, .50, .26], mur: [.10, .17, .17], taille: [463, 548], plans: [0, .24, .46, .60, .70, .82],
   vie: { 3: [4, .07, -1, .4], 4: [5, .09, 0, 1] }, bouge: { 1: [0, 1, .8, 0], 4: [2.2, .8, .7, .6], 5: [1.4, .5, 1.1, 0] } });
-tableau({ id: 'cri', nom: 'Le Cri', artiste: 'Edvard Munch', date: '1893', teinte: '#ff8a4a', pastille: 'b', ton: [.80, .38, .18], mur: [.16, .09, .09], taille: [441, 547], plans: [0, .26, .52, .70, 1],
+tableau({ id: 'cri', nom: 'The Scream', artiste: 'Edvard Munch', date: '1893', teinte: '#ff8a4a', pastille: 'b', ton: [.80, .38, .18], mur: [.16, .09, .09], taille: [441, 547], plans: [0, .26, .52, .70, 1],
   vie: { 0: [16, .28, 1, 0], 1: [10, .22, 1, .4], 2: [6, .12, -.4, -1], 4: [5, .30, 0, 1] }, bouge: { 0: [0, 1.6, .6, 0], 1: [0, 2, .6, 1], 4: [1.8, 1.2, 1.7, 0] } });
-tableau({ id: 'joconde', nom: 'La Joconde', artiste: 'Léonard de Vinci', date: 'vers 1503-1519', teinte: '#d8c07a', pastille: 'b', ton: [.62, .52, .26], mur: [.17, .11, .07], vif: 1.02, taille: [366, 548], plans: [0, .22, .54, .63, .86],
+tableau({ id: 'joconde', nom: 'Mona Lisa', artiste: 'Leonardo da Vinci', date: 'c. 1503–1519', teinte: '#d8c07a', pastille: 'b', ton: [.62, .52, .26], mur: [.17, .11, .07], vif: 1.02, taille: [366, 548], plans: [0, .22, .54, .63, .86],
   vie: { 0: [7, .08, 1, 0], 1: [6, .07, 1, 0], 2: [3, .05, 0, 1] }, bouge: { 2: [0, .9, .9, 0], 3: [0, 1.1, .9, 0] } });
-tableau({ id: 'baiser', nom: 'Le Baiser', artiste: 'Gustav Klimt', date: '1907-1908', teinte: '#ffcf4a', pastille: 'b', ton: [.80, .56, .12], mur: [.10, .13, .10], vif: .92, clair: .90, taille: [492, 492], plans: [0, .26, .60, .70, .82],
+tableau({ id: 'baiser', nom: 'The Kiss', artiste: 'Gustav Klimt', date: '1907–1908', teinte: '#ffcf4a', pastille: 'b', ton: [.80, .56, .12], mur: [.10, .13, .10], vif: .92, clair: .90, taille: [492, 492], plans: [0, .26, .60, .70, .82],
   vie: { 0: [7, .16, 0, 1], 1: [5, .12, .3, -1], 2: [3, .10, 0, 1] }, bouge: { 1: [1.2, .8, .8, 0], 2: [0, .8, 1, 0], 4: [0, .9, 1, 0] } });
 tableau({ id: 'stanczyk', nom: 'Stańczyk', artiste: 'Jan Matejko', date: '1862', teinte: '#ff5a4a', pastille: 'b', ton: [.74, .20, .14], mur: [.18, .08, .08], vif: 1.05, taille: [492, 364], plans: [0, .24, .46, .62, .96, .30],
   vie: { 0: [6, .14, 0, -1], 1: [4, .06, 0, 1], 4: [3, .06, 0, 1] }, bouge: { 4: [0, 1, 1, 0] } });
-tableau({ id: 'voyageur', nom: 'Le Voyageur contemplant une mer de nuages', artiste: 'Caspar David Friedrich', date: 'vers 1818', teinte: '#bcd0ec', pastille: 'b', ton: [.46, .54, .68], mur: [.10, .12, .18], taille: [429, 548], clair: .88, plans: [0, .24, .42, .76, 1],
+tableau({ id: 'voyageur', nom: 'Wanderer above the Sea of Fog', artiste: 'Caspar David Friedrich', date: 'c. 1818', teinte: '#bcd0ec', pastille: 'b', ton: [.46, .54, .68], mur: [.10, .12, .18], taille: [429, 548], clair: .88, plans: [0, .24, .42, .76, 1],
   vie: { 0: [10, .07, 1, 0], 1: [20, .15, 1, -.3], 2: [4, .06, 1, 0] }, bouge: { 1: [2, 2, .5, 0], 4: [.9, 0, 1.2, 0] } });
-tableau({ id: 'soleil-levant', nom: 'Impression, soleil levant', artiste: 'Claude Monet', date: '1872', teinte: '#ff9a62', pastille: 'b', ton: [.44, .50, .54], mur: [.09, .14, .17], taille: [492, 381], plans: [0, .14, .30, .56, .78, 1],
+tableau({ id: 'soleil-levant', nom: 'Impression, Sunrise', artiste: 'Claude Monet', date: '1872', teinte: '#ff9a62', pastille: 'b', ton: [.44, .50, .54], mur: [.09, .14, .17], taille: [492, 381], plans: [0, .14, .30, .56, .78, 1],
   vie: { 0: [12, .09, 1, -.1], 2: [6, .08, 1, 0], 3: [12, .20, 1, 0], 4: [5, .5, 1, 0] }, bouge: { 3: [0, 1.6, .8, 0], 4: [1, 1.4, 1, 1], 5: [2.4, 1.8, .8, 2] } });
 }

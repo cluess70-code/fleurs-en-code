@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fleurs en code</title>
+<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code, à parcourir aussi en visite virtuelle 3D, accrochées dans sept salles : le jardin (grand bouquet, lys, rose, tournesol, lotus, orchidée, coquelicots, dahlia, pissenlit, tulipes, papillons), les arbres (arbre millénaire, cerisier, saule, érable, glycine, baobab, bonsaï, palmiers, bouleaux, sapin), l'eau (baleine, tortue marine, grande vague, récif de corail, dauphins, pieuvre, carpes koï, hippocampe, méduses), les animaux (dragon, lion, renard, paon, chouette, panda, éléphant, perroquet, chat), le ciel (montgolfières, Saturne, aurore boréale, éclipse, trou noir, Terre, orage, fusée, galaxie), la nuit (lanternes, château hanté, fête foraine, ville sous la pluie, train de nuit, phare, feu de camp, lucioles, feu d'artifice) et les tableaux (La Nuit étoilée, La Grande Vague, La Joconde, Le Cri, La Jeune Fille à la perle, Le Baiser, Stańczyk, Le Voyageur contemplant une mer de nuages, Impression soleil levant), qui se peignent coup par coup puis s'ouvrent en 3D. On change leurs couleurs, on en génère une autre et on joue avec à la souris.">
+<meta name="description" content="Choisis une image et regarde le code la dessiner.">
+<meta property="og:title" content="Fleurs en code">
+<meta property="og:description" content="Des images vivantes, dessinées caractère par caractère. Souffle dessus, attrape-les, offre-les.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cluess70-code.github.io/fleurs-en-code/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4f0d1a">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=31">
+</head>
+<body>
+<header id="barre">
+  <a class="marque" href="#" aria-label="Fleurs en code, accueil"><span>Fleurs<br>en code</span></a>
+  <nav id="salles" aria-label="Menu principal">
+    <i id="faisceau" aria-hidden="true"></i>
+    <button id="ouvrirGaleries" type="button" aria-expanded="false" aria-controls="galeries"><span>Les galeries</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg><small id="salleIci"></small></button>
+    <a href="#visite">La visite</a>
+    <a href="#atelier">L’atelier</a>
+    <a href="#codes">Les codes</a>
+  </nav>
+  <button id="hasard" type="button">Surprends-moi</button>
+  <div id="galeries" inert><div id="portes" role="group" aria-label="Les sept salles"></div><p>Envie de savoir comment tout ça est fabriqué&nbsp;? <a href="#envers">Voir l’envers du décor</a></p></div>
+</header>
+<div id="voile"></div>
+
+<main id="accueil">
+  <section id="entree">
+    <a id="vedette" class="image" href="#dragon" aria-label="Ouvrir le dragon"></a>
+    <h1><canvas id="titre" aria-hidden="true"></canvas><span>Fleurs en code</span></h1>
+    <div class="accroche">
+      <p>Regarde de près&nbsp;: ce dragon n’est fait que de caractères. Aucune vidéo, aucune photo. Tout est calculé sous tes yeux.</p>
+      <div class="deux"><a class="fort" href="#envers">Voir l’envers du décor</a><a class="bouton" href="#jardin">Visiter la galerie</a><button id="heure" type="button" popovertarget="reglerHeure"><i></i><span id="nomHeure">Nuit</span></button></div>
+      <div id="reglerHeure" popover><p>Le musée suit ton heure et ta saison. Tu peux aussi les choisir.</p></div>
+    </div>
+  </section>
+  <section id="envers" class="salle" data-mur="#5c1420">
+    <header><h2>L’envers du décor</h2><p>Fais défiler&nbsp;: l’image se fabrique devant toi.</p></header>
+    <div class="film">
+      <div class="etapes">
+        <div class="pas"><h3>D’abord, un dessin calculé</h3><p>Le corps du dragon est une courbe qui passe par onze points. Le code l’habille d’écailles, ajoute la crinière et les griffes, puis place la lune derrière.</p></div>
+        <div class="pas"><h3>Puis on le découpe en cases</h3><p>Une grille de 230 cases sur 198 se pose sur le dessin, soit plus de 45&nbsp;000 cases. Chacune ne garde qu’une couleur, la moyenne de ce qu’elle recouvre.</p></div>
+        <div class="pas"><h3>Chaque case devient un caractère</h3><p>Il n’y en a que onze. Une case sombre reçoit un point, une case claire un carré plein.</p><p id="rampe" aria-label="Les onze caractères, du plus sombre au plus clair">.·-~:=+≡*#■</p></div>
+        <div class="pas"><h3>Et la lumière déborde</h3><p>Les couleurs vives éclairent leurs voisines, comme une enseigne la nuit. Recule un peu&nbsp;: c’est un dragon. Clique dessus, il crache du feu.</p></div>
+        <div class="pas"><h3>Le cerisier pousse dans du code</h3><p>Une seule règle&nbsp;: chaque branche se divise en branches plus petites, jusqu’aux fleurs. Voici le début du vrai code.</p><pre id="pousse" aria-hidden="true"></pre></div>
+        <div class="pas"><h3>Quelques nombres, une autre saison</h3><p>L’arbre ne change pas. Seules ses couleurs changent, et une couleur, ici, ce sont trois nombres.</p><div id="quatre" class="puces" role="group" aria-label="Saison du cerisier"><button type="button" aria-pressed="true">Printemps</button><button type="button" aria-pressed="false">Été</button><button type="button" aria-pressed="false">Automne</button><button type="button" aria-pressed="false">Hiver</button></div></div>
+        <div class="pas"><h3>Le trou noir plie la lumière</h3><p>Une formule dévie le fond étoilé autour de lui, une version simple de ce que fait la gravité. Rien n’est filmé&nbsp;: l’image est refaite plusieurs dizaines de fois par seconde.</p><p class="note souris">Bouge la souris pour changer d’angle.</p></div>
+        <div class="pas"><h3>À toi de jouer</h3><p>Soixante-dix créations t’attendent, toutes fabriquées ainsi. Tu peux changer leurs couleurs, les toucher, ou dessiner la tienne avec un prénom.</p><div class="deux"><a class="fort" href="#jardin">Visiter la galerie</a><a class="bouton" href="#atelier">Ouvrir l’atelier</a></div></div>
+      </div>
+      <div class="colle"><div id="plateau"><img src="img/dragon.jpg" alt="" width="576" height="632"></div></div>
+    </div>
+  </section>
+  <section id="invitation" class="salle" data-mur="#4f0d1a" data-lien="visite">
+    <a class="image" href="#visite"><img src="img/visite.jpg" alt="Le hall du musée en 3D, avec les portes des salles autour d’une fleur de lumière" width="1600" height="800" loading="lazy"><span class="legende"><b>Entre dans le musée</b><span>Promène-toi en 3D dans les sept salles, avec toutes les images accrochées aux murs.</span><i>Commencer la visite</i></span></a>
+  </section>
+  <section id="jouer" class="salle" data-mur="#6d2410">
+    <header><h2>Elles réagissent</h2><p>Trois façons de jouer avec, à essayer tout de suite.</p></header>
+    <div id="essais"></div>
+  </section>
+  <div id="galerie"></div>
+  <section id="etabli" class="salle" data-mur="#0b4a34" data-lien="atelier">
+    <div class="etabli">
+      <div>
+        <h2>L’atelier</h2>
+        <p>Écris un prénom ou choisis une photo. Le site en fait une image vivante, avec tes couleurs, ton décor et ton mouvement.</p>
+        <form id="essai">
+          <label for="essaiMot">Un prénom ou quelques mots</label>
+          <div><input id="essaiMot" maxlength="28" autocomplete="off" placeholder="Bonjour"><button class="fort">Dessiner</button></div>
+        </form>
+        <a class="lien" href="#atelier?photo">Partir plutôt d’une photo</a>
+      </div>
+      <a id="apercu" class="image" href="#atelier" aria-label="Ouvrir l’atelier"></a>
+    </div>
+  </section>
+</main>
+
+<main id="visite" hidden>
+  <div id="musee" tabindex="0" role="group" aria-labelledby="titreVisite" aria-describedby="aideVisite"></div>
+  <div class="ou"><h2 id="titreVisite" tabindex="-1">La visite</h2><p id="lieu" role="status">Le hall</p></div>
+  <nav id="planVisite" aria-label="Plan du musée"></nav>
+  <p id="aideVisite"></p>
+  <div id="fleches" role="group" aria-label="Se déplacer dans le musée"><p aria-hidden="true"></p><div class="disque"></div></div>
+  <section id="fiche" aria-label="Œuvre devant toi" hidden>
+    <div class="texte"><h3 id="ficheNom"></h3><p id="ficheArtiste"></p><p id="ficheTexte"></p></div>
+    <div class="deux"><button id="redessiner" type="button">La voir se dessiner</button><a id="versPage" class="fort" href="#">Ouvrir sa page</a></div>
+  </section>
+  <div id="commandes">
+    <button id="oeuvreAvant" class="rond" type="button" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+    <button id="guider" type="button" aria-pressed="false">Visite guidée</button>
+    <button id="ambianceVisite" type="button" aria-pressed="false">Écouter l’ambiance</button>
+    <button id="oeuvreApres" class="rond" type="button" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
+  </div>
+  <div id="sansVisite" hidden><p>La visite en 3D a besoin de WebGL 2, qui est désactivé dans ce navigateur. Toutes les images t’attendent dans la galerie.</p><a class="fort" href="#jardin">Aller à la galerie</a></div>
+</main>
+
+<main id="codes" hidden>
+  <header><h2 id="titreCodes" tabindex="-1">Les codes</h2><p>Chaque création aura bientôt son code ici, prêt à copier. En attendant, clique sur une image pour l’ouvrir, ou sur le nom d’une salle pour la visiter.</p></header>
+  <div id="listeCodes"></div>
+</main>
+
+<main id="piece" class="piece" hidden>
+  <section id="scene" class="scene" aria-label="Illustration animée">
+    <div id="cadre" class="image"><canvas id="apercuCamera" aria-hidden="true" hidden></canvas></div>
+    <pre id="code" aria-hidden="true"></pre>
+  </section>
+  <aside>
+    <a id="retour" href="#">Retour à la salle</a>
+    <div>
+      <h2 id="nom" tabindex="-1"></h2>
+      <p id="artiste"></p>
+      <p id="texte"></p>
+      <p id="astuce"></p>
+    </div>
+    <fieldset>
+      <legend>Couleur</legend>
+      <div id="couleurs"></div>
+    </fieldset>
+    <fieldset id="jeux">
+      <legend>Jouer autrement</legend>
+      <div class="puces">
+        <button id="souffler" type="button" aria-pressed="false">Souffler dessus</button>
+        <button id="main" type="button" aria-pressed="false">Bouger la main</button>
+        <button id="ambiance" type="button" aria-pressed="false">Écouter l’ambiance</button>
+        <button id="danser" type="button" aria-pressed="false">Danser sur ma musique</button>
+      </div>
+      <input type="file" id="morceau" accept="audio/*" hidden>
+      <p id="dire" class="note" role="status"></p>
+    </fieldset>
+    <div class="actions">
+      <button id="generer" class="fort"></button>
+      <button id="offrir" type="button">Offrir en carte</button>
+      <button id="rejouer">Rejouer</button>
+      <button id="origine" hidden>Revenir à la première</button>
+    </div>
+    <label class="bascule"><input type="checkbox" id="voirCode" checked> Afficher le code</label>
+    <div class="suite"><a id="avant"></a><a id="apres"></a></div>
+  </aside>
+</main>
+
+<main id="atelier" class="piece" hidden>
+  <section class="scene seul" aria-label="Ton image animée">
+    <div id="cadreAtelier" class="image"></div>
+  </section>
+  <aside>
+    <h2 id="titreAtelier" tabindex="-1">L’atelier</h2>
+    <div class="onglets" role="radiogroup" aria-label="Point de départ">
+      <label class="choix"><input type="radio" name="type" value="mot" checked><span>Un mot</span></label>
+      <label class="choix"><input type="radio" name="type" value="photo"><span>Une photo</span></label>
+    </div>
+    <div id="partMot"><label class="champ" for="mot">Ton texte, 28 caractères au plus</label><input id="mot" maxlength="28" autocomplete="off"></div>
+    <div id="partPhoto" hidden>
+      <div class="deux"><label class="choix fichier"><input type="file" id="fichier" accept="image/*"><span>Choisir une photo</span></label><button id="exemple">Photo d’exemple</button></div>
+      <label id="cadrage" class="curseur">Cadrage<input type="range" id="cadre0" min="0" max="1" step=".02" value=".5"></label>
+      <p class="note">Ta photo reste sur ton appareil, elle n’est envoyée nulle part.</p>
+      <p class="note" id="souci" role="alert" hidden></p>
+    </div>
+    <fieldset><legend>Couleur</legend><div id="tonsAtelier" class="puces"></div></fieldset>
+    <fieldset><legend>Décor</legend><div id="ambiances" class="puces"></div></fieldset>
+    <fieldset><legend>Mouvement</legend><div id="mouvements" class="puces"></div></fieldset>
+    <label id="reglage" class="curseur">Force du mouvement<input type="range" id="force" min="0" max="1" step=".05" value=".6"></label>
+    <div class="actions">
+      <button id="film" class="fort">Garder la vidéo</button>
+      <div class="deux"><button id="cliche">Garder l’image</button><button id="partage">Copier le lien</button></div>
+    </div>
+  </aside>
+</main>
+
+<main id="carte" class="piece" hidden>
+  <section class="scene seul" aria-label="La carte">
+    <div id="cadreCarte" class="image">
+      <svg id="pli" viewBox="0 0 576 632" aria-hidden="true"><rect width="576" height="632" class="fondPli"/><path class="dos" d="M0 150 288 372 576 150V632H0z"/><path class="cote" d="M0 632 238 334 288 372 338 334 576 632z"/><path class="rabat" d="M0 0H576V150L288 388 0 150z"/><g class="sceau"><circle cx="288" cy="372" r="46"/><path d="M288 372c-4-26 4-30 0-34-14 10-14 24 0 34 0-22 24-22 32-12-6 14-20 16-32 12 18 8 18 24 6 30-12-6-12-20-6-30-14 12-30 6-32-6 10-12 26-6 32 6-18-8-32-22-24-32"/></g></svg>
+    </div>
+  </section>
+  <aside>
+    <div id="fermee">
+      <h2 id="pour" tabindex="-1"></h2>
+      <p id="parQui"></p>
+      <div class="deux"><button id="ouvrirCarte" class="fort" type="button">Ouvrir la carte</button><button id="ouvrirSon" type="button">Ouvrir avec le son</button></div>
+    </div>
+    <div id="ouverte" hidden>
+      <p id="message"></p>
+      <p id="signe"></p>
+      <div class="actions">
+        <button id="encore" type="button">Revoir la carte</button>
+        <a id="repondre" class="fort" href="#">Répondre par une carte</a>
+        <a class="lien" href="#">Visiter la galerie</a>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="ecrireCarte" aria-labelledby="titreCarte">
+  <form method="dialog">
+    <h2 id="titreCarte">Offrir une carte</h2>
+    <p id="choisie"></p>
+    <label class="champ" for="cartePour">Pour</label><input type="text" id="cartePour" maxlength="30" autocomplete="off" placeholder="Son prénom">
+    <label class="champ" for="carteMot">Ton message</label><textarea id="carteMot" maxlength="240" rows="4" placeholder="Joyeux anniversaire, celle-ci m’a fait penser à toi."></textarea>
+    <label class="champ" for="carteDe">De la part de</label><input type="text" id="carteDe" maxlength="30" autocomplete="off" placeholder="Ton prénom">
+    <div class="deux"><button id="copierCarte" class="fort" type="button">Copier le lien</button><button id="voirCarte" type="button">Voir la carte</button></div>
+    <button id="envoyerCarte" type="button" hidden>Envoyer avec une application</button>
+    <p class="note" id="noteCarte" role="status">Le message est écrit dans le lien : il n’est enregistré nulle part, et toute personne qui a le lien peut le lire.</p>
+    <button class="fermer" value="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  </form>
+</dialog>
+
+<footer id="pied">
+  <div class="plan">
+    <div class="apropos">
+      <p>Fleurs en code est une galerie gratuite d’illustrations vivantes. Chacune est dessinée en direct par ton navigateur, caractère par caractère, sans vidéo ni publicité.</p>
+      <a class="fort" href="#atelier">Créer la tienne</a>
+    </div>
+    <nav id="plan" aria-label="Plan du site"></nav>
+  </div>
+  <canvas id="signature" aria-hidden="true"></canvas>
+  <div class="bas">
+    <p>© 2026 Fleurs en code, par <a href="https://github.com/cluess70-code">cluess70-code</a></p>
+    <details><summary>Crédits</summary><p>Contours des continents : Natural Earth. Photo du chat : Stefan van der Walt. Polices libres : Unbounded, Figtree, Mona Sans et JetBrains Mono.</p></details>
+    <button id="haut" type="button">Retour en haut</button>
+  </div>
+</footer>
+
+<canvas id="toile" role="img"></canvas>
+<aside id="acceleration" role="status" hidden><button type="button" aria-label="Fermer ce message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
+
+<script src="js/moteur.js?v=31"></script>
+<script src="js/creations/tableaux.js?v=31"></script>
+<script src="js/creations/lys.js?v=31"></script>
+<script src="js/creations/terre.js?v=31"></script>
+<script src="js/creations/papillon.js?v=31"></script>
+<script src="js/creations/meduse.js?v=31"></script>
+<script src="js/creations/galaxie.js?v=31"></script>
+<script src="js/creations/koi.js?v=31"></script>
+<script src="js/creations/baleine.js?v=31"></script>
+<script src="js/creations/cerisier.js?v=31"></script>
+<script src="js/creations/aurore.js?v=31"></script>
+<script src="js/creations/artifice.js?v=31"></script>
+<script src="js/creations/dragon.js?v=31"></script>
+<script src="js/creations/renard.js?v=31"></script>
+<script src="js/flore.js?v=31"></script>
+<script src="js/faune.js?v=31"></script>
+<script src="js/relief.js?v=31"></script>
+<script src="js/chair.js?v=31"></script>
+<script src="js/creations/fleurs.js?v=31"></script>
+<script src="js/creations/bouquet.js?v=31"></script>
+<script src="js/creations/millenaire.js?v=31"></script>
+<script src="js/creations/barriere.js?v=31"></script>
+<script src="js/creations/systeme.js?v=31"></script>
+<script src="js/creations/metropole.js?v=31"></script>
+<script src="js/creations/savane.js?v=31"></script>
+<script src="js/creations/arbres.js?v=31"></script>
+<script src="js/creations/nuits.js?v=31"></script>
+<script src="js/creations/animaux.js?v=31"></script>
+<script src="js/creations/eaux.js?v=31"></script>
+<script src="js/creations/ciels.js?v=31"></script>
+<script src="js/atelier.js?v=31"></script>
+<script src="js/titre.js?v=31"></script>
+<script src="js/sens.js?v=31"></script>
+<script src="js/son.js?v=31"></script>
+<script src="js/heure.js?v=31"></script>
+<script src="js/envers.js?v=31"></script>
+<script src="js/loupe.js?v=31"></script>
+<script src="js/textes.js?v=31"></script>
+<script src="js/visite.js?v=31"></script>
+<script src="js/barre.js?v=31"></script>
+<script src="js/acceleration.js?v=31"></script>
+<script src="js/app.js?v=31"></script>
+</body>
+</html>

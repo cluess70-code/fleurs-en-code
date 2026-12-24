@@ -3,7 +3,7 @@
 const VENT = `
 vec2 vent(vec2 p, float t, float f){ float h = clamp((600.-p.y)/520., 0., 1.5); p.x += f*sin(t*.8 + p.y*.008 + p.x*.004)*h*h; return p; }`;
 const VS_FLEUR = `#version 300 es
-precision highp float; layout(location=0) in vec4 a; layout(location=1) in vec4 b;   // x, y, taille, naissance ; angle, teinte, chute, -
+precision highp float; layout(location=0) in vec4 a; layout(location=1) in vec4 b;   // x, y, size, birth; angle, tint, fall, -
 uniform float uT, uForce; uniform vec2 uSouris; out vec2 q; out float vT, vG;
 VENT
 void main(){
@@ -16,7 +16,7 @@ void main(){
 const FS_FLEUR = `#version 300 es
 precision highp float; in vec2 q; in float vT, vG; out vec4 o; uniform vec3 uA, uB, uC, uD;
 void main(){
-  float r = length(q), a = atan(q.y, q.x), R = .62 + .34*abs(cos(a*2.5));           // cinq pétales
+  float r = length(q), a = atan(q.y, q.x), R = .62 + .34*abs(cos(a*2.5));           // five petals
   if (r > R || vG <= 0.) discard;
   vec3 c = mix(uB*.72, uC, vT*vT*.6 + vT*.4); c = mix(c, c*.60, smoothstep(.5, .1, r)); c = mix(c, uC, smoothstep(R - .26, R - .04, r)*(.18 + .55*vT));
   c = mix(c, uD, smoothstep(.26, .12, r)); o = vec4(c, .95);
@@ -92,13 +92,13 @@ function pousser(graine) {
 
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'cerisier', nom: 'Le cerisier', envie: 'Je veux un arbre', autre: 'Faire pousser un autre arbre', teinte: '#ffb3cf',
-  astuce: 'Déplace la souris pour changer le vent.',
+  id: 'cerisier', nom: 'The cherry tree', envie: 'I want a tree', autre: 'Grow another tree', teinte: '#ffb3cf',
+  astuce: 'Move the mouse to change the wind.',
   palettes: {
-    printemps: pal('Printemps', [.30,.16,.42], [.90,.38,.58], [1,.86,.92], [1,.90,.74]),
-    automne: pal('Automne', [.34,.14,.12], [.86,.24,.06], [1,.72,.28], [1,.84,.58]),
-    hiver: pal('Hiver', [.12,.22,.42], [.56,.74,.94], [.97,.99,1], [.84,.92,1]),
-    ete: pal('Été', [.06,.24,.30], [.16,.54,.24], [.72,.90,.42], [1,.96,.76]),
+    printemps: pal('Spring', [.30,.16,.42], [.90,.38,.58], [1,.86,.92], [1,.90,.74]),
+    automne: pal('Autumn', [.34,.14,.12], [.86,.24,.06], [1,.72,.28], [1,.84,.58]),
+    hiver: pal('Winter', [.12,.22,.42], [.56,.74,.94], [.97,.99,1], [.84,.92,1]),
+    ete: pal('Summer', [.06,.24,.30], [.16,.54,.24], [.72,.90,.42], [1,.96,.76]),
   },
   source: pousser.toString() + '\n' + VS_FLEUR.replace('VENT\n', VENT.trim() + '\n') + '\n' + FS_FLEUR,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, rubans }) {

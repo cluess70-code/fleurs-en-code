@@ -1,0 +1,916 @@
+{
+ "index.html": [
+  {
+   "fr": "<html lang=\"fr\">",
+   "en": "<html lang=\"en\">"
+  },
+  {
+   "fr": "content=\"Choisis une image et regarde le code la dessiner.\"",
+   "en": "content=\"Pick an image and watch code draw it.\""
+  },
+  {
+   "fr": "Des images vivantes, dessinées caractère par caractère. Souffle dessus, attrape-les, offre-les.",
+   "en": "Living images, drawn character by character. Blow on them, catch them, give them away."
+  },
+  {
+   "fr": "aria-label=\"Fleurs en code, accueil\"",
+   "en": "aria-label=\"Fleurs en code, home\""
+  },
+  {
+   "fr": "aria-label=\"Menu principal\"",
+   "en": "aria-label=\"Main menu\""
+  },
+  {
+   "fr": "<span>Les galeries</span>",
+   "en": "<span>Galleries</span>"
+  },
+  {
+   "fr": "<a href=\"#visite\">La visite</a>",
+   "en": "<a href=\"#visite\">Museum tour</a>"
+  },
+  {
+   "fr": "    <a href=\"#atelier\">L’atelier</a>",
+   "en": "    <a href=\"#atelier\">Studio</a>"
+  },
+  {
+   "fr": "<a href=\"#codes\">Les codes</a>",
+   "en": "<a href=\"#codes\">Code</a>"
+  },
+  {
+   "fr": "type=\"button\">Surprends-moi",
+   "en": "type=\"button\">Surprise me"
+  },
+  {
+   "fr": "aria-label=\"Les sept salles\"",
+   "en": "aria-label=\"The seven rooms\""
+  },
+  {
+   "fr": "Envie de savoir comment tout ça est fabriqué&nbsp;? <a href=\"#envers\">Voir l’envers du décor</a>",
+   "en": "Curious how it’s all made? <a href=\"#envers\">Go behind the scenes</a>"
+  },
+  {
+   "fr": "aria-label=\"Ouvrir le dragon\"",
+   "en": "aria-label=\"Open the dragon\""
+  },
+  {
+   "fr": "Regarde de près&nbsp;: ce dragon n’est fait que de caractères. Aucune vidéo, aucune photo. Tout est calculé sous tes yeux.",
+   "en": "Look closely: this dragon is made of nothing but characters. No video, no photo. Everything is computed before your eyes."
+  },
+  {
+   "fr": "<a class=\"fort\" href=\"#envers\">Voir l’envers du décor</a>",
+   "en": "<a class=\"fort\" href=\"#envers\">Go behind the scenes</a>"
+  },
+  {
+   "fr": "Visiter la galerie</a>",
+   "en": "Browse the gallery</a>"
+  },
+  {
+   "fr": "<span id=\"nomHeure\">Nuit</span>",
+   "en": "<span id=\"nomHeure\">Night</span>"
+  },
+  {
+   "fr": "Le musée suit ton heure et ta saison. Tu peux aussi les choisir.",
+   "en": "The museum follows your time of day and your season. You can also pick your own."
+  },
+  {
+   "fr": "<h2>L’envers du décor</h2><p>Fais défiler&nbsp;: l’image se fabrique devant toi.</p>",
+   "en": "<h2>Behind the scenes</h2><p>Scroll down and watch the image being made.</p>"
+  },
+  {
+   "fr": "D’abord, un dessin calculé",
+   "en": "First, a computed drawing"
+  },
+  {
+   "fr": "Le corps du dragon est une courbe qui passe par onze points. Le code l’habille d’écailles, ajoute la crinière et les griffes, puis place la lune derrière.",
+   "en": "The dragon’s body is a curve that passes through eleven points. The code dresses it in scales, adds the mane and claws, then sets the moon behind it."
+  },
+  {
+   "fr": "Puis on le découpe en cases",
+   "en": "Then it’s cut into cells"
+  },
+  {
+   "fr": "Une grille de 230 cases sur 198 se pose sur le dessin, soit plus de 45&nbsp;000 cases. Chacune ne garde qu’une couleur, la moyenne de ce qu’elle recouvre.",
+   "en": "A grid of 230 by 198 is laid over the drawing: more than 45,000 cells. Each one keeps a single color, the average of what it covers."
+  },
+  {
+   "fr": "Chaque case devient un caractère",
+   "en": "Each cell becomes a character"
+  },
+  {
+   "fr": "Il n’y en a que onze. Une case sombre reçoit un point, une case claire un carré plein.",
+   "en": "There are only eleven. A dark cell gets a dot, a bright cell gets a solid square."
+  },
+  {
+   "fr": "Les onze caractères, du plus sombre au plus clair",
+   "en": "The eleven characters, from darkest to brightest"
+  },
+  {
+   "fr": "Et la lumière déborde",
+   "en": "And the light spills over"
+  },
+  {
+   "fr": "Les couleurs vives éclairent leurs voisines, comme une enseigne la nuit. Recule un peu&nbsp;: c’est un dragon. Clique dessus, il crache du feu.",
+   "en": "Bright colors light up their neighbors, like a neon sign at night. Step back a little: it’s a dragon. Click it and it breathes fire."
+  },
+  {
+   "fr": "Le cerisier pousse dans du code",
+   "en": "The cherry tree grows in code"
+  },
+  {
+   "fr": "Une seule règle&nbsp;: chaque branche se divise en branches plus petites, jusqu’aux fleurs. Voici le début du vrai code.",
+   "en": "Just one rule: every branch splits into smaller branches, all the way to the blossoms. Here is the start of the real code."
+  },
+  {
+   "fr": "Quelques nombres, une autre saison",
+   "en": "A few numbers, another season"
+  },
+  {
+   "fr": "L’arbre ne change pas. Seules ses couleurs changent, et une couleur, ici, ce sont trois nombres.",
+   "en": "The tree stays the same. Only its colors change, and here a color is just three numbers."
+  },
+  {
+   "fr": "aria-label=\"Saison du cerisier\"",
+   "en": "aria-label=\"Season of the cherry tree\""
+  },
+  {
+   "fr": ">Printemps</button>",
+   "en": ">Spring</button>"
+  },
+  {
+   "fr": ">Été</button>",
+   "en": ">Summer</button>"
+  },
+  {
+   "fr": ">Automne</button>",
+   "en": ">Autumn</button>"
+  },
+  {
+   "fr": ">Hiver</button>",
+   "en": ">Winter</button>"
+  },
+  {
+   "fr": "Le trou noir plie la lumière",
+   "en": "The black hole bends light"
+  },
+  {
+   "fr": "Une formule dévie le fond étoilé autour de lui, une version simple de ce que fait la gravité. Rien n’est filmé&nbsp;: l’image est refaite plusieurs dizaines de fois par seconde.",
+   "en": "A formula bends the starry background around it, a simple version of what gravity does. Nothing is filmed: the image is redrawn dozens of times per second."
+  },
+  {
+   "fr": "Bouge la souris pour changer d’angle.",
+   "en": "Move the mouse to change the angle."
+  },
+  {
+   "fr": "À toi de jouer",
+   "en": "Your turn"
+  },
+  {
+   "fr": "Soixante-dix créations t’attendent, toutes fabriquées ainsi. Tu peux changer leurs couleurs, les toucher, ou dessiner la tienne avec un prénom.",
+   "en": "Seventy creations are waiting for you, all made this way. You can change their colors, play with them, or draw your own from a name."
+  },
+  {
+   "fr": "Ouvrir l’atelier</a>",
+   "en": "Open the studio</a>"
+  },
+  {
+   "fr": "Le hall du musée en 3D, avec les portes des salles autour d’une fleur de lumière",
+   "en": "The 3D museum hall, with doors to the rooms around a flower of light"
+  },
+  {
+   "fr": "Entre dans le musée",
+   "en": "Step into the museum"
+  },
+  {
+   "fr": "Promène-toi en 3D dans les sept salles, avec toutes les images accrochées aux murs.",
+   "en": "Wander through the seven rooms in 3D, with every image hanging on the walls."
+  },
+  {
+   "fr": "Commencer la visite",
+   "en": "Start the tour"
+  },
+  {
+   "fr": "Elles réagissent</h2><p>Trois façons de jouer avec, à essayer tout de suite.",
+   "en": "They react to you</h2><p>Three ways to play with them, right now."
+  },
+  {
+   "fr": "        <h2>L’atelier</h2>",
+   "en": "        <h2>The studio</h2>"
+  },
+  {
+   "fr": "Écris un prénom ou choisis une photo. Le site en fait une image vivante, avec tes couleurs, ton décor et ton mouvement.",
+   "en": "Type a name or choose a photo. The site turns it into a living image, with your colors, your setting and your motion."
+  },
+  {
+   "fr": "Un prénom ou quelques mots",
+   "en": "A name or a few words"
+  },
+  {
+   "fr": "placeholder=\"Bonjour\"",
+   "en": "placeholder=\"Hello\""
+  },
+  {
+   "fr": ">Dessiner</button>",
+   "en": ">Draw it</button>"
+  },
+  {
+   "fr": "Partir plutôt d’une photo",
+   "en": "Start from a photo instead"
+  },
+  {
+   "fr": "aria-label=\"Ouvrir l’atelier\"",
+   "en": "aria-label=\"Open the studio\""
+  },
+  {
+   "fr": "tabindex=\"-1\">La visite</h2><p id=\"lieu\" role=\"status\">Le hall",
+   "en": "tabindex=\"-1\">Museum tour</h2><p id=\"lieu\" role=\"status\">The hall"
+  },
+  {
+   "fr": "Plan du musée",
+   "en": "Museum map"
+  },
+  {
+   "fr": "Se déplacer dans le musée",
+   "en": "Move around the museum"
+  },
+  {
+   "fr": "Œuvre devant toi",
+   "en": "Artwork in front of you"
+  },
+  {
+   "fr": "La voir se dessiner",
+   "en": "Watch it being drawn"
+  },
+  {
+   "fr": "Ouvrir sa page",
+   "en": "Open its page"
+  },
+  {
+   "fr": "Œuvre précédente",
+   "en": "Previous artwork"
+  },
+  {
+   "fr": ">Visite guidée<",
+   "en": ">Guided tour<"
+  },
+  {
+   "fr": "Écouter l’ambiance",
+   "en": "Play ambient sound"
+  },
+  {
+   "fr": "Œuvre suivante",
+   "en": "Next artwork"
+  },
+  {
+   "fr": "La visite en 3D a besoin de WebGL 2, qui est désactivé dans ce navigateur. Toutes les images t’attendent dans la galerie.",
+   "en": "The 3D tour needs WebGL 2, which is turned off in this browser. All the images are waiting for you in the gallery."
+  },
+  {
+   "fr": "Aller à la galerie",
+   "en": "Go to the gallery"
+  },
+  {
+   "fr": "tabindex=\"-1\">Les codes</h2><p>Chaque création aura bientôt son code ici, prêt à copier. En attendant, clique sur une image pour l’ouvrir, ou sur le nom d’une salle pour la visiter.",
+   "en": "tabindex=\"-1\">Code</h2><p>Every creation will soon have its code here, ready to copy. In the meantime, click an image to open it, or a room’s name to visit it."
+  },
+  {
+   "fr": "aria-label=\"Illustration animée\"",
+   "en": "aria-label=\"Animated illustration\""
+  },
+  {
+   "fr": "Retour à la salle",
+   "en": "Back to the room"
+  },
+  {
+   "fr": "<legend>Couleur</legend>",
+   "en": "<legend>Color</legend>"
+  },
+  {
+   "fr": "Jouer autrement",
+   "en": "More ways to play"
+  },
+  {
+   "fr": "Souffler dessus",
+   "en": "Blow on it"
+  },
+  {
+   "fr": "Bouger la main",
+   "en": "Wave your hand"
+  },
+  {
+   "fr": "Danser sur ma musique",
+   "en": "Dance to my music"
+  },
+  {
+   "fr": "Offrir en carte",
+   "en": "Send as a card"
+  },
+  {
+   "fr": ">Rejouer<",
+   "en": ">Replay<"
+  },
+  {
+   "fr": "Revenir à la première",
+   "en": "Back to the first one"
+  },
+  {
+   "fr": "Afficher le code",
+   "en": "Show the code"
+  },
+  {
+   "fr": "aria-label=\"Ton image animée\"",
+   "en": "aria-label=\"Your animated image\""
+  },
+  {
+   "fr": "tabindex=\"-1\">L’atelier</h2>",
+   "en": "tabindex=\"-1\">The studio</h2>"
+  },
+  {
+   "fr": "Point de départ",
+   "en": "Starting point"
+  },
+  {
+   "fr": ">Un mot<",
+   "en": ">A word<"
+  },
+  {
+   "fr": ">Une photo<",
+   "en": ">A photo<"
+  },
+  {
+   "fr": "Ton texte, 28 caractères au plus",
+   "en": "Your text, up to 28 characters"
+  },
+  {
+   "fr": "Choisir une photo",
+   "en": "Choose a photo"
+  },
+  {
+   "fr": "Photo d’exemple",
+   "en": "Sample photo"
+  },
+  {
+   "fr": ">Cadrage<",
+   "en": ">Framing<"
+  },
+  {
+   "fr": "Ta photo reste sur ton appareil, elle n’est envoyée nulle part.",
+   "en": "Your photo stays on your device. It is never sent anywhere."
+  },
+  {
+   "fr": "<legend>Décor</legend>",
+   "en": "<legend>Setting</legend>"
+  },
+  {
+   "fr": "<legend>Mouvement</legend>",
+   "en": "<legend>Motion</legend>"
+  },
+  {
+   "fr": "Force du mouvement",
+   "en": "Motion strength"
+  },
+  {
+   "fr": "Garder la vidéo",
+   "en": "Save the video"
+  },
+  {
+   "fr": "Garder l’image",
+   "en": "Save the image"
+  },
+  {
+   "fr": "Copier le lien",
+   "en": "Copy the link"
+  },
+  {
+   "fr": "aria-label=\"La carte\"",
+   "en": "aria-label=\"The card\""
+  },
+  {
+   "fr": ">Ouvrir la carte<",
+   "en": ">Open the card<"
+  },
+  {
+   "fr": "Ouvrir avec le son",
+   "en": "Open with sound"
+  },
+  {
+   "fr": "Revoir la carte",
+   "en": "Watch it again"
+  },
+  {
+   "fr": "Répondre par une carte",
+   "en": "Reply with a card"
+  },
+  {
+   "fr": "Offrir une carte",
+   "en": "Send a card"
+  },
+  {
+   "fr": "for=\"cartePour\">Pour<",
+   "en": "for=\"cartePour\">To<"
+  },
+  {
+   "fr": "placeholder=\"Son prénom\"",
+   "en": "placeholder=\"Their name\""
+  },
+  {
+   "fr": "Ton message",
+   "en": "Your message"
+  },
+  {
+   "fr": "Joyeux anniversaire, celle-ci m’a fait penser à toi.",
+   "en": "Happy birthday! This one made me think of you."
+  },
+  {
+   "fr": "De la part de",
+   "en": "From"
+  },
+  {
+   "fr": "Ton prénom",
+   "en": "Your name"
+  },
+  {
+   "fr": "Voir la carte",
+   "en": "Preview the card"
+  },
+  {
+   "fr": "Envoyer avec une application",
+   "en": "Send with an app"
+  },
+  {
+   "fr": "Le message est écrit dans le lien : il n’est enregistré nulle part, et toute personne qui a le lien peut le lire.",
+   "en": "The message lives in the link itself: it isn’t stored anywhere, and anyone who has the link can read it."
+  },
+  {
+   "fr": "aria-label=\"Fermer\"",
+   "en": "aria-label=\"Close\""
+  },
+  {
+   "fr": "Fleurs en code est une galerie gratuite d’illustrations vivantes. Chacune est dessinée en direct par ton navigateur, caractère par caractère, sans vidéo ni publicité.",
+   "en": "Fleurs en code is a free gallery of living illustrations. Each one is drawn live by your browser, character by character, with no video and no ads."
+  },
+  {
+   "fr": "Créer la tienne",
+   "en": "Make your own"
+  },
+  {
+   "fr": "Plan du site",
+   "en": "Site map"
+  },
+  {
+   "fr": "© 2026 Fleurs en code, par",
+   "en": "© 2026 Fleurs en code, by"
+  },
+  {
+   "fr": "<summary>Crédits</summary><p>Contours des continents : Natural Earth. Photo du chat : Stefan van der Walt. Polices libres : Unbounded, Figtree, Mona Sans et JetBrains Mono.",
+   "en": "<summary>Credits</summary><p>Continent outlines: Natural Earth. Cat photo: Stefan van der Walt. Open fonts: Unbounded, Figtree, Mona Sans and JetBrains Mono."
+  },
+  {
+   "fr": "Retour en haut",
+   "en": "Back to top"
+  },
+  {
+   "fr": "Fermer ce message",
+   "en": "Close this message"
+  },
+  {
+   "fr": "?v=31",
+   "en": "?v=32"
+  }
+ ],
+ "js/app.js": [
+  {
+   "fr": "nom: 'Le jardin'",
+   "en": "nom: 'Garden'"
+  },
+  {
+   "fr": "Ce qui pousse, éclôt et s’envole.",
+   "en": "Things that grow, bloom and fly away."
+  },
+  {
+   "fr": "nom: 'Les arbres'",
+   "en": "nom: 'Trees'"
+  },
+  {
+   "fr": "Du bonsaï au baobab, au fil des saisons.",
+   "en": "From bonsai to baobab, through the seasons."
+  },
+  {
+   "fr": "nom: 'L’eau'",
+   "en": "nom: 'Water'"
+  },
+  {
+   "fr": "De l’étang jusqu’aux grands fonds.",
+   "en": "From the pond to the deep sea."
+  },
+  {
+   "fr": "nom: 'Les animaux'",
+   "en": "nom: 'Animals'"
+  },
+  {
+   "fr": "Poils, plumes et écailles, posés un par un.",
+   "en": "Fur, feathers and scales, placed one by one."
+  },
+  {
+   "fr": "nom: 'Le ciel'",
+   "en": "nom: 'Sky'"
+  },
+  {
+   "fr": "En levant les yeux, de plus en plus loin.",
+   "en": "Looking up, farther and farther out."
+  },
+  {
+   "fr": "nom: 'La nuit'",
+   "en": "nom: 'Night'"
+  },
+  {
+   "fr": "Ce qui ne se montre qu’après le coucher du soleil.",
+   "en": "Things that only come out after sunset."
+  },
+  {
+   "fr": "nom: 'Les tableaux'",
+   "en": "nom: 'Paintings'"
+  },
+  {
+   "fr": "Neuf chefs-d’œuvre repeints coup par coup d’après l’original, puis ouverts en relief.",
+   "en": "Nine masterpieces repainted stroke by stroke after the originals, then opened up in 3D."
+  },
+  {
+   "fr": "Pièce maîtresse",
+   "en": "Masterpiece"
+  },
+  {
+   "fr": "`${c.nom} : ${p.nom}`",
+   "en": "`${c.nom}: ${p.nom}`"
+  },
+  {
+   "fr": "Images précédentes",
+   "en": "Previous images"
+  },
+  {
+   "fr": "Images suivantes",
+   "en": "Next images"
+  },
+  {
+   "fr": "`${nom} : ${s.nom}`",
+   "en": "`${nom}: ${s.nom}`"
+  },
+  {
+   "fr": "'Souffle dessus', 'Avec ton micro, les graines du pissenlit s’envolent pour de vrai.'",
+   "en": "'Blow on it', 'With your mic, the dandelion seeds really do fly away.'"
+  },
+  {
+   "fr": "'Attire-les de la main', 'Devant ta caméra, les papillons viennent se poser près de tes doigts.'",
+   "en": "'Draw them in by hand', 'In front of your camera, the butterflies come and gather near your fingers.'"
+  },
+  {
+   "fr": "'Offre-la en carte', 'Écris un mot, envoie le lien : l’image pousse sous les yeux de la personne.'",
+   "en": "'Send it as a card', 'Write a note, send the link, and the image grows before their eyes.'"
+  },
+  {
+   "fr": "Reprendre la visite",
+   "en": "Resume the tour"
+  },
+  {
+   "fr": ", illustration animée",
+   "en": ", animated illustration"
+  },
+  {
+   "fr": "c.nom + ' en code'",
+   "en": "c.nom + ' in code'"
+  },
+  {
+   "fr": "'Le hall'",
+   "en": "'The hall'"
+  },
+  {
+   "fr": "Touche une flèche au sol pour avancer, glisse pour regarder autour de toi, et touche une image pour t’en approcher.",
+   "en": "Tap an arrow on the floor to move, drag to look around, and tap an image to walk up to it."
+  },
+  {
+   "fr": "Clique sur une flèche au sol pour avancer, glisse pour regarder autour de toi, et clique sur une image pour t’en approcher.",
+   "en": "Click an arrow on the floor to move, drag to look around, and click an image to walk up to it."
+  },
+  {
+   "fr": "Arrêter la visite guidée",
+   "en": "Stop the guided tour"
+  },
+  {
+   "fr": "'Visite guidée'",
+   "en": "'Guided tour'"
+  },
+  {
+   "fr": "La visite, Fleurs en code",
+   "en": "Museum tour, Fleurs en code"
+  },
+  {
+   "fr": "Le musée en trois dimensions",
+   "en": "The museum in 3D"
+  },
+  {
+   "fr": "Code à venir",
+   "en": "Code coming soon"
+  },
+  {
+   "fr": "Les codes, Fleurs en code",
+   "en": "Code, Fleurs en code"
+  },
+  {
+   "fr": "'heure', 'Heure'",
+   "en": "'heure', 'Time of day'"
+  },
+  {
+   "fr": "'saison', 'Saison'",
+   "en": "'saison', 'Season'"
+  },
+  {
+   "fr": "'La vraie'",
+   "en": "'Real one'"
+  },
+  {
+   "fr": "Le lien est copié. Colle-le dans un message pour offrir ta carte.",
+   "en": "Link copied. Paste it into a message to send your card."
+  },
+  {
+   "fr": "Ton navigateur bloque la copie. Ouvre la carte, puis copie l’adresse de la page.",
+   "en": "Your browser is blocking copying. Open the card, then copy the page address."
+  },
+  {
+   "fr": "'De la part de '",
+   "en": "'From '"
+  },
+  {
+   "fr": "Cette image est pour toi.",
+   "en": "This image is for you."
+  },
+  {
+   "fr": ", dans la couleur et la version que tu as choisies.",
+   "en": ", in the color and version you picked."
+  },
+  {
+   "fr": "'Une carte pour '",
+   "en": "'A card for '"
+  },
+  {
+   "fr": "Une carte pour toi",
+   "en": "A card for you"
+  },
+  {
+   "fr": "${plan.d} t’a choisi une image vivante.",
+   "en": "${plan.d} picked a living image for you."
+  },
+  {
+   "fr": "Quelqu’un t’a choisi une image vivante.",
+   "en": "Someone picked a living image for you."
+  },
+  {
+   "fr": "origine: 'D’origine'",
+   "en": "origine: 'Original'"
+  },
+  {
+   "fr": "Cette image ne s’ouvre pas. Essaie avec un fichier JPG ou PNG.",
+   "en": "This image won’t open. Try a JPG or PNG file."
+  },
+  {
+   "fr": "'Bonjour'",
+   "en": "'Hello'"
+  },
+  {
+   "fr": "'ma-photo'",
+   "en": "'my-photo'"
+  },
+  {
+   "fr": "'-en-code.'",
+   "en": "'-in-code.'"
+  },
+  {
+   "fr": "|| 'atelier')",
+   "en": "|| 'studio')"
+  },
+  {
+   "fr": "Enregistrement, encore ${reste} s",
+   "en": "Recording, ${reste} s left"
+  },
+  {
+   "fr": "Lien copié",
+   "en": "Link copied"
+  },
+  {
+   "fr": "Copie le lien dans la barre d’adresse",
+   "en": "Copy the link from the address bar"
+  },
+  {
+   "fr": "Ton image animée",
+   "en": "Your animated image"
+  },
+  {
+   "fr": "L’atelier, Fleurs en code",
+   "en": "The studio, Fleurs en code"
+  },
+  {
+   "fr": "Ton navigateur te demande l’accès au micro.",
+   "en": "Your browser is asking for access to the microphone."
+  },
+  {
+   "fr": "Souffle doucement vers ton micro. Le son reste sur ton appareil.",
+   "en": "Blow gently toward your mic. The sound stays on your device."
+  },
+  {
+   "fr": "Ton navigateur te demande l’accès à la caméra.",
+   "en": "Your browser is asking for access to the camera."
+  },
+  {
+   "fr": "Bouge la main devant ta caméra : l’image la suit, un grand geste la fait réagir. La vidéo reste sur ton appareil.",
+   "en": "Move your hand in front of your camera: the image follows it, and a big gesture makes it react. The video stays on your device."
+  },
+  {
+   "fr": "Chaque son est fabriqué en code. Touche l’image pour en déclencher un autre.",
+   "en": "Every sound is made in code. Tap the image to trigger another one."
+  },
+  {
+   "fr": "L’image danse sur ta musique. Le fichier reste sur ton appareil.",
+   "en": "The image dances to your music. The file stays on your device."
+  },
+  {
+   "fr": "Ce fichier ne se lit pas. Essaie avec un MP3, un M4A ou un WAV.",
+   "en": "This file won’t play. Try an MP3, M4A or WAV."
+  }
+ ],
+ "js/barre.js": [
+  {
+   "fr": "`${s.ids.length} images`",
+   "en": "`${s.ids.length} images`"
+  }
+ ],
+ "js/atelier.js": [
+  {
+   "fr": "'Bonjour'",
+   "en": "'Hello'"
+  },
+  {
+   "fr": "'Étoiles'",
+   "en": "'Stars'"
+  },
+  {
+   "fr": "'Flammes'",
+   "en": "'Flames'"
+  },
+  {
+   "fr": "'Sous l’eau'",
+   "en": "'Underwater'"
+  },
+  {
+   "fr": "'Pétales'",
+   "en": "'Petals'"
+  },
+  {
+   "fr": "'Vague'",
+   "en": "'Wave'"
+  },
+  {
+   "fr": "'Respiration'",
+   "en": "'Breathing'"
+  },
+  {
+   "fr": "'Au vent'",
+   "en": "'In the wind'"
+  },
+  {
+   "fr": "'Immobile'",
+   "en": "'Still'"
+  }
+ ],
+ "js/heure.js": [
+  {
+   "fr": "aube: 'Aube', jour: 'Jour', soir: 'Soir', nuit: 'Nuit'",
+   "en": "aube: 'Dawn', jour: 'Day', soir: 'Evening', nuit: 'Night'"
+  },
+  {
+   "fr": "hiver: 'Hiver', printemps: 'Printemps', ete: 'Été', automne: 'Automne' }, DE = { hiver: 'd’hiver', printemps: 'de printemps', ete: 'd’été', automne: 'd’automne' }",
+   "en": "hiver: 'Winter', printemps: 'Spring', ete: 'Summer', automne: 'Autumn' }"
+  },
+  {
+   "fr": "`${PHASES[phase]} ${DE[saison]}`",
+   "en": "`${SAISONS[saison]} ${PHASES[phase].toLowerCase()}`"
+  }
+ ],
+ "js/loupe.js": [
+  {
+   "fr": "'Reculer'",
+   "en": "'Zoom out'"
+  },
+  {
+   "fr": "'Zoomer'",
+   "en": "'Zoom in'"
+  },
+  {
+   "fr": "Voir l’image entière",
+   "en": "See the whole image"
+  },
+  {
+   "fr": "Voir les caractères",
+   "en": "See the characters"
+  },
+  {
+   "fr": "Quitter le plein écran",
+   "en": "Exit full screen"
+  },
+  {
+   "fr": "'Plein écran'",
+   "en": "'Full screen'"
+  }
+ ],
+ "js/sens.js": [
+  {
+   "fr": "Ton navigateur n’a pas donné accès ${quoi}. Tu peux l’autoriser dans la barre d’adresse, ou continuer à la souris.",
+   "en": "Your browser didn’t allow access to the ${quoi}. You can allow it from the address bar, or carry on with the mouse."
+  },
+  {
+   "fr": "Aucun appareil trouvé pour donner accès ${quoi}. Tu peux continuer à la souris.",
+   "en": "No ${quoi} was found. You can carry on with the mouse."
+  },
+  {
+   "fr": "Impossible d’accéder ${quoi} pour l’instant. Tu peux continuer à la souris.",
+   "en": "The ${quoi} can’t be reached right now. You can carry on with the mouse."
+  },
+  {
+   "fr": "'au micro'",
+   "en": "'microphone'"
+  },
+  {
+   "fr": "'à la caméra'",
+   "en": "'camera'"
+  }
+ ],
+ "js/visite.js": [
+  {
+   "fr": "`Devant la porte : ${s.nom}`",
+   "en": "`Go to the door: ${s.nom}`"
+  },
+  {
+   "fr": "L’entrée du musée",
+   "en": "The museum entrance"
+  },
+  {
+   "fr": "`Entrer : ${s.nom}`",
+   "en": "`Enter: ${s.nom}`"
+  },
+  {
+   "fr": "Le milieu de la salle",
+   "en": "The middle of the room"
+  },
+  {
+   "fr": "Le fond de la salle",
+   "en": "The far end of the room"
+  },
+  {
+   "fr": "`Voir : ${",
+   "en": "`See: ${"
+  },
+  {
+   "fr": "Reculer dans la salle",
+   "en": "Step back into the room"
+  }
+ ],
+ "js/acceleration.js": [
+  {
+   "fr": "'Ouvre le menu « … », puis « Paramètres ».', 'Va dans « Système et performances ».', 'Active « Utiliser l’accélération graphique si disponible ».', 'Redémarre Edge.'",
+   "en": "'Open the “…” menu, then “Settings”.', 'Go to “System and performance”.', 'Turn on “Use graphics acceleration when available”.', 'Restart Edge.'"
+  },
+  {
+   "fr": "'Ouvre le menu ☰, puis « Paramètres ».', 'Descends jusqu’à « Performances » et décoche les paramètres recommandés.', 'Coche « Utiliser l’accélération graphique matérielle si disponible ».', 'Redémarre Firefox.'",
+   "en": "'Open the ☰ menu, then “Settings”.', 'Scroll to “Performance” and uncheck “Use recommended performance settings”.', 'Turn on hardware acceleration.', 'Restart Firefox.'"
+  },
+  {
+   "fr": "'Ouvre le menu ⋮, puis « Paramètres ».', 'Va dans « Système ».', 'Active « Utiliser l’accélération graphique si disponible ».', 'Clique sur « Relancer ».'",
+   "en": "'Open the ⋮ menu, then “Settings”.', 'Go to “System”.', 'Turn on “Use graphics acceleration when available”.', 'Click “Relaunch”.'"
+  },
+  {
+   "fr": "Tu vois des images fixes",
+   "en": "You’re seeing still images"
+  },
+  {
+   "fr": "Les animations risquent de saccader",
+   "en": "The animations may stutter"
+  },
+  {
+   "fr": "Ton navigateur ne peut pas lancer les animations\\u00a0: ",
+   "en": "Your browser can’t run the animations: "
+  },
+  {
+   "fr": "Ton navigateur dessine sans ta carte graphique\\u00a0: ",
+   "en": "Your browser is drawing without your graphics card: "
+  },
+  {
+   "fr": "l’accélération graphique est sans doute désactivée. La réactiver prend une minute.",
+   "en": "graphics acceleration is probably turned off. Turning it back on takes a minute."
+  },
+  {
+   "fr": "essaie avec une version récente de Chrome, Edge, Firefox ou Safari.",
+   "en": "try a recent version of Chrome, Edge, Firefox or Safari."
+  },
+  {
+   "fr": "Comment y remédier",
+   "en": "How to fix it"
+  }
+ ]
+}

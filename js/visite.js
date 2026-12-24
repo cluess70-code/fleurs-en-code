@@ -60,7 +60,8 @@ void main(){
     vec2 g = abs(fract(p/vec2(1.72, 1.7)) - .5); float e = fwidth(p.y); c *= .92 + .14*bruit(floor(p/vec2(1.72, 1.7))*7.3); c *= 1. - .35*smoothstep(.012 + e*.5, 0., .5 - max(g.x, g.y)); 
   }
   c += (uMur*.55 + .05)*l; c *= .94 + .10*bruit(w.xz*3.1);
-  float mq = length(w.xz - uMarque.xy), em = fwidth(mq) + .01; c += vec3(1., .93, .86)*uMarque.z*(smoothstep(.07 + em, .07, abs(mq - .62))*.75 + smoothstep(.62, .2, mq)*.16);      // où mène le clic o = vec4(c, mix(.86, .42, rase));
+  float mq = length(w.xz - uMarque.xy), em = fwidth(mq) + .01; c += vec3(1., .93, .86)*uMarque.z*(smoothstep(.07 + em, .07, abs(mq - .62))*.75 + smoothstep(.62, .2, mq)*.16);      // où mène le clic
+  o = vec4(c, mix(.86, .42, rase));
 }`;
   const FS_PLAFOND = `${TETE}
 in vec2 p; in vec3 w; uniform vec3 uMur; uniform float uHall, uNb, uT; uniform vec4 uS[10];
@@ -149,10 +150,10 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
   const POUFS = [[-1.9, V0 + 5.2], [1.9, V0 + 10.6]];
   // Les haltes : huit autour de la fleur du hall, une devant chaque porte, et trois au milieu de chaque salle.
   const jalonner = musee => {
-    const hall = Array.from({ length: 8 }, (_, i) => { const a = (i - 3) * Math.PI / 4, s = musee.lieux[i], R = s ? 7.2 : 8.6; return { x: Math.sin(a) * R, z: -Math.cos(a) * R, cap: s ? a : 0, hall: true, nom: s ? `Devant la porte : ${s.nom}` : 'L’entrée du musée', liens: [] }; });
+    const hall = Array.from({ length: 8 }, (_, i) => { const a = (i - 3) * Math.PI / 4, s = musee.lieux[i], R = s ? 7.2 : 8.6; return { x: Math.sin(a) * R, z: -Math.cos(a) * R, cap: s ? a : 0, hall: true, nom: s ? `Go to the door: ${s.nom}` : 'The museum entrance', liens: [] }; });
     hall.forEach((h, i) => h.liens.push(hall[(i + 7) % 8], hall[(i + 1) % 8]));
     for (const s of musee.lieux) {
-      s.haltes = [[1.6, `Entrer : ${s.nom}`], [7.9, 'Le milieu de la salle'], [12.6, 'Le fond de la salle']].map(([v, nom]) => { const [x, z] = s.monde(0, V0 + v); return { x, z, cap: s.a, s, nom, liens: [] }; });
+      s.haltes = [[1.6, `Enter: ${s.nom}`], [7.9, 'The middle of the room'], [12.6, 'The far end of the room']].map(([v, nom]) => { const [x, z] = s.monde(0, V0 + v); return { x, z, cap: s.a, s, nom, liens: [] }; });
       const l = [hall[s.i], ...s.haltes]; for (let i = 1; i < l.length; i++) { l[i].liens.push(l[i - 1]); l[i - 1].liens.push(l[i]); }
     }
     return { hall, entree: hall[7], toutes: [...hall, ...musee.lieux.flatMap(s => s.haltes)] };
@@ -230,11 +231,11 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     const entrer = s => cheminer(s ? s.haltes[0] : haltes.entree);
     // Les passages possibles depuis l'endroit où l'on est.
     const passages = () => {
-      const l = [], vers = (x, z, nom, f, a = Math.atan2(x - moi.x, moi.z - z)) => { if (l.every(q => Math.abs(tour(q.a - a)) > .5)) l.push({ a, nom, f }); }, halte = h => vers(h.x, h.z, h.nom, () => cheminer(h)), oeuvre = e => vers(e.x, e.z, `Voir : ${e.c.nom}`, () => voir(e));
+      const l = [], vers = (x, z, nom, f, a = Math.atan2(x - moi.x, moi.z - z)) => { if (l.every(q => Math.abs(tour(q.a - a)) > .5)) l.push({ a, nom, f }); }, halte = h => vers(h.x, h.z, h.nom, () => cheminer(h)), oeuvre = e => vers(e.x, e.z, `See: ${e.c.nom}`, () => voir(e));
       if (ici.e) {
         // Devant une œuvre : ses deux voisines de chaque côté, et un pas en arrière vers le milieu de la salle.
         const o = ici.e.salle.oeuvres, i = o.indexOf(ici.e), face = Math.atan2(-ici.e.n[0], ici.e.n[1]), h = [...ici.e.salle.haltes].sort((a, b) => Math.hypot(a.x - ici.e.x, a.z - ici.e.z) - Math.hypot(b.x - ici.e.x, b.z - ici.e.z))[0];
-        for (const k of [-1, 1]) if (o[i + k]) vers(0, 0, `Voir : ${o[i + k].c.nom}`, () => voir(o[i + k]), face + k * Math.PI / 2); vers(0, 0, 'Reculer dans la salle', () => cheminer(h), face + Math.PI); return l;
+        for (const k of [-1, 1]) if (o[i + k]) vers(0, 0, `See: ${o[i + k].c.nom}`, () => voir(o[i + k]), face + k * Math.PI / 2); vers(0, 0, 'Step back into the room', () => cheminer(h), face + Math.PI); return l;
       }
       for (const h of ici.liens) halte(h); if (!ici.s) return l; const g = ici.s.oeuvres.find(e => e.geant); if (ici === ici.s.haltes[2]) oeuvre(g);
       for (const c of [-1, 1]) { const e = ici.s.oeuvres.filter(e => !e.geant && Math.sign(e.u) === c).sort((a, b) => Math.hypot(a.x - moi.x, a.z - moi.z) - Math.hypot(b.x - moi.x, b.z - moi.z))[0]; if (e) oeuvre(e); } return l;

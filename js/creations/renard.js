@@ -7,7 +7,7 @@ const OS = (() => {
     os([-34, 40, c * 24], [-14, 50, c * 27], 34, 24, 0, [-.5, -1, 0]); os([-4, 9, c * 33], [28, 6, c * 31], 10, 7, 2, [1, -.2, 0]);     // cuisse, patte arrière
     os([36, 100, c * 15], [47, 14, c * 15], 15, 8.5, 0, bas); os([47, 8, c * 15], [60, 6, c * 15], 9, 7, 2, [1, -.3, 0]);                 // patte avant
     os([62, 180, c * 15], [70, 176, c * 13], 16, 10, 1, [-.7, -.6, c * .7]);                                                               // joues
-    os([46, 212, c * 17], [38, 252, c * 27], 12, 2.4, 3, [-.1, 1, c * .3]);                                                               // oreilles
+    os([46, 212, c * 17], [38, 252, c * 27], 12, 2.4, 3, [-.1, 1, c * .3]);                                                               // ears
   }
   os([-36, 50, 0], [24, 126, 0], 42, 32, 0, [-.6, -1, 0]); os([30, 112, 0], [44, 158, 0], 32, 25, 0, bas); os([44, 160, 0], [56, 192, 0], 25, 27, 1, [-.8, -.6, 0]);
   os([58, 194, 0], [66, 192, 0], 28, 22, 1, [-1, .1, 0]); os([76, 186, 0], [112, 178, 0], 14, 5.5, 1, [-1, .15, 0]);                        // tête, museau
@@ -42,7 +42,7 @@ function semer(nb) {
     if (y < 1) continue; forme(x, y, z, info); const p = OS[info.i], S = p.sens, n = Math.hypot(...S), j = () => (r() - .5) * .5;
     let [dx, dy, dz] = S.map(q => q / n + j()); const k = dx * nx + dy * ny + dz * nz; dx -= nx * k; dy -= ny * k; dz -= nz * k;
     const tete = p.zone === 1 || p.zone === 3 ? Math.max(p.zone === 3 ? 1 : 0, Math.min(1, (y - 150) / 34)) : 0, queue = p.zone === 4 ? (p.rang + info.h) / 5 : 0;
-    // Pelage : 0 roux, 1 blanc, 2 noir
+    // Coat: 0 red, 1 white, 2 black
     let blanc = 0, noir = 0, long = 13;
     if (p.zone === 0) { blanc = x > 34 && Math.abs(z) < 25 && y > 70 && nx > .15 ? 1 : 0; noir = y < 52 && x > 34 && Math.abs(z) < 26 ? 1 : 0; if (blanc) long = 19; }
     if (p.zone === 1) { long = x > 74 ? 4.5 : y < 172 ? 15 : 7.5; blanc = (x > 78 ? y < 183 : x > 50 ? y < 187 - Math.max(0, 14 - Math.abs(z)) * .4 : x > 34 && y < 178 && nx > -.2) ? 1 : 0; }
@@ -55,7 +55,7 @@ function semer(nb) {
 const POSE = `
 uniform float uT, uMode; uniform vec2 uAngle, uSouris, uTete;
 mat2 r2(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
-// La tête suit la souris, la poitrine respire, le bout de la queue se balance, une oreille frémit.
+// The head follows the mouse, the chest breathes, the tip of the tail sways, one ear twitches.
 vec3 poser(vec3 p, float tete, float queue, float n){
   p += vec3(.6, .5, 0.)*sin(uT*1.7)*smoothstep(60., 130., p.y)*n;
   if (queue > 0.) { float b = queue*queue; p.y += 9.*b*max(sin(uT*1.3), -.3); p.xz += 7.*b*vec2(cos(uT*1.3), sin(uT*.9)); }
@@ -147,15 +147,15 @@ const FS_FLOCON = `#version 300 es
 precision highp float; in vec2 q; in float vF; out vec4 o; void main(){ o = vec4(vec3(.95, .98, 1.), vF*smoothstep(1., .35, length(q))); }`;
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'renard', nom: 'Le renard', envie: 'Je veux un renard', autre: 'Changer de forêt', teinte: '#ffa66b',
-  astuce: 'Il te suit du regard. Clique pour soulever la neige.',
+  id: 'renard', nom: 'The fox', envie: 'I want a fox', autre: 'Try another forest', teinte: '#ffa66b',
+  astuce: 'Its eyes follow you. Click to stir up the snow.',
   palettes: {
-    roux: pal('Roux', [.13,.22,.46], [1,.33,.06], [1,.97,.93], [.66,.80,1]),
-    aube: pal('Aube', [.32,.20,.44], [.94,.36,.12], [1,.93,.90], [1,.62,.52]),
-    polaire: pal('Polaire', [.10,.27,.40], [.80,.88,.96], [1,1,1], [.50,.95,.86]),
-    argente: pal('Argenté', [.11,.13,.27], [.36,.39,.50], [.90,.93,1], [.74,.76,1]),
+    roux: pal('Ginger', [.13,.22,.46], [1,.33,.06], [1,.97,.93], [.66,.80,1]),
+    aube: pal('Dawn', [.32,.20,.44], [.94,.36,.12], [1,.93,.90], [1,.62,.52]),
+    polaire: pal('Arctic', [.10,.27,.40], [.80,.88,.96], [1,1,1], [.50,.95,.86]),
+    argente: pal('Silver', [.11,.13,.27], [.36,.39,.50], [.90,.93,1], [.74,.76,1]),
   },
-  source: 'const OS = [];   // le squelette du renard\n' + forme.toString() + '\n' + semer.toString() + '\n' + VS + '\n' + FS,
+  source: 'const OS = [];   // the fox’s skeleton\n' + forme.toString() + '\n' + semer.toString() + '\n' + VS + '\n' + FS,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, maille }) {
     const fond = programme(VS_PLEIN, ENTETE + FOND), poil = programme(VS, FS), boule = programme(VS_BOULE, FS_BOULE), flocon = programme(VS_FLOCON.replace('BRUIT', BRUIT), FS_FLOCON);
     const mBoule = maille(12, 16), vao = gl.createVertexArray(), poils = semer(15000), nb = poils.length / 14, tete = [0, 0]; let avant = 0;

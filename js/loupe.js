@@ -5,7 +5,7 @@ window.Loupe = (() => {
     const vise = { z: 1, x: 288, y: 316 }, vue = { ...vise }; let cadre = null, plein = false, avant = 0, repos = 0, retour = null;
     const outils = document.createElement('div'); outils.id = 'outils';
     const bouton = (classe, nom, contenu, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = classe; b.setAttribute('aria-label', nom); b.title = nom; b.innerHTML = contenu; b.addEventListener('click', f); outils.append(b); return b; };
-    const pres = bouton('texte', '', '', () => (vise.z > 1.05 ? entier() : approcher())), moins = bouton('', 'Reculer', icone('M5 12h14'), () => zoomer(1 / 1.6)), plus = bouton('', 'Zoomer', icone('M5 12h14M12 5v14'), () => zoomer(1.6)), grand = bouton('', '', '', () => basculer()); pres.removeAttribute('title'); pres.removeAttribute('aria-label');
+    const pres = bouton('texte', '', '', () => (vise.z > 1.05 ? entier() : approcher())), moins = bouton('', 'Zoom out', icone('M5 12h14'), () => zoomer(1 / 1.6)), plus = bouton('', 'Zoom in', icone('M5 12h14M12 5v14'), () => zoomer(1.6)), grand = bouton('', '', '', () => basculer()); pres.removeAttribute('title'); pres.removeAttribute('aria-label');
 
     const taille = () => { const b = toile.parentNode; return [b.clientWidth || 1, b.clientHeight || 1]; };
     // Sans zoom, l'image tient dans l'écran ; sur un téléphone tenu droit, elle déborde un peu pour mieux le remplir.
@@ -13,8 +13,8 @@ window.Loupe = (() => {
     const maximum = () => { const [l, h] = taille(); return Math.max(3, 60 * CASES / (base(l, h) * LARGEUR)); };   // chaque case de départ fait alors 60 pixels, et s'est elle-même divisée en cases plus fines
     const borner = () => { const [l, h] = taille(), e = base(l, h) * vise.z; for (const [k, ecran, total] of [['x', l, LARGEUR], ['y', h, HAUTEUR]]) { const m = ecran / e / 2; vise[k] = m * 2 >= total ? total / 2 : Math.max(m, Math.min(total - m, vise[k])); } };
     const noter = () => {
-      moins.disabled = vise.z <= 1.01; plus.disabled = vise.z >= maximum() - .01; pres.textContent = vise.z > 1.05 ? 'Voir l’image entière' : 'Voir les caractères'; toile.classList.toggle('proche', vise.z > 1.01);
-      grand.innerHTML = icone(plein ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); const n = plein ? 'Quitter le plein écran' : 'Plein écran'; grand.setAttribute('aria-label', n); grand.title = n; if (calme) rendre();
+      moins.disabled = vise.z <= 1.01; plus.disabled = vise.z >= maximum() - .01; pres.textContent = vise.z > 1.05 ? 'See the whole image' : 'See the characters'; toile.classList.toggle('proche', vise.z > 1.01);
+      grand.innerHTML = icone(plein ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); const n = plein ? 'Exit full screen' : 'Full screen'; grand.setAttribute('aria-label', n); grand.title = n; if (calme) rendre();
     };
     // Le point de l'image sous le doigt ou la souris reste à sa place pendant le zoom.
     const zoomer = (f, px, py) => {

@@ -1,0 +1,850 @@
+[
+ {
+  "fr": "// Une petite fleur au pinceau : pétales, cœur, contour.",
+  "en": "// A small brush-painted flower: petals, heart, outline."
+ },
+ {
+  "fr": "// les godrons du pied",
+  "en": "// the gadroons at the foot"
+ },
+ {
+  "fr": "// la frise du col",
+  "en": "// the frieze around the neck"
+ },
+ {
+  "fr": "// la panse : grandes fleurs, rinceaux et oiseau",
+  "en": "// the body: large flowers, scrolls and a bird"
+ },
+ {
+  "fr": "// La grande fenêtre de l'atelier, telle qu'elle se reflète dans la faïence et dans chaque goutte.",
+  "en": "// The big studio window, reflected in the porcelain and in every drop."
+ },
+ {
+  "fr": "// la tulipe « flammée »",
+  "en": "// the \"flamed\" tulip"
+ },
+ {
+  "fr": "// les feuilles",
+  "en": "// the leaves"
+ },
+ {
+  "fr": "// les ailes du papillon",
+  "en": "// the butterfly's wings"
+ },
+ {
+  "fr": "// la table de marbre, où le vase se reflète un peu",
+  "en": "// the marble table, where the vase is faintly reflected"
+ },
+ {
+  "fr": "// a.x : 0 = coeur, 1 = pointe ; a.y : -1..1 en travers",
+  "en": "// a.x: 0 = heart, 1 = tip; a.y: -1..1 across"
+ },
+ {
+  "fr": "// au-delà, le bord du pétale se rabat",
+  "en": "// beyond this, the edge of the petal folds back"
+ },
+ {
+  "fr": "// fermé",
+  "en": "// closed"
+ },
+ {
+  "fr": "// ouvert",
+  "en": "// open"
+ },
+ {
+  "fr": "// reflet de verre, selon l'angle",
+  "en": "// glassy sheen, depending on the angle"
+ },
+ {
+  "fr": "// envers du pétale, plus mauve",
+  "en": "// back of the petal, more mauve"
+ },
+ {
+  "fr": "// coeur crème, en rayons",
+  "en": "// cream heart, in rays"
+ },
+ {
+  "fr": "// On déforme l'espace deux fois : c'est ce qui plie la fumée comme un voile.",
+  "en": "// Space is warped twice: that is what folds the smoke like a veil."
+ },
+ {
+  "fr": "// plis nets, comme un tissu",
+  "en": "// sharp folds, like fabric"
+ },
+ {
+  "fr": "// Où la fumée se tient autour du bouquet : x, y, largeur, hauteur.",
+  "en": "// Where the smoke sits around the bouquet: x, y, width, height."
+ },
+ {
+  "fr": "// la fumée part du pied",
+  "en": "// the smoke starts at the base"
+ },
+ {
+  "fr": "// s'efface aux bords",
+  "en": "// fades at the edges"
+ },
+ {
+  "fr": "// i0 : tête, azimut, rayon de départ, hauteur ; i1 : ouverture, courbure, longueur, largeur ; i2 : creux, ondulation, forme, pointe ; i3 : naissance, graine, type, -",
+  "en": "// i0: head, azimuth, start radius, height; i1: opening, curl, length, width; i2: hollow, ripple, shape, tip; i3: birth, seed, type, -"
+ },
+ {
+  "fr": "// éventail : r du corps vers le bord, k le long du bord",
+  "en": "// fan: r from the body to the edge, k along the edge"
+ },
+ {
+  "fr": "// l'aile se cambre en battant",
+  "en": "// the wing arches as it beats"
+ },
+ {
+  "fr": "// nervures",
+  "en": "// veins"
+ },
+ {
+  "fr": "// nervures sombres, comme un vitrail",
+  "en": "// dark veins, like stained glass"
+ },
+ {
+  "fr": "// Les racines : elles partent du pied, serpentent et plongent dans la terre.",
+  "en": "// The roots: they leave the base, wind about and plunge into the earth."
+ },
+ {
+  "fr": "// Les maîtresses branches : presque horizontales, puis elles remontent vers la lumière.",
+  "en": "// The main branches: almost level, then they rise toward the light."
+ },
+ {
+  "fr": "// les feuilles : la lumière les traverse",
+  "en": "// the leaves: light passes through them"
+ },
+ {
+  "fr": "// l'herbe",
+  "en": "// the grass"
+ },
+ {
+  "fr": "// la fougère",
+  "en": "// the fern"
+ },
+ {
+  "fr": "// plumes, petites fleurs",
+  "en": "// feathers, small flowers"
+ },
+ {
+  "fr": "// l'écorce, puis la mousse sur ce qui regarde le ciel",
+  "en": "// the bark, then moss on whatever faces the sky"
+ },
+ {
+  "fr": "// un cœur gravé, il y a longtemps",
+  "en": "// a heart, carved long ago"
+ },
+ {
+  "fr": "// la terre",
+  "en": "// the ground"
+ },
+ {
+  "fr": "// les rochers",
+  "en": "// the rocks"
+ },
+ {
+  "fr": "// les champignons",
+  "en": "// the mushrooms"
+ },
+ {
+  "fr": "// le pelage du faon",
+  "en": "// the fawn's coat"
+ },
+ {
+  "fr": "// x, y, taille, naissance ; angle, teinte, chute, -",
+  "en": "// x, y, size, birth; angle, tint, fall, -"
+ },
+ {
+  "fr": "// cinq pétales",
+  "en": "// five petals"
+ },
+ {
+  "fr": "// x, y, taille, naissance ; angle, teinte, type, souplesse",
+  "en": "// x, y, size, birth; angle, tint, type, flexibility"
+ },
+ {
+  "fr": "// les plumes de mer",
+  "en": "// the sea pens"
+ },
+ {
+  "fr": "// les algues",
+  "en": "// the seaweed"
+ },
+ {
+  "fr": "// le sable, puis la roche couverte de croûtes colorées",
+  "en": "// the sand, then rock covered in colorful crusts"
+ },
+ {
+  "fr": "// les coraux cerveaux et leur labyrinthe",
+  "en": "// the brain corals and their maze"
+ },
+ {
+  "fr": "// les coraux tables : des anneaux de pousse, un bord clair",
+  "en": "// the table corals: growth rings, a pale edge"
+ },
+ {
+  "fr": "// les éponges : des tubes creux et côtelés",
+  "en": "// the sponges: hollow, ribbed tubes"
+ },
+ {
+  "fr": "// la coquille du bénitier",
+  "en": "// the giant clam's shell"
+ },
+ {
+  "fr": "// son manteau, tacheté de bleu électrique",
+  "en": "// its mantle, spotted with electric blue"
+ },
+ {
+  "fr": "// la carapace de la tortue",
+  "en": "// the turtle's shell"
+ },
+ {
+  "fr": "// sa peau",
+  "en": "// its skin"
+ },
+ {
+  "fr": "// les poissons : q.x va du museau (0) à la queue (1), au-delà ce sont les nageoires",
+  "en": "// the fish: q.x runs from snout (0) to tail (1), beyond that come the fins"
+ },
+ {
+  "fr": "// le clown",
+  "en": "// the clownfish"
+ },
+ {
+  "fr": "// le chirurgien bleu",
+  "en": "// the blue tang"
+ },
+ {
+  "fr": "// le papillon",
+  "en": "// the butterflyfish"
+ },
+ {
+  "fr": "// le perroquet",
+  "en": "// the parrotfish"
+ },
+ {
+  "fr": "// la murène",
+  "en": "// the moray eel"
+ },
+ {
+  "fr": "// les anémones",
+  "en": "// the anemones"
+ },
+ {
+  "fr": "// les coraux branchus",
+  "en": "// the branching corals"
+ },
+ {
+  "fr": "// les éventails de mer",
+  "en": "// the sea fans"
+ },
+ {
+  "fr": "// La lumière du soleil, froissée par les vagues, danse sur tout ce qui la reçoit.",
+  "en": "// Sunlight, crumpled by the waves, dances on everything it touches."
+ },
+ {
+  "fr": "// La colonne : s = 0 au museau, 1 à la naissance de la queue. L'onde de nage grandit vers l'arrière.",
+  "en": "// The spine: s = 0 at the snout, 1 where the tail begins. The swimming wave grows toward the back."
+ },
+ {
+  "fr": "// corps",
+  "en": "// body"
+ },
+ {
+  "fr": "// queue : deux lobes horizontaux",
+  "en": "// tail: two horizontal lobes"
+ },
+ {
+  "fr": "// longues nageoires, au bord bosselé",
+  "en": "// long fins with bumpy edges"
+ },
+ {
+  "fr": "// petit aileron du dos",
+  "en": "// small dorsal fin"
+ },
+ {
+  "fr": "// Sillons de la gorge",
+  "en": "// Throat grooves"
+ },
+ {
+  "fr": "// Bouche et œil",
+  "en": "// Mouth and eye"
+ },
+ {
+  "fr": "// Bosses de la tête",
+  "en": "// Bumps on the head"
+ },
+ {
+  "fr": "// Constellations sur le dos",
+  "en": "// Constellations on the back"
+ },
+ {
+  "fr": "// reflets de la surface",
+  "en": "// glimmers from the surface"
+ },
+ {
+  "fr": "// Écailles : la cellule la plus proche donne le motif, sa bordure est claire.",
+  "en": "// Scales: the nearest cell gives the pattern, its border is pale."
+ },
+ {
+  "fr": "// i0 : place, longueur ; i1 : normale, nuance ; i2 : sens, hasard ; i3 : tête, articulation, encre, largeur",
+  "en": "// i0: position, length; i1: normal, shade; i2: direction, chance; i3: head, joint, ink, width"
+ },
+ {
+  "fr": "// La crête s'enroule : on mesure la distance à une spirale, puis on la borde de griffes d'écume.",
+  "en": "// The crest curls over: we measure the distance to a spiral, then edge it with claws of foam."
+ },
+ {
+  "fr": "// Grande vague : un croissant entre deux cercles, prolongé à gauche par le dos de la vague",
+  "en": "// Big wave: a crescent between two circles, extended on the left by the back of the wave"
+ },
+ {
+  "fr": "// Écume en griffes, de plus en plus large vers la pointe",
+  "en": "// Claws of foam, wider and wider toward the tip"
+ },
+ {
+  "fr": "// Une barque",
+  "en": "// A boat"
+ },
+ {
+  "fr": "// Un corail branchu : chaque colonne se divise en doigts arrondis.",
+  "en": "// A branching coral: each column splits into rounded fingers."
+ },
+ {
+  "fr": "// Huit bras en spirale",
+  "en": "// Eight spiraling arms"
+ },
+ {
+  "fr": "// Un poisson nage sur un ovale : on déroule le pixel le long de ce chemin (x = le long du corps, y = en travers).",
+  "en": "// A fish swims along an oval: the pixel is unrolled along that path (x = along the body, y = across)."
+ },
+ {
+  "fr": "// le corps suit le virage",
+  "en": "// the body follows the bend"
+ },
+ {
+  "fr": "// x : 0 au nez, 150 à la queue",
+  "en": "// x: 0 at the nose, 150 at the tail"
+ },
+ {
+  "fr": "// Nageoires : deux éventails sur les côtés, une grande queue en voile",
+  "en": "// Fins: two fans at the sides, a big veil tail"
+ },
+ {
+  "fr": "// écailles",
+  "en": "// scales"
+ },
+ {
+  "fr": "// dorsale",
+  "en": "// dorsal fin"
+ },
+ {
+  "fr": "// yeux",
+  "en": "// eyes"
+ },
+ {
+  "fr": "// Eau : reflets de lumière au fond, en mailles",
+  "en": "// Water: a net of light on the bottom"
+ },
+ {
+  "fr": "// Nénuphars",
+  "en": "// Water lilies"
+ },
+ {
+  "fr": "// Pétales tombés à la surface",
+  "en": "// Petals fallen on the surface"
+ },
+ {
+  "fr": "// Un lotus posé dessus",
+  "en": "// A lotus resting on top"
+ },
+ {
+  "fr": "// contraction",
+  "en": "// contraction"
+ },
+ {
+  "fr": "// v : 0 sommet, 1 bord",
+  "en": "// v: 0 top, 1 edge"
+ },
+ {
+  "fr": "// lueur qui descend",
+  "en": "// glow moving down"
+ },
+ {
+  "fr": "// elephant",
+  "en": "// elephant"
+ },
+ {
+  "fr": "// girafe",
+  "en": "// giraffe"
+ },
+ {
+  "fr": "// zebre",
+  "en": "// zebra"
+ },
+ {
+  "fr": "// gazelle",
+  "en": "// gazelle"
+ },
+ {
+  "fr": "// lion",
+  "en": "// lion"
+ },
+ {
+  "fr": "// lionne",
+  "en": "// lioness"
+ },
+ {
+  "fr": "// leopard",
+  "en": "// leopard"
+ },
+ {
+  "fr": "// hippo",
+  "en": "// hippo"
+ },
+ {
+  "fr": "// plumes",
+  "en": "// feathers"
+ },
+ {
+  "fr": "// l'éléphant : une peau plissée, poudrée de terre rouge",
+  "en": "// the elephant: wrinkled skin, dusted with red earth"
+ },
+ {
+  "fr": "// la girafe : chaque tache est une cellule",
+  "en": "// the giraffe: each patch is a cell"
+ },
+ {
+  "fr": "// le zèbre : les rayures tournent avec le corps",
+  "en": "// the zebra: the stripes turn with the body"
+ },
+ {
+  "fr": "// les lions",
+  "en": "// the lions"
+ },
+ {
+  "fr": "// oreilles",
+  "en": "// ears"
+ },
+ {
+  "fr": "// moustaches",
+  "en": "// whiskers"
+ },
+ {
+  "fr": "// barbe",
+  "en": "// beard"
+ },
+ {
+  "fr": "// crinière",
+  "en": "// mane"
+ },
+ {
+  "fr": "// panache de la queue",
+  "en": "// tail plume"
+ },
+ {
+  "fr": "// pattes",
+  "en": "// legs"
+ },
+ {
+  "fr": "// L'échine passe par onze points (Catmull-Rom), et une onde la parcourt de la tête à la queue.",
+  "en": "// The spine passes through eleven points (Catmull-Rom), and a wave runs along it from head to tail."
+ },
+ {
+  "fr": "// T vers la tête, U vers le dos",
+  "en": "// T toward the head, U toward the back"
+ },
+ {
+  "fr": "// crâne et museau",
+  "en": "// skull and snout"
+ },
+ {
+  "fr": "// mâchoire",
+  "en": "// jaw"
+ },
+ {
+  "fr": "// Des écailles en arcs : chaque rang recouvre le suivant. Rend (lumière de l'écaille, liseré).",
+  "en": "// Arc-shaped scales: each row overlaps the next. Returns (light on the scale, rim)."
+ },
+ {
+  "fr": "// reflet doré sur le dos",
+  "en": "// golden sheen on the back"
+ },
+ {
+  "fr": "// plaques du ventre",
+  "en": "// belly plates"
+ },
+ {
+  "fr": "// babines",
+  "en": "// lips"
+ },
+ {
+  "fr": "// palais",
+  "en": "// palate"
+ },
+ {
+  "fr": "// arcade",
+  "en": "// brow"
+ },
+ {
+  "fr": "// naseau",
+  "en": "// nostril"
+ },
+ {
+  "fr": "// le squelette du renard",
+  "en": "// the fox's skeleton"
+ },
+ {
+  "fr": "// Pelage : 0 roux, 1 blanc, 2 noir",
+  "en": "// Coat: 0 red, 1 white, 2 black"
+ },
+ {
+  "fr": "// La tête suit la souris, la poitrine respire, le bout de la queue se balance, une oreille frémit.",
+  "en": "// The head follows the mouse, the chest breathes, the tip of the tail sways, one ear twitches."
+ },
+ {
+  "fr": "// La roue : des rangs de longues plumes, chacune terminée par un œil de quatre couleurs.",
+  "en": "// The fan: rows of long feathers, each ending in a four-colored eye."
+ },
+ {
+  "fr": "// le bambou, puis ses feuilles",
+  "en": "// the bamboo, then its leaves"
+ },
+ {
+  "fr": "// Des cratères de toutes tailles : un creux, un bord relevé, parfois des rayons clairs.",
+  "en": "// Craters of every size: a hollow, a raised rim, sometimes pale rays."
+ },
+ {
+  "fr": "// le relief, pour les planètes qui ont un sol",
+  "en": "// the relief, for planets with solid ground"
+ },
+ {
+  "fr": "// l'épaisseur des anneaux de Saturne, du bord intérieur au bord extérieur",
+  "en": "// the thickness of Saturn's rings, from inner to outer edge"
+ },
+ {
+  "fr": "// Mercure",
+  "en": "// Mercury"
+ },
+ {
+  "fr": "// Vénus et ses nuages",
+  "en": "// Venus and its clouds"
+ },
+ {
+  "fr": "// la Terre : les vrais continents",
+  "en": "// Earth: the real continents"
+ },
+ {
+  "fr": "// Mars",
+  "en": "// Mars"
+ },
+ {
+  "fr": "// Jupiter : bandes, remous, et la Grande Tache rouge",
+  "en": "// Jupiter: bands, swirls and the Great Red Spot"
+ },
+ {
+  "fr": "// Saturne",
+  "en": "// Saturn"
+ },
+ {
+  "fr": "// Uranus",
+  "en": "// Uranus"
+ },
+ {
+  "fr": "// Neptune",
+  "en": "// Neptune"
+ },
+ {
+  "fr": "// la Lune, Ganymède",
+  "en": "// the Moon, Ganymede"
+ },
+ {
+  "fr": "// Io et ses volcans",
+  "en": "// Io and its volcanoes"
+ },
+ {
+  "fr": "// Europe et ses fissures",
+  "en": "// Europa and its cracks"
+ },
+ {
+  "fr": "// Titan dans sa brume",
+  "en": "// Titan in its haze"
+ },
+ {
+  "fr": "// arêtes vives : 1 - |bruit|",
+  "en": "// sharp ridges: 1 - |noise|"
+ },
+ {
+  "fr": "// Un rideau de lumière : une ligne qui ondule, étirée vers le haut en fins rayons.",
+  "en": "// A curtain of light: a rippling line, stretched upward into fine rays."
+ },
+ {
+  "fr": "// Étoile filante de temps en temps",
+  "en": "// A shooting star now and then"
+ },
+ {
+  "fr": "// trois plans de montagnes",
+  "en": "// three layers of mountains"
+ },
+ {
+  "fr": "// Une cabane éclairée au bord de l'eau",
+  "en": "// A lit cabin at the water's edge"
+ },
+ {
+  "fr": "// Sapins de la rive",
+  "en": "// Fir trees on the shore"
+ },
+ {
+  "fr": "// le lac : on regarde le décor à l'envers, troublé",
+  "en": "// the lake: the scene upside down, blurred"
+ },
+ {
+  "fr": "// Lumière du disque arrière, courbée au-dessus et au-dessous",
+  "en": "// Light from the back of the disk, bent above and below"
+ },
+ {
+  "fr": "// Ciel étoilé",
+  "en": "// Starry sky"
+ },
+ {
+  "fr": "// Relief : on compare la hauteur juste à côté, dans la direction du soleil.",
+  "en": "// Relief: we compare the height right next to it, in the direction of the sun."
+ },
+ {
+  "fr": "// les nuages glissent sur la Terre",
+  "en": "// the clouds glide over the Earth"
+ },
+ {
+  "fr": "// ombre des nuages au sol",
+  "en": "// shadow of the clouds on the ground"
+ },
+ {
+  "fr": "// Villes allumées du côté nuit",
+  "en": "// City lights on the night side"
+ },
+ {
+  "fr": "// Aurores autour des pôles, côté nuit",
+  "en": "// Auroras around the poles, on the night side"
+ },
+ {
+  "fr": "// Méridiens, visibles pendant l'apparition",
+  "en": "// Meridians, visible while it appears"
+ },
+ {
+  "fr": "// Un satellite et sa traînée",
+  "en": "// A satellite and its trail"
+ },
+ {
+  "fr": "// Maison et grand arbre",
+  "en": "// House and tall tree"
+ },
+ {
+  "fr": "// Mer de nuages éclairée par les moteurs",
+  "en": "// Sea of clouds lit by the engines"
+ },
+ {
+  "fr": "// Panache",
+  "en": "// Plume"
+ },
+ {
+  "fr": "// Fusée",
+  "en": "// Rocket"
+ },
+ {
+  "fr": "// distance au centre",
+  "en": "// distance from the center"
+ },
+ {
+  "fr": "// étoiles entre les bras",
+  "en": "// stars between the arms"
+ },
+ {
+  "fr": "// nuages de gaz : grands, doux, le long des bras",
+  "en": "// gas clouds: large, soft, along the arms"
+ },
+ {
+  "fr": "// Derrière la vitre, une vraie petite pièce : un sol, un plafond, des murs, un meuble, parfois quelqu'un.",
+  "en": "// Behind the glass, a real little room: a floor, a ceiling, walls, furniture, sometimes a person."
+ },
+ {
+  "fr": "// une bibliothèque",
+  "en": "// a bookcase"
+ },
+ {
+  "fr": "// un tableau",
+  "en": "// a painting"
+ },
+ {
+  "fr": "// un canapé",
+  "en": "// a sofa"
+ },
+ {
+  "fr": "// quelqu'un passe",
+  "en": "// someone walks past"
+ },
+ {
+  "fr": "// la télévision",
+  "en": "// the television"
+ },
+ {
+  "fr": "// rideaux et stores",
+  "en": "// curtains and blinds"
+ },
+ {
+  "fr": "// un chat à la fenêtre",
+  "en": "// a cat at the window"
+ },
+ {
+  "fr": "// les écrans géants",
+  "en": "// the giant screens"
+ },
+ {
+  "fr": "// les toits",
+  "en": "// the roofs"
+ },
+ {
+  "fr": "// les façades",
+  "en": "// the facades"
+ },
+ {
+  "fr": "// les projecteurs au pied des gradins",
+  "en": "// the floodlights at the base of the setbacks"
+ },
+ {
+  "fr": "// Une tour : corps, créneaux ou toit pointu, fenêtres en ogive",
+  "en": "// A tower: body, battlements or pointed roof, arched windows"
+ },
+ {
+  "fr": "// Chapiteaux et guirlandes",
+  "en": "// Tents and string lights"
+ },
+ {
+  "fr": "// Brume dans la vallée",
+  "en": "// Mist in the valley"
+ },
+ {
+  "fr": "// Viaduc à deux étages d'arches",
+  "en": "// Viaduct with two tiers of arches"
+ },
+ {
+  "fr": "// Lumière des fenêtres sur la pierre",
+  "en": "// Light from the windows on the stone"
+ },
+ {
+  "fr": "// la fusée monte",
+  "en": "// the rocket climbs"
+ },
+ {
+  "fr": "// chrysanthème",
+  "en": "// chrysanthemum"
+ },
+ {
+  "fr": "// anneau autour d'un coeur",
+  "en": "// ring around a heart"
+ },
+ {
+  "fr": "// palmier",
+  "en": "// palm"
+ },
+ {
+  "fr": "// saule doré",
+  "en": "// golden willow"
+ },
+ {
+  "fr": "// crépitement",
+  "en": "// crackle"
+ },
+ {
+  "fr": "// grande tour de fer, ajourée",
+  "en": "// tall iron tower, all latticework"
+ },
+ {
+  "fr": "// chaque explosion éclaire la fumée et la ville",
+  "en": "// each burst lights up the smoke and the city"
+ },
+ {
+  "fr": "// faisceau du phare",
+  "en": "// the lighthouse beam"
+ },
+ {
+  "fr": "// les gros coups du dessous restent des coups de pinceau",
+  "en": "// the big strokes underneath stay brushstrokes"
+ },
+ {
+  "fr": "// gros pinceau",
+  "en": "// big brush"
+ },
+ {
+  "fr": "// petits points",
+  "en": "// small dots"
+ },
+ {
+  "fr": "// mosaïque",
+  "en": "// mosaic"
+ },
+ {
+  "fr": "// Les coups fins vivent : ils glissent le long de leur propre trait, s'effacent puis reviennent.",
+  "en": "// The fine strokes are alive: they slide along their own line, fade, then come back."
+ },
+ {
+  "fr": "// la houle, le balancement des barques",
+  "en": "// the swell, the rocking boats"
+ },
+ {
+  "fr": "// l'onde d'un clic",
+  "en": "// the ripple from a click"
+ },
+ {
+  "fr": "// la toile s'arrête au cadre",
+  "en": "// the canvas stops at the frame"
+ },
+ {
+  "fr": "// les poils du pinceau, et le relief de la pâte",
+  "en": "// the bristles, and the relief of the paint"
+ },
+ {
+  "fr": "// Le mouvement choisi déforme l'image ; un clic y envoie une onde.",
+  "en": "// The chosen motion warps the image; a click sends a ripple through it."
+ },
+ {
+  "fr": "// l'image s'assemble au début",
+  "en": "// the image assembles at the start"
+ },
+ {
+  "fr": "// l'épaisseur des lettres",
+  "en": "// the thickness of the letters"
+ },
+ {
+  "fr": "// un reflet passe de temps en temps",
+  "en": "// a gleam passes now and then"
+ },
+ {
+  "fr": "// marge pour le mouvement",
+  "en": "// margin for the motion"
+ },
+ {
+  "fr": "// relief : le clair avance",
+  "en": "// relief: bright areas come forward"
+ },
+ {
+  "fr": "// étoiles",
+  "en": "// stars"
+ },
+ {
+  "fr": "// flammes",
+  "en": "// flames"
+ },
+ {
+  "fr": "// bulles",
+  "en": "// bubbles"
+ },
+ {
+  "fr": "// pétales",
+  "en": "// petals"
+ },
+ {
+  "fr": "// dans l'eau, l'image se reflète",
+  "en": "// in the water, the image is reflected"
+ }
+]

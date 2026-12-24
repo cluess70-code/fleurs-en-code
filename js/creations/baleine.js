@@ -3,31 +3,31 @@
 const CORPS = `
 uniform float uT, uTaille, uPhase, uPiece, uCote; uniform vec2 uLieu, uAngle, uSouris;
 float arc(float s, float p, float q){ return pow(max(sin(3.14159*pow(clamp(s*.955 + .012, 0., 1.), p)), 0.), q); }
-// La colonne : s = 0 au museau, 1 à la naissance de la queue. L'onde de nage grandit vers l'arrière.
+// The spine: s = 0 at the snout, 1 where the tail begins. The swimming wave grows toward the back.
 vec3 colonne(float s){ return vec3(-190. + 372.*s, (3. + 30.*s*s)*sin(uT*1.25 + uPhase - s*2.7) + 12.*s*s, 0.); }
 vec3 surface(vec2 a){
-  if (uPiece < .5) {                                                       // corps
+  if (uPiece < .5) {                                                       // body
     float s = clamp(a.x, 0., 1.), an = a.y*3.14159, bout = sqrt(clamp(s/.035, 0., 1.));
     float h = 37.*arc(s, .70, .72), b = 50.*arc(s, .60, .80), l = 42.*arc(s, .66, .74);
     b *= 1. + .10*exp(-pow((s-.20)*6., 2.)); h *= 1. - .22*exp(-pow((s-.07)*13., 2.));
     vec3 c = colonne(s); float co = cos(an), si = sin(an);
     return c + vec3(0., co > 0. ? co*h : co*b, si*l)*bout;
   }
-  if (uPiece < 1.5) {                                                      // queue : deux lobes horizontaux
+  if (uPiece < 1.5) {                                                      // tail: two horizontal lobes
     float u = a.x, v = a.y*.5 + .5; vec3 c = colonne(1.), av = c - colonne(.94); float pli = atan(av.y, av.x) + .55*cos(uT*1.25 + uPhase - 3.1);
     float corde = mix(40., 5., pow(u, 1.25)), rec = 62.*pow(u, 1.55) - 6.;
     vec3 p = vec3(rec + (v - .35)*corde - 10.*(1.-u)*v, 4.*u*sin(uT*1.25 + uPhase - 4.), uCote*(u*108. + 1.));
     p.y += sin(3.14*v)*2.5*(1.-u); p.xy = mat2(cos(pli), sin(pli), -sin(pli), cos(pli))*p.xy;
     return c + p;
   }
-  if (uPiece < 2.5) {                                                      // longues nageoires, au bord bosselé
+  if (uPiece < 2.5) {                                                      // long fins with bumpy edges
     float u = a.x, v = a.y*.5 + .5, bat = .42*sin(uT*.85 + uPhase + 1.) - .55;
     float corde = 30.*pow(max(1.-u*.93, 0.), .55)*(.72 + .5*sin(3.14*min(u + .18, 1.)));
     vec3 p = vec3(u*62. + (v - .3)*corde - 2.6*(1.-v)*sin(u*31.), 0., uCote*u*112.); p.y = sin(3.14*v)*3.*(1.-u);
     float cb = bat*(.55 + .6*u); p.yz = vec2(p.y*cos(cb) + abs(p.z)*sin(cb), p.z*cos(cb));
     return colonne(.27) + vec3(-8., -20., uCote*30.) + p;
   }
-  float u = a.x, v = a.y*.5 + .5;                                          // petit aileron du dos
+  float u = a.x, v = a.y*.5 + .5;                                          // small dorsal fin
   return colonne(.69) + vec3((v - .5)*46.*(1.-u) + 24.*u*u, 17. + 21.*u - 6.*v*(1.-u), 0.);
 }
 vec3 tourner(vec3 p){
@@ -56,18 +56,18 @@ void main(){
   if (uPiece < .5) {
     float lim = -.10 + .40*smoothstep(.45, .95, s) + .09*sin(s*17.) + .16*(bruit(vec2(s*22., q.y*3.)) - .5);
     float v = smoothstep(lim, lim + .10, bas); c = mix(dos, ventre, v);
-    // Sillons de la gorge
+    // Throat grooves
     float sil = .5 + .5*cos(an*58.); float zone = v*smoothstep(.54, .40, s)*smoothstep(.015, .05, s);
     c *= 1. - .62*zone*smoothstep(.45, .85, sil);
-    // Bouche et œil
+    // Mouth and eye
     float cote = abs(q.y), bouche = cote - .56 - .10*smoothstep(.10, .20, s) + .05*sin(s*20.);
     c = mix(c, uA*.10, smoothstep(.022, .008, abs(bouche))*step(s, .205));
     vec2 e = vec2((s - .232)*390., (cote - .585)*105.); float de = length(e);
     c = mix(c, uC*.72, smoothstep(6.6, 5., de)); c = mix(c, vec3(.01), smoothstep(4.4, 3.4, de)); c += vec3(1.)*smoothstep(1.7, .6, length(e + vec2(1.2, 1.4)));
-    // Bosses de la tête
+    // Bumps on the head
     vec2 g = vec2(s*52., cote*13.), id = floor(g); float bo = smoothstep(.36, .16, length(fract(g) - .5))*step(s, .17)*step(cote, .42)*step(.45, h2(id));
     c += uC*.40*bo;
-    // Constellations sur le dos
+    // Constellations on the back
     vec2 k = vec2(s*62., q.y*21.), ik = floor(k); float et = h2(ik + 7. + uGraine);
     c += mix(uD, uC, h2(ik + 2.))*step(.80, et)*smoothstep(.36, .05, length(fract(k) - .5))*(1.-v)*step(.14, s)*(.55 + .55*sin(uT*1.6 + et*80.));
   } else if (uPiece < 1.5) {
@@ -75,7 +75,7 @@ void main(){
   } else if (uPiece < 2.5) { c = mix(dos, ventre, .30 + .45*smoothstep(.40, .62, fbm(vec2(q.x*7., q.y*2.)))); }
   else c = dos;
   c *= .34 + 1.05*pow(jour, 1.5);
-  float cau = pow(1. - abs(sin(M.x*.052 + 1.7*sin(M.z*.05 + uT*.7) + uT*.5)*cos(M.z*.06 - uT*.4 + 1.3*sin(M.x*.03))), 5.);   // reflets de la surface
+  float cau = pow(1. - abs(sin(M.x*.052 + 1.7*sin(M.z*.05 + uT*.7) + uT*.5)*cos(M.z*.06 - uT*.4 + 1.3*sin(M.x*.03))), 5.);   // glimmers from the surface
   c += uD*cau*.34*smoothstep(.55, .95, jour);
   float bord = pow(1. - abs(n.z), 2.6); c += uD*bord*(.35 + .65*jour);
   if (uPiece > .5) c = mix(c, uD, .55*(1. - smoothstep(.0, .10, min(1.-abs(q.y), (1.-q.x)*2.))));
@@ -120,13 +120,13 @@ precision highp float; in vec3 vC; in vec2 q; out vec4 o;
 void main(){ float x = q.x*.5 + .5, w = x > .25 ? sqrt(max(0., 1. - pow((x - .62)/.38, 2.))) : 1. - x*3.2; if (abs(q.y) > w) discard; o = vec4(vC*(.7 + .5*(1. - abs(q.y))), .95); }`;
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'baleine', nom: 'La baleine', envie: 'Je veux une baleine', autre: 'Changer de fond marin', teinte: '#6fb6ff',
-  astuce: 'Clique pour voir son chant se propager, glisse pour tourner autour.', pastille: 'd',
+  id: 'baleine', nom: 'The whale', envie: 'I want a whale', autre: 'Try another seabed', teinte: '#6fb6ff',
+  astuce: 'Click to watch its song spread, drag to turn around it.', pastille: 'd',
   palettes: {
-    abysse: pal('Abysse', [.05,.17,.40], [.16,.44,.76], [.86,.94,1], [.42,.78,1]),
-    lagon: pal('Lagon', [.02,.24,.30], [.12,.56,.60], [.92,1,.94], [.40,1,.86]),
-    crepuscule: pal('Crépuscule', [.20,.10,.36], [.56,.28,.62], [1,.90,.90], [1,.58,.66]),
-    lune: pal('Pleine lune', [.11,.13,.21], [.36,.41,.54], [.98,.98,.94], [.80,.88,1]),
+    abysse: pal('Abyss', [.05,.17,.40], [.16,.44,.76], [.86,.94,1], [.42,.78,1]),
+    lagon: pal('Lagoon', [.02,.24,.30], [.12,.56,.60], [.92,1,.94], [.40,1,.86]),
+    crepuscule: pal('Dusk', [.20,.10,.36], [.56,.28,.62], [1,.90,.90], [1,.58,.66]),
+    lune: pal('Full moon', [.11,.13,.21], [.36,.41,.54], [.98,.98,.94], [.80,.88,1]),
   },
   source: CORPS + '\n' + FS.replace('BRUIT\n', ''),
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, maille }) {

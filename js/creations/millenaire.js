@@ -10,25 +10,25 @@ uniform vec3 uTrou, uFeu; uniform float uNuit;
 float coeur(vec2 p){ p.x = abs(p.x); p.y += .25; float d = length(p - vec2(.42, .42)) - .46; vec2 q = p - vec2(0., -.42); return min(d, max(dot(q, vec2(.72, -.69)), p.y - .50)); }
 void matiere(float k, vec2 q, float g, float dos, inout vec3 n, vec3 V, inout Matiere m){
   vec3 c = vC;
-  if (k < .5) {                                                                                             // les feuilles : la lumière les traverse
+  if (k < .5) {                                                                                             // the leaves: light passes through them
     float ne = abs(q.y); if (ne > .80 + .2*sin(q.x*24.)) discard; vec3 h = normalize((W - vec3(0., 390., 0.))/vec3(1.2, .8, 1.1)); n = normalize(mix(n, h, .45));
     c = mix(uB, uC, .15 + .7*fract(g*7.3))*(.72 + .5*bruit(W*.025)); c = mix(c, uC*1.15, .4*smoothstep(.10, .0, ne)); c = mix(c, uD*uB, .35*step(.86, g)); m.trans = 1.; m.lustre = .10;
-  } else if (k < 1.5) { c = mix(uK1, uK2, q.x)*(.8 + .4*g); m.trans = .8; }                                // l'herbe
-  else if (k < 2.5) { float v = smoothstep(.12, .0, abs(q.y)); c = mix(uK1, uK2, .3*g + .5*q.x) + v*.05; m.trans = .7; }    // la fougère
-  else if (k < 3.5) { c = mix(uK1, uK2, smoothstep(.2, 1., q.x)); m.trans = .6; }                            // plumes, petites fleurs
-  else if (k < 9.5) {                                                                                       // l'écorce, puis la mousse sur ce qui regarde le ciel
+  } else if (k < 1.5) { c = mix(uK1, uK2, q.x)*(.8 + .4*g); m.trans = .8; }                                // the grass
+  else if (k < 2.5) { float v = smoothstep(.12, .0, abs(q.y)); c = mix(uK1, uK2, .3*g + .5*q.x) + v*.05; m.trans = .7; }    // the fern
+  else if (k < 3.5) { c = mix(uK1, uK2, smoothstep(.2, 1., q.x)); m.trans = .6; }                            // feathers, small flowers
+  else if (k < 9.5) {                                                                                       // the bark, then moss on whatever faces the sky
     float lg = q.x, a = q.y*6.283; vec2 e = k < 8.5 ? vec2(a*3.2 + .5*sin(lg*.03), lg*.055) : vec2(a*1.2, W.y*.05 + W.x*.05); float r = max(1. - abs(bruit(e*vec2(1.6, 1.)) - .5)*2., 1. - abs(bruit(e*vec2(3.1, 2.3) + 7.) - .5)*2.2), f = fbm(W*.06); r = smoothstep(.62, 1., r);
     c = mix(vec3(.50,.35,.24), vec3(.15,.09,.06), r)*(.7 + .7*f); c = mix(c, vec3(.50,.47,.40), .35*smoothstep(.55, .75, bruit(W*.045 + 9.)));
     n = normalize(n + .55*(vec3(bruit(W*.22), bruit(W*.22 + 5.), bruit(W*.22 + 11.)) - .5));
     float mo = smoothstep(.0, .55, n.y*.75 + .85*fbm(W*.035 + 3.) - .43 - max(W.y - 190., 0.)*.0012 + .26*smoothstep(55., 0., W.y)); vec3 vm = mix(vec3(.10,.22,.04), vec3(.40,.56,.10), fbm(W*.16)); c = mix(c, vm*(.6 + .8*bruit(W*.5)), mo*.92); m.lustre = .06*(1. - mo);
     vec3 t = W - uTrou; float d = length(t.xy/vec2(15., 21.)); if (W.z > 0. && d < 1.45 && k < 8.5) { c = mix(vec3(.012,.008,.006), mix(vec3(.42,.27,.15), c, smoothstep(1.15, 1.45, d)), smoothstep(.93, 1.05, d)); if (d < 1.) n = V*.3; }
-    vec2 co = (W.xy - vec2(-15., 66.))/10.; if (W.z > 0. && k < 8.5) { float h = coeur(co); c = mix(c, vec3(.62,.44,.26), .9*smoothstep(.13, .05, abs(h))); }                                            // un cœur gravé, il y a longtemps
+    vec2 co = (W.xy - vec2(-15., 66.))/10.; if (W.z > 0. && k < 8.5) { float h = coeur(co); c = mix(c, vec3(.62,.44,.26), .9*smoothstep(.13, .05, abs(h))); }                                            // a heart, carved long ago
   }
-  else if (k < 10.5) { vec2 p = W.xz; float f = fbm(p*.03), s = smoothstep(.35, .7, fbm(p*.012 + 4.)); c = mix(uK1*.8, uK2*.70, f); c = mix(c, vec3(.20,.13,.08), s*.35); c = mix(c, uB*.75, .45*step(.80, bruit(p*.16))); n = normalize(n + .5*(vec3(bruit(W*.12), .5, bruit(W*.12 + 5.)) - .5)); }     // la terre
-  else if (k < 11.5) { float f = fbm(W*.05 + g*9.); c = mix(vec3(.24,.24,.23), vec3(.48,.46,.42), f); n = normalize(n + .7*(vec3(bruit(W*.13), bruit(W*.13 + 5.), bruit(W*.13 + 11.)) - .5)); c = mix(c, mix(vec3(.12,.24,.05), vec3(.38,.52,.12), bruit(W*.4)), smoothstep(.25, .6, n.y*.8 + fbm(W*.06) - .35)); }     // les rochers
-  else if (k < 12.5) { vec2 f = vec2(fract(q.x*7.) - .5, q.y*9.); c = mix(vec3(.86,.10,.05), vec3(1.,.95,.86), step(q.y, .30)*.9); c = mix(c, vec3(1.,.96,.88), step(.30, q.y)*step(length(vec2(f.x*(1.2 - q.y), fract(f.y) - .5)), .24)); m.lustre = .5; m.trans = .3; }      // les champignons
+  else if (k < 10.5) { vec2 p = W.xz; float f = fbm(p*.03), s = smoothstep(.35, .7, fbm(p*.012 + 4.)); c = mix(uK1*.8, uK2*.70, f); c = mix(c, vec3(.20,.13,.08), s*.35); c = mix(c, uB*.75, .45*step(.80, bruit(p*.16))); n = normalize(n + .5*(vec3(bruit(W*.12), .5, bruit(W*.12 + 5.)) - .5)); }     // the ground
+  else if (k < 11.5) { float f = fbm(W*.05 + g*9.); c = mix(vec3(.24,.24,.23), vec3(.48,.46,.42), f); n = normalize(n + .7*(vec3(bruit(W*.13), bruit(W*.13 + 5.), bruit(W*.13 + 11.)) - .5)); c = mix(c, mix(vec3(.12,.24,.05), vec3(.38,.52,.12), bruit(W*.4)), smoothstep(.25, .6, n.y*.8 + fbm(W*.06) - .35)); }     // the rocks
+  else if (k < 12.5) { vec2 f = vec2(fract(q.x*7.) - .5, q.y*9.); c = mix(vec3(.86,.10,.05), vec3(1.,.95,.86), step(q.y, .30)*.9); c = mix(c, vec3(1.,.96,.88), step(.30, q.y)*step(length(vec2(f.x*(1.2 - q.y), fract(f.y) - .5)), .24)); m.lustre = .5; m.trans = .3; }      // the mushrooms
   else if (k < 13.5) { m.feu = vC*uFeu; c = vC*.2; }
-  else if (k < 14.5) { c = vC; float t = step(.68, bruit(W*.33 + g*40.))*step(0., n.y + .4); c = mix(c, vec3(.98,.88,.72), t*.8); }                                    // le pelage du faon
+  else if (k < 14.5) { c = vC; float t = step(.68, bruit(W*.33 + g*40.))*step(0., n.y + .4); c = mix(c, vec3(.98,.88,.72), t*.8); }                                    // the fawn's coat
   else m.lustre = k > 41.5 ? .55 : .12;
   m.c = c;
 }`;
@@ -40,13 +40,13 @@ const AIR = 'uniform vec3 uBrume; vec3 air(vec3 c, vec3 p){ float d = clamp((len
 const pousser = (S, T, r, graine) => {
   const j = a => (r() * 2 - 1) * a, bois = [], bouts = [], cote = (k, tw, am) => { const p = r() * 6; return (u, a, l) => 1 + am * (.55 * Math.sin(a * k + l * tw + p) + .30 * Math.sin(a * (k + 4) - l * tw * .7 + p * 2) + .25 * Math.sin(a * 13 + l * .02)) + .05 * Math.sin(l * .11 + p + a * 2); };
   const axe = [[0, -16, 0], [2, 24, 0], [-4, 70, 3], [6, 128, 2], [-3, 194, -4], [2, 262, 0]]; bois.push(tronc(axe, u => 64 * (1 - u) ** 1.7 + 47 - 13 * u + 20 * Math.exp(-u * 9), cote(5, .012, .13), 72, 14));
-  // Les racines : elles partent du pied, serpentent et plongent dans la terre.
+  // The roots: they leave the base, wind about and plunge into the earth.
   for (let i = 0; i < 13; i++) { const a = i / 13 * TAU + j(.18), L = 120 + 120 * r(), n = 6, pts = []; let b = a; for (let k = 0; k <= n; k++) { const f = k / n, d = 26 + L * f; b += j(.24); const x = Math.cos(b) * d, z = Math.sin(b) * d; pts.push([x, sol(x, z) + 34 * (1 - f) ** 3 + (k === n ? -14 : 6 * Math.sin(f * 7 + i)) , z]); } pts.unshift([Math.cos(a) * 14, 62 + j(12), Math.sin(a) * 14]); bois.push(tronc(pts, u => 25 * (1 - u) ** .8 + 3.5, cote(3, .02, .16), 18, 5)); }
   const rameau = (p, d, l, w, n, t) => {
     const e = plus(p, fois(d, l)), m = plus(mele(p, e, .5), [j(l * .13), j(l * .10), j(l * .13)]), f = w * .66; T.tube(p, m, e, w, f, [.22, .15, .10], { type: 9, ne: t }); if (n <= 1) bouts.push([mele(p, e, .75), d, t]); if (n <= 0) { bouts.push([e, d, t]); return; }
     const k = r() < .55 ? 3 : 2; for (let i = 0; i < k; i++) { const u = unite(plus(fois(d, 1), [j(.85), j(.55) + .16, j(.85)])); rameau(e, u, l * (.72 + .16 * r()), f * (.74 + .2 * r()), n - 1, Math.min(.8, t + .12)); }
   };
-  // Les maîtresses branches : presque horizontales, puis elles remontent vers la lumière.
+  // The main branches: almost level, then they rise toward the light.
   const M = [[.15, 172, 205, .16], [2.95, 190, 215, .20], [1.35, 226, 165, .46], [4.45, 212, 180, .40], [.85, 240, 175, .75], [2.35, 246, 170, .80], [5.5, 232, 190, .55], [3.75, 250, 165, .85], [1.7, 256, 120, 1.7], [4.9, 258, 125, 1.5]];
   M.forEach(([a, y, L, m], i) => { a += j(graine ? .4 : .08); const c = Math.cos(a), s = Math.sin(a), pts = []; for (let k = 0; k <= 5; k++) { const f = k / 5, h = Math.sin(f * 3 + i) * 9; pts.push([c * (8 + L * f) - s * h, y - 22 * (1 - f) * (k ? 0 : 1) + L * m * f ** 1.35 * .62 + 7 * Math.sin(f * 5 + i * 2), s * (8 + L * f) * .92 + c * h]); }
     const t = tronc(pts, u => (i > 7 ? 21 : 25) * (1 - u) ** .85 + 6, cote(3, .02, .12), 20, 5); bois.push(t); const l = t.ligne;
@@ -76,9 +76,9 @@ const BETES = {
 const HERBES = { ete: [[.10,.20,.04], [.40,.58,.12]], automne: [[.20,.17,.05], [.62,.50,.16]], printemps: [[.12,.24,.07], [.50,.70,.24]], lune: [[.03,.09,.12], [.14,.34,.36]] };
 
 CREATIONS.push({
-  id: 'millenaire', nom: 'L’arbre millénaire', envie: 'Je veux l’arbre millénaire', autre: 'Faire grandir un autre géant', teinte: '#a8d65c', pastille: 'c', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
-  astuce: 'Glisse pour faire le tour de l’arbre, déplace la souris pour bouger le soleil, clique pour lever le vent.',
-  palettes: { ete: pal('Fin d’été', [.20,.30,.14], [.20,.40,.05], [.56,.76,.14], [1,.86,.52]), automne: pal('Automne', [.36,.20,.10], [.78,.20,.02], [1,.62,.08], [1,.74,.42]), printemps: pal('Printemps', [.30,.36,.30], [.90,.50,.60], [1,.86,.88], [1,.92,.76]), lune: pal('Clair de lune', [.05,.12,.24], [.05,.24,.28], [.22,.58,.58], [.56,.78,1]) },
+  id: 'millenaire', nom: 'The thousand-year-old tree', envie: 'I want the ancient tree', autre: 'Grow another giant', teinte: '#a8d65c', pastille: 'c', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
+  astuce: 'Drag to walk around the tree, move the mouse to shift the sun, click to raise the wind.',
+  palettes: { ete: pal('Late summer', [.20,.30,.14], [.20,.40,.05], [.56,.76,.14], [1,.86,.52]), automne: pal('Autumn', [.36,.20,.10], [.78,.20,.02], [1,.62,.08], [1,.74,.42]), printemps: pal('Spring', [.30,.36,.30], [.90,.50,.60], [1,.86,.88], [1,.92,.76]), lune: pal('Moonlight', [.05,.12,.24], [.05,.24,.28], [.22,.58,.58], [.56,.78,1]) },
   source: pousser.toString() + '\n\n' + Object.values(BETES).map(f => f.toString()).join('\n') + '\n' + MATIERE.trim(),
   preparer(gl, outils) {
     const { programme, plein, VS_PLEIN, ENTETE, communs, vide, additif, BRUIT } = outils, atelier = monter(gl, outils, { matiere: MATIERE, vent: VENT, creux: CREUX, air: AIR, carte: 1280 });

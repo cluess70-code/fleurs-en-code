@@ -6,8 +6,8 @@ const boule = (L, x, y, n, rx, ry, taille, t, o = {}) => { for (let i = 0; i < n
 const MONTS = `float mont(float x, float k, float h){ return h*(.55*bruit(vec2(x*.006 + k*9. + uGraine, k)) + .30*bruit(vec2(x*.018 + k*5., k)) + .15*bruit(vec2(x*.05, k))); }`;
 
 arbre({
-  id: 'erable', nom: 'L’érable rouge', envie: 'Je veux un érable', autre: 'Faire pousser un autre érable', teinte: '#ff5533', pastille: 'b', eau: 508, voile: 1, trier: 1,
-  palettes: { rouge: pal('Rouge', [.20,.09,.20], [.90,.05,.04], [1,.36,.14], [1,.62,.46]), or: pal('Or', [.14,.14,.24], [.95,.46,.03], [1,.90,.34], [1,.80,.52]), vert: pal('Printemps', [.05,.18,.24], [.20,.56,.14], [.80,1,.40], [.72,.94,.78]), violet: pal('Pourpre', [.12,.05,.26], [.56,.08,.42], [1,.50,.72], [.84,.58,1]) },
+  id: 'erable', nom: 'The red maple', envie: 'I want a maple', autre: 'Grow another maple', teinte: '#ff5533', pastille: 'b', eau: 508, voile: 1, trier: 1,
+  palettes: { rouge: pal('Red', [.20,.09,.20], [.90,.05,.04], [1,.36,.14], [1,.62,.46]), or: pal('Gold', [.14,.14,.24], [.95,.46,.03], [1,.90,.34], [1,.80,.52]), vert: pal('Spring', [.05,.18,.24], [.20,.56,.14], [.80,1,.40], [.72,.94,.78]), violet: pal('Crimson', [.12,.05,.26], [.56,.08,.42], [1,.50,.72], [.84,.58,1]) },
   composer(L) {
     const bois = [.20, .10, .10]; for (const [dx, w] of [[-34, 11], [30, 12], [8, 10]]) L.branche([292 + dx * .1, 470], [292 + dx * .4, 488], [292 + dx * 1.5, 506], w, 2, bois, 0, .5);
     const o = { bois, tord: .18, ecart: .78, court: .80, monte: .03, trois: .55, des: 1, long: (x, y, X, Y, t) => boule(L, (x + X) / 2, (y + Y) / 2, 10, 30, 20, 7.5, t + .5), bout: (x, y, a, t) => boule(L, x, y, 26, 36, 22, 8, t + .3) };
@@ -22,8 +22,8 @@ arbre({
 });
 
 arbre({
-  id: 'saule', nom: 'Le saule pleureur', envie: 'Je veux un saule', autre: 'Faire pousser un autre saule', teinte: '#a8e05f', pastille: 'b', eau: 520, voile: 1, trier: 1, vent: 10,
-  palettes: { tendre: pal('Tendre', [.03,.17,.20], [.20,.50,.12], [.82,1,.42], [.62,.92,.76]), brume: pal('Brume', [.10,.16,.26], [.22,.46,.40], [.80,1,.88], [.78,.88,1]), automne: pal('Automne', [.20,.10,.10], [.74,.38,.05], [1,.90,.36], [1,.74,.48]), lune: pal('Clair de lune', [.02,.04,.18], [.10,.28,.54], [.66,.94,1], [.60,.74,1]) },
+  id: 'saule', nom: 'The weeping willow', envie: 'I want a willow', autre: 'Grow another willow', teinte: '#a8e05f', pastille: 'b', eau: 520, voile: 1, trier: 1, vent: 10,
+  palettes: { tendre: pal('Fresh green', [.03,.17,.20], [.20,.50,.12], [.82,1,.42], [.62,.92,.76]), brume: pal('Mist', [.10,.16,.26], [.22,.46,.40], [.80,1,.88], [.78,.88,1]), automne: pal('Autumn', [.20,.10,.10], [.74,.38,.05], [1,.90,.36], [1,.74,.48]), lune: pal('Moonlight', [.02,.04,.18], [.10,.28,.54], [.66,.94,1], [.60,.74,1]) },
   composer(L) {
     const rideau = (x, y, t, n) => { for (let i = 0; i < n; i++) { const X = x + L.j(26), Y = y + L.j(10), l = Math.min(505 - Y - 30 * L.r(), 90 + 270 * L.r()), c = L.r() * .55 + .08, cote = (X - 292) / 230; for (let d = 0; d < l; d += 7.5) { const f = d / l; L.feuille(X + cote * 26 * Math.sqrt(f) + L.j(2.5), Y + d, 7.6 - 2.6 * f, t + .3 + f * 1.8, L.j(.55), Math.min(1, c + .32 * f + L.j(.10)), 0, 11 * f); } } };
     const bois = [.17, .14, .10], o = { bois, tord: .2, ecart: .72, court: .74, monte: .05, trois: .7, des: 1, long: (x, y, X, Y, t) => rideau((x + X) / 2, (y + Y) / 2, t + .3, 2), bout: (x, y, a, t) => rideau(x, y, t, 3) };
@@ -37,8 +37,8 @@ arbre({
 });
 
 arbre({
-  id: 'baobab', nom: 'Le baobab', envie: 'Je veux un baobab', autre: 'Changer de savane', teinte: '#ff8c3a', pastille: 'd', trier: 1, vent: 3,
-  palettes: { feu: pal('Couchant', [.42,.05,.12], [.34,.30,.07], [1,.84,.30], [1,.44,.12]), rose: pal('Aube', [.30,.14,.42], [.22,.34,.20], [1,.88,.74], [1,.52,.56]), sable: pal('Midi', [.10,.36,.52], [.30,.44,.12], [1,.96,.70], [.98,.74,.40]), nuit: pal('Nuit', [.02,.03,.18], [.08,.20,.30], [.86,.94,1], [.34,.40,.86]) },
+  id: 'baobab', nom: 'The baobab', envie: 'I want a baobab', autre: 'Explore another savanna', teinte: '#ff8c3a', pastille: 'd', trier: 1, vent: 3,
+  palettes: { feu: pal('Sunset', [.42,.05,.12], [.34,.30,.07], [1,.84,.30], [1,.44,.12]), rose: pal('Dawn', [.30,.14,.42], [.22,.34,.20], [1,.88,.74], [1,.52,.56]), sable: pal('Midday', [.10,.36,.52], [.30,.44,.12], [1,.96,.70], [.98,.74,.40]), nuit: pal('Night', [.02,.03,.18], [.08,.20,.30], [.86,.94,1], [.34,.40,.86]) },
   composer(L) {
     const B = [.40, .20, .14], sol = 548;
     for (const [d, w] of [[-92, 20], [-56, 24], [60, 24], [96, 18], [0, 26]]) L.branche([300 + d * .45, sol - 70], [300 + d * .7, sol - 26], [300 + d * 1.25, sol + 8], w, 5, B.map(v => v * .82), 0, .8);
@@ -58,8 +58,8 @@ arbre({
 });
 
 arbre({
-  id: 'palmier', nom: 'Les palmiers', envie: 'Je veux des palmiers', autre: 'Changer d’île', teinte: '#ff7eb0', pastille: 'd', vent: 12,
-  palettes: { tropique: pal('Couchant', [.24,.05,.38], [.10,.34,.20], [1,.86,.44], [1,.34,.42]), lagon: pal('Lagon', [.02,.34,.60], [.12,.52,.20], [1,.98,.80], [.48,.92,.94]), miami: pal('Néon', [.10,.02,.36], [.06,.46,.56], [.50,1,.96], [1,.22,.76]), braise: pal('Braise', [.28,.03,.05], [.24,.30,.06], [1,.80,.36], [1,.42,.10]) },
+  id: 'palmier', nom: 'Palm trees', envie: 'I want palm trees', autre: 'Try another island', teinte: '#ff7eb0', pastille: 'd', vent: 12,
+  palettes: { tropique: pal('Sunset', [.24,.05,.38], [.10,.34,.20], [1,.86,.44], [1,.34,.42]), lagon: pal('Lagoon', [.02,.34,.60], [.12,.52,.20], [1,.98,.80], [.48,.92,.94]), miami: pal('Neon', [.10,.02,.36], [.06,.46,.56], [.50,1,.96], [1,.22,.76]), braise: pal('Ember', [.28,.03,.05], [.24,.30,.06], [1,.80,.36], [1,.42,.10]) },
   composer(L) {
     const palmier = (x, y, X, Y, s, t) => {
       const mx = x + (X - x) * .15, my = (y + Y) / 2, B = [.36, .22, .17], P = f => [(1 - f) ** 2 * x + 2 * f * (1 - f) * mx + f * f * X, (1 - f) ** 2 * y + 2 * f * (1 - f) * my + f * f * Y];
@@ -83,8 +83,8 @@ arbre({
 });
 
 arbre({
-  id: 'sapin', nom: 'Le sapin illuminé', envie: 'Je veux un sapin', autre: 'Décorer un autre sapin', teinte: '#ffd36b', pastille: 'd', vent: 3, astuce: 'Clique pour secouer la neige, déplace la souris pour changer le vent.',
-  palettes: { noel: pal('Noël', [.03,.07,.24], [.05,.32,.17], [1,.96,.84], [1,.66,.18]), glace: pal('Glace', [.02,.12,.28], [.06,.34,.44], [.90,1,1], [.40,.86,1]), rubis: pal('Rubis', [.16,.03,.14], [.04,.28,.20], [1,.92,.88], [1,.24,.26]), aurore: pal('Aurore', [.02,.10,.18], [.05,.30,.22], [.92,1,.92], [.36,1,.62]) },
+  id: 'sapin', nom: 'The Christmas tree', envie: 'I want a Christmas tree', autre: 'Decorate another tree', teinte: '#ffd36b', pastille: 'd', vent: 3, astuce: 'Click to shake off the snow, move the mouse to change the wind.',
+  palettes: { noel: pal('Christmas', [.03,.07,.24], [.05,.32,.17], [1,.96,.84], [1,.66,.18]), glace: pal('Ice', [.02,.12,.28], [.06,.34,.44], [.90,1,1], [.40,.86,1]), rubis: pal('Ruby', [.16,.03,.14], [.04,.28,.20], [1,.92,.88], [1,.24,.26]), aurore: pal('Aurora', [.02,.10,.18], [.05,.30,.22], [.92,1,.92], [.36,1,.62]) },
   composer(L) {
     L.branche([288, 556], [288, 520], [288, 470], 15, 12, [.26, .15, .10], 0, .6); const N = 15;
     for (let k = 0; k < N; k++) { const f = k / (N - 1), y = 470 - 350 * f, W = 172 * (1 - f) ** .88 + 13, T = .3 + f * 1.4, m = 15 - Math.floor(f * 8);
@@ -108,8 +108,8 @@ arbre({
 });
 
 arbre({
-  id: 'glycine', nom: 'La glycine', envie: 'Je veux une glycine', autre: 'Faire pousser une autre glycine', teinte: '#b48cff', pastille: 'b', trier: 1, vent: 9,
-  palettes: { mauve: pal('Mauve', [.10,.08,.30], [.42,.20,.86], [.92,.80,1], [1,.72,.88]), rose: pal('Rose', [.20,.07,.24], [.92,.28,.60], [1,.88,.94], [1,.78,.62]), blanche: pal('Blanche', [.03,.18,.22], [.50,.72,.62], [1,1,.92], [.78,1,.82]), bleue: pal('Bleue', [.02,.07,.30], [.12,.30,.96], [.74,.92,1], [.66,.70,1]) },
+  id: 'glycine', nom: 'The wisteria', envie: 'I want a wisteria', autre: 'Grow another wisteria', teinte: '#b48cff', pastille: 'b', trier: 1, vent: 9,
+  palettes: { mauve: pal('Mauve', [.10,.08,.30], [.42,.20,.86], [.92,.80,1], [1,.72,.88]), rose: pal('Pink', [.20,.07,.24], [.92,.28,.60], [1,.88,.94], [1,.78,.62]), blanche: pal('White', [.03,.18,.22], [.50,.72,.62], [1,1,.92], [.78,1,.82]), bleue: pal('Blue', [.02,.07,.30], [.12,.30,.96], [.74,.92,1], [.66,.70,1]) },
   composer(L) {
     const grappe = (x, y, l, t) => { const c = L.r() * .25; for (let d = 0; d < l; d += 3.4) { const f = d / l, w = 12.5 * Math.pow(1 - f, .75) + 1.5; L.feuille(x + L.j(w), y + d, 5.6 - 2.4 * f, t + f * 1.4, L.r() * 6.28, Math.max(0, Math.min(1, .92 - .72 * f + L.j(.16) - c)), 0, 9 * f + 1); } };
     const bois = [.24, .15, .14], bout = (x, y, a, t) => { for (let i = 0; i < 4; i++) grappe(x + L.j(24), y + L.j(8), 62 + 105 * L.r(), t + .2 + L.r() * .5); boule(L, x, y - 9, 9, 30, 10, 6.5, t, { type: 1 }); };
@@ -127,8 +127,8 @@ arbre({
 });
 
 arbre({
-  id: 'bonsai', nom: 'Le bonsaï', envie: 'Je veux un bonsaï', autre: 'Tailler un autre bonsaï', teinte: '#6fd08c', pastille: 'b', trier: 1, vent: 2.5,
-  palettes: { pin: pal('Pin', [.05,.12,.12], [.08,.36,.16], [.70,.96,.46], [1,.72,.40]), fleurs: pal('En fleurs', [.14,.06,.14], [.92,.30,.52], [1,.88,.92], [1,.68,.60]), erable: pal('Érable', [.15,.06,.05], [.86,.14,.05], [1,.68,.24], [1,.62,.34]), jade: pal('Jade', [.02,.12,.20], [.04,.44,.46], [.66,1,.88], [.56,.88,1]) },
+  id: 'bonsai', nom: 'The bonsai', envie: 'I want a bonsai', autre: 'Shape another bonsai', teinte: '#6fd08c', pastille: 'b', trier: 1, vent: 2.5,
+  palettes: { pin: pal('Pine', [.05,.12,.12], [.08,.36,.16], [.70,.96,.46], [1,.72,.40]), fleurs: pal('In bloom', [.14,.06,.14], [.92,.30,.52], [1,.88,.92], [1,.68,.60]), erable: pal('Maple', [.15,.06,.05], [.86,.14,.05], [1,.68,.24], [1,.62,.34]), jade: pal('Jade', [.02,.12,.20], [.04,.44,.46], [.66,1,.88], [.56,.88,1]) },
   composer(L) {
     const B = [.40, .24, .17], v = L.v, T = [[296, 488], [340, 430], [262 + v * L.j(30), 352], [330 + v * L.j(36), 268], [282 + v * L.j(40), 196]];
     for (let i = 0; i < 4; i++) { const [a, b] = T[i], [c, d] = T[i + 1], w = [27, 19, 12, 7][i], W = [19, 12, 7, 3][i], m = [(a + c) / 2 + (i % 2 ? -24 : 24), (b + d) / 2 + 8]; L.branche([a, b], m, [c, d], w, W, B, i * .4, .5); for (let k = 0; k < 7; k++) { const s = L.j(.7); L.branche([a + s * w, b], [m[0] + s * w * .85, m[1]], [c + s * W, d], 1.5, .8, B.map(x => x * (k % 2 ? .55 : 1.35)), i * .4 + .1, .5); } }
@@ -145,8 +145,8 @@ arbre({
 });
 
 arbre({
-  id: 'bouleau', nom: 'La forêt de bouleaux', envie: 'Je veux des bouleaux', autre: 'Marcher plus loin', teinte: '#ffd04a', pastille: 'b', vent: 5,
-  palettes: { or: pal('Or', [.10,.16,.24], [1,.62,.05], [1,.92,.44], [1,.84,.52]), vert: pal('Été', [.04,.20,.18], [.28,.66,.12], [.84,1,.44], [.84,1,.70]), rouge: pal('Flamme', [.20,.08,.18], [.95,.24,.06], [1,.70,.28], [1,.60,.44]), hiver: pal('Givre', [.10,.16,.36], [.46,.66,.94], [.94,.99,1], [.74,.84,1]) },
+  id: 'bouleau', nom: 'The birch forest', envie: 'I want birches', autre: 'Walk farther', teinte: '#ffd04a', pastille: 'b', vent: 5,
+  palettes: { or: pal('Gold', [.10,.16,.24], [1,.62,.05], [1,.92,.44], [1,.84,.52]), vert: pal('Summer', [.04,.20,.18], [.28,.66,.12], [.84,1,.44], [.84,1,.70]), rouge: pal('Flame', [.20,.08,.18], [.95,.24,.06], [1,.70,.28], [1,.60,.44]), hiver: pal('Frost', [.10,.16,.36], [.46,.66,.94], [.94,.99,1], [.74,.84,1]) },
   composer(L) {
     for (let k = 0; k < 4; k++) {
       const n = [9, 6, 4, 3][k], w = [5, 9, 15, 25][k], cl = [.34, .54, .76, .96][k], sol = [470, 498, 540, 640][k];

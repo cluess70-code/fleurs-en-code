@@ -84,13 +84,13 @@ const VASE = [[0, 2], [40, 1], [46, 5], [42, 13], [33, 20], [36, 30], [58, 56], 
 const MATIERE = `
 float feuille(vec2 q, float n){ float ne = abs(q.y); return smoothstep(.09, .0, ne) + .55*smoothstep(.11, .0, abs(fract(q.x*n - ne*n*.30) - .5) - .02)*smoothstep(1., .6, ne); }
 float ligne(float x, float e){ return smoothstep(e, e*.35, abs(x)); }
-// Une petite fleur au pinceau : pétales, cœur, contour.
+// A small brush-painted flower: petals, heart, outline.
 float fleurette(vec2 p, float r, float n){ float d = length(p)/r, a = atan(p.y, p.x), b = .62 + .38*abs(cos(a*n*.5)); return max(smoothstep(b, b - .10, d)*(.55 + .45*smoothstep(.2, .9, d/b)), 0.) - .75*smoothstep(.30, .22, d)*step(d, .4) + smoothstep(.16, .08, d); }
 float decor(vec2 c){
   float x = c.x*6.283, y = c.y, e = 0.; e = max(e, ligne(y - .155, .006)); e = max(e, ligne(y - .30, .004)); e = max(e, ligne(y - .315, .004)); e = max(e, ligne(y - .655, .004)); e = max(e, ligne(y - .67, .004)); e = max(e, ligne(y - .80, .007));
-  if (y > .165 && y < .295) { float u = fract(c.x*18.) - .5, v = (y - .165)/.13; e = max(e, .8*smoothstep(.04, .0, abs(u) - .42*sin(3.14*pow(v, .7)))*(.45 + .55*step(.30*sin(3.14*v), abs(u)))); }           // les godrons du pied
-  if (y > .67 && y < .79) { float v = (y - .73)/.05; e = max(e, ligne(v - .55*sin(c.x*88.), .24)); e = max(e, .8*fleurette(vec2((fract(c.x*14. + .25) - .5)*2.6, v*.9), .62, 6.)); }           // la frise du col
-  if (y > .315 && y < .655) {                                                                                                                     // la panse : grandes fleurs, rinceaux et oiseau
+  if (y > .165 && y < .295) { float u = fract(c.x*18.) - .5, v = (y - .165)/.13; e = max(e, .8*smoothstep(.04, .0, abs(u) - .42*sin(3.14*pow(v, .7)))*(.45 + .55*step(.30*sin(3.14*v), abs(u)))); }           // the gadroons at the foot
+  if (y > .67 && y < .79) { float v = (y - .73)/.05; e = max(e, ligne(v - .55*sin(c.x*88.), .24)); e = max(e, .8*fleurette(vec2((fract(c.x*14. + .25) - .5)*2.6, v*.9), .62, 6.)); }           // the frieze around the neck
+  if (y > .315 && y < .655) {                                                                                                                     // the body: large flowers, scrolls and a bird
     float m = floor(c.x*4.), u = (fract(c.x*4.) - .5)*4.4, v = (y - .485)*11.; vec2 p = vec2(u, v); e = max(e, .95*fleurette(p, 1.05, 8.)); e = max(e, .7*ligne(length(p) - 1.22, .06));
     for (float i = 0.; i < 6.; i++) { float s = i < 3. ? -1. : 1., k = mod(i, 3.) - 1.; vec2 f = p - vec2(s*(1.72 + .12*k*k), k*1.02); e = max(e, .8*fleurette(f, .40, 5.)); vec2 g = rot(s*.7 + k)*(p - vec2(s*(1.36 + .1*abs(k)), k*1.30 + .35*s)); e = max(e, .9*smoothstep(.05, .0, length(g*vec2(1., 2.8)) - .30)); }
     float t = v*1.6 + m; e = max(e, .75*ligne(abs(u) - 2.02 - .13*sin(t*2.3), .055)); vec2 h = vec2(abs(u) - 2.05, fract(v*.9)*1.1 - .55); e = max(e, .8*smoothstep(.04, 0., length(rot(.6)*h*vec2(1., 2.6)) - .24));
@@ -98,13 +98,13 @@ float decor(vec2 c){
   if (y > .02 && y < .15) e = max(e, .6*step(.5, fract(c.x*30.))*smoothstep(.02, .04, y)*smoothstep(.11, .09, y)); if (y > .84) e = max(e, .75*smoothstep(.12, .0, abs(fract(c.x*22.) - .5) - .18)*smoothstep(.84, .86, y)*smoothstep(.93, .91, y));
   return clamp(e, 0., 1.)*(.80 + .35*bruit(vec2(c.x*90., c.y*40.)));
 }
-// La grande fenêtre de l'atelier, telle qu'elle se reflète dans la faïence et dans chaque goutte.
+// The big studio window, reflected in the porcelain and in every drop.
 float fenetre(vec3 r){ vec3 a = normalize(vec3(-.72, .42, .55)), x = normalize(cross(vec3(0.,1.,0.), a)), y = cross(a, x); float d = dot(r, a); if (d < .2) return 0.; vec2 p = vec2(dot(r, x), dot(r, y))/d; vec2 b = abs(p)/vec2(.30, .42); float e = smoothstep(1., .9, max(b.x, b.y)); return e*smoothstep(.02, .05, abs(p.x))*smoothstep(.02, .05, abs(p.y + .06)); }
 void matiere(float k, vec2 q, float g, float dos, inout vec3 n, vec3 V, inout Matiere m){
   float ne = abs(q.y), s = vC.x; vec3 c = mix(uK1, uK2, smoothstep(.05, .70, q.x)); m.trans = .55; m.lustre = .05;
   if (k < .5) { c = mix(c, uK3, smoothstep(.72, 1.02, q.x + .10*q.y*q.y)*.65); c *= .92 + .10*sin(q.y*26. + 4.*q.x + g*9.)*q.x; }
   else if (k < 1.5) { c = mix(c, uK3, smoothstep(.45, 1., q.x)*.8); c = mix(c, uK2*vec3(.95,.55,.60), .55*smoothstep(.72, .9, g)*smoothstep(.2, .8, bruit(vec2(q.y*7., q.x*2. + g*20.)))); }
-  else if (k < 2.5) { float f = ne*.9 + .30*bruit(vec2(q.y*9. + g*30., q.x*2.5)) - .62*pow(q.x, 1.6) + .16*sin(q.y*34. + 5.*q.x + g*20.)*q.x; c = mix(uK3, uK2, smoothstep(.02, -.22, f - .10)); c = mix(c, uK2, .85*smoothstep(.045, .0, ne - .02)*smoothstep(.1, .4, q.x)); c = mix(vec3(.62,.70,.26), c, smoothstep(.0, .16, q.x)); }           // la tulipe « flammée »
+  else if (k < 2.5) { float f = ne*.9 + .30*bruit(vec2(q.y*9. + g*30., q.x*2.5)) - .62*pow(q.x, 1.6) + .16*sin(q.y*34. + 5.*q.x + g*20.)*q.x; c = mix(uK3, uK2, smoothstep(.02, -.22, f - .10)); c = mix(c, uK2, .85*smoothstep(.045, .0, ne - .02)*smoothstep(.1, .4, q.x)); c = mix(vec3(.62,.70,.26), c, smoothstep(.0, .16, q.x)); }           // the "flamed" tulip
   else if (k < 3.5) { float v = .5 + .5*sin(q.y*(34. - 14.*q.x) + 2.*bruit(q*6.)); c = mix(uK2, uK3, smoothstep(.55, 1., q.x)*.35); c = mix(mix(vec3(1.,.93,.70), uK1*.6, v), c, smoothstep(.12, .52, q.x + ne*.2)); }
   else if (k < 4.5) { c = mix(uK2, uK3, .25 + .6*q.x); c *= .86 + .16*sin(q.y*30. + 3.*bruit(q*8.)); }
   else if (k < 5.5) { c = mix(uK1, uK2, smoothstep(.0, .35, q.x)); c = mix(c, uK3, smoothstep(.4, 1., q.x)*.6); c *= 1. - .28*ligne(ne, .10)*(1. - q.x); vec2 f = q*vec2(20., 9.) + g*7., i = floor(f); c = mix(c, vec3(.52,.10,.12), step(.68, h2(i))*smoothstep(.36, .22, length(fract(f) - .5))*smoothstep(.62, .30, q.x)*.8); }
@@ -116,13 +116,13 @@ void matiere(float k, vec2 q, float g, float dos, inout vec3 n, vec3 V, inout Ma
   else if (k < 11.5) { c = mix(uK3, uK2, smoothstep(.05, .6, q.x)); if (dos < .5) { vec2 f = q*vec2(9., 4.) + g*5., i = floor(f); float d = length(fract(f) - .5); c = mix(mix(c, vec3(1.,.92,.96), .6), mix(vec3(1.), uK1*.6, smoothstep(.32, .24, d)), step(.45, h2(i))*smoothstep(.46, .38, d)); } }
   else if (k < 12.5) c = mix(vec3(1.,.72,.10), vec3(1.,.36,.03), smoothstep(.4, 1., q.x));
   else if (k < 13.5) c = mix(vec3(.96,.95,.90), uK3, .2);
-  else if (k < 29.) {                                                                                        // les feuilles
+  else if (k < 29.) {                                                                                        // the leaves
     float v = 0.; c = mix(uK2, uK1, .35 + .5*q.x + .3*g); m.trans = .65; m.lustre = .22;
     if (k < 20.5) v = ligne(ne, .10); else if (k < 21.5) { v = feuille(q, 7.); if (ne > .93 + .07*sin(q.x*70.)) discard; } else if (k < 22.5) { v = .6*smoothstep(.5, 1., sin(q.y*22.)); m.lustre = .30; } else if (k < 23.5) v = ligne(ne, .16); else if (k < 24.5) { v = ligne(ne, .07); c = mix(vec3(.24,.42,.38), vec3(.46,.62,.54), q.x*.6 + .4*g); c = mix(c, vec3(.62,.36,.34), .35*smoothstep(.8, 1., max(ne, q.x))); m.lustre = .12; }
     else { vec2 p = vec2(q.y*.95, q.x*1.1 - .28); float a = atan(p.x, p.y), R = .50 + .30*pow(abs(cos(a*2.5*.62)), 1.6) + .05*cos(a*12.); if (length(p) > R || q.x < .02) discard; for (float i = -2.; i < 3.; i++) v = max(v, ligne(dot(p, vec2(cos(i*.72), -sin(i*.72))), .035)*step(0., dot(p, vec2(sin(i*.72), cos(i*.72))))); c = mix(vec3(.05,.20,.09), vec3(.16,.36,.12), q.x); m.lustre = .45; }
     c = mix(c, uK3*1.05, v*.60); n = normalize(n + .10*v*V); if (dos > .5) c = mix(c, uK3, .25)*.85;
   }
-  else if (k < 30.5) {                                                                                       // les ailes du papillon
+  else if (k < 30.5) {                                                                                       // the butterfly's wings
     float av = step(g, .5), v = 0.; c = mix(uK1*.8, uK1, q.x); c = mix(c, uK3, .4*smoothstep(.3, .7, q.x)); for (float i = -3.; i < 4.; i++) v = max(v, ligne(q.y - i*.27*(.35 + q.x), .045)); v = max(v, smoothstep(.76, .84, q.x + .16*ne*ne)); v = max(v, av*smoothstep(.10, .06, abs(q.x - .56 - .1*q.y))*step(.1, q.y)); c = mix(c, uK2, v*.95); vec2 f = vec2((q.x - .91 + .16*ne*ne)*13., fract(q.y*5.) - .5); c = mix(c, vec3(1.,.97,.90), smoothstep(.34, .22, length(f)));
     if (av < .5) { float d = length((q - vec2(.66, -.1))*vec2(1., .8)); c = mix(c, vec3(.10,.22,.90), smoothstep(.15, .13, d)); c = mix(c, uK2, smoothstep(.09, .075, d)); c = mix(c, vec3(1.), smoothstep(.035, .02, d)); } m.trans = .9; if (dos > .5) c *= .75; }
   else if (k < 31.5) { c = vec3(.72,.82,.90)*(.55 + .5*ligne(sin(q.y*8. + q.x*5.), .3)); m.lustre = .8; m.trans = 1.; }
@@ -133,7 +133,7 @@ void matiere(float k, vec2 q, float g, float dos, inout vec3 n, vec3 V, inout Ma
   else if (k < 44.5) { c = vC; float t = smoothstep(.60, .72, bruit(q*vec2(9., 14.) + g*20.)); c = mix(c, vec3(.34,.24,.18), t*.75); m.lustre = .35; }
   else if (k < 45.5) { c = vC*.35; m.trans = .4; m.lustre = 1.; m.feu = vec3(1.,.97,.90)*(fenetre(reflect(-V, n))*1.8 + .55*pow(1. - max(dot(n, V), 0.), 2.) + .7*pow(max(dot(-n, uSoleil), 0.), 2.)); }
   else if (k < 50.5) { float e = decor(q); c = mix(vec3(.88,.91,.93), vec3(.04,.13,.55), e); c *= 1. - .10*smoothstep(.62, .66, fbm(q*vec2(24., 14.))); m.lustre = .85; m.trans = 0.; m.feu = vec3(1.,.96,.88)*fenetre(reflect(-V, n))*.62; }
-  else { vec2 p = W.xz*.012; float v = abs(fbm(p*1.3 + 3.*fbm(p*.9)) - .47); c = mix(uA*.55 + .02, uA*1.1 + .05, fbm(p*4.)); c = mix(c, vec3(.86,.78,.70), .34*smoothstep(.055, .0, v)*(.3 + .7*bruit(p*3.))); if (n.y < .5) c *= .7; m.trans = 0.; m.lustre = .55; float d = length(vec2(W.x, W.z)) ; m.c = c; vec3 r = reflect(-V, n);   // la table de marbre, où le vase se reflète un peu
+  else { vec2 p = W.xz*.012; float v = abs(fbm(p*1.3 + 3.*fbm(p*.9)) - .47); c = mix(uA*.55 + .02, uA*1.1 + .05, fbm(p*4.)); c = mix(c, vec3(.86,.78,.70), .34*smoothstep(.055, .0, v)*(.3 + .7*bruit(p*3.))); if (n.y < .5) c *= .7; m.trans = 0.; m.lustre = .55; float d = length(vec2(W.x, W.z)) ; m.c = c; vec3 r = reflect(-V, n);   // the marble table, where the vase is faintly reflected
     if (n.y > .5) { float t = max(length(W.xz) - 46., 0.)/max(length(r.xz), .05)*.0 + 0.; vec2 dir = normalize(r.xz + 1e-4); float b = dot(-W.xz, dir), h2_ = dot(W.xz, W.xz) - b*b, Rv = 60.; if (b > 0. && h2_ < Rv*Rv) { float l = b - sqrt(Rv*Rv - h2_), y = l/length(r.xz)*r.y; float f = smoothstep(Rv, Rv*.8, sqrt(h2_))*smoothstep(170., 60., y)*step(0., l); m.feu += mix(vec3(.55,.60,.68), vec3(.10,.18,.50), .35)*.16*f*(.5 + .5*bruit(vec2(y*.1, h2_*.002))); } } }
   m.c = k > 39.5 || (k > 19.5 && k < 32.) ? c*(k < 32. ? s : 1.) : c*mix(vec3(1.)*s, vec3(s, s*s*.4 + .6*s, s*s*.4 + .6*s), .5);
 }`;
@@ -144,9 +144,9 @@ const CREUX = 'float creux(vec3 p, vec3 n){ vec3 d = (p - vec3(0., 335., 0.))/ve
 const teindre = { hollande: k => k, blanc: k => k.map((c, i) => { const l = Math.max(...c) * .5 + (c[0] + c[1] + c[2]) / 6; return mele(mele([l * .80, l * .86, l * .62], c, .10), [1, .99, .95], .35 + .25 * i); }), bleus: k => k.map(c => { const l = (c[0] + c[1] + c[2]) / 3, r = c[0] - c[2]; return [l * (.62 + .30 * Math.max(0, r)), l * .72, Math.min(1, l * 1.0 + .34)]; }), automne: k => k.map(c => { const l = (c[0] + c[1] + c[2]) / 3, r = Math.max(0, c[2] - c[0]); return [Math.min(1, .30 + l * .95), l * (.62 - .25 * r) + c[1] * .15, l * .16]; }) };
 
 CREATIONS.push({
-  id: 'bouquet', nom: 'Le grand bouquet', envie: 'Je veux le grand bouquet', autre: 'Composer un autre bouquet', teinte: '#ff9d7a', pastille: 'c', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
-  astuce: 'Glisse pour faire le tour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.',
-  palettes: { hollande: pal('Maître hollandais', [.17,.11,.08], [.92,.34,.36], [1,.70,.56], [1,.80,.52]), blanc: pal('Mariage', [.12,.16,.14], [.90,.92,.82], [1,.98,.92], [.90,1,.86]), bleus: pal('Heure bleue', [.07,.09,.22], [.36,.44,1], [.72,.80,1], [.66,.76,1]), automne: pal('Automne', [.20,.08,.04], [1,.40,.10], [1,.74,.36], [1,.66,.30]) },
+  id: 'bouquet', nom: 'The grand bouquet', envie: 'I want the grand bouquet', autre: 'Arrange another bouquet', teinte: '#ff9d7a', pastille: 'c', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
+  astuce: 'Drag to walk around the bouquet, move the mouse to shift the light, click to wake the flowers.',
+  palettes: { hollande: pal('Dutch master', [.17,.11,.08], [.92,.34,.36], [1,.70,.56], [1,.80,.52]), blanc: pal('Wedding', [.12,.16,.14], [.90,.92,.82], [1,.98,.92], [.90,1,.86]), bleus: pal('Blue hour', [.07,.09,.22], [.36,.44,1], [.72,.80,1], [.66,.76,1]), automne: pal('Autumn', [.20,.08,.04], [1,.40,.10], [1,.74,.36], [1,.66,.30]) },
   source: Object.entries(ESPECES).map(([n, f]) => f.toString()).join('\n\n') + '\n' + MATIERE.trim(),
   preparer(gl, outils) {
     const { programme, plein, VS_PLEIN, ENTETE, communs, vide, additif, BRUIT } = outils, atelier = monter(gl, outils, { matiere: MATIERE, vent: VENT, creux: CREUX, carte: 1024 });

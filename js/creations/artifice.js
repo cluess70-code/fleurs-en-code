@@ -8,24 +8,24 @@ const int TRAINE = 16;
 void main(){
   int id = gl_VertexID/TRAINE, k = gl_VertexID - id*TRAINE; float i = float(id), f = float(k)/float(TRAINE);
   float a = uAge - 1.05; vec2 p; float s = 0.; vec3 c = vec3(0.); float al = 0.;
-  if (a < 0.) {                                                            // la fusée monte
+  if (a < 0.) {                                                            // the rocket climbs
     if (id < 5) { float u = clamp((uAge - (i + f)*.030)/1.05, 0., 1.), e = 1. - (1.-u)*(1.-u); p = mix(uDe, uTir.xy, e); p.x += 2.*sin(uAge*22. + i*3.)*(i + f)*.4;
       c = mix(vec3(1.,.90,.66), uC1, .3); al = (1. - (i + f)/5.)*step(.001, u)*.9; s = 3.2 - (i + f)*.35; }
   } else {
     float vie = uGenre > 2.5 ? 3.3 : 2.3, r1 = h1(i*.731 + uSel), r2 = h1(i*.377 + uSel*2.), r3 = h1(i*.917 + uSel*3.);
     float t = max(a - f*(uGenre > 2.5 ? .55 : .30)*min(1., a*2.), 0.);
     vec3 d; float v;
-    if (uGenre < .5) { float z = r1*2.-1., an = r2*6.28318; d = vec3(sqrt(1.-z*z)*vec2(cos(an), sin(an)), z); v = .92 + .12*r3; }          // chrysanthème
-    else if (uGenre < 1.5) { float an = i*2.39996, w = step(.72, r3); d = vec3(cos(an), sin(an)*.40, 0.); d.xy = rot(uSel)*d.xy; v = 1.08;       // anneau autour d'un coeur
+    if (uGenre < .5) { float z = r1*2.-1., an = r2*6.28318; d = vec3(sqrt(1.-z*z)*vec2(cos(an), sin(an)), z); v = .92 + .12*r3; }          // chrysanthemum
+    else if (uGenre < 1.5) { float an = i*2.39996, w = step(.72, r3); d = vec3(cos(an), sin(an)*.40, 0.); d.xy = rot(uSel)*d.xy; v = 1.08;       // ring around a heart
       if (w > .5) { float z = r1*2.-1.; d = vec3(sqrt(1.-z*z)*vec2(cos(an), sin(an)), z); v = .46; } }
-    else if (uGenre < 2.5) { float an = floor(r2*13.)/13.*6.28318 + uSel; d = vec3(cos(an), sin(an), 0.); v = .30 + .85*r1; d.xy += .05*vec2(r3-.5, r2-.5); }  // palmier
-    else { float z = r1*2.-1., an = r2*6.28318; d = vec3(sqrt(1.-z*z)*vec2(cos(an), sin(an)), z); v = .62 + .42*r3; }                         // saule doré
+    else if (uGenre < 2.5) { float an = floor(r2*13.)/13.*6.28318 + uSel; d = vec3(cos(an), sin(an), 0.); v = .30 + .85*r1; d.xy += .05*vec2(r3-.5, r2-.5); }  // palm
+    else { float z = r1*2.-1., an = r2*6.28318; d = vec3(sqrt(1.-z*z)*vec2(cos(an), sin(an)), z); v = .62 + .42*r3; }                         // golden willow
     float R = uTir.z*v*(1. - exp(-t*2.6)), g = (uGenre > 2.5 ? 26. : 13.)*t*t;
     p = uTir.xy + d.xy*R + vec2(3.*sin(t*2. + i)*t, g);
     float x = a/vie; al = pow(1. - f, 1.3)*(1. - smoothstep(.55, 1., x))*(uGenre > 2.5 ? .8 : 1.);
     c = mix(uC1, uC2, uGenre < .5 ? step(.5, abs(d.z) < .55 ? 1. : 0.) : smoothstep(.1, .7, x + .3*r3 - .15));
     c = mix(vec3(1.,.97,.90), c, smoothstep(.0, .09, x));
-    al *= mix(1., .35 + .9*step(.5, fract(uT*7. + r1*13.)), smoothstep(.45, .75, x)*step(f, .15));                                         // crépitement
+    al *= mix(1., .35 + .9*step(.5, fract(uT*7. + r1*13.)), smoothstep(.45, .75, x)*step(f, .15));                                         // crackle
     s = (k == 0 ? 4.6 : 3.5 - f*1.7)*(1.15 - .4*x); if (x >= 1.) al = 0.;
   }
   if (uMiroir > .5) { float dy = 470. - p.y; p.y = 474. + dy*.42; p.x += 5.*sin(p.y*.35 + uT*2.2)*(p.y - 470.)/90.; al *= .42*step(0., dy)*smoothstep(640., 520., p.y); }
@@ -37,7 +37,7 @@ precision highp float; in vec4 vC; out vec4 o;
 void main(){ float d = length(gl_PointCoord - .5)*2.; o = vec4(vC.rgb, vC.a*smoothstep(1.05, .15, d)); }`;
 const VILLE = `
 uniform vec4 uLueur[4]; uniform vec3 uTeinte[4];
-float tour(vec2 q, out float lum){                                         // grande tour de fer, ajourée
+float tour(vec2 q, out float lum){                                         // tall iron tower, all latticework
   float y = q.y, h = 232.; lum = 0.; if (y < 0. || y > h) return 0.;
   float w = 2.2 + 46.*pow(1. - min(y/h, 1.), 3.1) + 3.*(1. - y/h), x = abs(q.x), inter = w - 5. - 10.*pow(1. - y/h, 3.);
   float m = step(x, w); float vide = 0.;
@@ -64,14 +64,14 @@ vec3 decor(vec2 p){
   vec3 c = mix(uA*.10, uA*.46, smoothstep(40., 470., p.y)), l = vec3(0.);
   vec2 g = floor(p/9.); float n = h2(g + 5.); c += vec3(.9,.94,1.)*step(.972, n)*smoothstep(.34, 0., length(fract(p/9.)-.5))*.45*smoothstep(430., 100., p.y);
   float fum = fbm(p*.012 + vec2(uT*.03, -uT*.02));
-  for (int i = 0; i < 4; i++) {                                            // chaque explosion éclaire la fumée et la ville
+  for (int i = 0; i < 4; i++) {                                            // each burst lights up the smoke and the city
     float d = length(p - uLueur[i].xy); c += uTeinte[i]*uLueur[i].z*(exp(-d/66.)*.50 + exp(-d/190.)*.24)*(.35 + 1.3*fum); l += uTeinte[i]*uLueur[i].z;
   }
   float lm, m = tour(vec2(p.x - 300. + uSouris.x*5., 470. - p.y), lm);
   float sci = step(.90, h2(floor(p/4.) + floor(uT*5.)))*step(.5, fract(uT*.045));
   c = mix(c, mix(vec3(.92,.56,.20), vec3(1.,.80,.44), smoothstep(470., 260., p.y))*(.80 + .2*fum) + l*.12 + vec3(1.)*sci, m);
   c += vec3(1.,.60,.24)*.11*exp(-abs(p.x - 300.)/(16. + (470.-min(p.y,470.))*-.03 + 14.))*smoothstep(210., 470., p.y);
-  float ph = uT*.30; vec2 f = p - vec2(300. - uSouris.x*-5., 240.); vec2 dir = vec2(cos(ph), sin(ph)*.22 - .06);                            // faisceau du phare
+  float ph = uT*.30; vec2 f = p - vec2(300. - uSouris.x*-5., 240.); vec2 dir = vec2(cos(ph), sin(ph)*.22 - .06);                            // the lighthouse beam
   float lo = dot(f, normalize(dir)); c += vec3(.8,.88,1.)*exp(-abs(dot(f, vec2(-normalize(dir).y, normalize(dir).x)))/(1.5 + abs(lo)*.045))*exp(-abs(lo)/210.)*.26;
   return immeubles(p, c, l);
 }
@@ -87,13 +87,13 @@ void main(){
 }`;
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'artifice', nom: 'Le feu d’artifice', envie: 'Je veux un feu d’artifice', autre: 'Changer de ville', teinte: '#ffd166',
-  astuce: 'Clique dans le ciel pour lancer une fusée.',
+  id: 'artifice', nom: 'Fireworks', envie: 'I want fireworks', autre: 'Try another city', teinte: '#ffd166',
+  astuce: 'Click the sky to launch a rocket.',
   palettes: {
-    fete: pal('Fête', [.16,.18,.46], [1,.30,.42], [1,.80,.32], [.34,.72,1]),
-    or: pal('Or', [.26,.16,.20], [1,.62,.16], [1,.90,.60], [1,.38,.14]),
-    glace: pal('Glace', [.08,.20,.44], [.36,.72,1], [.88,.97,1], [.52,.42,1]),
-    neon: pal('Néon', [.24,.08,.40], [1,.22,.78], [.26,1,.86], [.96,.96,.28]),
+    fete: pal('Carnival', [.16,.18,.46], [1,.30,.42], [1,.80,.32], [.34,.72,1]),
+    or: pal('Gold', [.26,.16,.20], [1,.62,.16], [1,.90,.60], [1,.38,.14]),
+    glace: pal('Ice', [.08,.20,.44], [.36,.72,1], [.88,.97,1], [.52,.42,1]),
+    neon: pal('Neon', [.24,.08,.40], [1,.22,.78], [.26,1,.86], [.96,.96,.28]),
   },
   source: FEU.replace('BRUIT\n', '') + '\n' + VILLE,
   preparer(gl, { programme, plein, VS_PLEIN, ENTETE, BRUIT, communs, additif, points }) {

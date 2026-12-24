@@ -48,7 +48,7 @@ vec3 tourner(vec3 p){ p.xz = r2(-uVue.x)*p.xz; p.yz = r2(uVue.y)*p.yz; return p;
 vec4 ecran(vec3 p){ float f = 1100./(1100. - p.z); vec2 s = r2(uLieu.w)*p.xy*uLieu.z*f; return vec4((uLieu.x + s.x)/288. - 1., 1. - (uLieu.y - s.y)/316., -p.z*uLieu.z/900., 1.); }`;
 const VS = `#version 300 es
 precision highp float; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1; layout(location=3) in vec4 i2; layout(location=4) in vec4 i3;
-// i0 : place, longueur ; i1 : normale, nuance ; i2 : sens, hasard ; i3 : tête, articulation, encre, largeur
+// i0: position, length; i1: normal, shade; i2: direction, chance; i3: head, joint, ink, width
 out vec3 vN; out vec2 q; out float vP, vH, vE, vL; uniform float uNe;
 POSE
 void main(){

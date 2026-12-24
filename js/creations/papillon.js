@@ -6,11 +6,11 @@ uniform float uCote, uBas, uBat, uTaille, uCap, uLac, uTang, uGraine; uniform ve
 out vec2 q; out float vO, vK;
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
 void main(){
-  float r = a.x, k = a.y*.5 + .5, th, R;                                  // éventail : r du corps vers le bord, k le long du bord
+  float r = a.x, k = a.y*.5 + .5, th, R;                                  // fan: r from the body to the edge, k along the edge
   if (uBas < .5) { th = mix(-.30, 1.02, k); R = 190.*pow(sin(3.1416*(k*.80 + .13)), .50)*(.80 + .30*smoothstep(.15, .84, k)) - 9.*sin(k*3.1416)*(1.+sin(k*30.)*.35); }
   else { th = mix(-1.38, .10, k); R = 136.*pow(sin(3.1416*(k*.84 + .10)), .42)*(1. + .045*cos(k*31.4)) + 20.*exp(-pow((k-.17)*8., 2.)); }
   vec2 p = vec2(cos(th), sin(th))*R*r;
-  float bat = uBat + (uBas > .5 ? .10 : 0.) + .16*r*r*sin(uBat*1.4);      // l'aile se cambre en battant
+  float bat = uBat + (uBas > .5 ? .10 : 0.) + .16*r*r*sin(uBat*1.4);      // the wing arches as it beats
   vec3 w = vec3((p.x*cos(bat) + 4.)*uCote, p.y + (uBas > .5 ? -12. : 14.), p.x*sin(bat));
   w.xy = rot(uCap)*w.xy; w.xz = rot(uLac)*w.xz; w.yz = rot(uTang)*w.yz;
   float prof = 1000./(1000. - w.z*uTaille);
@@ -32,9 +32,9 @@ void main(){
   float reflet = .5 + .5*sin(r*9. - uT*1.3 + k*5.); c += uB*.20*reflet;
   float marge = smoothstep(.70, .76, r + .045*cos(cel*6.283)); if (uBas < .5) marge = max(marge, smoothstep(.86, .93, k));
   c = mix(c, uA*.13, marge);
-  float larg = .0062/(r + .08);                                     // nervures
+  float larg = .0062/(r + .08);                                     // veins
   float ner = smoothstep(larg*2.2, larg*.6, min(cel, 1.-cel)/n*1.4);
-  c = mix(c, uA*.10, ner*.92*smoothstep(.10, .26, r));                    // nervures sombres, comme un vitrail
+  c = mix(c, uA*.10, ner*.92*smoothstep(.10, .26, r));                    // dark veins, like stained glass
   c += uB*.35*exp(-pow((r-.62)*9., 2.))*(1.-ner)*(1.-marge);
   float arc = smoothstep(.022, .010, abs(r - .40 - .03*cos(cel*6.283))); c = mix(c, uA*.10, arc*.9*smoothstep(.05,.12,k));
   vec2 pt = vec2((cel-.5)/n*3.0, r - .905); c = mix(c, uC, smoothstep(.040, .024, length(pt)));
@@ -58,13 +58,13 @@ void main(){
 }`;
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'papillon', nom: 'Les papillons', envie: 'Je veux des papillons', autre: 'Générer d’autres papillons', teinte: '#ffb46b',
-  astuce: 'Bouge la main devant ta caméra : ils viennent à toi. Clique pour les faire s’envoler.',
+  id: 'papillon', nom: 'Butterflies', envie: 'I want butterflies', autre: 'Generate other butterflies', teinte: '#ffb46b',
+  astuce: 'Move your hand in front of your camera and they come to you. Click to send them flying.',
   palettes: {
-    monarque: pal('Monarque', [.72,.20,.04], [1,.52,.10], [1,.93,.80], [1,.78,.26]),
+    monarque: pal('Monarch', [.72,.20,.04], [1,.52,.10], [1,.93,.80], [1,.78,.26]),
     morpho: pal('Morpho', [.04,.16,.62], [.12,.56,1], [.88,.97,1], [.42,.92,1]),
-    prune: pal('Prune', [.34,.06,.42], [.82,.28,.76], [1,.88,.96], [1,.62,.42]),
-    menthe: pal('Menthe', [.03,.32,.24], [.32,.84,.52], [.94,1,.86], [.98,.90,.38]),
+    prune: pal('Plum', [.34,.06,.42], [.82,.28,.76], [1,.88,.96], [1,.62,.42]),
+    menthe: pal('Mint', [.03,.32,.24], [.32,.84,.52], [.94,1,.86], [.98,.90,.38]),
   },
   source: VS_AILE + '\n' + FS_AILE,
   preparer(gl, { programme, plein, VS_PLEIN, ENTETE, communs, alpha, maille, rubans }) {

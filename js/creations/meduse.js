@@ -3,7 +3,7 @@
 const NAGE = `
 uniform float uT, uGraine, uTaille, uPhase; uniform vec2 uLieu, uAngle, uSouris;
 float pouls(float r){ float x = uT*1.55 + uPhase - r; return .5 + .5*sin(x + .55*sin(x)); }   // contraction
-vec3 ombrelle(float a, float v){                                                              // v : 0 sommet, 1 bord
+vec3 ombrelle(float a, float v){                                                              // v: 0 top, 1 edge
   float k = pouls(v*.9), R = 92.*(sin(v*1.72)*(1. + .10*v) - .26*k*v*v);
   R *= 1. + .035*v*v*sin(a*16.);
   return vec3(cos(a)*R, 76.*cos(v*1.62) + 15.*k*(1.-v) - 6.*v*v*v*sin(a*8.), sin(a)*R);
@@ -30,7 +30,7 @@ precision highp float; in vec2 s; in vec3 N; out vec4 o; uniform vec3 uA, uB, uC
 void main(){
   float v = s.y, bord = pow(1. - abs(normalize(N).z), 2.2);
   float cote = pow(.5 + .5*cos(s.x*16.), 14.)*smoothstep(.12, .5, v);
-  float onde = exp(-pow((fract(uT*.25 + uPhase*.1) *1.4 - v)*7., 2.));                       // lueur qui descend
+  float onde = exp(-pow((fract(uT*.25 + uPhase*.1) *1.4 - v)*7., 2.));                       // glow moving down
   vec3 c = uA*(.10 + .16*v) + uB*bord*.95 + uC*cote*(.22 + .5*onde) + uB*onde*.18;
   float trefle = smoothstep(.09, .0, abs(length(vec2(v*2.6 - .62, 0.)) - .24 - .12*abs(cos(s.x*2.))));
   c += uD*trefle*.50*step(v, .52);
@@ -75,13 +75,13 @@ void main(){
 }`;
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'meduse', nom: 'Les méduses', envie: 'Je veux des méduses', autre: 'Générer d’autres méduses', teinte: '#7fe3e8',
-  astuce: 'Glisse dessus pour tourner autour.',
+  id: 'meduse', nom: 'Jellyfish', envie: 'I want jellyfish', autre: 'Generate other jellyfish', teinte: '#7fe3e8',
+  astuce: 'Drag to turn around them.',
   palettes: {
-    lagon: pal('Lagon', [.05,.26,.52], [.24,.66,.92], [.72,.96,1], [1,.52,.72]),
-    rose: pal('Rose', [.36,.08,.36], [.92,.36,.66], [1,.80,.88], [1,.72,.36]),
+    lagon: pal('Lagoon', [.05,.26,.52], [.24,.66,.92], [.72,.96,1], [1,.52,.72]),
+    rose: pal('Pink', [.36,.08,.36], [.92,.36,.66], [1,.80,.88], [1,.72,.36]),
     absinthe: pal('Absinthe', [.02,.28,.24], [.26,.86,.56], [.86,1,.68], [.42,.82,1]),
-    braise: pal('Braise', [.36,.08,.05], [1,.44,.20], [1,.86,.56], [1,.30,.44]),
+    braise: pal('Ember', [.36,.08,.05], [1,.44,.20], [1,.86,.56], [1,.30,.44]),
   },
   source: NAGE + VS_TENTACULE.replace('BRUIT NAGE\n', '') + '\n' + FS_OMBRELLE,
   preparer(gl, { programme, plein, VS_PLEIN, ENTETE, BRUIT, communs, additif, maille }) {

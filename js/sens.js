@@ -1,13 +1,13 @@
 // Le micro et la caméra, seulement si le visiteur les allume. Tout est calculé ici, dans son navigateur : rien n'est enregistré ni envoyé.
 window.Sens = (() => {
-  const refus = (e, quoi) => e && e.name === 'NotAllowedError' ? `Ton navigateur n’a pas donné accès ${quoi}. Tu peux l’autoriser dans la barre d’adresse, ou continuer à la souris.`
-    : e && e.name === 'NotFoundError' ? `Aucun appareil trouvé pour donner accès ${quoi}. Tu peux continuer à la souris.` : `Impossible d’accéder ${quoi} pour l’instant. Tu peux continuer à la souris.`;
+  const refus = (e, quoi) => e && e.name === 'NotAllowedError' ? `Your browser didn’t allow access to the ${quoi}. You can allow it from the address bar, or carry on with the mouse.`
+    : e && e.name === 'NotFoundError' ? `No ${quoi} was found. You can carry on with the mouse.` : `The ${quoi} can’t be reached right now. You can carry on with the mouse.`;
   const ouvrir = options => navigator.mediaDevices ? navigator.mediaDevices.getUserMedia(options) : Promise.reject(new Error('indisponible'));
   const couper = flux => flux && flux.getTracks().forEach(p => p.stop());
 
   // Souffle : un bruit fort et sans note. Une voix a des harmoniques bien séparées, un souffle non.
   const micro = async ({ souffle, niveau, fin }) => {
-    let flux; try { flux = await ouvrir({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw new Error(refus(e, 'au micro')); }
+    let flux; try { flux = await ouvrir({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw new Error(refus(e, 'microphone')); }
     const audio = new (window.AudioContext || window.webkitAudioContext)(), a = audio.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = .35;
     audio.createMediaStreamSource(flux).connect(a); audio.resume();
     const onde = new Float32Array(a.fftSize), raies = new Float32Array(a.frequencyBinCount); let fond = .008, bruit = .4, depuis = 0, actif = true;
@@ -23,7 +23,7 @@ window.Sens = (() => {
 
   // Main : on compare deux images de la caméra, en tout petit, et on suit le centre de ce qui a bougé.
   const camera = async ({ bouge, geste, fin, apercu }) => {
-    let flux; try { flux = await ouvrir({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' } }); } catch (e) { throw new Error(refus(e, 'à la caméra')); }
+    let flux; try { flux = await ouvrir({ video: { width: { ideal: 320 }, height: { ideal: 240 }, facingMode: 'user' } }); } catch (e) { throw new Error(refus(e, 'camera')); }
     const film = document.createElement('video'); film.muted = film.playsInline = true; film.srcObject = flux; await film.play().catch(() => {});
     const L = 48, H = 36, petit = document.createElement('canvas'), c = petit.getContext('2d', { willReadFrequently: true }), vue = apercu.getContext('2d'), image = vue.createImageData(L, H); petit.width = L; petit.height = H; apercu.width = L; apercu.height = H; vue.clearRect(0, 0, L, H);
     let hier = null, x = .5, y = .5, la = 0, repos = 0, actif = true; const chaud = new Float32Array(L * H);

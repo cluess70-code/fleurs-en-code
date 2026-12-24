@@ -75,21 +75,21 @@ float rue(vec2 p){ vec2 g = (.5 - abs(fract(p/84. + .5) - .5))*84.; g = 42. - (4
 const VILLE_FS = `in vec3 W, N, T, L; in vec2 U; flat in vec4 vS; flat in vec4 vC; flat in vec3 vD; flat in float vF; out vec4 o;
 vec3 teinte(float h){ return h < .62 ? mix(vec3(1.,.62,.26), vec3(1.,.80,.50), h/.62) : h < .80 ? vec3(1.,.92,.78) : h < .92 ? vec3(.66,.84,1.) : h < .96 ? vec3(1.,.34,.62) : vec3(.36,1.,.86); }
 float dans(vec2 e, vec2 a, vec2 b, vec2 f){ vec2 m = smoothstep(a - f, a + f, e)*(1. - smoothstep(b - f, b + f, e)); return m.x*m.y; }
-// Derrière la vitre, une vraie petite pièce : un sol, un plafond, des murs, un meuble, parfois quelqu'un.
+// Behind the glass, a real little room: a floor, a ceiling, walls, furniture, sometimes a person.
 vec3 piece(vec2 e, vec3 d, vec3 t, float h, float g){
   vec3 q = vec3(e, 0.), v = vec3(d.x, d.y, max(d.z, .02))/vec3(1., 1., 1.5); vec3 k = (step(0., v) - q)/v; k.z = (1. - q.z)/v.z; float s = min(k.x, min(k.y, k.z)); vec3 p = q + v*s; vec3 mur = mix(vec3(.95,.90,.82), .55 + .45*cos(6.28*(vec3(0., .33, .67) + h1(g + 3.))), .38); vec3 c;
   if (s == k.y) c = v.y > 0. ? vec3(.96) : mix(vec3(.46,.28,.15), vec3(.60,.42,.26), step(.5, fract(p.x*5.))); else if (s == k.x) c = mur*.72; else { c = mur; float m = h1(g + 7.);
-    if (m < .30) { vec2 b = (p.xy - vec2(.18, .06))/vec2(.64, .66); if (b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) { vec2 l = vec2(b.x*13., b.y*4.); c = fract(l.y) < .14 ? vec3(.30,.18,.10) : (.45 + .4*cos(6.28*(vec3(0.,.33,.67) + h2(floor(l) + g))))*(fract(l.y) < .55 + .4*h2(floor(l) + g + 2.) ? 1. : .3); } }      // une bibliothèque
-    else if (m < .62) { vec2 b = (p.xy - vec2(.30, .42))/vec2(.40, .34); if (b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) c = min(min(b.x, 1. - b.x), min(b.y, 1. - b.y)) < .09 ? vec3(.22,.14,.08) : mix(vec3(.90,.45,.25), vec3(.18,.42,.62), smoothstep(.3, .7, b.y + .3*sin(b.x*6. + g))); }     // un tableau
-    else if (p.y < .34) c = p.y > .27 ? mur*.5 : .32 + .35*cos(6.28*(vec3(.1,.4,.7) + h1(g + 11.))); }                                                                                                                                       // un canapé
+    if (m < .30) { vec2 b = (p.xy - vec2(.18, .06))/vec2(.64, .66); if (b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) { vec2 l = vec2(b.x*13., b.y*4.); c = fract(l.y) < .14 ? vec3(.30,.18,.10) : (.45 + .4*cos(6.28*(vec3(0.,.33,.67) + h2(floor(l) + g))))*(fract(l.y) < .55 + .4*h2(floor(l) + g + 2.) ? 1. : .3); } }      // a bookcase
+    else if (m < .62) { vec2 b = (p.xy - vec2(.30, .42))/vec2(.40, .34); if (b.x > 0. && b.x < 1. && b.y > 0. && b.y < 1.) c = min(min(b.x, 1. - b.x), min(b.y, 1. - b.y)) < .09 ? vec3(.22,.14,.08) : mix(vec3(.90,.45,.25), vec3(.18,.42,.62), smoothstep(.3, .7, b.y + .3*sin(b.x*6. + g))); }     // a painting
+    else if (p.y < .34) c = p.y > .27 ? mur*.5 : .32 + .35*cos(6.28*(vec3(.1,.4,.7) + h1(g + 11.))); }                                                                                                                                       // a sofa
   float lampe = exp(-length(p - vec3(.5, .92, .55))*1.9)*1.9 + .30; vec3 r = c*t*lampe;
-  float z = .45/v.z; vec2 f = q.xy + v.xy*z; float x = .5 + .26*sin(uT*.22 + g*9.), pe = h1(g + 17.); if (pe < .34 && z < s) { vec2 a = f - vec2(x, 0.); float co = min(length((a - vec2(0., .56))*vec2(1., .92)) - .085, max(abs(a.x) - .11 - .05*smoothstep(.45, .1, a.y), a.y - .47 + a.x*a.x*4.)); if (co < 0.) r = mix(vec3(.05,.035,.03), t*.24, smoothstep(-.03, 0., co)); }      // quelqu'un passe
-  if (pe > .86) { float tv = .5 + .5*bruit(vec2(uT*3.4 + g*50., g)); r = r*.25 + vec3(.30,.52,1.)*tv*(.35 + .8*exp(-length(p - vec3(.2, .3, .8))*2.)); }                                                                                 // la télévision
-  float ri = h1(g + 23.)*.42; if (h1(g + 29.) < .45 && (e.x < ri || e.x > 1. - ri)) r = mix(r, t*(.42 + .20*cos(e.x*62.))*(.55 + .5*cos(6.28*(vec3(0.,.3,.6) + h1(g + 31.)))), .82); if (h1(g + 37.) < .22 && e.y > .45) r = mix(r, t*.52, .85);                                                                    // rideaux et stores
-  if (h1(g + 41.) < .16) { vec2 a = (e - vec2(.5 + .22*sin(g*80.), .13)); if (length(a*vec2(1.2, 1.)) < .10 || length(a - vec2(.0, .13)) < .06 || abs(a.x - .10 - .03*sin(a.y*30.)) < .015 && a.y > 0. && a.y < .2) r = vec3(.02); }                                                                           // un chat à la fenêtre
+  float z = .45/v.z; vec2 f = q.xy + v.xy*z; float x = .5 + .26*sin(uT*.22 + g*9.), pe = h1(g + 17.); if (pe < .34 && z < s) { vec2 a = f - vec2(x, 0.); float co = min(length((a - vec2(0., .56))*vec2(1., .92)) - .085, max(abs(a.x) - .11 - .05*smoothstep(.45, .1, a.y), a.y - .47 + a.x*a.x*4.)); if (co < 0.) r = mix(vec3(.05,.035,.03), t*.24, smoothstep(-.03, 0., co)); }      // someone walks past
+  if (pe > .86) { float tv = .5 + .5*bruit(vec2(uT*3.4 + g*50., g)); r = r*.25 + vec3(.30,.52,1.)*tv*(.35 + .8*exp(-length(p - vec3(.2, .3, .8))*2.)); }                                                                                 // the television
+  float ri = h1(g + 23.)*.42; if (h1(g + 29.) < .45 && (e.x < ri || e.x > 1. - ri)) r = mix(r, t*(.42 + .20*cos(e.x*62.))*(.55 + .5*cos(6.28*(vec3(0.,.3,.6) + h1(g + 31.)))), .82); if (h1(g + 37.) < .22 && e.y > .45) r = mix(r, t*.52, .85);                                                                    // curtains and blinds
+  if (h1(g + 41.) < .16) { vec2 a = (e - vec2(.5 + .22*sin(g*80.), .13)); if (length(a*vec2(1.2, 1.)) < .10 || length(a - vec2(.0, .13)) < .06 || abs(a.x - .10 - .03*sin(a.y*30.)) < .015 && a.y > 0. && a.y < .2) r = vec3(.02); }                                                                           // a cat at the window
   return r;
 }
-vec3 affiche(vec2 q, float g){                                                                    // les écrans géants
+vec3 affiche(vec2 q, float g){                                                                    // the giant screens
   float k = floor(uT/6. + g), n = floor(h1(k + floor(g))*4.), a = fract(uT/6. + g); vec3 x = uD, y = uC, c; q = q*2. - 1.;
   if (n < .5) { float r = length(q), t = atan(q.y, q.x) + uT*.25; float p = .55 + .30*cos(t*7.); c = mix(mix(uA, uB, .8), mix(x, vec3(1.,.4,.7), r), smoothstep(p + .03, p - .03, r)); c = mix(c, vec3(1.,.9,.4), smoothstep(.20, .15, r)); }
   else if (n < 1.5) { float v = sin(q.x*4. + uT*1.6 + sin(q.y*3. + uT)) + sin(q.y*6. - uT*1.2); c = mix(y, x, .5 + .5*sin(v*2.)); }
@@ -100,18 +100,18 @@ vec3 affiche(vec2 q, float g){                                                  
 void main(){
   float type = vS.x, g = vS.y; vec3 V = normalize(W - uOeil), n = normalize(N), c = vC.rgb, feu = vec3(0.); vec2 u = U; if (uMiroir < 0.) { V.y = -V.y; float a = W.y + 8.; u.x += sin(W.y*.32 + uT*2.1 + W.x*.05)*.02*a + sin(W.y*.11 - uT*1.3)*.016*a; }
   float h = W.y - 7., bas = exp(-max(h, 0.)/17.), lu = max(dot(n, uLune), 0.), co = courant(W.xz, .3); vec3 lum = uC*(.15 + .55*lu) + uB*.26 + uA*.4 + vec3(1.,.58,.26)*bas*.62*co*(vS.z > .5 ? .3 : 1.); float lustre = 0.;
-  if (vS.z > .5) {                                                                                // les toits
+  if (vS.z > .5) {                                                                                // the roofs
     vec2 q = L.xz, b = vD.xz - abs(q); float m = min(b.x, b.y), s = h1(g + 3.); if (type < 2.5) { c = mix(c*.35, vec3(.12,.13,.16), .7)*(.8 + .4*bruit(W.xz*1.3)); if (m < 1.) c = vC.rgb*.8;
       if (vD.x > 11. && vD.z > 11. && uNeige < .5) { float r = length(q); if (s < .16) { vec2 p = abs(q) - vec2(vD.x*.42, vD.z*.26); if (max(p.x, p.y) < 0.) feu = vec3(.06,.62,.72)*(.75 + .35*sin(q.x*1.7 + uT*1.5 + sin(q.y*1.9 + uT)))*co; else if (max(p.x, p.y) < 1.6) c = vec3(.6,.56,.5); } else if (s < .40) { c = mix(vec3(.05,.14,.05), vec3(.12,.24,.08), bruit(W.xz*.6)); if (abs(q.x + 3.*sin(q.y*.2)) < 1.4) c = vec3(.44,.38,.30); } else if (s < .52) { if (abs(r - 8.) < .7 || (abs(abs(q.x) - 2.6) < .7 && abs(q.y) < 4.) || (abs(q.y) < .7 && abs(q.x) < 2.6)) feu = vec3(.95,.85,.5)*.55*co; } } }
     c = mix(c, vec3(.86,.90,.98), uNeige*(type > 2.5 && type < 4.5 ? .3 : .92)); if (type > 5.5 && type < 6.5) feu = c*.8*co; if (type > 6.5) c = vC.rgb*.7;
-  } else if (type < 2.5) {                                                                        // les façades
+  } else if (type < 2.5) {                                                                        // the facades
     float nb = max(floor(2.*vF/vS.w), 1.), cw = 2.*vF/nb, ch = type < .5 ? 7.2 : 7.8; vec2 q = vec2(u.x/cw, (u.y - (type < .5 ? 0. : .4))/ch), i = floor(q), e = q - i, f = fwidth(U.xy/vec2(cw, ch))*.6 + .002; float cote = floor(atan(n.x, n.z)*1.3 + 9.5), id = h2(i + vec2(g*7.13 + cote*3.7 + uGraine*5., g*3.1)), heure = floor(uT/(16. + 30.*h1(id*91.)) + id*7.), oc = h1(id*317. + heure*13.7); vec2 A = type < .5 ? vec2(.045, .10) : type < 1.5 ? vec2(.24, .16) : vec2(.20, .24), Bb = type < .5 ? vec2(.955, .93) : type < 1.5 ? vec2(.76, .86) : vec2(.80, .82); bool complet = U.y > vD.y - ch*.35;
     float part = vC.a, al = step(oc, part)*courant(W.xz, h1(id*77.)), m = complet ? 0. : dans(e, A, Bb, f), flou = smoothstep(.35, .9, max(f.x, f.y)); vec3 te = teinte(h1(id*53.)); float gr = .62 + .55*h1(id*29.);
     bool boutique = h < 9.5 && type > .5 && part > 0.; if (type > 1.5) c *= .82 + .3*step(.12, fract(U.y*1.1))*step(.06, fract(U.x*.55 + .5*floor(U.y*1.1)))*(1. - smoothstep(.2, .6, fwidth(U.y))) - .1; if (type > .5 && type < 1.5) c *= .80 + .28*smoothstep(.0, .14, abs(e.x - .02)) ; c *= .72 + .4*bruit(vec3(W*.09));
     vec3 vitre; { vec3 r = reflect(V, n); vitre = mix(uA*.7, uB*.8, smoothstep(-.1, .5, r.y)) + uC*.10*smoothstep(.86, 1., dot(r, uLune)); vitre += vC.rgb*(type < .5 ? .28 : .05); }
     if (boutique) { float id2 = floor(U.x/11.), hb = h2(vec2(id2, g + cote)); vec3 tb = teinte(hb); float ab = courant(W.xz, hb); vec2 s = vec2(fract(U.x/11.), U.y/9.5); if (s.y > .72 && s.y < .92) { c = mix(vec3(.8,.12,.16), vec3(.1,.4,.6), step(.5, h1(hb*9.)))*mix(1., .25, step(.5, fract(U.x*.9))) + .2; feu = c*tb*.55*ab; } else if (s.y < .70 && s.y > .06 && s.x > .06 && s.x < .94) { feu = tb*(.75 + .35*bruit(vec2(U.x*2.4, U.y*1.6)))*ab*1.05; if (abs(s.x - .5) < .04) feu *= .3; } }
     else { c = mix(c, vitre, m*(type < .5 ? 1. : .9)); lustre = m; if (al > .003 && !complet) { vec3 r; vec2 z = clamp((e - A)/(Bb - A), 0., 1.); if (max(f.x, f.y) < .22 && uMiroir > 0.) { vec3 d = vec3(dot(V, normalize(T)), V.y, dot(V, -n)); r = piece(z, d/vec3(cw*(Bb.x - A.x), ch*(Bb.y - A.y), 6.)*6., te, id, id*131.)*gr*1.55; } else r = te*gr*(.85 + .35*e.y); feu = r*m*al*1.12; if (type < .5) feu *= 1. - .75*smoothstep(.03, .0, abs(e.x - .5))*(1. - flou); } feu += teinte(.3)*al*(1. - m)*.05; }
-    if (type > .5 && type < 1.5) { float p = exp(-U.y/15.)*smoothstep(.5, .1, abs(fract(U.x/(cw*2.)) - .5)*2. - .2); lum += vec3(1.,.70,.36)*p*.95*co; }                       // les projecteurs au pied des gradins
+    if (type > .5 && type < 1.5) { float p = exp(-U.y/15.)*smoothstep(.5, .1, abs(fract(U.x/(cw*2.)) - .5)*2. - .2); lum += vec3(1.,.70,.36)*p*.95*co; }                       // the floodlights at the base of the setbacks
     if (part < .01) lum += vec3(1.,.62,.34)*(.25 + .75*exp(-abs(U.y - 24.)/26.))*.8;
   }
   else if (type < 3.5) { vec2 s = vec2(fract(u.x/3.6), u.y/vD.y); float v = dans(s, vec2(.10, .40), vec2(.90, .80), vec2(fwidth(U.x/3.6), .04)); feu = vec3(1.,.88,.62)*v*1.25; c = mix(vC.rgb, vec3(.9), step(.86, s.y)); if (vF < vD.z*.9) { feu = vec3(1.,.9,.7)*dans(vec2(U.x/(2.*vF), s.y), vec2(.12, .38), vec2(.88, .82), vec2(.03)); } }
@@ -138,9 +138,9 @@ void main(){
 }`;
 
 CREATIONS.push({
-  id: 'metropole', nom: 'La ville illuminée', envie: 'Je veux la ville illuminée', autre: 'Rebâtir la ville', teinte: '#ffb35c', pastille: 'd', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
-  astuce: 'Glisse pour survoler l’île, clique pour couper le courant.',
-  palettes: { nuit: pal('Nuit claire', [.02,.035,.11], [.12,.20,.42], [.62,.78,1], [1,.62,.24]), soir: pal('Dernière lueur', [.09,.05,.17], [.50,.20,.26], [1,.72,.62], [1,.52,.20]), neon: pal('Néons', [.05,.01,.13], [.38,.10,.52], [.36,.90,1], [1,.22,.62]), neige: pal('Nuit de neige', [.05,.08,.15], [.26,.33,.46], [.82,.90,1], [1,.70,.36]) },
+  id: 'metropole', nom: 'The city of lights', envie: 'I want the city of lights', autre: 'Rebuild the city', teinte: '#ffb35c', pastille: 'd', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
+  astuce: 'Drag to fly over the island, click to cut the power.',
+  palettes: { nuit: pal('Clear night', [.02,.035,.11], [.12,.20,.42], [.62,.78,1], [1,.62,.24]), soir: pal('Last light', [.09,.05,.17], [.50,.20,.26], [1,.72,.62], [1,.52,.20]), neon: pal('Neon', [.05,.01,.13], [.38,.10,.52], [.36,.90,1], [1,.22,.62]), neige: pal('Snowy night', [.05,.08,.15], [.26,.33,.46], [.82,.90,1], [1,.70,.36]) },
   source: VILLE_FS.trim(),
   preparer(gl, outils) {
     const { programme, plein, VS_PLEIN, ENTETE, communs, vide, BRUIT } = outils, TETE = `#version 300 es

@@ -8,8 +8,8 @@ const HALO = 'vec4 grain(vec2 q, float k){ float r = dot(q, q); if (r > 1.) retu
 const POUSSIERE = { nb: 60, place: `void place(float i, inout vec2 p, inout vec2 s, inout float an, inout float a, inout float k){ float z = h1(i + 3.); p = vec2(mod(h1(i)*640. + uT*(4. + 10.*z), 640.) - 32., mod(h1(i + 1.)*640. - uT*(5. + 9.*z), 640.)) + 8.*vec2(sin(uT + i), 0.); s = vec2(1.6 + 3.4*z); a = .55*(.5 + .5*sin(uT*1.3 + i*4.)); k = h1(i + 8.); }`, grain: HALO };
 
 bete({
-  id: 'lion', nom: 'Le lion', envie: 'Je veux un lion', autre: 'Changer de savane', teinte: '#ffb04a', pastille: 'b', astuce: 'Il te suit du regard. Clique pour faire souffler le vent dans sa crinière.',
-  palettes: { fauve: pal('Fauve', [.34,.08,.10], [.86,.44,.10], [1,.86,.60], [1,.58,.18]), blanc: pal('Lion blanc', [.12,.20,.38], [.80,.74,.66], [1,.98,.94], [.62,.82,1]), feu: pal('De feu', [.30,.02,.05], [.95,.20,.03], [1,.76,.30], [1,.42,.10]), nuit: pal('Nuit', [.05,.06,.24], [.36,.34,.72], [.80,.86,1], [.56,.66,1]) },
+  id: 'lion', nom: 'The lion', envie: 'I want a lion', autre: 'Explore another savanna', teinte: '#ffb04a', pastille: 'b', astuce: 'Its eyes follow you. Click to send the wind through its mane.',
+  palettes: { fauve: pal('Tawny', [.34,.08,.10], [.86,.44,.10], [1,.86,.60], [1,.58,.18]), blanc: pal('White lion', [.12,.20,.38], [.80,.74,.66], [1,.98,.94], [.62,.82,1]), feu: pal('Fiery', [.30,.02,.05], [.95,.20,.03], [1,.76,.30], [1,.42,.10]), nuit: pal('Night', [.05,.06,.24], [.36,.34,.72], [.80,.86,1], [.56,.66,1]) },
   nb: 21000, vue: { x: 288, y: 300, ech: 1.95, lacet: -.10 }, cou: [0, -10, -30], amb: .40,
   os(L) {
     const c = (t = 1) => ({ tete: t });
@@ -34,8 +34,8 @@ bete({
 });
 
 bete({
-  id: 'panda', nom: 'Le panda', envie: 'Je veux un panda', autre: 'Changer de bambouseraie', teinte: '#a6e87a', pastille: 'd', astuce: 'Il te suit du regard. Clique pour qu’il croque son bambou.',
-  palettes: { bambou: pal('Bambou', [.04,.20,.16], [1,.97,.92], [.86,.80,.70], [.60,.95,.35]), aube: pal('Aube', [.30,.14,.26], [1,.95,.92], [.90,.74,.70], [1,.66,.46]), neige: pal('Neige', [.10,.18,.36], [.96,.98,1], [.74,.84,.98], [.70,.88,1]), roux: pal('Roux', [.14,.12,.08], [.92,.38,.10], [1,.86,.66], [1,.80,.34]) },
+  id: 'panda', nom: 'The panda', envie: 'I want a panda', autre: 'Try another bamboo grove', teinte: '#a6e87a', pastille: 'd', astuce: 'Its eyes follow you. Click to make it bite its bamboo.',
+  palettes: { bambou: pal('Bamboo', [.04,.20,.16], [1,.97,.92], [.86,.80,.70], [.60,.95,.35]), aube: pal('Dawn', [.30,.14,.26], [1,.95,.92], [.90,.74,.70], [1,.66,.46]), neige: pal('Snow', [.10,.18,.36], [.96,.98,1], [.74,.84,.98], [.70,.88,1]), roux: pal('Ginger', [.14,.12,.08], [.92,.38,.10], [1,.86,.66], [1,.80,.34]) },
   nb: 21000, vue: { x: 288, y: 316, ech: 1.62, lacet: .08, tang: .06 }, cou: [0, 40, 0], amb: .46,
   os(L) {
     const t = { tete: 1 };
@@ -45,7 +45,7 @@ bete({
       L.os([s * 54, -128, 46], [s * 84, -146, 92], 36, 30, { zone: 3, k: 5, poids: 1.3 }); L.os([s * 85, -145, 100], [s * 86, -143, 104], 29, 27, { zone: 4, k: 4, e: [.9, 1.05, .7], poids: 1.2 });
     });
     L.os([-52, 14, 8], [-84, -42, 40], 31, 27, { zone: 3, k: 6 }); L.os([-84, -42, 40], [-52, -26, 82], 26, 22, { zone: 3, k: 6, q: .3 }); L.os([52, 14, 8], [86, -34, 38], 31, 27, { zone: 3, k: 6 }); L.os([86, -34, 38], [44, 14, 88], 26, 21, { zone: 3, k: 6, q: 1, poids: 1.3 });
-    // le bambou, puis ses feuilles
+    // the bamboo, then its leaves
     const V = [.0, 1, 0]; for (let i = 0; i < 700; i++) { const u = L.r(), a = (L.r() - .5) * 3, x = -10 + u * 128, y = 4 + u * 34, R = 5.4; L.brin([x - .26 * R * Math.sin(a), y + R * Math.sin(a), 104 + R * Math.cos(a) - u * 14], [0, Math.sin(a), Math.cos(a)], [1, .27, 0], 9, 2.2, 1.55 + .3 * L.r(), Math.abs(u * 5 % 1 - .5) > .46 ? .6 : 0, { q: 1 }); }
     for (let i = 0; i < 26; i++) { const u = .72 + .3 * L.r(), a = L.j(1.5) + (i % 2 ? .9 : -.9); L.brin([-10 + u * 128, 4 + u * 34, 98], [0, .1, 1], [Math.cos(a), Math.sin(a), .1], 34 + 18 * L.r(), 6, 1.75 + L.j(.2), 0, { q: 1 }); }
   },
@@ -65,8 +65,8 @@ bete({
 });
 
 bete({
-  id: 'chouette', nom: 'La chouette', envie: 'Je veux une chouette', autre: 'Changer de branche', teinte: '#ffc65a', pastille: 'b', astuce: 'Elle tourne la tête vers ta souris. Clique pour qu’elle gonfle ses plumes.',
-  palettes: { brune: pal('Brune', [.05,.09,.25], [.56,.30,.13], [1,.88,.66], [1,.80,.42]), neige: pal('Harfang', [.06,.14,.34], [.86,.90,.98], [1,1,1], [.66,.86,1]), rousse: pal('Rousse', [.20,.06,.14], [.86,.28,.08], [1,.80,.56], [1,.56,.30]), bleue: pal('Bleue', [.03,.05,.24], [.16,.28,.70], [.76,.90,1], [.52,.80,1]) },
+  id: 'chouette', nom: 'The owl', envie: 'I want an owl', autre: 'Try another branch', teinte: '#ffc65a', pastille: 'b', astuce: 'It turns its head toward your mouse. Click to make it puff up its feathers.',
+  palettes: { brune: pal('Brown', [.05,.09,.25], [.56,.30,.13], [1,.88,.66], [1,.80,.42]), neige: pal('Snowy', [.06,.14,.34], [.86,.90,.98], [1,1,1], [.66,.86,1]), rousse: pal('Russet', [.20,.06,.14], [.86,.28,.08], [1,.80,.56], [1,.56,.30]), bleue: pal('Blue', [.03,.05,.24], [.16,.28,.70], [.76,.90,1], [.52,.80,1]) },
   nb: 9500, vue: { x: 282, y: 300, ech: 1.72, lacet: .22 }, cou: [0, 60, 0], regard: [1.15, .3], amb: .44,
   os(L) {
     L.os([0, -10, 0], [0, -86, -8], 62, 44, { zone: 0, e: [1.05, 1, .85], poids: 1.2 }); L.os([0, 78, 4], [0, 72, 6], 56, 56, { zone: 1, tete: 1, e: [1.12, .95, .9], poids: 1.6 });
@@ -89,11 +89,11 @@ bete({
 });
 
 bete({
-  id: 'paon', nom: 'Le paon', envie: 'Je veux un paon', autre: 'Changer de jardin', teinte: '#3fe0c0', pastille: 'b', astuce: 'Clique pour qu’il referme puis redéploie sa roue.', dos: true,
-  palettes: { royal: pal('Royal', [.03,.10,.16], [.02,.22,.86], [.10,.72,.42], [1,.76,.26]), blanc: pal('Blanc', [.10,.12,.30], [.74,.82,1], [.96,.97,1], [.66,.86,1]), rose: pal('Rose', [.22,.04,.20], [.74,.08,.62], [1,.46,.62], [1,.82,.46]), or: pal('Or', [.18,.07,.04], [.86,.24,.06], [1,.62,.14], [1,.92,.52]) },
+  id: 'paon', nom: 'The peacock', envie: 'I want a peacock', autre: 'Try another garden', teinte: '#3fe0c0', pastille: 'b', astuce: 'Click to make it fold its tail and fan it out again.', dos: true,
+  palettes: { royal: pal('Royal', [.03,.10,.16], [.02,.22,.86], [.10,.72,.42], [1,.76,.26]), blanc: pal('White', [.10,.12,.30], [.74,.82,1], [.96,.97,1], [.66,.86,1]), rose: pal('Pink', [.22,.04,.20], [.74,.08,.62], [1,.46,.62], [1,.82,.46]), or: pal('Gold', [.18,.07,.04], [.86,.24,.06], [1,.62,.14], [1,.92,.52]) },
   tour: .5, nb: 5200, vue: { x: 288, y: 420, ech: 1.5, lacet: 0 }, cou: [0, 96, 6], amb: .52,
   os(L) {
-    // La roue : des rangs de longues plumes, chacune terminée par un œil de quatre couleurs.
+    // The fan: rows of long feathers, each ending in a four-colored eye.
     [[262, 23, 15], [218, 20, 14.5], [176, 17, 13], [136, 14, 11.5], [100, 11, 10]].forEach(([R, n, t], c) => { const N = n + 6; for (let i = 0; i < N; i++) {
       const f = ((i + (c % 2) * .5) / (N - .5) - .5) * 2, a = 1.571 - f * 1.86, dx = Math.cos(a), dy = Math.sin(a), z = -46 + c * 5, S = { q: f * 1.86 + 10, r: .5 }, pt = (d, e, k = 0) => [dx * d - dy * e, -30 + dy * d + dx * e, z + k];
       L.brin(pt(20, 0), [0, 0, 1], [dx, dy, 0], R - 10, 1.6, 1.3, .2, S); for (let k = 0; k < 16; k++) for (const s of [-1, 1]) { const d = R * (.42 + .55 * k / 16), b = s * .62; L.brin(pt(d, 0, -.5), [0, 0, 1], [dx * Math.cos(b) - dy * Math.sin(b), dy * Math.cos(b) + dx * Math.sin(b), 0], 21, 1.9, 1.0 + .12 * L.r(), .10 + .35 * L.r(), S); }
@@ -112,8 +112,8 @@ bete({
 });
 
 bete({
-  id: 'elephant', nom: 'L’éléphant', envie: 'Je veux un éléphant', autre: 'Changer de plaine', teinte: '#ff9d6b', pastille: 'd', astuce: 'Il te suit du regard. Clique pour qu’il lève la trompe et souffle de l’eau.',
-  palettes: { brume: pal('Couchant', [.32,.14,.26], [.48,.42,.46], [.90,.68,.62], [1,.60,.32]), bleu: pal('Bleu', [.06,.14,.34], [.34,.46,.66], [.76,.74,.88], [.60,.86,1]), terre: pal('Terre rouge', [.30,.08,.05], [.66,.34,.22], [1,.72,.50], [1,.56,.22]), rose: pal('Rêve', [.24,.10,.36], [.78,.50,.72], [1,.82,.88], [1,.72,.84]) },
+  id: 'elephant', nom: 'The elephant', envie: 'I want an elephant', autre: 'Cross another plain', teinte: '#ff9d6b', pastille: 'd', astuce: 'Its eyes follow you. Click to make it raise its trunk and spray water.',
+  palettes: { brume: pal('Sunset', [.32,.14,.26], [.48,.42,.46], [.90,.68,.62], [1,.60,.32]), bleu: pal('Blue', [.06,.14,.34], [.34,.46,.66], [.76,.74,.88], [.60,.86,1]), terre: pal('Red earth', [.30,.08,.05], [.66,.34,.22], [1,.72,.50], [1,.56,.22]), rose: pal('Dream', [.24,.10,.36], [.78,.50,.72], [1,.82,.88], [1,.72,.84]) },
   nb: 22000, vue: { x: 288, y: 268, ech: 1.42, lacet: .06 }, cou: [0, 0, -40], regard: [.35, .16], amb: .40,
   os(L) {
     const t = { tete: 1 };
@@ -139,8 +139,8 @@ bete({
 });
 
 bete({
-  id: 'chat', nom: 'Le chat', envie: 'Je veux un chat', autre: 'Changer de quartier', teinte: '#ffcf5e', pastille: 'd', astuce: 'Ses yeux suivent ta souris. Clique pour qu’il remue la queue.',
-  palettes: { noir: pal('Noir', [.07,.07,.28], [.12,.12,.20], [.30,.30,.46], [1,.80,.36]), roux: pal('Roux', [.18,.08,.26], [.95,.42,.10], [1,.88,.70], [1,.62,.36]), gris: pal('Gris', [.05,.14,.28], [.42,.48,.58], [.92,.95,1], [.62,.90,1]), blanc: pal('Blanc', [.22,.06,.20], [.96,.92,.90], [1,1,1], [1,.62,.66]) },
+  id: 'chat', nom: 'The cat', envie: 'I want a cat', autre: 'Try another neighborhood', teinte: '#ffcf5e', pastille: 'd', astuce: 'Its eyes follow your mouse. Click to make it flick its tail.',
+  palettes: { noir: pal('Black', [.07,.07,.28], [.12,.12,.20], [.30,.30,.46], [1,.80,.36]), roux: pal('Ginger', [.18,.08,.26], [.95,.42,.10], [1,.88,.70], [1,.62,.36]), gris: pal('Gray', [.05,.14,.28], [.42,.48,.58], [.92,.95,1], [.62,.90,1]), blanc: pal('White', [.22,.06,.20], [.96,.92,.90], [1,1,1], [1,.62,.66]) },
   nb: 21000, vue: { x: 270, y: 306, ech: 1.62, lacet: .16 }, cou: [0, 62, 0], regard: [.7, .35], amb: .46,
   os(L) {
     const t = { tete: 1 };
@@ -166,8 +166,8 @@ bete({
 });
 
 bete({
-  id: 'ara', nom: 'Le perroquet', envie: 'Je veux un perroquet', autre: 'Changer de jungle', teinte: '#ff5a4a', pastille: 'b', astuce: 'Il te suit du regard. Clique pour qu’il batte des ailes.', dos: true,
-  palettes: { rouge: pal('Ara rouge', [.03,.17,.14], [.95,.05,.06], [1,.78,.08], [.06,.34,1]), bleu: pal('Ara bleu', [.05,.12,.10], [.02,.34,.95], [1,.72,.06], [.02,.66,.52]), vert: pal('Vert', [.10,.07,.20], [.18,.78,.16], [1,.88,.20], [1,.22,.22]), hyacinthe: pal('Hyacinthe', [.16,.05,.16], [.14,.12,.86], [.56,.46,1], [.10,.80,1]) },
+  id: 'ara', nom: 'The parrot', envie: 'I want a parrot', autre: 'Try another jungle', teinte: '#ff5a4a', pastille: 'b', astuce: 'Its eyes follow you. Click to make it flap its wings.', dos: true,
+  palettes: { rouge: pal('Scarlet macaw', [.03,.17,.14], [.95,.05,.06], [1,.78,.08], [.06,.34,1]), bleu: pal('Blue macaw', [.05,.12,.10], [.02,.34,.95], [1,.72,.06], [.02,.66,.52]), vert: pal('Green', [.10,.07,.20], [.18,.78,.16], [1,.88,.20], [1,.22,.22]), hyacinthe: pal('Hyacinth', [.16,.05,.16], [.14,.12,.86], [.56,.46,1], [.10,.80,1]) },
   nb: 8200, vue: { x: 262, y: 262, ech: 1.62, lacet: .62 }, cou: [0, 62, 6], regard: [.8, .35], amb: .48,
   os(L) {
     L.os([0, 30, 4], [0, -62, -20], 42, 28, { zone: 0, e: [.95, 1, 1], k: 12, poids: 1.2 }); L.os([0, 82, 12], [0, 78, 14], 36, 35, { zone: 1, tete: 1, k: 12, poids: 2 });

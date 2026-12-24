@@ -13,42 +13,42 @@ const SURFACES = `
 uniform sampler2D uTerre; uniform float uType; uniform vec3 uLieu, uOeil, uEtoile; uniform float uRayon; uniform vec4 uTourne;
 vec3 tourne(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
 float crete(vec3 p){ return 1. - abs(bruit(p)*2. - 1.); }
-// Des cratères de toutes tailles : un creux, un bord relevé, parfois des rayons clairs.
+// Craters of every size: a hollow, a raised rim, sometimes pale rays.
 float crateres(vec3 n, float f){ float h = 0.; vec3 p = n*f, i = floor(p), e = fract(p); for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 c = vec3(float(x), float(y), float(z)); vec3 o = c + vec3(h3(i + c), h3(i + c + 17.), h3(i + c + 31.)) - e; float r = .18 + .34*h3(i + c + 5.), d = length(o)/r; if (d < 1.5) h += (d < 1. ? d*d - .55 : (1.5 - d)*.9)*smoothstep(0., .3, h3(i + c + 9.) - .25); } return h; }
-float hauteur(vec3 n){                                                                                  // le relief, pour les planètes qui ont un sol
+float hauteur(vec3 n){                                                                                  // the relief, for planets with solid ground
   if (uType < .5 || (uType > 7.5 && uType < 8.5) || (uType > 10.5 && uType < 11.5)) return .55*crateres(n, 2.6) + .40*crateres(n, 6.) + .22*crateres(n, 14.) + .5*fbm(n*3.);
   if (uType > 2.5 && uType < 3.5) return 1.1*fbm(n*4.) + .3*crateres(n, 7.) - 1.3*smoothstep(.055, .0, abs(n.y + .10 + .05*sin(n.x*5.) + .02*bruit(n*30.)))*smoothstep(-.1, .3, n.x)*smoothstep(.95, .6, n.x) + 1.5*smoothstep(.17, .02, length(n - normalize(vec3(-.55, .32, .77))));
   return 0.;
 }
-float anneau(float r){                                                                                   // l'épaisseur des anneaux de Saturne, du bord intérieur au bord extérieur
+float anneau(float r){                                                                                   // the thickness of Saturn's rings, from inner to outer edge
   float d = smoothstep(1.24, 1.30, r)*.22 + smoothstep(1.52, 1.56, r)*.70; d *= 1. - smoothstep(1.94, 1.955, r)*(1. - smoothstep(2.02, 2.035, r))*.94; d *= mix(1., .72, smoothstep(2.02, 2.04, r)); d *= 1. - .9*smoothstep(.008, .003, abs(r - 2.21)); d *= 1. - smoothstep(2.26, 2.275, r);
   return d*(.62 + .55*bruit(vec2(r*42., 1.)))*(.78 + .4*bruit(vec2(r*150., 4.)));
 }
 vec4 surface(vec3 n, vec3 L, inout vec3 feu, inout float lustre){
   float y = n.y, lo = atan(n.z, n.x), f = fbm(n*5.); vec3 c;
-  if (uType < .5) { float g = fbm(n*7.); c = mix(vec3(.34,.29,.26), vec3(.74,.67,.58), g + .25*crateres(n, 6.)); c += .32*smoothstep(.55, .8, crete(n*vec3(9.) + 3.)*bruit(n*3.)); }                                // Mercure
-  else if (uType < 1.5) { vec3 q = n; q.xz = rot(1.6*abs(y))*q.xz; float w = fbm(q*vec3(2.2, 6., 2.2) + 1.5*fbm(q*3.)); c = mix(vec3(.72,.46,.18), vec3(1.,.90,.66), smoothstep(.25, .75, w)); c = mix(c, vec3(.96,.72,.36), .4*bruit(q*vec3(4., 22., 4.))); }      // Vénus et ses nuages
-  else if (uType < 2.5) {                                                                                // la Terre : les vrais continents
+  if (uType < .5) { float g = fbm(n*7.); c = mix(vec3(.34,.29,.26), vec3(.74,.67,.58), g + .25*crateres(n, 6.)); c += .32*smoothstep(.55, .8, crete(n*vec3(9.) + 3.)*bruit(n*3.)); }                                // Mercury
+  else if (uType < 1.5) { vec3 q = n; q.xz = rot(1.6*abs(y))*q.xz; float w = fbm(q*vec3(2.2, 6., 2.2) + 1.5*fbm(q*3.)); c = mix(vec3(.72,.46,.18), vec3(1.,.90,.66), smoothstep(.25, .75, w)); c = mix(c, vec3(.96,.72,.36), .4*bruit(q*vec3(4., 22., 4.))); }      // Venus and its clouds
+  else if (uType < 2.5) {                                                                                // Earth: the real continents
     vec2 m = vec2(atan(n.x, n.z)/6.28318 + .5, .5 - asin(clamp(y, -1., 1.))/3.14159); float t = smoothstep(.38, .60, textureLod(uTerre, m, 0.).r + .22*(fbm(n*22.) - .5)), a = abs(y), s = smoothstep(.10, .30, a)*smoothstep(.62, .40, a), r = fbm(n*9.);
     vec3 so = mix(vec3(.09,.27,.07), vec3(.70,.54,.28), s*smoothstep(.32, .60, r + .1)); so = mix(so, vec3(.20,.30,.12), smoothstep(.55, .75, a)*.7); so *= .7 + .6*fbm(n*26.); vec3 me = mix(vec3(.01,.07,.26), vec3(.03,.24,.46), fbm(n*6.)); c = mix(me, so, t); lustre = (1. - t)*.9;
     c = mix(c, vec3(.94,.97,1.), smoothstep(.86, .93, a + .06*r)); vec3 q = n; q.xz = rot(uT*.02)*q.xz; float nu = smoothstep(.48, .72, fbm(q*vec3(4., 7., 4.) + 1.4*fbm(q*3.5))); c = mix(c, vec3(1.), nu*.88); lustre *= 1. - nu;
     feu = vec3(1.,.66,.26)*step(.55, h3(floor(n*70.)))*smoothstep(.45, .65, fbm(n*8. + 9.))*t*smoothstep(.05, -.25, dot(tourne(uTourne, n), L))*(1. - nu)*1.6;
   }
   else if (uType < 3.5) { float a = fbm(n*2.6 + 3.), g = fbm(n*11.); c = mix(vec3(.80,.38,.16), vec3(.96,.62,.34), g); c = mix(c, vec3(.34,.16,.11), smoothstep(.50, .66, a)*.75); c = mix(c, vec3(1.,.97,.94), smoothstep(.90, .935, y + .03*g) + smoothstep(.93, .955, -y + .03*g)); }      // Mars
-  else if (uType < 4.5) {                                                                                // Jupiter : bandes, remous, et la Grande Tache rouge
+  else if (uType < 4.5) {                                                                                // Jupiter: bands, swirls and the Great Red Spot
     vec3 q = n; vec2 ta = vec2(mod(lo + 3.9, 6.28318) - 3.14159, y + .36); float dt = length(ta*vec2(.95, 2.0))/.30, sp = smoothstep(1.7, .6, dt); float w = fbm(vec3(q.x, y*4.5, q.z)*3.4 + vec3(uT*.03, 0., 0.)) - .5, w2 = fbm(vec3(q.x, y*3., q.z)*11. + 2.2*w) - .5; float v = y + .050*w + .022*w2 + .05*sp*sin(atan(ta.y*2., ta.x)*2. + dt*7.);
     float b = .5 + .5*sin(v*26. + 1.2*sin(v*9.)); c = mix(vec3(.62,.34,.19), vec3(.98,.90,.76), smoothstep(.18, .78, b)); c = mix(c, vec3(.80,.52,.30), .55*smoothstep(.55, .95, bruit(vec2(v*32., 2.)))); c = mix(c, vec3(.50,.25,.15), .75*smoothstep(.055, .02, abs(v - .185))); c = mix(c, vec3(.58,.30,.18), .6*smoothstep(.06, .02, abs(v + .17)));
     c = mix(c, vec3(.52,.50,.52), smoothstep(.62, .92, abs(y))*.6); c *= .82 + .55*(w2 + .5)*.7; c = mix(c, vec3(1.,.95,.86), smoothstep(1.35, 1.05, dt)*.8); c = mix(c, mix(vec3(.84,.24,.10), vec3(.96,.50,.28), .5 + .5*sin(dt*16. + atan(ta.y*2., ta.x)*2. - uT*.4)), smoothstep(1.02, .84, dt));
     for (int i = 0; i < 6; i++) { float k = float(i); vec2 p = vec2(mod(lo + k*1.07 + 3.14159, 6.28318) - 3.14159, y + .56 + .012*sin(k*5.)); c = mix(c, vec3(1.,.97,.90), smoothstep(.055, .035, length(p*vec2(.8, 1.6)))*.85); }
   }
-  else if (uType < 5.5) { float w = fbm(vec3(n.x, y*4., n.z)*4.) - .5, v = y + .018*w; float b = .5 + .5*sin(v*34. + 2.*sin(v*7.)); c = mix(vec3(.78,.60,.36), vec3(1.,.90,.66), b*.7 + .3*bruit(vec2(v*46., 1.))); c = mix(c, vec3(.62,.62,.52), smoothstep(.72, .95, y)*.6); c *= .92 + .2*w; }       // Saturne
+  else if (uType < 5.5) { float w = fbm(vec3(n.x, y*4., n.z)*4.) - .5, v = y + .018*w; float b = .5 + .5*sin(v*34. + 2.*sin(v*7.)); c = mix(vec3(.78,.60,.36), vec3(1.,.90,.66), b*.7 + .3*bruit(vec2(v*46., 1.))); c = mix(c, vec3(.62,.62,.52), smoothstep(.72, .95, y)*.6); c *= .92 + .2*w; }       // Saturn
   else if (uType < 6.5) { c = mix(vec3(.42,.80,.86), vec3(.74,.96,.96), .5 + .5*sin(y*7. + 1.)) + .06*bruit(vec2(y*30., 1.)); c = mix(c, vec3(.92,1.,1.), smoothstep(.5, .95, y)*.55); }     // Uranus
   else if (uType < 7.5) { float w = fbm(vec3(n.x, y*4., n.z)*4. + vec3(uT*.02, 0., 0.)) - .5; c = mix(vec3(.05,.17,.62), vec3(.20,.46,.98), .5 + .5*sin(y*15. + 3.*w)); vec2 ta = vec2(mod(lo + 1.2, 6.28318) - 3.14159, y + .34); float d = length(ta*vec2(.8, 2.)); c = mix(c, vec3(.02,.06,.30), smoothstep(.30, .20, d)); c = mix(c, vec3(.92,.97,1.), smoothstep(.62, .78, fbm(vec3(n.x*2., y*16., n.z*2.)*2.2))*.75 + .7*smoothstep(.03, .0, abs(d - .33))*step(ta.y, 0.)); }     // Neptune
-  else if (uType < 8.5) { float me = smoothstep(.50, .62, fbm(n*2.1 + 5.)); c = mix(vec3(.78,.76,.72), vec3(.36,.36,.38), me*.8)*(.72 + .5*fbm(n*13.)); }                                    // la Lune, Ganymède
-  else if (uType < 9.5) { c = mix(vec3(.96,.86,.30), vec3(.94,.60,.20), fbm(n*4.)); c = mix(c, vec3(.16,.09,.05), smoothstep(.62, .70, bruit(n*7.))); feu = vec3(1.,.32,.05)*smoothstep(.80, .88, bruit(n*7. + .5))*.6; }                  // Io et ses volcans
-  else if (uType < 10.5) { c = mix(vec3(.94,.92,.86), vec3(.62,.36,.22), smoothstep(.90, .985, crete(n*4.) ) + .6*smoothstep(.93, .99, crete(n*8. + 3.))); lustre = .4; }                      // Europe et ses fissures
+  else if (uType < 8.5) { float me = smoothstep(.50, .62, fbm(n*2.1 + 5.)); c = mix(vec3(.78,.76,.72), vec3(.36,.36,.38), me*.8)*(.72 + .5*fbm(n*13.)); }                                    // the Moon, Ganymede
+  else if (uType < 9.5) { c = mix(vec3(.96,.86,.30), vec3(.94,.60,.20), fbm(n*4.)); c = mix(c, vec3(.16,.09,.05), smoothstep(.62, .70, bruit(n*7.))); feu = vec3(1.,.32,.05)*smoothstep(.80, .88, bruit(n*7. + .5))*.6; }                  // Io and its volcanoes
+  else if (uType < 10.5) { c = mix(vec3(.94,.92,.86), vec3(.62,.36,.22), smoothstep(.90, .985, crete(n*4.) ) + .6*smoothstep(.93, .99, crete(n*8. + 3.))); lustre = .4; }                      // Europa and its cracks
   else if (uType < 11.5) { c = mix(vec3(.24,.22,.20), vec3(.56,.50,.44), fbm(n*8.)); }
-  else { c = mix(vec3(.90,.58,.18), vec3(1.,.74,.32), f); }                                               // Titan dans sa brume
+  else { c = mix(vec3(.90,.58,.18), vec3(1.,.74,.32), f); }                                               // Titan in its haze
   return vec4(c, 1.);
 }`;
 const VUE_VS = (corps, sorties = '') => `#version 300 es
@@ -56,9 +56,9 @@ precision highp float; precision highp int; uniform mat4 uVue; uniform vec3 uOei
 void main(){ vec2 a = vec2(gl_VertexID&1, gl_VertexID>>1)*2. - 1.; ${corps} }`;
 
 CREATIONS.push({
-  id: 'systeme', nom: 'Le système solaire', envie: 'Je veux le système solaire', autre: 'Mélanger les planètes', teinte: '#ffb35c', pastille: 'd', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
-  astuce: 'Glisse pour voler autour des planètes, clique pour accélérer le temps.',
-  palettes: { soleil: pal('Notre Soleil', [.03,.05,.14], [.34,.24,.46], [.48,.62,.92], [1,.72,.34]), rouge: pal('Naine rouge', [.10,.02,.05], [.46,.14,.22], [.92,.46,.40], [1,.30,.14]), bleue: pal('Étoile bleue', [.01,.05,.16], [.10,.34,.56], [.40,.84,1], [.46,.70,1]), rose: pal('Nébuleuse', [.09,.03,.18], [.72,.24,.56], [.86,.64,1], [1,.66,.56]) },
+  id: 'systeme', nom: 'The solar system', envie: 'I want the solar system', autre: 'Shuffle the planets', teinte: '#ffb35c', pastille: 'd', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
+  astuce: 'Drag to fly around the planets, click to speed up time.',
+  palettes: { soleil: pal('Our Sun', [.03,.05,.14], [.34,.24,.46], [.48,.62,.92], [1,.72,.34]), rouge: pal('Red dwarf', [.10,.02,.05], [.46,.14,.22], [.92,.46,.40], [1,.30,.14]), bleue: pal('Blue star', [.01,.05,.16], [.10,.34,.56], [.40,.84,1], [.46,.70,1]), rose: pal('Nebula', [.09,.03,.18], [.72,.24,.56], [.86,.64,1], [1,.66,.56]) },
   source: SURFACES.trim(),
   preparer(gl, outils) {
     const { programme, plein, VS_PLEIN, ENTETE, communs, vide, BRUIT, lier } = outils, TETE = `#version 300 es

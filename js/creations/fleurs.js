@@ -2,8 +2,8 @@
 {
 const { pal, fleur, CIEL } = FLORE, OR = 2.39996;   // l'angle d'or, celui des vraies fleurs
 fleur({
-  id: 'rose', nom: 'La rose', envie: 'Je veux une rose', autre: 'Faire éclore une autre rose', teinte: '#ff5a70', pastille: 'b', finesse: [22, 18],
-  palettes: { rouge: pal('Rouge', [.24,.01,.04], [.92,.05,.13], [1,.50,.50], [1,.40,.42]), the: pal('Thé', [.40,.13,.07], [1,.55,.32], [1,.88,.66], [1,.76,.50]), blanche: pal('Blanche', [.20,.16,.26], [.74,.66,.70], [.98,.93,.90], [.80,.86,1]), bleue: pal('Bleue', [.02,.05,.30], [.13,.27,.95], [.62,.80,1], [.50,.62,1]) },
+  id: 'rose', nom: 'The rose', envie: 'I want a rose', autre: 'Grow another rose', teinte: '#ff5a70', pastille: 'b', finesse: [22, 18],
+  palettes: { rouge: pal('Red', [.24,.01,.04], [.92,.05,.13], [1,.50,.50], [1,.40,.42]), the: pal('Tea rose', [.40,.13,.07], [1,.55,.32], [1,.88,.66], [1,.76,.50]), blanche: pal('White', [.20,.16,.26], [.74,.66,.70], [.98,.93,.90], [.80,.86,1]), bleue: pal('Blue', [.02,.05,.30], [.13,.27,.95], [.62,.80,1], [.50,.62,1]) },
   composer(L) {
     L.tige([300, 640], [330, 520], [292, 330], 9, 7, [.15, .30, .13], 0, 1.4);
     for (const [x, y, l, r] of [[304, 560, 125, .5], [312, 520, 118, 2.75], [308, 600, 96, 2.3], [306, 610, 104, .95]]) L.feuille(x, y, l + L.v * L.j(14), 34, .15, .35, r, { retard: .4 });
@@ -16,8 +16,8 @@ fleur({
 });
 
 fleur({
-  id: 'tournesol', nom: 'Les tournesols', envie: 'Je veux un tournesol', autre: 'Changer de champ', teinte: '#ffc233', pastille: 'b', finesse: [12, 6],
-  palettes: { ete: pal('Plein été', [.36,.10,.04], [1,.56,.02], [1,.86,.20], [1,.66,.26]), couchant: pal('Couchant', [.32,.03,.10], [.96,.26,.05], [1,.62,.14], [1,.42,.30]), citron: pal('Citron', [.10,.22,.10], [1,.82,.12], [1,.98,.60], [.76,1,.60]), nuit: pal('Clair de lune', [.05,.09,.30], [.95,.60,.22], [1,.90,.62], [.55,.72,1]) },
+  id: 'tournesol', nom: 'Sunflowers', envie: 'I want a sunflower', autre: 'Visit another field', teinte: '#ffc233', pastille: 'b', finesse: [12, 6],
+  palettes: { ete: pal('High summer', [.36,.10,.04], [1,.56,.02], [1,.86,.20], [1,.66,.26]), couchant: pal('Sunset', [.32,.03,.10], [.96,.26,.05], [1,.62,.14], [1,.42,.30]), citron: pal('Lemon', [.10,.22,.10], [1,.82,.12], [1,.98,.60], [.76,1,.60]), nuit: pal('Moonlight', [.05,.09,.30], [.95,.60,.22], [1,.90,.62], [.55,.72,1]) },
   composer(L) {
     const plant = (x, y, s, lacet, tang, ret, sol) => {
       L.tige([sol, 640], [sol + (x - sol) * .2, (y + 640) / 2], [x, y], 11 * s, 8 * s, [.20, .34, .10], ret * .4, 1.3);
@@ -37,8 +37,8 @@ fleur({
 });
 
 fleur({
-  id: 'lotus', nom: 'Le lotus', envie: 'Je veux un lotus', autre: 'Changer d’étang', teinte: '#ff9ac8', pastille: 'b', finesse: [18, 12], eau: 436,
-  palettes: { rose: pal('Rose', [.08,.06,.26], [1,.36,.62], [1,.88,.94], [1,.72,.52]), blanc: pal('Blanc', [.02,.14,.22], [.70,.88,.92], [1,1,.98], [1,.92,.60]), bleu: pal('Bleu', [.03,.05,.28], [.28,.42,1], [.80,.92,1], [.52,1,.96]), feu: pal('Feu', [.18,.03,.10], [1,.32,.12], [1,.86,.50], [1,.60,.24]) },
+  id: 'lotus', nom: 'The lotus', envie: 'I want a lotus', autre: 'Try another pond', teinte: '#ff9ac8', pastille: 'b', finesse: [18, 12], eau: 436,
+  palettes: { rose: pal('Pink', [.08,.06,.26], [1,.36,.62], [1,.88,.94], [1,.72,.52]), blanc: pal('White', [.02,.14,.22], [.70,.88,.92], [1,1,.98], [1,.92,.60]), bleu: pal('Blue', [.03,.05,.28], [.28,.42,1], [.80,.92,1], [.52,1,.96]), feu: pal('Fire', [.18,.03,.10], [1,.32,.12], [1,.86,.50], [1,.60,.24]) },
   composer(L) {
     const lotus = (x, y, s, ret, ferme) => {
       const k = L.tete(x, y, s, 0, -.98, { retard: ret, duree: 3.2, bal: .5 });
@@ -61,8 +61,8 @@ void main(){ vec2 p = P; vec3 c; if (p.y < 436.) c = ciel(p); else { float d = p
 });
 
 fleur({
-  id: 'dahlia', nom: 'Le dahlia', envie: 'Je veux un dahlia', autre: 'Composer un autre dahlia', teinte: '#c77dff', pastille: 'b', finesse: [10, 8],
-  palettes: { violet: pal('Violet', [.18,.02,.34], [.62,.16,.95], [1,.72,.98], [1,.56,.86]), corail: pal('Corail', [.34,.03,.08], [1,.28,.24], [1,.80,.58], [1,.60,.40]), cafe: pal('Crème', [.34,.16,.12], [.92,.62,.50], [1,.95,.86], [1,.84,.70]), menthe: pal('Turquoise', [.01,.14,.26], [.05,.62,.74], [.76,1,.90], [.40,1,.86]) },
+  id: 'dahlia', nom: 'The dahlia', envie: 'I want a dahlia', autre: 'Compose another dahlia', teinte: '#c77dff', pastille: 'b', finesse: [10, 8],
+  palettes: { violet: pal('Violet', [.18,.02,.34], [.62,.16,.95], [1,.72,.98], [1,.56,.86]), corail: pal('Coral', [.34,.03,.08], [1,.28,.24], [1,.80,.58], [1,.60,.40]), cafe: pal('Cream', [.34,.16,.12], [.92,.62,.50], [1,.95,.86], [1,.84,.70]), menthe: pal('Turquoise', [.01,.14,.26], [.05,.62,.74], [.76,1,.90], [.40,1,.86]) },
   composer(L) {
     L.tige([288, 640], [300, 560], [288, 380], 10, 8); for (const [x, y, l, r] of [[292, 590, 150, .45], [292, 580, 150, 2.7]]) L.feuille(x, y, l, 44, 0, .3, r, { retard: .3 });
     const k = L.tete(288, 290, 1.28, .10, -.20, { retard: .5, duree: 3.4 }), n = 210;
@@ -73,8 +73,8 @@ fleur({
 });
 
 fleur({
-  id: 'coquelicot', nom: 'Les coquelicots', envie: 'Je veux des coquelicots', autre: 'Semer un autre champ', teinte: '#ff4b33', pastille: 'b', finesse: [16, 16],
-  palettes: { rouge: pal('Rouge', [.26,.06,.10], [1,.09,.04], [1,.52,.24], [1,.70,.36]), pavot: pal('Pavot bleu', [.05,.10,.30], [.18,.44,1], [.76,.90,1], [.80,.70,1]), abricot: pal('Abricot', [.32,.12,.12], [1,.46,.14], [1,.84,.56], [1,.80,.50]), rose: pal('Rose', [.22,.07,.24], [1,.32,.56], [1,.80,.86], [1,.66,.62]) },
+  id: 'coquelicot', nom: 'Poppies', envie: 'I want poppies', autre: 'Sow another field', teinte: '#ff4b33', pastille: 'b', finesse: [16, 16],
+  palettes: { rouge: pal('Red', [.26,.06,.10], [1,.09,.04], [1,.52,.24], [1,.70,.36]), pavot: pal('Blue poppy', [.05,.10,.30], [.18,.44,1], [.76,.90,1], [.80,.70,1]), abricot: pal('Apricot', [.32,.12,.12], [1,.46,.14], [1,.84,.56], [1,.80,.50]), rose: pal('Pink', [.22,.07,.24], [1,.32,.56], [1,.80,.86], [1,.66,.62]) },
   composer(L) {
     [[96, 372, .50, .4, -.55], [500, 352, .54, -.5, -.50], [198, 214, .60, .2, -.75], [430, 196, .66, -.25, -.70], [300, 336, 1.12, -.05, -.62]].forEach(([x, y, s, la, ta], i) => {
       x += L.v * L.j(22); y += L.v * L.j(18); const sol = 288 + (x - 288) * .72; L.tige([sol, 640], [sol + L.j(26), (y + 640) / 2], [x, y + 6], 3.6 * s + 1, 3 * s + 1, [.24, .34, .14], i * .15, 1.2);
@@ -94,8 +94,8 @@ fleur({
 });
 
 fleur({
-  id: 'tulipe', nom: 'Les tulipes', envie: 'Je veux des tulipes', autre: 'Changer de bouquet', teinte: '#ff8a4d', pastille: 'b', finesse: [18, 12],
-  palettes: { flamme: pal('Flamme', [.22,.08,.26], [1,.20,.12], [1,.80,.22], [1,.58,.40]), rose: pal('Rose', [.16,.09,.32], [1,.34,.62], [1,.88,.92], [1,.66,.74]), noire: pal('Nuit', [.05,.06,.22], [.42,.08,.44], [.92,.58,.92], [.66,.56,1]), jaune: pal('Soleil', [.10,.20,.34], [1,.70,.05], [1,.97,.62], [1,.84,.52]) },
+  id: 'tulipe', nom: 'Tulips', envie: 'I want tulips', autre: 'Pick another bunch', teinte: '#ff8a4d', pastille: 'b', finesse: [18, 12],
+  palettes: { flamme: pal('Flame', [.22,.08,.26], [1,.20,.12], [1,.80,.22], [1,.58,.40]), rose: pal('Pink', [.16,.09,.32], [1,.34,.62], [1,.88,.92], [1,.66,.74]), noire: pal('Night', [.05,.06,.22], [.42,.08,.44], [.92,.58,.92], [.66,.56,1]), jaune: pal('Sunshine', [.10,.20,.34], [1,.70,.05], [1,.97,.62], [1,.84,.52]) },
   composer(L) {
     [[70, 372, .50], [506, 366, .52], [162, 300, .62], [420, 288, .64], [232, 392, .70], [360, 404, .72], [290, 236, .92]].forEach(([x, y, s], i) => {
       x += L.v * L.j(18); y += L.v * L.j(26); const sol = x + (x - 288) * -.10; L.tige([sol, 645], [sol + L.j(10), (y + 640) / 2], [x, y + 10], 6.5 * s + 1, 5.5 * s + 1, [.30, .50, .20], i * .08, 1.2);
@@ -115,8 +115,8 @@ fleur({
 });
 
 fleur({
-  id: 'orchidee', nom: 'L’orchidée', envie: 'Je veux une orchidée', autre: 'Trouver une autre orchidée', teinte: '#f58cff', pastille: 'b', finesse: [18, 14], vert: .15,
-  palettes: { magenta: pal('Magenta', [.14,.03,.24], [.86,.14,.70], [1,.86,.98], [1,.62,.90]), blanche: pal('Blanche', [.03,.12,.16], [.78,.70,.34], [.86,.90,.86], [.70,1,.88]), tigre: pal('Tigrée', [.20,.10,.03], [.96,.58,.10], [1,.94,.60], [1,.72,.30]), bleue: pal('Bleue', [.03,.05,.26], [.34,.38,1], [.88,.90,1], [.62,.70,1]) },
+  id: 'orchidee', nom: 'The orchid', envie: 'I want an orchid', autre: 'Find another orchid', teinte: '#f58cff', pastille: 'b', finesse: [18, 14], vert: .15,
+  palettes: { magenta: pal('Magenta', [.14,.03,.24], [.86,.14,.70], [1,.86,.98], [1,.62,.90]), blanche: pal('White', [.03,.12,.16], [.78,.70,.34], [.86,.90,.86], [.70,1,.88]), tigre: pal('Tiger', [.20,.10,.03], [.96,.58,.10], [1,.94,.60], [1,.72,.30]), bleue: pal('Blue', [.03,.05,.26], [.34,.38,1], [.88,.90,1], [.62,.70,1]) },
   composer(L) {
     const T = [.20, .36, .16]; L.tige([392, 650], [430, 470], [414, 300], 6, 5, T, 0, .9); L.tige([414, 300], [396, 96], [232, 92], 5, 4, T, .8, .8); L.tige([232, 92], [120, 92], [76, 190], 4, 2, T, 1.5, .7);
     for (const [l, r, w] of [[250, .30, 46], [230, 2.72, 44], [170, .95, 38], [170, 2.2, 36]]) L.feuille(392, 640, l, w, 0, .25, r, { courbe: .55, onde: .05 });
@@ -139,8 +139,8 @@ fleur({
 });
 
 fleur({
-  id: 'pissenlit', nom: 'Le pissenlit', envie: 'Je veux un pissenlit', autre: 'Cueillir un autre pissenlit', repos: 9.2, teinte: '#bfe3ff', pastille: 'd', astuce: 'Souffle dans ton micro, ou clique : les graines s’envolent.',
-  palettes: { matin: pal('Matin', [.05,.16,.30], [.62,.80,.95], [1,1,1], [.62,.86,1]), couchant: pal('Couchant', [.28,.08,.20], [1,.62,.42], [1,.94,.84], [1,.62,.42]), foret: pal('Forêt', [.02,.17,.14], [.56,.90,.62], [.96,1,.90], [.62,1,.66]), nuit: pal('Nuit', [.05,.04,.22], [.60,.52,1], [.96,.94,1], [.70,.60,1]) },
+  id: 'pissenlit', nom: 'The dandelion', envie: 'I want a dandelion', autre: 'Pick another dandelion', repos: 9.2, teinte: '#bfe3ff', pastille: 'd', astuce: 'Blow into your mic, or click: the seeds fly away.',
+  palettes: { matin: pal('Morning', [.05,.16,.30], [.62,.80,.95], [1,1,1], [.62,.86,1]), couchant: pal('Sunset', [.28,.08,.20], [1,.62,.42], [1,.94,.84], [1,.62,.42]), foret: pal('Forest', [.02,.17,.14], [.56,.90,.62], [.96,1,.90], [.62,1,.66]), nuit: pal('Night', [.05,.04,.22], [.60,.52,1], [.96,.94,1], [.70,.60,1]) },
   composer(L) {
     const boule = (x, y, s, sol, n, ret, part) => {
       L.tige([sol, 645], [sol + 12, (y + 640) / 2], [x, y], 5 * s + 1, 4.4 * s + 1, [.36, .46, .26], ret * .3, 1.4); const k = L.tete(x, y, s, 0, 0, { retard: ret, duree: 2.4, bal: 1.5 });

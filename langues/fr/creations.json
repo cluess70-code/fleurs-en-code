@@ -1,0 +1,874 @@
+{
+ "creations": {
+  "bouquet": {
+   "nom": "Le grand bouquet",
+   "envie": "Je veux le grand bouquet",
+   "autre": "Composer un autre bouquet",
+   "astuce": "Glisse pour faire le tour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Maître hollandais",
+    "Mariage",
+    "Heure bleue",
+    "Automne"
+   ]
+  },
+  "lys": {
+   "nom": "Les lys",
+   "envie": "Je veux une fleur",
+   "autre": "Générer une autre fleur",
+   "astuce": "Glisse dessus pour tourner autour des fleurs.",
+   "pal": [
+    "Rose",
+    "Corail",
+    "Ivoire",
+    "Bleu"
+   ]
+  },
+  "rose": {
+   "nom": "La rose",
+   "envie": "Je veux une rose",
+   "autre": "Faire éclore une autre rose",
+   "astuce": "Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.",
+   "pal": [
+    "Rouge",
+    "Thé",
+    "Blanche",
+    "Bleue"
+   ]
+  },
+  "tournesol": {
+   "nom": "Les tournesols",
+   "envie": "Je veux un tournesol",
+   "autre": "Changer de champ",
+   "astuce": "Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.",
+   "pal": [
+    "Plein été",
+    "Couchant",
+    "Citron",
+    "Clair de lune"
+   ]
+  },
+  "lotus": {
+   "nom": "Le lotus",
+   "envie": "Je veux un lotus",
+   "autre": "Changer d’étang",
+   "astuce": "Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.",
+   "pal": [
+    "Rose",
+    "Blanc",
+    "Bleu",
+    "Feu"
+   ]
+  },
+  "orchidee": {
+   "nom": "L’orchidée",
+   "envie": "Je veux une orchidée",
+   "autre": "Trouver une autre orchidée",
+   "astuce": "Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.",
+   "pal": [
+    "Magenta",
+    "Blanche",
+    "Tigrée",
+    "Bleue"
+   ]
+  },
+  "coquelicot": {
+   "nom": "Les coquelicots",
+   "envie": "Je veux des coquelicots",
+   "autre": "Semer un autre champ",
+   "astuce": "Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.",
+   "pal": [
+    "Rouge",
+    "Pavot bleu",
+    "Abricot",
+    "Rose"
+   ]
+  },
+  "dahlia": {
+   "nom": "Le dahlia",
+   "envie": "Je veux un dahlia",
+   "autre": "Composer un autre dahlia",
+   "astuce": "Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.",
+   "pal": [
+    "Violet",
+    "Corail",
+    "Crème",
+    "Turquoise"
+   ]
+  },
+  "pissenlit": {
+   "nom": "Le pissenlit",
+   "envie": "Je veux un pissenlit",
+   "autre": "Cueillir un autre pissenlit",
+   "astuce": "Souffle dans ton micro, ou clique : les graines s’envolent.",
+   "pal": [
+    "Matin",
+    "Couchant",
+    "Forêt",
+    "Nuit"
+   ]
+  },
+  "tulipe": {
+   "nom": "Les tulipes",
+   "envie": "Je veux des tulipes",
+   "autre": "Changer de bouquet",
+   "astuce": "Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.",
+   "pal": [
+    "Flamme",
+    "Rose",
+    "Nuit",
+    "Soleil"
+   ]
+  },
+  "papillon": {
+   "nom": "Les papillons",
+   "envie": "Je veux des papillons",
+   "autre": "Générer d’autres papillons",
+   "astuce": "Bouge la main devant ta caméra : ils viennent à toi. Clique pour les faire s’envoler.",
+   "pal": [
+    "Monarque",
+    "Morpho",
+    "Prune",
+    "Menthe"
+   ]
+  },
+  "millenaire": {
+   "nom": "L’arbre millénaire",
+   "envie": "Je veux l’arbre millénaire",
+   "autre": "Faire grandir un autre géant",
+   "astuce": "Glisse pour faire le tour de l’arbre, déplace la souris pour bouger le soleil, clique pour lever le vent.",
+   "pal": [
+    "Fin d’été",
+    "Automne",
+    "Printemps",
+    "Clair de lune"
+   ]
+  },
+  "cerisier": {
+   "nom": "Le cerisier",
+   "envie": "Je veux un arbre",
+   "autre": "Faire pousser un autre arbre",
+   "astuce": "Déplace la souris pour changer le vent.",
+   "pal": [
+    "Printemps",
+    "Automne",
+    "Hiver",
+    "Été"
+   ]
+  },
+  "saule": {
+   "nom": "Le saule pleureur",
+   "envie": "Je veux un saule",
+   "autre": "Faire pousser un autre saule",
+   "astuce": "Clique pour secouer les branches, déplace la souris pour changer le vent.",
+   "pal": [
+    "Tendre",
+    "Brume",
+    "Automne",
+    "Clair de lune"
+   ]
+  },
+  "erable": {
+   "nom": "L’érable rouge",
+   "envie": "Je veux un érable",
+   "autre": "Faire pousser un autre érable",
+   "astuce": "Clique pour secouer les branches, déplace la souris pour changer le vent.",
+   "pal": [
+    "Rouge",
+    "Or",
+    "Printemps",
+    "Pourpre"
+   ]
+  },
+  "glycine": {
+   "nom": "La glycine",
+   "envie": "Je veux une glycine",
+   "autre": "Faire pousser une autre glycine",
+   "astuce": "Clique pour secouer les branches, déplace la souris pour changer le vent.",
+   "pal": [
+    "Mauve",
+    "Rose",
+    "Blanche",
+    "Bleue"
+   ]
+  },
+  "baobab": {
+   "nom": "Le baobab",
+   "envie": "Je veux un baobab",
+   "autre": "Changer de savane",
+   "astuce": "Clique pour secouer les branches, déplace la souris pour changer le vent.",
+   "pal": [
+    "Couchant",
+    "Aube",
+    "Midi",
+    "Nuit"
+   ]
+  },
+  "bonsai": {
+   "nom": "Le bonsaï",
+   "envie": "Je veux un bonsaï",
+   "autre": "Tailler un autre bonsaï",
+   "astuce": "Clique pour secouer les branches, déplace la souris pour changer le vent.",
+   "pal": [
+    "Pin",
+    "En fleurs",
+    "Érable",
+    "Jade"
+   ]
+  },
+  "palmier": {
+   "nom": "Les palmiers",
+   "envie": "Je veux des palmiers",
+   "autre": "Changer d’île",
+   "astuce": "Clique pour secouer les branches, déplace la souris pour changer le vent.",
+   "pal": [
+    "Couchant",
+    "Lagon",
+    "Néon",
+    "Braise"
+   ]
+  },
+  "bouleau": {
+   "nom": "La forêt de bouleaux",
+   "envie": "Je veux des bouleaux",
+   "autre": "Marcher plus loin",
+   "astuce": "Clique pour secouer les branches, déplace la souris pour changer le vent.",
+   "pal": [
+    "Or",
+    "Été",
+    "Flamme",
+    "Givre"
+   ]
+  },
+  "sapin": {
+   "nom": "Le sapin illuminé",
+   "envie": "Je veux un sapin",
+   "autre": "Décorer un autre sapin",
+   "astuce": "Clique pour secouer la neige, déplace la souris pour changer le vent.",
+   "pal": [
+    "Noël",
+    "Glace",
+    "Rubis",
+    "Aurore"
+   ]
+  },
+  "barriere": {
+   "nom": "Le grand récif",
+   "envie": "Je veux le grand récif",
+   "autre": "Plonger ailleurs",
+   "astuce": "Glisse pour nager autour du récif, déplace la souris pour bouger le soleil, clique pour surprendre les poissons.",
+   "pal": [
+    "Lagon",
+    "Grand bleu",
+    "Couchant",
+    "Nuit fluorescente"
+   ]
+  },
+  "baleine": {
+   "nom": "La baleine",
+   "envie": "Je veux une baleine",
+   "autre": "Changer de fond marin",
+   "astuce": "Clique pour voir son chant se propager, glisse pour tourner autour.",
+   "pal": [
+    "Abysse",
+    "Lagon",
+    "Crépuscule",
+    "Pleine lune"
+   ]
+  },
+  "tortue": {
+   "nom": "La tortue marine",
+   "envie": "Je veux une tortue",
+   "autre": "Changer de lagon",
+   "astuce": "Glisse pour nager autour d’elle, clique pour lâcher des bulles.",
+   "pal": [
+    "Lagon",
+    "Abysses",
+    "Corail",
+    "Jade"
+   ]
+  },
+  "vague": {
+   "nom": "La grande vague",
+   "envie": "Je veux une vague",
+   "autre": "Attendre la prochaine vague",
+   "astuce": "Clique pour gonfler la vague, déplace la souris pour agiter la mer.",
+   "pal": [
+    "Estampe",
+    "Nuit",
+    "Couchant",
+    "Jade"
+   ]
+  },
+  "recif": {
+   "nom": "Le récif de corail",
+   "envie": "Je veux un récif",
+   "autre": "Explorer un autre récif",
+   "astuce": "Les poissons fuient ta souris. Clique pour lâcher des bulles.",
+   "pal": [
+    "Vif",
+    "Violet",
+    "Tropical",
+    "Nuit"
+   ]
+  },
+  "dauphin": {
+   "nom": "Les dauphins",
+   "envie": "Je veux des dauphins",
+   "autre": "Changer d’horizon",
+   "astuce": "Clique pour les faire sauter plus haut, glisse pour changer de côté.",
+   "pal": [
+    "Couchant",
+    "Azur",
+    "Clair de lune",
+    "Rose"
+   ]
+  },
+  "pieuvre": {
+   "nom": "La pieuvre",
+   "envie": "Je veux une pieuvre",
+   "autre": "Changer de grotte",
+   "astuce": "Elle te suit du regard. Clique et elle change de couleur en lâchant des bulles.",
+   "pal": [
+    "Corail",
+    "Violette",
+    "Anneaux bleus",
+    "Rose"
+   ]
+  },
+  "koi": {
+   "nom": "Les carpes koï",
+   "envie": "Je veux des poissons",
+   "autre": "Générer d’autres carpes",
+   "astuce": "Clique sur l’eau pour faire des ondes.",
+   "pal": [
+    "Rouge et blanc",
+    "Or",
+    "Rose",
+    "Bleu nuit"
+   ]
+  },
+  "hippocampe": {
+   "nom": "L’hippocampe",
+   "envie": "Je veux un hippocampe",
+   "autre": "Changer de prairie marine",
+   "astuce": "Glisse pour tourner autour, clique pour lâcher des bulles.",
+   "pal": [
+    "Doré",
+    "Rose",
+    "Turquoise",
+    "Feu"
+   ]
+  },
+  "meduse": {
+   "nom": "Les méduses",
+   "envie": "Je veux des méduses",
+   "autre": "Générer d’autres méduses",
+   "astuce": "Glisse dessus pour tourner autour.",
+   "pal": [
+    "Lagon",
+    "Rose",
+    "Absinthe",
+    "Braise"
+   ]
+  },
+  "savane": {
+   "nom": "La savane",
+   "envie": "Je veux la savane",
+   "autre": "Changer de troupeau",
+   "astuce": "Glisse pour faire le tour du point d’eau, clique pour lancer les animaux au galop.",
+   "pal": [
+    "Coucher de soleil",
+    "Plein jour",
+    "Avant l’orage",
+    "Clair de lune"
+   ]
+  },
+  "dragon": {
+   "nom": "Le dragon",
+   "envie": "Je veux un dragon",
+   "autre": "Appeler un autre dragon",
+   "astuce": "Clique pour qu’il crache du feu, glisse pour tourner autour.",
+   "pal": [
+    "Jade",
+    "Braise",
+    "Glace",
+    "Améthyste"
+   ]
+  },
+  "lion": {
+   "nom": "Le lion",
+   "envie": "Je veux un lion",
+   "autre": "Changer de savane",
+   "astuce": "Il te suit du regard. Clique pour faire souffler le vent dans sa crinière.",
+   "pal": [
+    "Fauve",
+    "Lion blanc",
+    "De feu",
+    "Nuit"
+   ]
+  },
+  "renard": {
+   "nom": "Le renard",
+   "envie": "Je veux un renard",
+   "autre": "Changer de forêt",
+   "astuce": "Il te suit du regard. Clique pour soulever la neige.",
+   "pal": [
+    "Roux",
+    "Aube",
+    "Polaire",
+    "Argenté"
+   ]
+  },
+  "paon": {
+   "nom": "Le paon",
+   "envie": "Je veux un paon",
+   "autre": "Changer de jardin",
+   "astuce": "Clique pour qu’il referme puis redéploie sa roue.",
+   "pal": [
+    "Royal",
+    "Blanc",
+    "Rose",
+    "Or"
+   ]
+  },
+  "chouette": {
+   "nom": "La chouette",
+   "envie": "Je veux une chouette",
+   "autre": "Changer de branche",
+   "astuce": "Elle tourne la tête vers ta souris. Clique pour qu’elle gonfle ses plumes.",
+   "pal": [
+    "Brune",
+    "Harfang",
+    "Rousse",
+    "Bleue"
+   ]
+  },
+  "panda": {
+   "nom": "Le panda",
+   "envie": "Je veux un panda",
+   "autre": "Changer de bambouseraie",
+   "astuce": "Il te suit du regard. Clique pour qu’il croque son bambou.",
+   "pal": [
+    "Bambou",
+    "Aube",
+    "Neige",
+    "Roux"
+   ]
+  },
+  "elephant": {
+   "nom": "L’éléphant",
+   "envie": "Je veux un éléphant",
+   "autre": "Changer de plaine",
+   "astuce": "Il te suit du regard. Clique pour qu’il lève la trompe et souffle de l’eau.",
+   "pal": [
+    "Couchant",
+    "Bleu",
+    "Terre rouge",
+    "Rêve"
+   ]
+  },
+  "ara": {
+   "nom": "Le perroquet",
+   "envie": "Je veux un perroquet",
+   "autre": "Changer de jungle",
+   "astuce": "Il te suit du regard. Clique pour qu’il batte des ailes.",
+   "pal": [
+    "Ara rouge",
+    "Ara bleu",
+    "Vert",
+    "Hyacinthe"
+   ]
+  },
+  "chat": {
+   "nom": "Le chat",
+   "envie": "Je veux un chat",
+   "autre": "Changer de quartier",
+   "astuce": "Ses yeux suivent ta souris. Clique pour qu’il remue la queue.",
+   "pal": [
+    "Noir",
+    "Roux",
+    "Gris",
+    "Blanc"
+   ]
+  },
+  "systeme": {
+   "nom": "Le système solaire",
+   "envie": "Je veux le système solaire",
+   "autre": "Mélanger les planètes",
+   "astuce": "Glisse pour voler autour des planètes, clique pour accélérer le temps.",
+   "pal": [
+    "Notre Soleil",
+    "Naine rouge",
+    "Étoile bleue",
+    "Nébuleuse"
+   ]
+  },
+  "montgolfieres": {
+   "nom": "Les montgolfières",
+   "envie": "Je veux m’envoler",
+   "autre": "Changer de vallée",
+   "astuce": "Clique pour allumer les brûleurs, la souris fait souffler le vent.",
+   "pal": [
+    "Aube",
+    "Rose",
+    "Azur",
+    "Crépuscule"
+   ]
+  },
+  "saturne": {
+   "nom": "Saturne",
+   "envie": "Je veux Saturne",
+   "autre": "Changer d’orbite",
+   "astuce": "La souris incline les anneaux, un clic envoie une comète.",
+   "pal": [
+    "Dorée",
+    "Glace",
+    "Violette",
+    "Émeraude"
+   ]
+  },
+  "aurore": {
+   "nom": "L’aurore boréale",
+   "envie": "Je veux une aurore",
+   "autre": "Générer un autre paysage",
+   "astuce": "Déplace la souris pour regarder autour.",
+   "pal": [
+    "Verte",
+    "Magenta",
+    "Azur",
+    "Dorée"
+   ]
+  },
+  "eclipse": {
+   "nom": "L’éclipse",
+   "envie": "Je veux une éclipse",
+   "autre": "Changer de montagne",
+   "astuce": "Clique et le premier rayon de soleil jaillit de ce côté.",
+   "pal": [
+    "Totale",
+    "Froide",
+    "Rouge",
+    "Violette"
+   ]
+  },
+  "trounoir": {
+   "nom": "Le trou noir",
+   "envie": "Je veux un trou noir",
+   "autre": "Changer de galaxie",
+   "astuce": "La souris change l’angle, un clic lui donne des étoiles à avaler.",
+   "pal": [
+    "Braise",
+    "Bleu",
+    "Violet",
+    "Or vert"
+   ]
+  },
+  "terre": {
+   "nom": "La Terre",
+   "envie": "Je veux la Terre",
+   "autre": "Inventer une autre planète",
+   "astuce": "Fais-la tourner en glissant dessus.",
+   "pal": [
+    "Bleue",
+    "Rouge",
+    "Menthe",
+    "Violette"
+   ]
+  },
+  "orage": {
+   "nom": "L’orage",
+   "envie": "Je veux un orage",
+   "autre": "Attendre un autre orage",
+   "astuce": "Clique où tu veux que la foudre tombe.",
+   "pal": [
+    "Violet",
+    "Acier",
+    "Rouge",
+    "Émeraude"
+   ]
+  },
+  "fusee": {
+   "nom": "La fusée",
+   "envie": "Je veux décoller",
+   "autre": "Changer de mission",
+   "astuce": "Clique pour pousser les moteurs, la souris la fait pencher.",
+   "pal": [
+    "Nuit bleue",
+    "Aube",
+    "Espace",
+    "Jade"
+   ]
+  },
+  "galaxie": {
+   "nom": "La galaxie",
+   "envie": "Je veux une galaxie",
+   "autre": "Générer une autre galaxie",
+   "astuce": "Incline-la en glissant dessus.",
+   "pal": [
+    "Nébuleuse",
+    "Or",
+    "Glace",
+    "Jade"
+   ]
+  },
+  "metropole": {
+   "nom": "La ville illuminée",
+   "envie": "Je veux la ville illuminée",
+   "autre": "Rebâtir la ville",
+   "astuce": "Glisse pour survoler l’île, clique pour couper le courant.",
+   "pal": [
+    "Nuit claire",
+    "Dernière lueur",
+    "Néons",
+    "Nuit de neige"
+   ]
+  },
+  "lanternes": {
+   "nom": "Les lanternes",
+   "envie": "Je veux des lanternes",
+   "autre": "Changer de vallée",
+   "astuce": "Clique pour lâcher une gerbe de lanternes, déplace la souris pour changer le vent.",
+   "pal": [
+    "Or",
+    "Rose",
+    "Jade",
+    "Bleue"
+   ]
+  },
+  "chateau": {
+   "nom": "Le château hanté",
+   "envie": "Je veux un château hanté",
+   "autre": "Changer de manoir",
+   "astuce": "Clique pour faire s’envoler les chauves-souris, un fantôme suit ta souris.",
+   "pal": [
+    "Violette",
+    "Verte",
+    "Lune rouge",
+    "Bleue"
+   ]
+  },
+  "granderoue": {
+   "nom": "La fête foraine",
+   "envie": "Je veux une grande roue",
+   "autre": "Aller à une autre fête",
+   "astuce": "Clique pour lancer un feu d’artifice, la souris fait tourner la roue plus vite.",
+   "pal": [
+    "Fête",
+    "Bonbon",
+    "Lampions",
+    "Menthe"
+   ]
+  },
+  "ville": {
+   "nom": "La ville sous la pluie",
+   "envie": "Je veux une ville la nuit",
+   "autre": "Changer de quartier",
+   "astuce": "Clique pour couper le courant un instant, déplace la souris pour incliner la pluie.",
+   "pal": [
+    "Néon",
+    "Jade",
+    "Ambre",
+    "Bleue"
+   ]
+  },
+  "train": {
+   "nom": "Le train de nuit",
+   "envie": "Je veux un train de nuit",
+   "autre": "Prendre un autre train",
+   "astuce": "Clique pour faire siffler la locomotive, la souris fait bouger la vallée.",
+   "pal": [
+    "Nuit bleue",
+    "Violette",
+    "Forêt",
+    "Automne"
+   ]
+  },
+  "phare": {
+   "nom": "Le phare",
+   "envie": "Je veux un phare",
+   "autre": "Changer de côte",
+   "astuce": "Clique pour faire tomber la foudre, déplace la souris pour agiter la mer.",
+   "pal": [
+    "Nuit",
+    "Tempête",
+    "Violette",
+    "Alerte"
+   ]
+  },
+  "campement": {
+   "nom": "Le feu de camp",
+   "envie": "Je veux un feu de camp",
+   "autre": "Camper ailleurs",
+   "astuce": "Clique pour attiser le feu, attends un peu pour voir passer une étoile filante.",
+   "pal": [
+    "Nuit bleue",
+    "Violette",
+    "Boréale",
+    "Désert"
+   ]
+  },
+  "lucioles": {
+   "nom": "La forêt aux lucioles",
+   "envie": "Je veux des lucioles",
+   "autre": "S’enfoncer dans la forêt",
+   "astuce": "Déplace la souris pour attirer les lucioles, clique pour les disperser.",
+   "pal": [
+    "Verte",
+    "Bleue",
+    "Ambre",
+    "Féerique"
+   ]
+  },
+  "artifice": {
+   "nom": "Le feu d’artifice",
+   "envie": "Je veux un feu d’artifice",
+   "autre": "Changer de ville",
+   "astuce": "Clique dans le ciel pour lancer une fusée.",
+   "pal": [
+    "Fête",
+    "Or",
+    "Glace",
+    "Néon"
+   ]
+  },
+  "nuit-etoilee": {
+   "nom": "La Nuit étoilée",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Vincent van Gogh",
+   "date": "1889",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "grande-vague": {
+   "nom": "La Grande Vague de Kanagawa",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Katsushika Hokusai",
+   "date": "vers 1831",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "joconde": {
+   "nom": "La Joconde",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Léonard de Vinci",
+   "date": "vers 1503-1519",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "cri": {
+   "nom": "Le Cri",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Edvard Munch",
+   "date": "1893",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "perle": {
+   "nom": "La Jeune Fille à la perle",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Johannes Vermeer",
+   "date": "vers 1665",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "baiser": {
+   "nom": "Le Baiser",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Gustav Klimt",
+   "date": "1907-1908",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "stanczyk": {
+   "nom": "Stańczyk",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Jan Matejko",
+   "date": "1862",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "voyageur": {
+   "nom": "Le Voyageur contemplant une mer de nuages",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Caspar David Friedrich",
+   "date": "vers 1818",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "soleil-levant": {
+   "nom": "Impression, soleil levant",
+   "envie": "Je veux le voir se peindre",
+   "autre": "Changer de pinceau",
+   "astuce": "Clique pour séparer les plans, puis fais glisser pour tourner autour.",
+   "artiste": "Claude Monet",
+   "date": "1872",
+   "pal": [
+    "D’origine",
+    "Bleu nuit",
+    "Sépia",
+    "Néon"
+   ]
+  },
+  "atelier": {
+   "nom": "L’atelier",
+   "astuce": "",
+   "pal": [
+    "Or",
+    "Rose",
+    "Glace",
+    "Menthe",
+    "Lave",
+    "Violet"
+   ]
+  }
+ }
+}

@@ -4,8 +4,8 @@ const { pal, scene, CIEL } = FLORE;
 const ETINCELLE = 'vec4 grain(vec2 q, float k){ return vec4(mix(uD, vec3(1.), k), smoothstep(1., .1, length(q))); }';
 
 scene({
-  id: 'montgolfieres', nom: 'Les montgolfières', envie: 'Je veux m’envoler', autre: 'Changer de vallée', teinte: '#ffb27a', pastille: 'd', astuce: 'Clique pour allumer les brûleurs, la souris fait souffler le vent.',
-  palettes: { aube: pal('Aube', [.36,.40,.72], [.94,.28,.24], [1,.90,.70], [1,.70,.46]), rose: pal('Rose', [.52,.34,.66], [.86,.20,.50], [1,.88,.86], [1,.66,.66]), azur: pal('Azur', [.12,.42,.82], [1,.62,.10], [1,.97,.90], [.72,.90,1]), crepuscule: pal('Crépuscule', [.10,.10,.34], [.95,.42,.16], [1,.84,.54], [.90,.42,.52]) },
+  id: 'montgolfieres', nom: 'Hot-air balloons', envie: 'I want to fly away', autre: 'Fly over another valley', teinte: '#ffb27a', pastille: 'd', astuce: 'Click to light the burners, the mouse makes the wind blow.',
+  palettes: { aube: pal('Dawn', [.36,.40,.72], [.94,.28,.24], [1,.90,.70], [1,.70,.46]), rose: pal('Pink', [.52,.34,.66], [.86,.20,.50], [1,.88,.86], [1,.66,.66]), azur: pal('Azure', [.12,.42,.82], [1,.62,.10], [1,.97,.90], [.72,.90,1]), crepuscule: pal('Dusk', [.10,.10,.34], [.95,.42,.16], [1,.84,.54], [.90,.42,.52]) },
   fond: CIEL + `
   vec3 ballon(vec2 q, float g, out float m){ float y = q.y, w = y < 0. ? sqrt(max(0., 1. - y*y)) : mix(cos(min(y, 1.5)*1.02), .20 + (1.32 - y)*.75, smoothstep(.45, 1.3, y)); m = step(-1., y)*step(y, 1.32)*smoothstep(w, w - .03, abs(q.x)); float lo = asin(clamp(q.x/max(w, .01), -1., 1.)) + uT*.10 + g, f = lo*3.82, t = h1(g + 3.); vec3 a = t < .34 ? uB : t < .67 ? mix(uB, uA, .72) : mix(uB, vec3(1.,.74,.16), .75), b = t < .5 ? uC : mix(uC, uD, .45); float s = t < .3 ? step(.5, fract(f*.5)) : t < .55 ? step(.5, fract(f*.5 + (abs(fract(y*2.2) - .5)))) : t < .8 ? step(.5, fract(f*.5))*step(abs(y + .05), .34) + step(abs(abs(y + .05) - .42), .035) : step(.5, fract(f*.25 + y*.7));
     vec3 c = mix(a, b, clamp(s, 0., 1.)); c *= 1. - .22*smoothstep(.42, .5, abs(fract(f) - .5)); float nx = q.x/max(w, .01); c *= .55 + .60*max(0., dot(normalize(vec3(nx, y*.8, sqrt(max(0., 1. - nx*nx)) + .15)), normalize(vec3(.55, -.30, .70)))); return c + uD*.16*smoothstep(.55, 1., nx); }
@@ -20,8 +20,8 @@ scene({
 });
 
 scene({
-  id: 'saturne', nom: 'Saturne', envie: 'Je veux Saturne', autre: 'Changer d’orbite', teinte: '#ffd79a', pastille: 'c', astuce: 'La souris incline les anneaux, un clic envoie une comète.',
-  palettes: { doree: pal('Dorée', [.03,.03,.12], [.72,.42,.20], [1,.86,.58], [1,.80,.60]), glace: pal('Glace', [.01,.05,.16], [.16,.40,.72], [.80,.96,1], [.56,.82,1]), violette: pal('Violette', [.07,.02,.17], [.46,.18,.68], [1,.72,.92], [.86,.60,1]), emeraude: pal('Émeraude', [.01,.07,.10], [.04,.44,.40], [.80,1,.76], [.50,1,.80]) },
+  id: 'saturne', nom: 'Saturn', envie: 'I want Saturn', autre: 'Change orbit', teinte: '#ffd79a', pastille: 'c', astuce: 'The mouse tilts the rings, a click sends a comet.',
+  palettes: { doree: pal('Golden', [.03,.03,.12], [.72,.42,.20], [1,.86,.58], [1,.80,.60]), glace: pal('Ice', [.01,.05,.16], [.16,.40,.72], [.80,.96,1], [.56,.82,1]), violette: pal('Violet', [.07,.02,.17], [.46,.18,.68], [1,.72,.92], [.86,.60,1]), emeraude: pal('Emerald', [.01,.07,.10], [.04,.44,.40], [.80,1,.76], [.50,1,.80]) },
   fond: CIEL + `
   vec4 anneau(vec2 v, float R){ float r = length(v)/R; if (r < 1.24 || r > 2.24) return vec4(0.); float d = .35 + .65*bruit(vec2(r*46., 3.)); d *= .55 + .45*bruit(vec2(r*130., 8.)); d *= smoothstep(1.24, 1.34, r)*smoothstep(2.24, 2.20, r); d *= 1. - .92*smoothstep(.040, .025, abs(r - 1.94)); d *= r < 1.50 ? .55 : 1.; d *= .90 + .2*bruit(rot(uT*.35)*v*.05); vec3 c = mix(uB, uC, .35 + .65*bruit(vec2(r*22., 1.))); c = mix(c, uD, smoothstep(1.95, 2.2, r)*.4); vec2 L = normalize(vec2(.86, -.50)); float o2 = step(0., dot(v, L))*smoothstep(R, R - 8., abs(v.x*L.y - v.y*L.x)); return vec4(c*1.12*(1. - .90*o2), clamp(d*1.25, 0., 1.)); }
   void main(){ vec2 p = P; vec3 c = uA*(.55 + .5*fbm(p*.004 + uGraine)); float n = fbm(p*.006 + vec2(uT*.004, uGraine)); c += mix(uB, uD, n)*pow(n, 3.)*1.25*smoothstep(560., 60., abs(p.x + p.y - 640.)*1.4); c += etoiles(p, 11., .955) + etoiles(p + 37., 23., .955)*1.3;
@@ -35,8 +35,8 @@ scene({
 });
 
 scene({
-  id: 'eclipse', nom: 'L’éclipse', envie: 'Je veux une éclipse', autre: 'Changer de montagne', teinte: '#ffb0a0', pastille: 'd', astuce: 'Clique et le premier rayon de soleil jaillit de ce côté.',
-  palettes: { totale: pal('Totale', [.03,.06,.20], [.95,.28,.36], [1,.95,.88], [1,.62,.34]), froide: pal('Froide', [.01,.05,.16], [.20,.44,1], [.92,.98,1], [.42,.78,1]), rouge: pal('Rouge', [.12,.02,.06], [1,.18,.10], [1,.86,.66], [1,.38,.18]), violette: pal('Violette', [.07,.03,.20], [.90,.24,.80], [1,.92,1], [.76,.50,1]) },
+  id: 'eclipse', nom: 'The eclipse', envie: 'I want an eclipse', autre: 'Try another mountain', teinte: '#ffb0a0', pastille: 'd', astuce: 'Click and the first ray of sunlight bursts out on that side.',
+  palettes: { totale: pal('Total', [.03,.06,.20], [.95,.28,.36], [1,.95,.88], [1,.62,.34]), froide: pal('Cold', [.01,.05,.16], [.20,.44,1], [.92,.98,1], [.42,.78,1]), rouge: pal('Red', [.12,.02,.06], [1,.18,.10], [1,.86,.66], [1,.38,.18]), violette: pal('Violet', [.07,.03,.20], [.90,.24,.80], [1,.92,1], [.76,.50,1]) },
   fond: CIEL + `
   float mont(float x, float g, float a, float f){ float y = 0., k = 1.; for (float i = 0.; i < 4.; i++) { y += k*abs(bruit(vec2(x*f + g*7., g + i)) - .5)*2.; k *= .5; f *= 2.1; } return a*(1.7 - y); }
   void main(){ vec2 p = P, C = vec2(288., 214.); float R = 82., h = 506.; vec2 q = p.y > h ? vec2(p.x + (5.*sin(p.y*.55 - uT*2.) + 3.*sin(p.y*.21 + uT))*min(1., (p.y - h)/20.), 2.*h - p.y - (p.y - h)*.8) : p; vec2 d = q - C; float r = length(d)/R; vec2 u = d/max(length(d), 1.);
@@ -51,14 +51,14 @@ scene({
 });
 
 scene({
-  id: 'trounoir', nom: 'Le trou noir', envie: 'Je veux un trou noir', autre: 'Changer de galaxie', teinte: '#ff9a4a', pastille: 'b', astuce: 'La souris change l’angle, un clic lui donne des étoiles à avaler.',
-  palettes: { braise: pal('Braise', [.03,.02,.07], [1,.36,.06], [1,.92,.72], [1,.66,.28]), bleu: pal('Bleu', [.01,.02,.10], [.10,.36,1], [.90,.98,1], [.36,.76,1]), violet: pal('Violet', [.05,.01,.12], [.74,.14,1], [1,.90,1], [.92,.48,1]), or: pal('Or vert', [.01,.04,.06], [.30,.80,.20], [1,1,.80], [.80,1,.36]) },
+  id: 'trounoir', nom: 'The black hole', envie: 'I want a black hole', autre: 'Try another galaxy', teinte: '#ff9a4a', pastille: 'b', astuce: 'The mouse changes the angle, a click feeds it stars.',
+  palettes: { braise: pal('Ember', [.03,.02,.07], [1,.36,.06], [1,.92,.72], [1,.66,.28]), bleu: pal('Blue', [.01,.02,.10], [.10,.36,1], [.90,.98,1], [.36,.76,1]), violet: pal('Violet', [.05,.01,.12], [.74,.14,1], [1,.90,1], [.92,.48,1]), or: pal('Green gold', [.01,.04,.06], [.30,.80,.20], [1,1,.80], [.80,1,.36]) },
   fond: CIEL + `
   vec3 feu(float t){ return t < .5 ? mix(uB*.28, uB, t*2.) : mix(uB, uC, t*2. - 1.); }
   float disque(vec2 v, float R){ float r = length(v)/R; if (r < 1.42 || r > 4.) return 0.; float s = .50*bruit(vec2(r*15., 1.)) + .30*bruit(vec2(r*42., 5.)) + .28*bruit(rot(-uT*.7)*v*.034 + 9.) + .18*bruit(rot(-uT*1.1)*v*.09); return s*smoothstep(1.42, 1.62, r)*pow(smoothstep(4., 1.5, r), 1.15); }
   void main(){ vec2 p = P, C = vec2(288., 306.); float R = 78.*smoothstep(-.5, 2.5, uT), k = clamp(.19 + .13*uSouris.y + .015*sin(uT*.4), .05, .40), g = .24 + .20*uSouris.x; vec2 d = p - C; float r = length(d)/R; vec2 s = C + d*(1. - 2.9/max(r*r, 1.)); vec3 c = uA*.7; float n = fbm(s*.005 + uGraine), n2 = fbm(rot(.6)*s*vec2(.004, .010) + 7. + uGraine); c += mix(uB, uD, n)*(pow(n, 3.)*.55 + pow(n2, 4.)*1.4); c += etoiles(s, 10., .945) + etoiles(s + 31., 19., .94)*1.5; c *= smoothstep(1.2, 2.2, r);
     float na = smoothstep(.6, 4., uT); vec2 q = rot(g)*d, v = vec2(q.x, q.y/k); float dop = clamp(1. - .55*q.x/(R*2.2), .35, 1.75); 
-    // Lumière du disque arrière, courbée au-dessus et au-dessous
+    // Light from the back of the disk, bent above and below
     float a = atan(q.y, q.x), ha = -sin(a), re = 1.30 + .10*k*ha, ep = ha > 0. ? .95 : .34; float x = (r - re)/ep; if (x > 0. && x < 1.) { float f = (.55*bruit(vec2(x*9., 3.)) + .30*bruit(vec2(x*26., 7.)) + .30*bruit(vec2(a*2.6 + uT*.8, x*4.)))*smoothstep(0., .10, x)*pow(1. - x, 1.3); f *= (ha > 0. ? 1. : .75)*dop; c += feu(clamp(f*1.15, 0., 1.))*f*2.1*na; }
     c += uC*(1.5*exp(-abs(r - 1.27)*34.) + .5*exp(-abs(r - 1.36)*60.))*dop*na*.85; if (r < 1.24) c *= smoothstep(1.20, 1.24, r); c += uB*.26*exp(-abs(r - 1.3)*1.4)*na*step(1.24, r);
     float f = disque(v, R)*dop; if (q.y > 0. || r > 1.24) c = mix(c, vec3(0.), .55*clamp(f*1.5, 0., 1.)*step(0., q.y)); if (q.y > -2. || r > 1.26) c += feu(clamp(f*1.25, 0., 1.))*f*2.5*na; c += feu(.75)*.55*exp(-abs(q.y)/(5. + 60.*k))*exp(-abs(q.x)/(R*2.1))*na*dop*smoothstep(1.22, 1.3, r);
@@ -67,18 +67,18 @@ scene({
 });
 
 scene({
-  id: 'fusee', nom: 'La fusée', envie: 'Je veux décoller', autre: 'Changer de mission', teinte: '#ff7a4a', pastille: 'b', astuce: 'Clique pour pousser les moteurs, la souris la fait pencher.',
-  palettes: { nuit: pal('Nuit bleue', [.03,.06,.26], [1,.34,.12], [1,.93,.80], [1,.62,.34]), aube: pal('Aube', [.24,.16,.46], [.96,.24,.30], [1,.95,.88], [1,.68,.54]), espace: pal('Espace', [.01,.02,.10], [.16,.60,1], [.94,.98,1], [.44,.80,1]), jade: pal('Jade', [.01,.14,.22], [.98,.60,.10], [1,1,.90], [.46,.94,.80]) },
+  id: 'fusee', nom: 'The rocket', envie: 'I want liftoff', autre: 'Choose another mission', teinte: '#ff7a4a', pastille: 'b', astuce: 'Click to boost the engines, the mouse makes it lean.',
+  palettes: { nuit: pal('Blue night', [.03,.06,.26], [1,.34,.12], [1,.93,.80], [1,.62,.34]), aube: pal('Dawn', [.24,.16,.46], [.96,.24,.30], [1,.95,.88], [1,.68,.54]), espace: pal('Space', [.01,.02,.10], [.16,.60,1], [.94,.98,1], [.44,.80,1]), jade: pal('Jade', [.01,.14,.22], [.98,.60,.10], [1,1,.90], [.46,.94,.80]) },
   fond: CIEL + `
   float axe(float y){ return 300. + 26.*uSouris.x*smoothstep(560., 120., y) - 46.*pow(clamp((y - 330.)/300., 0., 1.), 1.6) + 2.5*sin(y*.02 - uT*3.)*smoothstep(330., 560., y); }
   void main(){ vec2 p = P; float ga = uClic.z < 3. ? smoothstep(0., .15, uClic.z)*smoothstep(3., 1.2, uClic.z) : 0., mo = 420.*exp(-uT*.95); vec3 c = mix(uA*.55, mix(uA, uD, .62), pow(clamp(p.y/520., 0., 1.), 1.7)); c += etoiles(p + vec2(0., -uT*3.), 11., .955)*smoothstep(420., 90., p.y); vec2 l = p - vec2(112., 118.); float r = length(l)/44.; vec3 lu = mix(uC, vec3(1.), .4); c += lu*.20*exp(-r*.9); if (r < 1.) c = mix(c, lu*(.62 + .34*fbm(l*.055 + 3.))*(.35 + .75*smoothstep(-.9, .7, dot(l/44., vec2(.8, -.3)) + .2)), smoothstep(1., .96, r));
     float T = 322. + mo; float ax = axe(p.y);
-    // Mer de nuages éclairée par les moteurs
+    // Sea of clouds lit by the engines
     for (float k = 0.; k < 4.; k++) { float x = p.x + uT*(6. + 5.*k) + k*230., y = 452. + 46.*k - 58.*fbm(vec2(x*.007, k*3. + uGraine + uT*.02)) - 26.*bruit(vec2(x*.022, k + 5.)) - 70.*exp(-pow((p.x - ax)/86., 2.))*(1. - .22*k); float e = p.y - y; if (e > 0.) { float f = fbm(vec2(x*.016, p.y*.022 + k*4.) + .3*sin(uT*.2)); vec3 n = mix(mix(uA, uD, .50 - .05*k), uA*.62, smoothstep(0., 90., e) - .3*f); n += uD*.22*smoothstep(9., 0., e); n += mix(uB, uD, .55)*(1.1 + .8*ga)*exp(-abs(p.x - ax)/(80. + 20.*k))*(.45 + .7*f)*smoothstep(.2, 2.6, uT); c = mix(c, n, smoothstep(0., 7., e)); } }
-    // Panache
+    // Plume
     if (p.y > T) { float y = p.y - T, w = 11. + .165*y + 10.*pow(y/120., 1.4), x = (p.x - ax)/w, t = bruit(vec2(x*2.2, y*.024 - uT*4.2)) + .5*bruit(vec2(x*5., y*.06 - uT*7.)); float d = abs(x) + .55*(t - .75)*smoothstep(8., 110., y), m = smoothstep(1., .72, d); float ch = exp(-y/(105. + 90.*ga)); vec3 fu = mix(mix(uA, uD, .72), uC, .55*smoothstep(.3, 1.1, t))*(1. - .42*smoothstep(-.2, .9, x)); vec3 fl = mix(uB*1.25, vec3(1.,.96,.82)*1.35, smoothstep(.75, .1, abs(x) + y/(210. + 160.*ga))); c = mix(c, mix(fu, fl, smoothstep(.08, .55, ch*(1.25 - .45*d))), m*smoothstep(640., 520., p.y)); }
     vec2 q = rot(-.09*uSouris.x + .012*sin(uT*2.))*(p - vec2(axe(210.), 200. + mo + .8*sin(uT*31.))); c += mix(uB, uD, .5)*(.55 + .6*ga)*exp(-length(q - vec2(0., 142.))/62.); 
-    // Fusée
+    // Rocket
     float yb = q.y, wb = yb < -52. ? 25.*sqrt(max(0., 1. - pow((-52. - yb)/82., 1.75))) : yb < 86. ? 25. : 25. - .10*(yb - 86.); float ax2 = abs(q.x); vec3 me = mix(uC, vec3(.95), .5); vec3 L = normalize(vec3(-.55, -.25, .62));
     float ai = step(ax2, 25. + 36.*smoothstep(48., 108., yb))*step(30., yb)*step(yb, 122. + .30*(ax2 - 25.) - 0.*yb)*step(24., ax2); if (ai > .5) c = uB*(q.x < 0. ? .95 : .52)*(.85 + .2*smoothstep(48., 120., yb));
     for (float s = -1.; s < 2.; s += 2.) { vec2 b = q - vec2(s*35., 0.); float w = b.y < 18. ? 10.5*sqrt(max(0., 1. - pow((18. - b.y)/36., 2.))) : 10.5; if (b.y > -18. && b.y < 112. && abs(b.x) < w) { float n = b.x/w; c = me*(.30 + .80*max(0., dot(vec3(n, 0., sqrt(1. - n*n)), L))); if (b.y < 22.) c *= uB*1.15; if (abs(b.y - 92.) < 3.) c *= .4; } float tu = step(abs(b.x), 6. + (b.y - 112.)*.25)*step(112., b.y)*step(b.y, 124.); c = mix(c, vec3(.16,.15,.19)*(1. - b.x*.04), tu); }
@@ -88,8 +88,8 @@ scene({
 });
 
 scene({
-  id: 'orage', nom: 'L’orage', envie: 'Je veux un orage', autre: 'Attendre un autre orage', teinte: '#a8b4ff', pastille: 'd', astuce: 'Clique où tu veux que la foudre tombe.',
-  palettes: { violet: pal('Violet', [.09,.07,.24], [.30,.26,.60], [1,.86,.52], [.80,.76,1]), acier: pal('Acier', [.05,.10,.18], [.20,.36,.50], [1,.82,.46], [.74,.92,1]), rouge: pal('Rouge', [.15,.04,.12], [.56,.16,.28], [1,.80,.44], [1,.72,.76]), vert: pal('Émeraude', [.02,.11,.13], [.10,.42,.40], [1,.88,.50], [.72,1,.90]) },
+  id: 'orage', nom: 'The thunderstorm', envie: 'I want a storm', autre: 'Wait for another storm', teinte: '#a8b4ff', pastille: 'd', astuce: 'Click where you want lightning to strike.',
+  palettes: { violet: pal('Violet', [.09,.07,.24], [.30,.26,.60], [1,.86,.52], [.80,.76,1]), acier: pal('Steel', [.05,.10,.18], [.20,.36,.50], [1,.82,.46], [.74,.92,1]), rouge: pal('Red', [.15,.04,.12], [.56,.16,.28], [1,.80,.44], [1,.72,.76]), vert: pal('Emerald', [.02,.11,.13], [.10,.42,.40], [1,.88,.50], [.72,1,.90]) },
   fond: CIEL + `
   float eclair(vec2 p, float x, float g, float bas, out float d){ d = 1e3; if (p.y > bas || p.y < 120.) return 0.; float v = (p.y - 120.)/(bas - 120.); float X = x + 120.*(h1(g) - .5)*(1. - v) + (56.*(bruit(vec2(p.y*.020, g)) - .5) + 30.*(bruit(vec2(p.y*.066, g + 3.)) - .5) + 12.*(bruit(vec2(p.y*.21, g + 6.)) - .5))*min(1., (1. - v)*5.); d = abs(p.x - X); for (float i = 0.; i < 4.; i++) { float y0 = 150. + (bas - 220.)*h1(g + i*3.), L = 60. + 100.*h1(g + i + 7.), w = (p.y - y0)/L; if (w < 0. || w > 1.) continue; float s = h1(g + i*5.) > .5 ? 1. : -1., V = (y0 - 120.)/(bas - 120.); float X0 = x + 120.*(h1(g) - .5)*(1. - V) + (56.*(bruit(vec2(y0*.020, g)) - .5) + 30.*(bruit(vec2(y0*.066, g + 3.)) - .5) + 12.*(bruit(vec2(y0*.21, g + 6.)) - .5)); d = min(d, abs(p.x - X0 - s*w*L*.75 - 26.*(bruit(vec2(p.y*.09, g + i*9.)) - bruit(vec2(y0*.09, g + i*9.)))) + .5 + 2.6*w); } return 1.; }
   float lueur(float a){ return a < 0. || a > 1.4 ? 0. : exp(-a*4.2)*(.55 + .45*step(.5, fract(a*9. + .5))) + .10*exp(-a*2.); }
@@ -98,7 +98,7 @@ scene({
     float d; float b = 0.; if (l1 > .01) { eclair(p, x1, g + uGraine*7., h + 4., d); b += l1*(3.2*exp(-d/1.3) + .60*exp(-d/9.) + .22*exp(-d/38.)); } if (l2 > .01) { eclair(p, x2, floor(uClic.x) + 2., max(h + 4., min(uClic.y, 600.)), d); b += l2*(3.6*exp(-d/1.6) + .7*exp(-d/10.) + .26*exp(-d/40.)); } 
     for (float k = 0.; k < 2.; k++) { float y = h - 26. + 24.*k - 30.*bruit(vec2(p.x*.010 + k*5., uGraine + k)); if (p.y > y) c = mix(mix(uA, uB, .5), uC, .12)*(.55 - .20*k); }
     if (p.y > h) { float z = (p.y - h)/148., f = bruit(vec2((p.x - 288.)*.30/(.35 + z) + 40., p.y*.06)), ve = sin(p.x*.02 + p.y*.03 - uT*1.6) ; c = mix(mix(uC, uA, .50), mix(uC, uA, .78), z)*(.42 + .42*f + .10*ve); vec2 ch = p - vec2(330. - 70.*z*z + 30.*sin(z*3.), 0.); if (abs(ch.x) < 5. + 58.*z*z) c = mix(uA, uB, .5)*.7 + uD*.18*bruit(vec2(p.x*.05, p.y*.2)) + uD*(l1 + l2)*.45; c += uD*(l1*exp(-abs(p.x - x1)/110.) + l2*exp(-abs(p.x - x2)/110.))*(.30 + .35*f); }
-    // Maison et grand arbre
+    // House and tall tree
     vec2 m = p - vec2(424., 500.); vec3 no = uA*.26 + uD*.10*(l1 + l2); float ma2 = step(abs(m.x), 38.)*step(-34., m.y)*step(m.y, 6.), to = step(-64., m.y)*step(m.y, -32.)*step(abs(m.x), 46. - (-32. - m.y)*.95), hc = step(abs(m.x - 19.), 5.)*step(-68., m.y)*step(m.y, -40.); c = mix(c, no*(m.x < -6. ? 1.35 : .9), max(ma2, hc)); c = mix(c, no*.72, to); vec2 fe = abs(vec2(abs(m.x) - 19., m.y + 17.)); float vi = step(fe.x, 7.)*step(fe.y, 8.); c = mix(c, vec3(1.,.74,.32)*(1.05 + .08*sin(uT*7.)), vi*step(.9, max(fe.x, fe.y))*step(1., fe.x)*step(.9, fe.y)); c = mix(c, uA*.2, step(abs(m.x), 6.)*step(-20., m.y)*step(m.y, 6.)); c += vec3(1.,.64,.24)*.20*exp(-length((m - vec2(0., -8.))/vec2(1.2, 1.))/34.);
     vec2 a = p - vec2(136., 528.); a.x += 5.*sin(uT*1.7 + a.y*.02)*smoothstep(-40., -200., a.y); float tr = step(abs(a.x + 5.*sin(a.y*.05)), 7. + 9.*smoothstep(-24., 6., a.y))*step(-104., a.y)*step(a.y, 6.); float fe2 = 1e3; for (float i = 0.; i < 7.; i++) { vec2 o2 = vec2(i < .5 ? 0. : 52.*cos(i*1.047), i < .5 ? -138. : -138. + 34.*sin(i*1.047)); fe2 = min(fe2, length((a - o2)/vec2(1.18, .86)) - 36.); } fe2 += 20.*(bruit(a*.10 + .4*uT) - .5) + 13.*(bruit(a*.26) - .5); vec3 ar = uA*.24 + uB*.16*smoothstep(-6., -34., fe2)*bruit(a*.12) + uD*.42*(l1 + l2)*smoothstep(-9., 0., fe2); c = mix(c, uA*.20, tr); c = mix(c, ar, smoothstep(0., -2., fe2)); c += uD*b; o = vec4(c*smoothstep(0., 1., uT), 1.); }`,
   essaims: [{ nb: 260, place: `void place(float i, inout vec2 p, inout vec2 s, inout float an, inout float a, inout float k){ float z = .4 + .6*h1(i), v = 520. + 380.*z; p = vec2(mod(h1(i + 1.)*760. - uT*v*.16 + 90.*uSouris.x*z, 760.) - 90., mod(h1(i + 2.)*760. + uT*v, 760.) - 60.); s = vec2(.8 + .35*z, 9. + 13.*z); an = .16; a = .30*z*smoothstep(1., 3., uT); }`, grain: 'vec4 grain(vec2 q, float k){ return vec4(mix(uD, vec3(1.), .3), smoothstep(1., .2, abs(q.y))*step(abs(q.x), .9)); }' }],

@@ -10,8 +10,8 @@ const BULLES = { nb: 46, place: `void place(float i, inout vec2 p, inout vec2 s,
 const NEIGE = { nb: 70, derriere: true, place: `void place(float i, inout vec2 p, inout vec2 s, inout float an, inout float a, inout float k){ float z = h1(i + 3.); p = vec2(mod(h1(i)*640. + uT*5.*z, 640.) - 32. + 6.*sin(uT*.6 + i), mod(h1(i + 1.)*640. + uT*(4. + 8.*z), 640.)); s = vec2(1.2 + 1.9*z); a = .45*(.4 + .6*z); }`, grain: 'vec4 grain(vec2 q, float k){ return vec4(mix(uD, vec3(1.), .4), smoothstep(1., .2, length(q))); }' };
 
 bete({
-  id: 'tortue', nom: 'La tortue marine', envie: 'Je veux une tortue', autre: 'Changer de lagon', teinte: '#4fe0c0', pastille: 'd', dos: true, astuce: 'Glisse pour nager autour d’elle, clique pour lâcher des bulles.',
-  palettes: { lagon: pal('Lagon', [.01,.13,.26], [.20,.44,.20], [.96,.80,.42], [.36,.94,.92]), abysse: pal('Abysses', [.02,.05,.22], [.08,.36,.62], [.56,.94,1], [.36,.62,1]), corail: pal('Corail', [.14,.06,.22], [.72,.26,.22], [1,.82,.58], [1,.60,.62]), jade: pal('Jade', [.01,.14,.14], [.03,.44,.34], [.70,1,.66], [.58,1,.70]) },
+  id: 'tortue', nom: 'The sea turtle', envie: 'I want a turtle', autre: 'Try another lagoon', teinte: '#4fe0c0', pastille: 'd', dos: true, astuce: 'Drag to swim around it, click to release bubbles.',
+  palettes: { lagon: pal('Lagoon', [.01,.13,.26], [.20,.44,.20], [.96,.80,.42], [.36,.94,.92]), abysse: pal('Abyss', [.02,.05,.22], [.08,.36,.62], [.56,.94,1], [.36,.62,1]), corail: pal('Coral', [.14,.06,.22], [.72,.26,.22], [1,.82,.58], [1,.60,.62]), jade: pal('Jade', [.01,.14,.14], [.03,.44,.34], [.70,1,.66], [.58,1,.70]) },
   nb: 17000, amb: .46, lum: [-.1, .85, .5], regard: [.30, .25], cou: [92, 2, 0], vue: { x: 288, y: 316, ech: 1.55, lacet: .55, tang: .62 },
   copies: t => [{ x: 470 + 14 * Math.sin(t * .2), y: 130 + 8 * Math.sin(t * .5), ech: .42, lacet: .85, tang: .5, roulis: .34, phase: 2 }, { x: 268 + 16 * Math.sin(t * .23), y: 336 + 12 * Math.sin(t * .6), ech: 1.62, lacet: .55, tang: .62, roulis: .22 + .04 * Math.sin(t * .5) }],
   os(L) {
@@ -22,7 +22,7 @@ bete({
   },
   peau(p) {
     const { x, y, z, zone, r } = p; p.l = 5; p.w = 3; p.flou = .5; p.d = [-1, 0, 0]; p.k = .15 * r;
-    // Écailles : la cellule la plus proche donne le motif, sa bordure est claire.
+    // Scales: the nearest cell gives the pattern, its border is pale.
     const cel = (u, v, t) => { let a = 1e9, b = 1e9, gu = Math.floor(u / t), gv = Math.floor(v / t); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const U = gu + i, V = gv + j, s = Math.sin(U * 127.1 + V * 311.7) * 43758.5, f = s - Math.floor(s), d = Math.hypot(u - (U + .5 + .26 * (f - .5) + (V & 1) * .5 - .25) * t, v - (V + .5 + .26 * (f * 7 % 1 - .5)) * t); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return [b - a, a]; };
     if (zone === 0) { const [b, a] = cel(x + 8, z, 40); p.k = b < 5 ? 1 : .12 + .45 * Math.max(0, 1 - a / 22) + .15 * r; if (b >= 5 && r < .3) p.n = .35; if (p.ny < .1) { p.k = .9; } if (Math.abs(p.ny) < .32 && Math.sin(Math.atan2(z, x) * 26) > .8) { p.k = 0; p.n = .3; } }
     if (zone === 1) { p.k = .95; p.n = r < .1 ? .15 : 0; if (p.ny > -.1) p.k = .5; } if (zone >= 2) { const [b, a] = cel(x * 1.0, zone === 2 ? z + y : z, zone === 2 ? 11 : 13); p.k = b < 2.6 ? 1 : .1 * r; p.n = b < 2.6 ? 0 : .30; if (p.ny < -.2) { p.k = .85; p.n = 0; } p.l = 3.6; p.w = 2.3; }
@@ -34,8 +34,8 @@ bete({
 });
 
 bete({
-  id: 'dauphin', nom: 'Les dauphins', envie: 'Je veux des dauphins', autre: 'Changer d’horizon', teinte: '#ff9ab0', pastille: 'd', dos: true, astuce: 'Clique pour les faire sauter plus haut, glisse pour changer de côté.',
-  palettes: { couchant: pal('Couchant', [.26,.10,.36], [.20,.30,.50], [.94,.90,.94], [1,.56,.40]), azur: pal('Azur', [.03,.26,.56], [.18,.40,.62], [.94,.98,1], [.62,.90,1]), lune: pal('Clair de lune', [.03,.05,.22], [.14,.22,.46], [.80,.90,1], [.70,.82,1]), rose: pal('Rose', [.34,.10,.36], [.62,.34,.56], [1,.90,.94], [1,.66,.76]) },
+  id: 'dauphin', nom: 'Dolphins', envie: 'I want dolphins', autre: 'Try another horizon', teinte: '#ff9ab0', pastille: 'd', dos: true, astuce: 'Click to make them jump higher, drag to see the other side.',
+  palettes: { couchant: pal('Sunset', [.26,.10,.36], [.20,.30,.50], [.94,.90,.94], [1,.56,.40]), azur: pal('Azure', [.03,.26,.56], [.18,.40,.62], [.94,.98,1], [.62,.90,1]), lune: pal('Moonlight', [.03,.05,.22], [.14,.22,.46], [.80,.90,1], [.70,.82,1]), rose: pal('Pink', [.34,.10,.36], [.62,.34,.56], [1,.90,.94], [1,.66,.76]) },
   nb: 11500, amb: .44, lum: [.2, .8, .55], regard: [0, 0], vue: { x: 288, y: 300, ech: 1.2, lacet: .25 },
   copies: (t, u) => [[430, 230, .62, 1.2, 0], [150, 245, .74, .55, 1], [300, 280, 1.24, 0, 2]].map(([X, r, e, dec, k]) => { const T = 4.6, v = ((t + 2.15 - dec) % T + T) % T / T * 2 * Math.PI, a = Math.PI / 2 + (v - Math.PI) * .82, h = 1 + .22 * Math.exp(-u.uClic[2]) * (u.uClic[2] < 6); return { x: X + Math.cos(a) * r * .95, y: 455 + r * .26 - Math.sin(a) * r * 1.24 * h, ech: e, lacet: .28, roulis: a - Math.PI / 2, phase: k }; }),
   os(L) {
@@ -52,12 +52,12 @@ bete({
 });
 
 bete({
-  id: 'pieuvre', nom: 'La pieuvre', envie: 'Je veux une pieuvre', autre: 'Changer de grotte', teinte: '#ff7a5c', pastille: 'b', dos: true, astuce: 'Elle te suit du regard. Clique et elle change de couleur en lâchant des bulles.',
-  palettes: { corail: pal('Corail', [.03,.07,.26], [.94,.24,.14], [1,.78,.62], [.42,.80,1]), violette: pal('Violette', [.05,.03,.24], [.50,.18,.86], [1,.72,.96], [.62,.62,1]), bleue: pal('Anneaux bleus', [.03,.12,.16], [.92,.66,.20], [.20,.52,1], [.56,1,.90]), rose: pal('Rose', [.08,.04,.22], [.96,.30,.54], [1,.86,.80], [.72,.66,1]) },
+  id: 'pieuvre', nom: 'The octopus', envie: 'I want an octopus', autre: 'Try another cave', teinte: '#ff7a5c', pastille: 'b', dos: true, astuce: 'Its eyes follow you. Click and it changes color in a burst of bubbles.',
+  palettes: { corail: pal('Coral', [.03,.07,.26], [.94,.24,.14], [1,.78,.62], [.42,.80,1]), violette: pal('Violet', [.05,.03,.24], [.50,.18,.86], [1,.72,.96], [.62,.62,1]), bleue: pal('Blue rings', [.03,.12,.16], [.92,.66,.20], [.20,.52,1], [.56,1,.90]), rose: pal('Pink', [.08,.04,.22], [.96,.30,.54], [1,.86,.80], [.72,.66,1]) },
   nb: 23000, amb: .46, lum: [-.35, .8, .5], regard: [.35, .25], cou: [0, 0, 0], vue: { x: 288, y: 268, ech: 1.42, lacet: .10, tang: -.04 },
   os(L) {
     L.os([0, 74, -26], [0, 30, -6], 66, 48, { zone: 0, tete: .9, k: 18, poids: 1.1 }); L.os([0, 6, 10], [0, -14, 8], 42, 40, { zone: 0, tete: .7, k: 16 }); L.deux(s => L.os([s * 30, 20, 26], [s * 33, 24, 28], 15, 14, { zone: 0, tete: .9, k: 8, poids: 1.5 }));
-    // Huit bras en spirale
+    // Eight spiraling arms
     for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 2 * Math.PI, av = Math.sin(a), co = Math.cos(a), P = [[co * 24, -20, av * 22 + 6]]; let an = -.95 - .12 * Math.abs(co), x = 24, y = -20; const tour = (i % 3 - .4) * .13 + .24, pas = 26 + 3 * (i % 4); for (let k = 1; k < 10; k++) { x += Math.cos(an) * pas * (1 - k * .045); y += Math.sin(an) * pas * (1 - k * .045); an += k < 4 ? .06 : tour * (1 + (k - 4) * .28); P.push([co * x, y, av * x * .75 + 6]); } for (let k = 0; k < 9; k++) L.os(P[k], P[k + 1], 20 - k * 2.05, 18 - k * 2.05, { zone: 1 + i, k: 5, q: h => i + 1 + Math.min(.99, (k + h) / 9), sens: [P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1], P[k + 1][2] - P[k][2]], poids: 1.2 }); }
   },
   peau(p) { const { x, y, z, zone, r } = p; p.l = 4.6; p.w = 3.2; p.flou = .5; const t = Math.sin(x * .16 + Math.sin(y * .11) * 2) + Math.sin(y * .17 + z * .13); p.k = t > 1.05 ? .55 : .10 * r; p.n = t < -1.1 ? .22 : 0; if (zone && p.ny < -.25) { p.k = .75 + .2 * r; const u = p.q * 9 * 2.3 % 1; if (Math.abs(u - .5) < .28) { p.k = 1; p.n = -.35; p.l = 4; p.w = 3.6; } } },
@@ -68,8 +68,8 @@ bete({
 });
 
 bete({
-  id: 'hippocampe', nom: 'L’hippocampe', envie: 'Je veux un hippocampe', autre: 'Changer de prairie marine', teinte: '#ffc84a', pastille: 'b', dos: true, astuce: 'Glisse pour tourner autour, clique pour lâcher des bulles.',
-  palettes: { dore: pal('Doré', [.01,.14,.24], [1,.56,.06], [1,.92,.56], [.40,.92,.96]), rose: pal('Rose', [.08,.05,.26], [.96,.28,.56], [1,.82,.88], [.66,.72,1]), turquoise: pal('Turquoise', [.01,.10,.26], [.02,.62,.70], [.80,1,.76], [.42,.86,1]), feu: pal('Feu', [.12,.04,.16], [.96,.18,.08], [1,.80,.34], [1,.62,.50]) },
+  id: 'hippocampe', nom: 'The seahorse', envie: 'I want a seahorse', autre: 'Try another seagrass bed', teinte: '#ffc84a', pastille: 'b', dos: true, astuce: 'Drag to turn around it, click to release bubbles.',
+  palettes: { dore: pal('Golden', [.01,.14,.24], [1,.56,.06], [1,.92,.56], [.40,.92,.96]), rose: pal('Pink', [.08,.05,.26], [.96,.28,.56], [1,.82,.88], [.66,.72,1]), turquoise: pal('Turquoise', [.01,.10,.26], [.02,.62,.70], [.80,1,.76], [.42,.86,1]), feu: pal('Fire', [.12,.04,.16], [.96,.18,.08], [1,.80,.34], [1,.62,.50]) },
   nb: 16000, amb: .48, lum: [-.3, .7, .6], regard: [.28, .22], cou: [6, 112, 0], vue: { x: 282, y: 306, ech: 1.62, lacet: -.30 },
   copies: t => [{ x: 470, y: 180 + 9 * Math.sin(t * .8), ech: .46, lacet: Math.PI + .3, phase: 2 }, { x: 278 + 6 * Math.sin(t * .4), y: 306 + 10 * Math.sin(t * .7), ech: 1.62, lacet: -.30, roulis: .03 * Math.sin(t * .6) }],
   os(L) {
@@ -87,10 +87,10 @@ bete({
 });
 
 scene({
-  id: 'recif', nom: 'Le récif de corail', envie: 'Je veux un récif', autre: 'Explorer un autre récif', teinte: '#ff8a5c', pastille: 'b', astuce: 'Les poissons fuient ta souris. Clique pour lâcher des bulles.',
-  palettes: { vif: pal('Vif', [.01,.20,.40], [1,.32,.30], [1,.82,.28], [.42,.94,1]), violet: pal('Violet', [.08,.06,.34], [.86,.26,.86], [.50,.92,1], [.76,.70,1]), tropical: pal('Tropical', [.00,.26,.30], [1,.50,.14], [.96,.36,.66], [.70,1,.80]), nuit: pal('Nuit', [.01,.04,.18], [.14,.86,.74], [.96,.40,1], [.40,.66,1]) },
+  id: 'recif', nom: 'The coral reef', envie: 'I want a reef', autre: 'Explore another reef', teinte: '#ff8a5c', pastille: 'b', astuce: 'The fish flee your mouse. Click to release bubbles.',
+  palettes: { vif: pal('Vivid', [.01,.20,.40], [1,.32,.30], [1,.82,.28], [.42,.94,1]), violet: pal('Violet', [.08,.06,.34], [.86,.26,.86], [.50,.92,1], [.76,.70,1]), tropical: pal('Tropical', [.00,.26,.30], [1,.50,.14], [.96,.36,.66], [.70,1,.80]), nuit: pal('Night', [.01,.04,.18], [.14,.86,.74], [.96,.40,1], [.40,.66,1]) },
   fond: CIEL + FONDS + `
-  // Un corail branchu : chaque colonne se divise en doigts arrondis.
+  // A branching coral: each column splits into rounded fingers.
   float corail(vec2 q, float g, out float v){ float r = 0.; v = 0.; for (float i = 0.; i < 6.; i++) { float a = -1.05 + .42*i + .22*(h1(i + g) - .5) + .03*sin(uT*.7 + i + g), L = .62 + .38*h1(i + g*2.); vec2 d = vec2(sin(a), -cos(a)); float t = clamp(dot(q, d)/L, 0., 1.); vec2 e = q - d*L*t; e.x += .06*sin(t*9. + i); float w = .115 - .035*t, k = smoothstep(w, w - .025, length(e)); if (k > r) { r = k; v = t + .35*(1. - length(e)/w); }
       vec2 b = d*L*.55, d2 = vec2(sin(a + .62), -cos(a + .62)); t = clamp(dot(q - b, d2)/.32, 0., 1.); k = smoothstep(.075, .055, length(q - b - d2*.32*t)); if (k > r) { r = k; v = .6 + .4*t; } } return r; }
   void main(){ vec2 p = P; vec3 c = mer(p, uA*1.3 + uD*.34, uA*.72);
@@ -106,22 +106,22 @@ scene({
 });
 
 scene({
-  id: 'vague', nom: 'La grande vague', envie: 'Je veux une vague', autre: 'Attendre la prochaine vague', teinte: '#7fc4ff', pastille: 'd', astuce: 'Clique pour gonfler la vague, déplace la souris pour agiter la mer.',
-  palettes: { estampe: pal('Estampe', [.90,.80,.62], [.05,.16,.36], [.96,.95,.88], [.34,.58,.72]), nuit: pal('Nuit', [.10,.12,.34], [.02,.05,.24], [.86,.94,1], [.26,.46,.96]), couchant: pal('Couchant', [1,.56,.36], [.22,.07,.30], [1,.93,.86], [.86,.34,.46]), jade: pal('Jade', [.76,.88,.74], [.01,.24,.24], [.97,1,.94], [.22,.68,.58]) },
+  id: 'vague', nom: 'The big wave', envie: 'I want a wave', autre: 'Wait for the next wave', teinte: '#7fc4ff', pastille: 'd', astuce: 'Click to swell the wave, move the mouse to stir the sea.',
+  palettes: { estampe: pal('Woodblock print', [.90,.80,.62], [.05,.16,.36], [.96,.95,.88], [.34,.58,.72]), nuit: pal('Night', [.10,.12,.34], [.02,.05,.24], [.86,.94,1], [.26,.46,.96]), couchant: pal('Sunset', [1,.56,.36], [.22,.07,.30], [1,.93,.86], [.86,.34,.46]), jade: pal('Jade', [.76,.88,.74], [.01,.24,.24], [.97,1,.94], [.22,.68,.58]) },
   fond: CIEL + `
-  // La crête s'enroule : on mesure la distance à une spirale, puis on la borde de griffes d'écume.
+  // The crest curls over: we measure the distance to a spiral, then edge it with claws of foam.
   void main(){ vec2 p = P; float g = 1. + .10*sin(uT*.55) + .16*exp(-uClic.z*.7)*smoothstep(0., .8, uClic.z), ag = 1. + abs(uSouris.x); vec3 c = mix(uA*.72, uA*1.02, smoothstep(0., 430., p.y)); c = mix(c, uA*.82, smoothstep(.50, .70, fbm(vec2(p.x*.004 + uT*.012, p.y*.014)))*.6); vec2 l = p - vec2(468., 132.); c = mix(c, mix(vec3(.92,.22,.14), uC, step(uB.b, .30)*step(uA.r, .3)), smoothstep(50., 48., length(l))*.95);
     vec2 f = p - vec2(462., 420.); float h = -f.y, w = 26. + pow(max(150. - h, 0.), 1.25)*.36; if (h > 0. && h < 150. && abs(f.x) < w) { c = mix(uB*.9 + uD*.25, uB*.7 + uA*.18, smoothstep(-20., 60., f.x)); float ne = 92. + 9.*sin(f.x*.32) + 6.*sin(f.x*.75); if (h > ne) c = uC*(f.x > 6. ? .80 : .97); }
     for (float k = 0.; k < 2.; k++) { float x = p.x - uT*(8. + 5.*k), y = 424. + 26.*k - ag*(12. + 7.*k)*sin(x*.018 + k*2.) - 5.*sin(x*.05 + uT); float e = p.y - y; if (e > 0.) { float s = fract(e/15. + .4*bruit(vec2(x*.02, k))); c = mix(uD*(.95 - .15*k), uB*1.25, step(.42, s)); c = mix(c, uC, smoothstep(5., 3.5, e)); } }
-    // Grande vague : un croissant entre deux cercles, prolongé à gauche par le dos de la vague
+    // Big wave: a crescent between two circles, extended on the left by the back of the wave
     vec2 q = (p - vec2(0., 470.))/g + vec2(0., 470.) + 3.*vec2(sin(p.y*.04 + uT*1.3), sin(p.x*.05 - uT*1.6)); vec2 e = q - vec2(236., 296.), f2 = q - vec2(296., 330.); float re = length(e), ri = length(f2), ae = atan(e.y, e.x);
     float dos = 214. + 118.*smoothstep(110., -60., q.x) - 30.*sin(max(0., 110. - q.x)*.02), dehors = min(re - 196., 1e3), dedans = 140. - ri; bool flanc = q.x < 92. && q.y > dos || q.y > 330. && q.x < 236. && re < 330.; float bas = 468. - .10*max(0., q.x - 180.);
     bool eau = (dehors < 0. || flanc) && dedans < 0. && q.y < 520. && !(q.x > 236. && q.y > 330. && dehors > 0.); float bout = smoothstep(-2.6, -.15, ae)*step(-3.1, ae)*step(ae, 1.2);
     if (eau) { float u = clamp((196. - re + 1.)/max(1., 196. - re + ri - 140. + 1.), 0., 1.); if (flanc && dehors > 0.) u = -.02*dehors*.35; float b = fract(u*6.5 + .35*bruit(q*.012) - uT*.22); c = mix(uB*1.15, uD*1.05, smoothstep(.50, .56, b)*smoothstep(.98, .92, b)); c = mix(c, mix(uD, uC, .45), smoothstep(.70, .74, b)*smoothstep(.84, .80, b)); c *= .78 + .34*smoothstep(-10., 40., -dedans); }
-    // Écume en griffes, de plus en plus large vers la pointe
+    // Claws of foam, wider and wider toward the tip
     float cr = q.x < 92. ? abs(q.y - dos)*.8 : abs(dehors); if (q.x > 92. && q.x < 236. && q.y > 330.) cr = 1e3; float ci = abs(dedans) + (1. - smoothstep(.10, .62, bout))*60. + step(q.y, 0.)*0.; float bord = min(cr, ci); if (q.y > 440.) bord = 1e3;
     if (bord < 46. && (eau || dedans < 26. && dehors < 26.)) { float ep = mix(6., 30., bout) + 9.*bruit(q*.04 + vec2(-uT*.4, uT*.3)); vec2 z = q*.082 + vec2(-uT*.25, uT*.2), gi = floor(z); float cg = 1.; for (float i = -1.; i < 2.; i++) for (float j = -1.; j < 2.; j++) { vec2 v = gi + vec2(i, j), d = fract(z) - vec2(i, j) - .5 - .5*(vec2(h2(v), h2(v + 7.)) - .5); cg = min(cg, length(d) - .40 - .26*h2(v + 3.)); } float m = cg + (bord - ep)*.055; c = mix(c, uB*1.05, smoothstep(.16, .06, m)*(eau ? .9 : 1.)); c = mix(c, uC*(.90 + .10*sin(cg*18.)), smoothstep(.05, -.03, m)); }
-    // Une barque
+    // A boat
     vec2 b = rot(-.16 + .10*sin(uT*.8))*(p - vec2(456., 478. + 7.*sin(uT*.8))); float co = step(abs(b.x), 74.)*step(-9. + 11.*pow(abs(b.x)/74., 3.)*-1.6, b.y)*step(b.y, 9. - 16.*pow(abs(b.x)/74., 2.)); c = mix(c, mix(uA, vec3(.72,.48,.26), .6)*(b.y > 0. ? .72 : 1.), co); for (float i = 0.; i < 6.; i++) { vec2 r = b - vec2(-42. + 16.*i, -11.); c = mix(c, uB*.9, step(length(r/vec2(5., 7.)), 1.)); c = mix(c, uA*.95, step(length((r + vec2(0., 8.))/vec2(5., 3.6)), 1.)); }
     for (float k = 0.; k < 3.; k++) { float x = p.x + uT*(12. + 8.*k), y = 482. + 48.*k - ag*(15. + 3.*k)*sin(x*.016 + k*1.7) - 6.*sin(x*.045 + uT*1.2), e = p.y - y; if (e > 0.) { float s = fract(e/19. + .5*bruit(vec2(x*.015, k + 3.))); c = mix(uB*(1.15 - .12*k), uD*(.95 - .12*k), step(.60, s)); float ec = 5. + 12.*pow(bruit(vec2(x*.05, k*3. + uT*.3)), 2.); c = mix(c, uC, smoothstep(ec, ec - 2., e)); } } o = vec4(c*smoothstep(0., 1., uT), 1.); }`,
   essaims: [{ nb: 90, opaque: 1, place: `void place(float i, inout vec2 p, inout vec2 s, inout float an, inout float a, inout float k){ float T = 2.6 + 2.*h1(i), t = mod(uT + 9.*h1(i + 2.), T)/T; p = vec2(130. + 260.*h1(i + 3.), 120. + 40.*h1(i + 4.)) + vec2((60. + 130.*h1(i + 5.))*t, -50.*t*h1(i + 6.) + 190.*t*t); s = vec2(1.4 + 2.8*h1(i + 7.)); a = (1. - t)*step(1., uT); }`, grain: 'vec4 grain(vec2 q, float k){ return vec4(uC, smoothstep(1., .7, length(q))); }' }],

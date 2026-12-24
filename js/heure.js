@@ -1,6 +1,6 @@
 // Le musée suit l'heure et la saison du visiteur : la couleur des murs, la lumière, l'astre de l'entrée et ce qui tombe du ciel.
 window.Heure = (() => {
-  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, PHASES = { aube: 'Aube', jour: 'Jour', soir: 'Soir', nuit: 'Nuit' }, SAISONS = { hiver: 'Hiver', printemps: 'Printemps', ete: 'Été', automne: 'Automne' }, DE = { hiver: 'd’hiver', printemps: 'de printemps', ete: 'd’été', automne: 'd’automne' };
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches, PHASES = { aube: 'Dawn', jour: 'Day', soir: 'Evening', nuit: 'Night' }, SAISONS = { hiver: 'Winter', printemps: 'Spring', ete: 'Summer', automne: 'Autumn' };
   const choix = { heure: '', saison: '' }; let phase, saison, prevenir = () => {};
 
   // ---------- L'heure et la saison, d'après l'horloge de l'appareil ----------
@@ -70,7 +70,7 @@ window.Heure = (() => {
     }
   };
 
-  const nom = () => `${PHASES[phase]} ${DE[saison]}`;
+  const nom = () => `${SAISONS[saison]} ${PHASES[phase].toLowerCase()}`;
   const regler = () => { const d = lire(), p = choix.heure || d.phase, s = choix.saison || d.saison; if (p === phase && s === saison) return; phase = p; saison = s; if (L) { eclairer(); semer(); lever(); } document.documentElement.dataset.heure = phase; prevenir(); };
   regler();
   return {

@@ -21,7 +21,7 @@ void main(){
   float r = length(d), age = uT;
   vec3 c = vec3(0.);
 
-  // Ciel étoilé
+  // Starry sky
   vec2 g = floor(p/9.), e = fract(p/9.) - .5; float n0 = h2(g + 3.);
   c += vec3(.75,.82,1.)*step(.965, n0)*smoothstep(.34, .0, length(e))*(.35 + .65*sin(uT*(.6+n0*2.) + n0*90.)*.5 + .3);
   c += uA*.9*pow(fbm(p*.006 + 4.), 3.);
@@ -37,7 +37,7 @@ void main(){
     vec3 q = tourner(N, -lac, tang);
     float sol = terre(q), relief = fbm(q*6. + 2.), pole = smoothstep(.80, .93, abs(q.y) + .10*relief);
     float jour = dot(N, soleil), lum = smoothstep(-.12, .85, jour);
-    // Relief : on compare la hauteur juste à côté, dans la direction du soleil.
+    // Relief: we compare the height right next to it, in the direction of the sun.
     float pente = (fbm(q*9. + 2.) - fbm(q*9. + 2. + .10*vec3(-.6,.4,.6)))*2.2*sol;
     vec3 mer = mix(uA*.55, uA*1.15, fbm(q*3.)) + vec3(.9,.95,1.)*pow(max(dot(reflect(-soleil,N), vec3(0,0,1)),0.), 18.)*.55;
     vec3 ter = mix(uB, uC, smoothstep(.38, .62, relief + .25*(1.-abs(q.y)*1.8)));
@@ -45,19 +45,19 @@ void main(){
     vec3 k = mix(mer, ter*(1. + pente), sol);
     k += vec3(.75,.95,1.)*.40*abs(cote);
     k = mix(k, vec3(.92,.96,1.), pole*.9);
-    vec3 qn = q; qn.xz = rot(uT*.012)*qn.xz;                               // les nuages glissent sur la Terre
+    vec3 qn = q; qn.xz = rot(uT*.012)*qn.xz;                               // the clouds glide over the Earth
     float nua = smoothstep(.50, .74, fbm(qn*vec3(3.2,5.2,3.2) + vec3(0., 0., fbm(qn*2.5)*1.6)));
     k = mix(k, vec3(1.,.98,.97), nua*.72);
     float ombre = smoothstep(.50, .74, fbm((qn + vec3(-.05,.04,.03))*vec3(3.2,5.2,3.2) + vec3(0., 0., fbm(qn*2.5)*1.6)));
-    k *= 1. - .30*ombre*(1.-nua);                                          // ombre des nuages au sol
+    k *= 1. - .30*ombre*(1.-nua);                                          // shadow of the clouds on the ground
     k *= .05 + 1.05*lum;
-    // Villes allumées du côté nuit
+    // City lights on the night side
     float ville = step(.80, h3(floor(q*46.)))*smoothstep(.45,.62, fbm(q*5. + 9.))*sol;
     k += vec3(1.,.70,.30)*ville*smoothstep(.10, -.22, jour)*(1.-nua)*1.2;
-    // Aurores autour des pôles, côté nuit
+    // Auroras around the poles, on the night side
     float lat = abs(q.y) - .90 - .006*sin(atan(q.x,q.z)*4. + uT*.6);
     k += mix(vec3(.15,1.,.55), uD, .3)*exp(-lat*lat*2600.)*(.35 + .9*bruit(vec2(atan(q.x,q.z)*9., uT*.5)))*smoothstep(.35, -.15, jour)*.9;
-    // Méridiens, visibles pendant l'apparition
+    // Meridians, visible while it appears
     vec2 m = vec2(atan(q.x,q.z), asin(clamp(q.y,-1.,1.)))*57.2958;
     vec2 gr = abs(fract(m/15. + .5) - .5)*15.;
     float grille = max(smoothstep(1.3, .2, gr.x*cos(m.y/57.3)), smoothstep(1.3, .2, gr.y));
@@ -75,7 +75,7 @@ void main(){
     float cra = .65 + .5*fbm(N*4. + 7.) - .28*smoothstep(.56, .64, bruit(N*3.5));
     c = mix(c, vec3(.92,.90,.86)*cra*(.06 + smoothstep(-.1, .8, dot(N, soleil))), smoothstep(1.2, 2., age));
   }
-  // Un satellite et sa traînée
+  // A satellite and its trail
   float sa = uT*.55 + 1.; for (float k = 0.; k < 9.; k++) {
     float a = sa - k*.035; vec3 s = vec3(cos(a)*1.16, sin(a)*.62 + cos(a)*.30, sin(a)*.95); float ds = length(d - s.xy)*RAYON;
     if (s.z > 0. || length(s.xy) > 1.) c += mix(vec3(1.), uD, k/9.)*smoothstep(k < 1. ? 4.4 : 2.6, .5, ds)*(k < 1. ? 1. : .55*(1. - k/9.))*smoothstep(2.4, 3.2, age);
@@ -85,13 +85,13 @@ void main(){
 
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'terre', nom: 'La Terre', envie: 'Je veux la Terre', autre: 'Inventer une autre planète', teinte: '#7cc4ff',
-  pastille: 'd', astuce: 'Fais-la tourner en glissant dessus.',
+  id: 'terre', nom: 'The Earth', envie: 'I want the Earth', autre: 'Invent another planet', teinte: '#7cc4ff',
+  pastille: 'd', astuce: 'Drag to spin it.',
   palettes: {
-    bleue: pal('Bleue', [.08,.26,.62], [.16,.46,.20], [.62,.50,.28], [.36,.66,1]),
-    rouge: pal('Rouge', [.32,.08,.07], [.66,.26,.12], [.86,.52,.28], [1,.52,.32]),
-    menthe: pal('Menthe', [.05,.34,.36], [.30,.62,.48], [.80,.86,.62], [.46,1,.82]),
-    violette: pal('Violette', [.20,.10,.46], [.52,.24,.66], [.92,.56,.70], [.74,.52,1]),
+    bleue: pal('Blue', [.08,.26,.62], [.16,.46,.20], [.62,.50,.28], [.36,.66,1]),
+    rouge: pal('Red', [.32,.08,.07], [.66,.26,.12], [.86,.52,.28], [1,.52,.32]),
+    menthe: pal('Mint', [.05,.34,.36], [.30,.62,.48], [.80,.86,.62], [.46,1,.82]),
+    violette: pal('Violet', [.20,.10,.46], [.52,.24,.66], [.92,.56,.70], [.74,.52,1]),
   },
   source: FS,
   preparer(gl, { programme, plein, VS_PLEIN, ENTETE, communs, lier }) {

@@ -12,49 +12,49 @@ float reflet(vec3 p){ vec2 q = p.xz*.020 + p.y*.007; float t = uT*.42; q += .55*
 vec3 grenu(vec3 p, float f){ return vec3(bruit(p*f), bruit(p*f + 5.), bruit(p*f + 11.)) - .5; }
 void matiere(float k, vec2 q, float g, float dos, inout vec3 n, vec3 V, inout Matiere m){
   vec3 c = vC; float vif = 0.;
-  if (k < 1.5) { c = mix(uK1, uK2, q.x); m.trans = .8; vif = .5; }                                          // les plumes de mer
-  else if (k < 2.5) { float ne = abs(q.y); c = mix(uK1, uK2, smoothstep(.1, 1., q.x))*(.8 + .4*g); m.trans = .9; if (ne > .86 + .14*sin(q.x*40.)) discard; vif = .4; }     // les algues
-  else if (k < 10.5) {                                                                                     // le sable, puis la roche couverte de croûtes colorées
+  if (k < 1.5) { c = mix(uK1, uK2, q.x); m.trans = .8; vif = .5; }                                          // the sea pens
+  else if (k < 2.5) { float ne = abs(q.y); c = mix(uK1, uK2, smoothstep(.1, 1., q.x))*(.8 + .4*g); m.trans = .9; if (ne > .86 + .14*sin(q.x*40.)) discard; vif = .4; }     // the seaweed
+  else if (k < 10.5) {                                                                                     // the sand, then rock covered in colorful crusts
     float r = smoothstep(.10, .45, q.x + .25*(fbm(W*.05) - .5)); float v = sin(W.x*.16 + W.z*.30 + 5.*bruit(W.xz*.018)); vec3 s = vec3(.74,.64,.46)*(.80 + .10*v + .22*bruit(W.xz*.9)); s = mix(s, vec3(.95,.60,.55), .5*step(.86, bruit(W.xz*.55)));
     float f = fbm(W*.045), h = bruit(W*.028 + 3.), i = bruit(W*.075 + 8.); vec3 b = mix(vec3(.32,.24,.24), vec3(.62,.50,.44), f); b = mix(b, vec3(.80,.26,.42), smoothstep(.55, .72, h)*.8); b = mix(b, vec3(.92,.52,.16), smoothstep(.70, .80, i)*.85); b = mix(b, vec3(.40,.56,.20), smoothstep(.36, .22, h)*.75); b = mix(b, vec3(.50,.30,.70), smoothstep(.30, .20, i)*.8);
     b *= .65 + .7*bruit(W*.34); { vec2 e = fract(W.xz*.42 + W.y*.31) - .5; b *= .72 + .56*bruit(W*1.4); b = mix(b, b*1.7 + .05, smoothstep(.30, .16, length(e))*step(.45, bruit(W*.11 + 2.))); } n = normalize(n + mix(vec3(-.30*cos(W.x*.16 + W.z*.30 + 5.*bruit(W.xz*.018)), 0., -.45*cos(W.x*.16 + W.z*.30 + 5.*bruit(W.xz*.018)))*.5, .95*grenu(W, .17), r)); c = mix(s, b, r); vif = r*.35;
   }
-  else if (k < 11.5) {                                                                                     // les coraux cerveaux et leur labyrinthe
+  else if (k < 11.5) {                                                                                     // the brain corals and their maze
     float va = floor(q.x); float l = abs(sin(bruit(W*.075 + va*3.)*19. + 1.4*bruit(W*.17))), z = smoothstep(.25, .75, l); vec3 cr = va < .5 ? vec3(.80,.72,.36) : va < 1.5 ? vec3(.86,.46,.34) : vec3(.56,.74,.42), cx = va < .5 ? vec3(.10,.34,.20) : va < 1.5 ? vec3(.34,.10,.24) : vec3(.10,.28,.34);
     c = mix(cx, cr, z)*(.8 + .35*bruit(W*.8)); n = normalize(n + (z - .5)*.3*n + .25*grenu(W, .5)); m.lustre = .15; vif = 1.1*(1. - z);
   }
-  else if (k < 12.5) {                                                                                     // les coraux tables : des anneaux de pousse, un bord clair
+  else if (k < 12.5) {                                                                                     // the table corals: growth rings, a pale edge
     float va = floor(q.x); vec3 b = va < .5 ? vec3(.66,.44,.78) : va < 1.5 ? vec3(.36,.62,.58) : va < 2.5 ? vec3(.88,.56,.34) : vec3(.78,.40,.52); float r = q.y; c = b*(.62 + .5*bruit(W*.3))*(.85 + .15*sin(r*70.)); c = mix(c, vec3(1.,.95,.86), smoothstep(.70, .80, r)*smoothstep(.92, .82, r)*.75); n = normalize(n + .8*grenu(W, .42)); vif = .6;
   }
-  else if (k < 13.5) {                                                                                     // les éponges : des tubes creux et côtelés
+  else if (k < 13.5) {                                                                                     // the sponges: hollow, ribbed tubes
     float va = floor(q.x), a = fract(q.x)*6.2832; vec3 b = va < .5 ? vec3(1.,.78,.10) : va < 1.5 ? vec3(.66,.26,.82) : vec3(.86,.34,.18); float co = .5 + .5*sin(a*11. + 1.5*sin(W.y*.15)); c = b*(.55 + .5*co)*(.8 + .4*bruit(W*.4)); c = mix(c, b*.10, smoothstep(.62, .74, q.y)); c = mix(c, b*1.2 + .1, smoothstep(.52, .58, q.y)*smoothstep(.66, .60, q.y)*.7); n = normalize(n + .5*grenu(W, .35)); m.trans = .3; vif = .5;
   }
-  else if (k < 14.5) { float s = .5 + .5*sin(q.y*46.); c = mix(vec3(.52,.47,.40), vec3(.92,.88,.78), s*.6 + .4*bruit(W*.3)); c = mix(c, vec3(.60,.34,.44), .5*smoothstep(.5, .7, bruit(W*.08))); n = normalize(n + .5*grenu(W, .3)); }          // la coquille du bénitier
-  else if (k < 15.5) {                                                                                     // son manteau, tacheté de bleu électrique
+  else if (k < 14.5) { float s = .5 + .5*sin(q.y*46.); c = mix(vec3(.52,.47,.40), vec3(.92,.88,.78), s*.6 + .4*bruit(W*.3)); c = mix(c, vec3(.60,.34,.44), .5*smoothstep(.5, .7, bruit(W*.08))); n = normalize(n + .5*grenu(W, .3)); }          // the giant clam's shell
+  else if (k < 15.5) {                                                                                     // its mantle, spotted with electric blue
     vec2 p = vec2(q.x*34., q.y*5.); float b = bruit(p*1.3); vec3 a = mix(vec3(.02,.16,.55), vec3(.10,.72,.86), smoothstep(.3, .7, b)); float t = smoothstep(.36, .26, length(vec2(fract(p.x) - .5, (fract(p.y) - .5)*.8))); c = mix(a, vec3(.02,.03,.18), t*.85); c = mix(c, vec3(.36,1.,.80), smoothstep(.12, .02, abs(q.y - .93))*.8); m.lustre = .75; m.feu = c*(.18 + .3*pow(max(dot(n, V), 0.), 3.)); vif = 1.;
   }
-  else if (k < 16.5) {                                                                                     // la carapace de la tortue
+  else if (k < 16.5) {                                                                                     // the turtle's shell
     vec2 p = vec2(q.x*13., q.y*7.); vec2 i = floor(p), f = fract(p); float d1 = 9., d2 = 9.; for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 e = vec2(float(x), float(y)); vec2 w = i + e; w.x = mod(w.x, 13.); float d = length(e + .5 + .28*(vec2(h2(w), h2(w + 9.)) - .5) - f); if (d < d1) { d2 = d1; d1 = d; } else d2 = min(d2, d); }
     float j = smoothstep(.02, .16, d2 - d1); c = mix(vec3(.86,.76,.46), mix(vec3(.20,.13,.06), vec3(.62,.36,.12), bruit(vec2(atan(f.y - .5, f.x - .5)*4., d1*3.) + i*3.)), j); if (q.y > .74) c = vec3(.90,.82,.58)*(.8 + .2*j); m.lustre = .35;
   }
-  else if (k < 17.5) { float t = smoothstep(.10, .22, abs(bruit(W*.24 + g*30.) - .5)); vec2 p = vec2(q.x*12., q.y*5.); float e = smoothstep(.5, .36, length(fract(p + vec2(.5*mod(floor(p.y), 2.), 0.)) - .5)); c = mix(vec3(.88,.80,.54), vec3(.24,.24,.16), e*.85); m.lustre = .25; }        // sa peau
-  else if (k < 29.5) {                                                                                     // les poissons : q.x va du museau (0) à la queue (1), au-delà ce sont les nageoires
+  else if (k < 17.5) { float t = smoothstep(.10, .22, abs(bruit(W*.24 + g*30.) - .5)); vec2 p = vec2(q.x*12., q.y*5.); float e = smoothstep(.5, .36, length(fract(p + vec2(.5*mod(floor(p.y), 2.), 0.)) - .5)); c = mix(vec3(.88,.80,.54), vec3(.24,.24,.16), e*.85); m.lustre = .25; }        // its skin
+  else if (k < 29.5) {                                                                                     // the fish: q.x runs from snout (0) to tail (1), beyond that come the fins
     float u = q.x, a = q.y*6.2832, h = sin(a), nag = step(1.5, u); u -= nag*2.; float ec = .5 + .5*sin(u*150. + 3.14*step(0., sin(a*22.)))*sin(a*22.);
     vec3 b = mix(uK2, uK1, smoothstep(-.55, .45, h)); if (nag > .5) b = uK3*(.72 + .28*sin(q.y*60.));
-    if (k < 20.5) { float w = 9.; for (int i = 0; i < 3; i++) { float x = i == 0 ? .235 : i == 1 ? .52 : .83; w = min(w, abs(u + .025*h*(i == 1 ? 1. : .4) - x) - (i == 1 ? .052 : .036)); } if (nag < .5 || u < .99) { b = mix(b, vec3(.03,.02,.02), smoothstep(.026, .016, w)); b = mix(b, vec3(1.,.98,.95), smoothstep(.006, -.004, w)); } if (nag > .5) b = mix(b, vec3(.03,.02,.02), smoothstep(.74, .84, q.y)); }       // le clown
-    else if (k < 21.5) { if (nag < .5) { float e = length(vec2((u - .60)/.20, (h - .30)/.34)), l = smoothstep(.20, .28, u)*step(.08 - .5*smoothstep(.55, .95, u), h); b = mix(b, vec3(.015,.02,.06), l*smoothstep(.75, 1., e)); if (u > .93) b = uK3; } else if (u < .99) b = mix(uK1, vec3(.02), smoothstep(.6, .9, q.y)); }      // le chirurgien bleu
-    else if (k < 23.5 && k > 22.5) { float l = sin((u*17. + h*3.2)*2.6); if (nag < .5) { b = mix(b, uK3*.55, smoothstep(.55, .9, l)*step(.24, u)*.7); b = mix(b, vec3(.02), smoothstep(.040, .025, abs(u - .135 - .02*h))); b = mix(b, uK3, smoothstep(.70, .95, u)); } else b = mix(b, vec3(.02), smoothstep(.10, .05, abs(q.y - .80))); }       // le papillon
-    else if (k > 23.5 && k < 24.5) { b = mix(b, uK3, .75*smoothstep(.35, .8, ec)*(1. - nag)); b = mix(b, vec3(1.,.42,.55), smoothstep(.16, .08, u)*(1. - nag)); if (nag > .5) b = mix(uK3, uK2, smoothstep(.2, .8, q.y)); }                       // le perroquet
-    else if (k > 24.5) { float t = bruit(vec2(u*46., q.y*18.)); b = mix(uK1, uK2, smoothstep(.42, .55, t)); }                                            // la murène
+    if (k < 20.5) { float w = 9.; for (int i = 0; i < 3; i++) { float x = i == 0 ? .235 : i == 1 ? .52 : .83; w = min(w, abs(u + .025*h*(i == 1 ? 1. : .4) - x) - (i == 1 ? .052 : .036)); } if (nag < .5 || u < .99) { b = mix(b, vec3(.03,.02,.02), smoothstep(.026, .016, w)); b = mix(b, vec3(1.,.98,.95), smoothstep(.006, -.004, w)); } if (nag > .5) b = mix(b, vec3(.03,.02,.02), smoothstep(.74, .84, q.y)); }       // the clownfish
+    else if (k < 21.5) { if (nag < .5) { float e = length(vec2((u - .60)/.20, (h - .30)/.34)), l = smoothstep(.20, .28, u)*step(.08 - .5*smoothstep(.55, .95, u), h); b = mix(b, vec3(.015,.02,.06), l*smoothstep(.75, 1., e)); if (u > .93) b = uK3; } else if (u < .99) b = mix(uK1, vec3(.02), smoothstep(.6, .9, q.y)); }      // the blue tang
+    else if (k < 23.5 && k > 22.5) { float l = sin((u*17. + h*3.2)*2.6); if (nag < .5) { b = mix(b, uK3*.55, smoothstep(.55, .9, l)*step(.24, u)*.7); b = mix(b, vec3(.02), smoothstep(.040, .025, abs(u - .135 - .02*h))); b = mix(b, uK3, smoothstep(.70, .95, u)); } else b = mix(b, vec3(.02), smoothstep(.10, .05, abs(q.y - .80))); }       // the butterflyfish
+    else if (k > 23.5 && k < 24.5) { b = mix(b, uK3, .75*smoothstep(.35, .8, ec)*(1. - nag)); b = mix(b, vec3(1.,.42,.55), smoothstep(.16, .08, u)*(1. - nag)); if (nag > .5) b = mix(uK3, uK2, smoothstep(.2, .8, q.y)); }                       // the parrotfish
+    else if (k > 24.5) { float t = bruit(vec2(u*46., q.y*18.)); b = mix(uK1, uK2, smoothstep(.42, .55, t)); }                                            // the moray eel
     c = b*(.84 + .20*ec*(1. - nag)); m.trans = nag*.8; m.lustre = nag > .5 ? .1 : .62; c = mix(c, vec3(1.), .10*pow(max(dot(n, V), 0.), 6.)*(1. - nag));
     if (nag < .5) { float r = length(vec2((u - (k > 24.5 ? .035 : .115))*(k > 24.5 ? 5. : 1.55), (abs(abs(q.y - .25) - (k > 24.5 ? .13 : .135)))*2.1)); if (cos(a)*cos(a) > .15) { float R = k > 24.5 ? .055 : .050; c = mix(c, vec3(.95,.90,.70), smoothstep(R, R*.86, r)); c = mix(c, vec3(.01), smoothstep(R*.72, R*.6, r)); } }
     vif = .25;
   }
-  else if (k < 30.5) { c = mix(vC, mix(vC*1.5 + .15, vec3(1.,.90,.96), .6), smoothstep(.70, 1., q.x)); m.trans = .7; m.lustre = .3; vif = 1.; }            // les anémones
-  else if (k < 31.5) { float p = smoothstep(.62, .78, bruit(W*.62)); c = vC*(.68 + .4*g); c = mix(c, vC*.55 + vec3(.50,.47,.40), smoothstep(.60, 1., q.x)*step(.5, g)*.8); c = mix(c, c*1.4 + .04, p*.5); c *= .74 + .5*bruit(W*1.7); n = normalize(n + .7*grenu(W, .55)); vif = .7; }        // les coraux branchus
-  else if (k < 32.5) { c = vC*(.75 + .5*g); m.trans = .5; vif = .6; }                                        // les éventails de mer
+  else if (k < 30.5) { c = mix(vC, mix(vC*1.5 + .15, vec3(1.,.90,.96), .6), smoothstep(.70, 1., q.x)); m.trans = .7; m.lustre = .3; vif = 1.; }            // the anemones
+  else if (k < 31.5) { float p = smoothstep(.62, .78, bruit(W*.62)); c = vC*(.68 + .4*g); c = mix(c, vC*.55 + vec3(.50,.47,.40), smoothstep(.60, 1., q.x)*step(.5, g)*.8); c = mix(c, c*1.4 + .04, p*.5); c *= .74 + .5*bruit(W*1.7); n = normalize(n + .7*grenu(W, .55)); vif = .7; }        // the branching corals
+  else if (k < 32.5) { c = vC*(.75 + .5*g); m.trans = .5; vif = .6; }                                        // the sea fans
   else m.lustre = k > 41.5 ? .55 : .2;
-  // La lumière du soleil, froissée par les vagues, danse sur tout ce qui la reçoit.
+  // Sunlight, crumpled by the waves, dances on everything it touches.
   float ca = reflet(W)*smoothstep(-.15, .7, n.y)*smoothstep(-60., 260., W.y + 120.); m.c = c*(1. + uCause*ca);
   m.feu += uNuit*vif*c*c*2.6*(.7 + .3*sin(uT*.8 + W.x*.02 + W.y*.03));
 }`;
@@ -120,9 +120,9 @@ const benitier = () => {
 };
 
 CREATIONS.push({
-  id: 'barriere', nom: 'Le grand récif', envie: 'Je veux le grand récif', autre: 'Plonger ailleurs', teinte: '#ff8f6b', pastille: 'a', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
-  astuce: 'Glisse pour nager autour du récif, déplace la souris pour bouger le soleil, clique pour surprendre les poissons.',
-  palettes: { lagon: pal('Lagon', [.01,.36,.62], [.06,.66,.82], [.56,.96,.98], [1,.96,.82]), large: pal('Grand bleu', [.01,.16,.46], [.04,.38,.80], [.40,.80,1], [.80,.94,1]), couchant: pal('Couchant', [.26,.14,.42], [.72,.36,.52], [1,.76,.50], [1,.70,.42]), nuit: pal('Nuit fluorescente', [.02,.03,.16], [.05,.08,.36], [.22,.30,.80], [.34,.44,1]) },
+  id: 'barriere', nom: 'The great reef', envie: 'I want the great reef', autre: 'Dive somewhere else', teinte: '#ff8f6b', pastille: 'a', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
+  astuce: 'Drag to swim around the reef, move the mouse to shift the sun, click to startle the fish.',
+  palettes: { lagon: pal('Lagoon', [.01,.36,.62], [.06,.66,.82], [.56,.96,.98], [1,.96,.82]), large: pal('Deep blue', [.01,.16,.46], [.04,.38,.80], [.40,.80,1], [.80,.94,1]), couchant: pal('Sunset', [.26,.14,.42], [.72,.36,.52], [1,.76,.50], [1,.70,.42]), nuit: pal('Fluorescent night', [.02,.03,.16], [.05,.08,.36], [.22,.30,.80], [.34,.44,1]) },
   source: Object.values(CORAUX).map(f => f.toString()).join('\n\n') + '\n\n' + poisson.toString() + '\n' + MATIERE.trim(),
   preparer(gl, outils) {
     const { programme, plein, VS_PLEIN, ENTETE, communs, vide, additif, BRUIT } = outils, atelier = monter(gl, outils, { matiere: MATIERE, vent: VENT, creux: CREUX, air: AIR, carte: 1280 });

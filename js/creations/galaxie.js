@@ -8,11 +8,11 @@ BRUIT
 void main(){
   float i = float(gl_VertexID), a = h1(i*.0131 + 1.), b = h1(i*.0217 + 2.), c = h1(i*.0373 + 3.), d = h1(i*.0419 + 4.);
   float bras = uGraine < .5 ? 2. : 2. + floor(h1(uGraine)*4.), tours = uGraine < .5 ? 3.6 : 2.2 + 3.*h1(uGraine + 5.);
-  float r = pow(a, .62);                                   // distance au centre
+  float r = pow(a, .62);                                   // distance from the center
   float bulbe = step(.80, d); r = mix(r, .24*pow(a, 1.3), bulbe);
   float ecart = (b + h1(i*.0533) + h1(i*.0611) - 1.5)*(.95 - .45*r);
   float th = floor(c*bras)/bras*6.28318 + log(r*7. + .35)*tours*1.05 + 0.;
-  float disque = step(.62, h1(i*.0457))*(1. - bulbe); ecart += disque*(h1(i*.0331) - .5)*3.2;   // étoiles entre les bras
+  float disque = step(.62, h1(i*.0457))*(1. - bulbe); ecart += disque*(h1(i*.0331) - .5)*3.2;   // stars between the arms
   th += ecart*mix(.95, 3., bulbe) - uT*.09;
   float naissance = smoothstep(0., 1., uT*.62 - r*.9);
   r *= mix(1.9, 1., naissance);
@@ -29,7 +29,7 @@ void main(){
   vC *= .85 + .15*sin(uT*2. + i);
   gl_Position = vec4(q.x/288.-1., 1.-q.y/316., 0., 1.);
   gl_PointSize = (1.8 + 3.*grande + 2.*rose)*prof; vN = 0.;
-  if (gl_VertexID < 1500) {                                 // nuages de gaz : grands, doux, le long des bras
+  if (gl_VertexID < 1500) {                                 // gas clouds: large, soft, along the arms
     vN = 1.; gl_PointSize = (18. + 34.*h1(i*.0171))*prof*smoothstep(.10, .5, r);
     vC = mix(k, uD, .45*step(.6, d))*.052*naissance*(1. - smoothstep(.3, .9, abs(ecart)));
   }
@@ -51,12 +51,12 @@ void main(){
 }`;
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
-  id: 'galaxie', nom: 'La galaxie', envie: 'Je veux une galaxie', autre: 'Générer une autre galaxie', teinte: '#b7a2ff',
-  astuce: 'Incline-la en glissant dessus.',
+  id: 'galaxie', nom: 'The galaxy', envie: 'I want a galaxy', autre: 'Generate another galaxy', teinte: '#b7a2ff',
+  astuce: 'Drag to tilt it.',
   palettes: {
-    nebuleuse: pal('Nébuleuse', [1,.84,.60], [.86,.42,.86], [.32,.44,1], [1,.30,.52]),
-    or: pal('Or', [1,.94,.78], [1,.68,.30], [.76,.28,.14], [1,.86,.40]),
-    glace: pal('Glace', [1,1,1], [.46,.86,1], [.18,.42,.92], [.62,1,.94]),
+    nebuleuse: pal('Nebula', [1,.84,.60], [.86,.42,.86], [.32,.44,1], [1,.30,.52]),
+    or: pal('Gold', [1,.94,.78], [1,.68,.30], [.76,.28,.14], [1,.86,.40]),
+    glace: pal('Ice', [1,1,1], [.46,.86,1], [.18,.42,.92], [.62,1,.94]),
     jade: pal('Jade', [.96,1,.80], [.36,.92,.60], [.08,.52,.62], [.92,1,.42]),
   },
   source: VS.replace('BRUIT\n', ''),

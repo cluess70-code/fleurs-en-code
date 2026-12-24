@@ -19,7 +19,7 @@ vec4 ecran(vec3 p, vec4 t){
 }`;
 const VS_PETALE = `#version 300 es
 precision highp float; precision highp int; layout(location=0) in vec2 a; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1; layout(location=3) in vec4 i2; layout(location=4) in vec4 i3;
-// i0 : tête, azimut, rayon de départ, hauteur ; i1 : ouverture, courbure, longueur, largeur ; i2 : creux, ondulation, forme, pointe ; i3 : naissance, graine, type, -
+// i0: head, azimuth, start radius, height; i1: opening, curl, length, width; i2: hollow, ripple, shape, tip; i3: birth, seed, type, -
 out vec2 q; out vec3 N; out float vG, vK, vZ;
 ${TETES}
 vec3 petale(vec2 a, float g){
@@ -68,7 +68,7 @@ const SANS_GESTE = 'void geste(inout vec3 A, inout vec3 B, vec4 i, inout float e
 
 // composer(outils, graine) range pétales, grains, tiges et têtes ; le reste est commun à toutes les fleurs.
 const fleur = d => mise(d, {
-  astuce: d.astuce || 'Clique pour qu’elle se referme et refleurisse, glisse pour tourner autour.', source: d.composer.toString() + '\n' + d.motif.trim() + '\n' + VS_PETALE,
+  astuce: d.astuce || 'Click to make it close and bloom again, drag to turn around it.', source: d.composer.toString() + '\n' + d.motif.trim() + '\n' + VS_PETALE,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, additif, maille, rubans }) {
     const fond = programme(VS_PLEIN, ENTETE + d.fond), devant = d.devant && programme(VS_PLEIN, ENTETE + d.devant), petale = programme(VS_PETALE, FS_PETALE.replace('BRUIT', BRUIT).replace('MOTIF', d.motif)), grain = programme(VS_GRAIN.replace('GESTE', d.geste || SANS_GESTE), FS_GRAIN.replace('TEINTE', d.teintes || 'vec3 teinte(float k, float g, float x){ return k < .5 ? uC : k < 1.5 ? uB : uD; }'));
     const m = maille(...(d.finesse || [16, 12])), tP = gl.createBuffer(), tG = gl.createBuffer(), vG = gl.createVertexArray(), bois = rubans(); let g0 = null, nP = 0, nG = 0, tetes = [];
@@ -108,7 +108,7 @@ const fleur = d => mise(d, {
 
 // ---------- Arbres ----------
 const VS_FEUILLE = `#version 300 es
-precision highp float; layout(location=1) in vec4 a; layout(location=2) in vec4 b;   // x, y, taille, naissance ; angle, teinte, type, souplesse
+precision highp float; layout(location=1) in vec4 a; layout(location=2) in vec4 b;   // x, y, size, birth; angle, tint, type, flexibility
 uniform float uT, uForce, uSens, uEau; uniform vec3 uClic; out vec2 q; out float vT, vK, vY;
 void main(){
   vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1)*2.-1., p = a.xy; float g = smoothstep(0., 1., (uT - a.w)/.6), h = clamp((600. - p.y)/520., 0., 1.5), an = b.x + .14*sin(uT*1.1 + b.x*5.);
@@ -131,7 +131,7 @@ void main(){
   gl_Position = t < 0. ? vec4(9.) : vec4((p.x + c.x*s)/288.-1., 1.-(p.y + c.y*s)/316., 0., 1.);
 }`;
 const arbre = d => mise(d, {
-  astuce: d.astuce || 'Clique pour secouer les branches, déplace la souris pour changer le vent.', source: d.composer.toString() + '\n' + d.feuille.trim() + '\n' + VS_FEUILLE,
+  astuce: d.astuce || 'Click to shake the branches, move the mouse to change the wind.', source: d.composer.toString() + '\n' + d.feuille.trim() + '\n' + VS_FEUILLE,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, rubans }) {
     const fond = programme(VS_PLEIN, ENTETE + d.fond), devant = d.devant && programme(VS_PLEIN, ENTETE + d.devant), fs = FS_FEUILLE.replace('FEUILLE', d.feuille), feuille = programme(VS_FEUILLE, fs), chute = d.chute && programme(VS_CHUTE.replace('BRUIT', BRUIT), fs);
     const bois = rubans(), vao = gl.createVertexArray(), tampon = gl.createBuffer(); let g0 = null, nb = 0;
