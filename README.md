@@ -9,7 +9,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 - `js/moteur.js` : transforme n'importe quelle scène en caractères lumineux.
 - `js/creations/` : un fichier par création (formes, couleurs, mouvement).
 - `js/flore.js` : les outils communs aux fleurs, aux arbres et aux scènes de nuit (pétales en 3D, branches, feuilles, essaims de lumières). Leurs descriptions sont dans `fleurs.js`, `arbres.js` et `nuits.js`.
-- `js/relief.js` : les outils des pièces maîtresses, une par salle : une vraie scène en 3D, dont on fait le tour, avec une lumière qui porte des ombres. Le bouquet est dans `js/creations/bouquet.js`, l’arbre millénaire dans `millenaire.js`.
+- `js/relief.js` : les outils des pièces maîtresses, une par salle : une vraie scène en 3D, dont on fait le tour, avec une lumière qui porte des ombres. Le bouquet est dans `js/creations/bouquet.js`, l’arbre millénaire dans `millenaire.js`, le grand récif dans `barriere.js`.
 - `js/faune.js` : les outils communs aux animaux (un squelette couvert de poils, de plumes ou d'écailles). Les animaux sont dans `animaux.js` et `eaux.js`, les scènes de ciel dans `ciels.js`.
 - `js/creations/tableaux.js` : neuf tableaux célèbres qui se peignent coup par coup, puis dont les plans s'écartent en 3D. Les coups de pinceau de chaque œuvre (place, taille, sens, couleur, plan) sont dans `js/tableaux/`. Ils sont calculés d'avance par `outils/peindre.py` et `outils/plans.py` à partir d'une reproduction de l'œuvre ; aucune photo n'est chargée par le site.
 - `js/app.js` : la galerie, les salles, les boutons, la souris. `js/titre.js` : le grand titre en caractères. `polices/` : Unbounded, Figtree, Mona Sans et JetBrains Mono (licence OFL). `style.css` : la mise en page.

@@ -14,7 +14,7 @@ const perspective = (f, r, n, l) => [f / r, 0, 0, 0, 0, f, 0, 0, 0, 0, (l + n) /
 
 // ---------- Les programmes ----------
 const COMMUN = `#version 300 es
-precision highp float; precision highp int; uniform float uT, uG, uOuvre, uTaille; uniform vec3 uLieu; uniform vec4 uTourne; uniform mat4 uVue, uOmbre;
+precision highp float; precision highp int; uniform float uT, uG, uOuvre, uTaille, uNage; uniform vec3 uLieu; uniform vec4 uTourne; uniform mat4 uVue, uOmbre;
 vec3 tourne(vec4 q, vec3 v){ return v + 2.*cross(q.xyz, cross(q.xyz, v) + q.w*v); }
 VENT
 vec3 monde(vec3 p){ return vent(uLieu + tourne(uTourne, p*uTaille)); }
@@ -127,7 +127,7 @@ const monter = (gl, outils, { matiere, vent = VENT, creux = CREUX, air = AIR, ca
     // finesse : découpe d'un feuillet, puis d'un tube.
     modele(S, finesse = [10, 6], tube = [5, 6]) { return { feuillet: lot(S.F, finesse, [Math.max(3, finesse[0] >> 1), Math.max(2, finesse[1] >> 1)]), tube: lot(S.G, tube, [Math.max(2, tube[0] >> 1), 4]) }; },
     solide({ P, I }, type) { const vao = gl.createVertexArray(), v = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW); [[3, 0], [3, 12], [2, 24]].forEach(([n, d], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, d); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(I), gl.STATIC_DRAW); gl.bindVertexArray(null); return { solide: vao, nb: I.length, type }; },
-    // poses : { m: modèle, o: lieu, q: orientation, s: taille, g: éclosion, ouvre, k: [trois couleurs], muet: sans ombre }
+    // poses : { m: modèle, o: lieu, q: orientation, s: taille, g: éclosion, ouvre, nage: valeur libre pour vent() (ondulation d'un poisson, souplesse), k: [trois couleurs], muet: sans ombre }
     dessiner(poses, u, { oeil, vise, champ, ratio, soleil, centre, rayon, flou = 1.6, hauteurVue = [0, 1, 0], loin = 4000 }) {
       if (!ombres) preparerOmbres(); const L = unite(soleil), vue = produit(perspective(champ, ratio, 20, loin), regard(oeil, vise, hauteurVue)), suite = u.uT - instant; instant = u.uT; repos = !!lum && suite > 0 && suite < .03 && !repos;   // en mouvement, les ombres ne sont recalculées qu'une image sur deux : l'œil ne le voit pas
       if (!repos) lum = produit(boite(rayon, rayon * 2), regard(plus(centre, fois(L, rayon * .2)), centre, Math.abs(L[1]) > .98 ? [0, 0, 1] : [0, 1, 0]));
@@ -138,7 +138,7 @@ const monter = (gl, outils, { matiere, vent = VENT, creux = CREUX, air = AIR, ca
           prog[genre][k].utiliser(com); const P = prog[genre][k];
           for (const p of poses) {
             const l = p.m[genre]; if (!l || (k && p.muet) || p.g <= 0) continue; const c = p.k || [GRIS, GRIS, GRIS];
-            P.mettre({ uLieu: p.o || ZERO, uTourne: p.q || DROIT, uTaille: p.s ?? 1, uG: p.g ?? 1, uOuvre: p.ouvre ?? 1, ...(k ? {} : { uK1: c[0], uK2: c[1], uK3: c[2] }), ...(genre === 'solide' ? { uType: p.m.type } : {}) });
+            P.mettre({ uLieu: p.o || ZERO, uTourne: p.q || DROIT, uTaille: p.s ?? 1, uG: p.g ?? 1, uOuvre: p.ouvre ?? 1, uNage: p.nage ?? 0, ...(k ? {} : { uK1: c[0], uK2: c[1], uK3: c[2] || c[1] }), ...(genre === 'solide' ? { uType: p.m.type } : {}) });
             if (genre === 'solide') { gl.bindVertexArray(l); gl.drawElements(gl.TRIANGLES, p.m.nb, gl.UNSIGNED_INT, 0); } else { const v = l.vaos[k]; gl.bindVertexArray(v.vao); gl.drawElementsInstanced(gl.TRIANGLES, v.nb, gl.UNSIGNED_SHORT, 0, l.n); }
           }
         }
@@ -158,5 +158,7 @@ const tronc = (pts, rayon, relief, n = 28, pas = 7) => {
   for (let i = 0; i < m; i++) for (let k = 0; k < n; k++) { const q = i * (n + 1) + k; I.push(q, q + 1, q + n + 1, q + 1, q + n + 2, q + n + 1); } return { P, I, ligne: L };
 };
 const assembler = liste => { const P = [], I = []; for (const s of liste) { const d = P.length / 8; for (const v of s.P) P.push(v); for (const i of s.I) I.push(i + d); } return { P, I }; };
-return { tronc, assembler, plus, moins, fois, mele, scal, croix, unite, qx, tour, tourner, vers, produit, regard, perspective, sculpteur, tournage, terrain, monter };
+// Un solide déplacé : échelle (un nombre ou trois), rotation, lieu ; du : décale la coordonnée u, pour ranger une variante dedans.
+const poser = ({ P, I }, o = [0, 0, 0], q = [0, 0, 0, 1], s = 1, du = 0) => { const e = Array.isArray(s) ? s : [s, s, s], N = new Array(P.length); for (let i = 0; i < P.length; i += 8) { const p = plus(o, tourner(q, [P[i] * e[0], P[i + 1] * e[1], P[i + 2] * e[2]])), n = unite(tourner(q, [P[i + 3] / e[0], P[i + 4] / e[1], P[i + 5] / e[2]])); N[i] = p[0]; N[i + 1] = p[1]; N[i + 2] = p[2]; N[i + 3] = n[0]; N[i + 4] = n[1]; N[i + 5] = n[2]; N[i + 6] = P[i + 6] + du; N[i + 7] = P[i + 7]; } return { P: N, I }; };
+return { poser, tronc, assembler, plus, moins, fois, mele, scal, croix, unite, qx, tour, tourner, vers, produit, regard, perspective, sculpteur, tournage, terrain, monter };
 })();

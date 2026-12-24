@@ -24,6 +24,7 @@ const TEXTES = {
   bouleau: 'Une allée de bouleaux qui perdent leurs feuilles. Leur écorce blanche renvoie la lumière et les protège du soleil d’hiver.',
   sapin: 'Un sapin décoré près d’un chalet, dans la neige. La tradition est très ancienne en Alsace, où l’on en trouve la trace dès le XVIe siècle.',
   // L'eau
+  barriere: 'Des coraux par centaines, un bénitier, des poissons-clowns à l’abri dans leur anémone, une tortue qui passe. Clique : tout le monde fuit, et une murène sort la tête. Les récifs couvrent moins de 1 % du fond des océans, mais abritent environ un quart des espèces marines.',
   baleine: 'Une baleine et son petit traversent les rayons de lumière. Sous l’eau, le chant des baleines peut s’entendre à des centaines de kilomètres.',
   tortue: 'Une tortue marine nage dans son lagon. Des années après sa naissance, la femelle revient pondre près de la plage où elle est née.',
   vague: 'Une vague immense se dresse devant un volcan enneigé. L’image rend hommage aux estampes japonaises et à leurs lignes bien dessinées.',
