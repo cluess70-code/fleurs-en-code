@@ -8,10 +8,12 @@ window.Loupe = (() => {
     const pres = bouton('texte', '', '', () => (vise.z > 1.05 ? entier() : approcher())), moins = bouton('', 'Zoom out', icone('M5 12h14'), () => zoomer(1 / 1.6)), plus = bouton('', 'Zoom in', icone('M5 12h14M12 5v14'), () => zoomer(1.6)), grand = bouton('', '', '', () => basculer()); pres.removeAttribute('title'); pres.removeAttribute('aria-label');
 
     const taille = () => { const b = toile.parentNode; return [b.clientWidth || 1, b.clientHeight || 1]; };
-    // Sans zoom, l'image tient dans l'écran ; sur un téléphone tenu droit, elle déborde un peu pour mieux le remplir.
-    const base = (l, h) => plein ? (l < h ? Math.min(h / HAUTEUR, l / LARGEUR * 1.2) : Math.min(l / LARGEUR, h / HAUTEUR)) : l / LARGEUR;
+    // Sans zoom, l'image tient tout entière dans l'écran.
+    const base = (l, h) => plein ? Math.min(l / LARGEUR, h / HAUTEUR) : l / LARGEUR;
+    // En plein écran, la scène continue autour de l'image : combien de fois sa largeur et sa hauteur, puis la marge de chaque côté.
+    const champ = (l, h) => plein ? [Math.max(1, l / (LARGEUR * base(l, h))), Math.max(1, h / (HAUTEUR * base(l, h)))] : [1, 1], marge = (l, h) => champ(l, h).map((c, i) => (c - 1) / 2 * [LARGEUR, HAUTEUR][i]);
     const maximum = () => { const [l, h] = taille(); return Math.max(3, 60 * CASES / (base(l, h) * LARGEUR)); };   // chaque case de départ fait alors 60 pixels, et s'est elle-même divisée en cases plus fines
-    const borner = () => { const [l, h] = taille(), e = base(l, h) * vise.z; for (const [k, ecran, total] of [['x', l, LARGEUR], ['y', h, HAUTEUR]]) { const m = ecran / e / 2; vise[k] = m * 2 >= total ? total / 2 : Math.max(m, Math.min(total - m, vise[k])); } };
+    const borner = () => { const [l, h] = taille(), e = base(l, h) * vise.z, a = marge(l, h); for (const [k, ecran, total, autour] of [['x', l, LARGEUR, a[0]], ['y', h, HAUTEUR, a[1]]]) { const m = ecran / e / 2 - autour; vise[k] = m * 2 >= total ? total / 2 : Math.max(m, Math.min(total - m, vise[k])); } };
     const noter = () => {
       moins.disabled = vise.z <= 1.01; plus.disabled = vise.z >= maximum() - .01; pres.textContent = vise.z > 1.05 ? 'See the whole image' : 'See the characters'; toile.classList.toggle('proche', vise.z > 1.01);
       grand.innerHTML = icone(plein ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'); const n = plein ? 'Exit full screen' : 'Full screen'; grand.setAttribute('aria-label', n); grand.title = n; if (calme) rendre();
@@ -26,8 +28,9 @@ window.Loupe = (() => {
     const approcher = () => {
       const n = 24, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); let mieux = -1; vise.x = 288; vise.y = 316;
       if (cadre) {
+        const [cx, cy] = champ(...taille()), [ax, ay] = marge(...taille());
         g.drawImage(toile, cadre[0], cadre[1], cadre[2], cadre[3], 0, 0, n, n); const d = g.getImageData(0, 0, n, n).data, v = (i, j) => { const k = (j * n + i) * 4; return [d[k], d[k + 1], d[k + 2]]; };
-        for (let j = 4; j < n - 4; j++) for (let i = 4; i < n - 4; i++) { let s = 0; const a = v(i, j); for (const [p, q] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1]]) { const b = v(i + p, j + q); s += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); } s = (s + Math.max(...a)) * (1.2 - Math.hypot(i - n / 2, j - n / 2) / n); if (s > mieux) { mieux = s; vise.x = (i + .5) / n * LARGEUR; vise.y = (j + .5) / n * HAUTEUR; } }
+        for (let j = 4; j < n - 4; j++) for (let i = 4; i < n - 4; i++) { let s = 0; const a = v(i, j); for (const [p, q] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1]]) { const b = v(i + p, j + q); s += Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); } s = (s + Math.max(...a)) * (1.2 - Math.hypot(i - n / 2, j - n / 2) / n); if (s > mieux) { mieux = s; vise.x = (i + .5) / n * LARGEUR * cx - ax; vise.y = (j + .5) / n * HAUTEUR * cy - ay; } }
       }
       vise.z = Math.max(2.4, maximum() * .6); borner(); noter();
     };
@@ -76,10 +79,10 @@ window.Loupe = (() => {
       // Le cadre de l'image dans la toile l × h, et la netteté des caractères selon leur taille à l'écran.
       viser(l, h, aise = 1) {
         const n = performance.now(), k = calme ? 1 : 1 - Math.exp(-Math.min(.05, (n - avant) / 1000) * 9); avant = n; vue.z *= Math.pow(vise.z / vue.z, k); for (const q of ['x', 'y']) vue[q] += (vise[q] - vue[q]) * k;
-        const [cl, ch] = taille(), r = l / cl, e = base(cl, ch) * vue.z * r, w = LARGEUR * e, t = HAUTEUR * e, place = (v, total, ecran) => total <= ecran + 1 ? (ecran - total) / 2 : Math.min(0, Math.max(ecran - total, ecran / 2 - v * e));
-        cadre = [place(vue.x, w, l), place(vue.y, t, h), w, t].map(Math.round); return { cadre, points: r, net: 1, deborde: plein ? [w < l - 1 ? 1 : 0, t < h - 1 ? 1 : 0] : null, detail: affiner(w / r / CASES, Math.min(1, l / w) * Math.min(1, h / t) * CASES * 198, aise) };
+        const [cl, ch] = taille(), r = l / cl, e = base(cl, ch) * vue.z * r, [fx, fy] = champ(cl, ch), [ax, ay] = marge(cl, ch), w = LARGEUR * fx * e, t = HAUTEUR * fy * e, place = (v, total, ecran) => total <= ecran + 1 ? (ecran - total) / 2 : Math.min(0, Math.max(ecran - total, ecran / 2 - v * e));
+        cadre = [place(vue.x + ax, w, l), place(vue.y + ay, t, h), w, t].map(Math.round); return { cadre, points: r, net: 1, ecran: [fx, fy], detail: affiner(w / fx / r / CASES, Math.min(1, l / w) * Math.min(1, h / t) * CASES * 198 * fx * fy, aise) };
       },
-      point(x, y) { const b = toile.getBoundingClientRect(), k = toile.width / b.width, c = cadre || [0, 0, toile.width, toile.height]; return [((x - b.left) * k - c[0]) / c[2] * LARGEUR, ((y - b.top) * k - c[1]) / c[3] * HAUTEUR]; },
+      point(x, y) { const b = toile.getBoundingClientRect(), k = toile.width / b.width, c = cadre || [0, 0, toile.width, toile.height], [cx, cy] = champ(...taille()), [ax, ay] = marge(...taille()); return [((x - b.left) * k - c[0]) / c[2] * LARGEUR * cx - ax, ((y - b.top) * k - c[1]) / c[3] * HAUTEUR * cy - ay]; },
     };
   };
   return { creer };

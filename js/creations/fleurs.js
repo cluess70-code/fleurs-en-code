@@ -84,6 +84,8 @@ fleur({
       L.grain(k, [0, 0, 6], [0, 0, 24], 9, 11, 1); for (let q = 0; q < 9; q++) L.grain(k, [0, 0, 36], [Math.cos(q * .698) * 11, Math.sin(q * .698) * 11, 33], 1.4, 1.1, 0);
     });
     for (let i = 0; i < 70; i++) { const x = L.r() * 600 - 12, h = 70 + 150 * L.r(); L.tige([x, 645], [x + L.j(8), 645 - h * .5], [x + L.j(34), 645 - h], 2.6, .4, [.13 + .12 * L.r(), .24 + .14 * L.r(), .10], L.r() * .6, 1); }
+    for (let i = 0; i < 90; i++) { const x = i % 2 ? 600 + 400 * L.r() : -12 - 400 * L.r(), h = 70 + 150 * L.r(); L.tige([x, 645], [x + L.j(8), 645 - h * .5], [x + L.j(34), 645 - h], 2.6, .4, [.13 + .12 * L.r(), .24 + .14 * L.r(), .10], L.r() * .6, 1); }          // on each side, for wide screens
+    for (let i = 0; i < 170; i++) { const x = L.r() * 640 - 32, h = 322 - 90 * L.r() ** 2; L.tige([x, 960], [x + L.j(12), 960 - h * .5], [x + L.j(40), 960 - h], 4.4, .5, [.11 + .10 * L.r(), .20 + .12 * L.r(), .09], L.r() * .6, 1); }          // below, for phones held upright
   },
   motif: `vec3 motif(vec2 q, float k, float g, float dos){ float pl = sin(q.y*20. + 5.*bruit(vec2(q.x*4., g*30.))) + .6*sin(q.y*43. + g*20.); vec3 c = mix(uB*.62, uB, smoothstep(.1, .7, q.x)); c = mix(c, uC, smoothstep(.72, 1.03, q.x)*.5) *(.90 + .10*pl); c = mix(c, vec3(.03,.0,.03), smoothstep(.34, .20, q.x + .10*abs(q.y))); return c*(dos > .5 ? .85 : 1.); }`,
   teintes: `vec3 teinte(float k, float g, float x){ return k < .5 ? mix(vec3(.05,.03,.06), vec3(.16,.10,.18), x) : vec3(.42,.52,.24); }`,
@@ -134,7 +136,7 @@ fleur({
     vec3 c = mix(uC, uB, smoothstep(.05, .85, q.x)*.72); float v = 0.; for (float i = -4.; i < 5.; i++) v += smoothstep(.050, .0, abs(q.y - i*.21*(1. - .35*(1. - q.x)) - .03*sin(q.x*9. + i)))*smoothstep(1., .55, q.x); c = mix(c, uB*.72, min(v, 1.)*.62); vec2 s = q*vec2(15., 8.); vec2 f = floor(s); c = mix(c, uB*.45, step(.60, h2(f + 3.))*smoothstep(.34, .22, length(fract(s) - .5))*smoothstep(.62, .20, q.x)*.75); return c*(dos > .5 ? .8 : 1.); }`,
   teintes: `vec3 teinte(float k, float g, float x){ return k < .5 ? mix(uC, uB, .3*x) : k < 1.5 ? vec3(1.,.86,.40) : mix(vec3(.30,.45,.18), uB, .5); }`,
   fond: CIEL + `void main(){ vec2 p = P; vec3 c = mix(uA*.75, uA*.28, p.y/632.); float ray = pow(fbm(vec2((p.x + p.y*.55)*.012 - uT*.02, uT*.04)), 2.); c += mix(uB, uD, .5)*ray*.55*smoothstep(632., 0., p.y);
-    for (float k = 0.; k < 2.; k++) for (float i = 0.; i < 6.; i++) { float a = h1(i + k*7. + uGraine); vec2 q = rot(-.5 + a*1.9 + .05*sin(uT*.5 + i))*(p - vec2(mod(i*127. + k*60., 640.) - 30., k < 1. ? -20. : 660.)); float L = 210. + 130.*a, u = abs(q.y)/L, w = 40.*sin(3.14*min(u, 1.))*(.7 + .3*step(.3, fract(u*9. - abs(q.x)*.035))); if (u < 1. && abs(q.x) < w) c = mix(c, mix(uA*.55, vec3(.05,.26,.16), .55)*(.55 + .5*smoothstep(0., 20., abs(q.x))), .75); }
+    for (float n = -1.; n < 2.; n++) for (float k = 0.; k < 2.; k++) for (float i = 0.; i < 6.; i++) { float a = h1(i + k*7. + n*31. + uGraine); vec2 q = rot(-.5 + a*1.9 + .05*sin(uT*.5 + i))*(p - vec2(mod(i*127. + k*60., 640.) - 30. + 640.*n, k < 1. ? -20. : 660.)); float L = 210. + 130.*a, u = abs(q.y)/L, w = 40.*sin(3.14*min(u, 1.))*(.7 + .3*step(.3, fract(u*9. - abs(q.x)*.035))); if (u < 1. && abs(q.x) < w) c = mix(c, mix(uA*.55, vec3(.05,.26,.16), .55)*(.55 + .5*smoothstep(0., 20., abs(q.x))), .75); }
     c += poussiere(p); o = vec4(c*smoothstep(0., 1., uT), 1.); }`,
 });
 
@@ -154,6 +156,8 @@ fleur({
     };
     boule(470 + L.v * L.j(20), 392, .46, 452, 70, .8); boule(108 + L.v * L.j(20), 430, .36, 122, 60, 1); boule(274, 226, 1.42, 300, 150, .2);
     for (let i = 0; i < 46; i++) { const x = L.r() * 600 - 12, h = 40 + 110 * L.r(); L.tige([x, 645], [x + L.j(8), 645 - h * .5], [x + L.j(40), 645 - h], 3.4, .4, [.10 + .10 * L.r(), .26 + .16 * L.r(), .13], L.r() * .6, 1); }
+    for (let i = 0; i < 64; i++) { const x = i % 2 ? 600 + 400 * L.r() : -12 - 400 * L.r(), h = 40 + 110 * L.r(); L.tige([x, 645], [x + L.j(8), 645 - h * .5], [x + L.j(40), 645 - h], 3.4, .4, [.10 + .10 * L.r(), .26 + .16 * L.r(), .13], L.r() * .6, 1); }
+    for (let i = 0; i < 170; i++) { const x = L.r() * 640 - 32, h = 322 - 90 * L.r() ** 2; L.tige([x, 960], [x + L.j(12), 960 - h * .5], [x + L.j(40), 960 - h], 4.4, .5, [.08 + .08 * L.r(), .22 + .14 * L.r(), .12], L.r() * .6, 1); }          // below, for phones held upright
   },
   // Les graines (type 2 et plus) se détachent une à une : quelques-unes toutes seules, toutes quand on souffle, puis elles repoussent.
   geste: `uniform vec3 uClic; void geste(inout vec3 A, inout vec3 B, vec4 i, inout float env){

@@ -77,11 +77,23 @@ const FS_TOILE = `#version 300 es
 precision highp float; in vec2 vP; out vec4 o; uniform float uT;
 void main(){ o = vec4(vec3(.62, .55, .43)*(.62 + .10*sin(vP.x*1.9)*sin(vP.y*1.9))*smoothstep(0., .9, uT), 1.); }`;
 const FS_MUR = `
-uniform vec2 uTaille; uniform float uOuvert; uniform vec3 uMur;
+uniform vec2 uTaille, uTourne; uniform float uOuvert; uniform vec3 uMur;
 void main(){
   vec2 p = P - vec2(288., 310.), b = uTaille*.5 + 34.; float spot = exp(-pow(length((p - vec2(0., -40.))/vec2(330., 380.)), 2.)), cone = smoothstep(-330., -120., p.y);
   float g = .93 + .10*fbm(P*.035) + .05*bruit(P*.5); vec3 c = uMur*g*(.20 + 1.75*spot*mix(.8, 1., cone));
-  vec2 q = abs(p - vec2(10., 20.)) - b + 14.; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.); c *= 1. - (.78 - .35*uOuvert)*smoothstep(38. + 40.*uOuvert, -6., d);                       // l'ombre du cadre
+  // On a wide screen, the room around the painting: panels, picture rail, skirting board, floor and lamps.
+  float ax = abs(p.x), hors = smoothstep(286., 330., ax), bas = 356., t = max(ax - 330., 0.);
+  if (ax > 286. || p.y > 330. || p.y < -330.) {
+    float x2 = mod(t, 400.) - 200., lampe = t > 0. ? exp(-pow(x2/105., 2.))*smoothstep(-330., -150., p.y)*exp(-max(p.y + 150., 0.)/300.) : 0.;
+    vec3 m = uMur*g*(.20 + 1.75*spot*mix(.8, 1., cone) + 1.15*lampe);
+    vec2 pan = abs(vec2(x2, p.y + 30.)) - vec2(150., 250.); float dp = max(pan.x, pan.y), mou = smoothstep(9., 7., abs(dp)); m *= 1. + mou*step(28., t)*.9*(sin(dp*.6)*.5 + (p.y < -30. && dp > 0. ? .5 : -.1));
+    c = mix(c, m, max(hors, smoothstep(318., 330., abs(p.y))));
+    float ci = abs(p.y + 318.); c = mix(c, uMur*(1.1 + .7*sin((p.y + 318.)*.5)) + vec3(.10,.07,.03), smoothstep(9., 7., ci)*hors);
+    if (t > 0. && length(vec2(x2, p.y + 176.)*vec2(1., 1.4)) < 60.) { vec2 l = vec2(x2, p.y + 176.); float cor = step(abs(l.x), 13. + (l.y + 14.)*.35)*step(abs(l.y), 14.); c = mix(c, vec3(.86,.60,.26)*(.35 + .65*smoothstep(16., -10., l.x)), cor); c += vec3(1.,.80,.48)*.55*exp(-length(l - vec2(0., 16.))/11.)*(1. - cor); }
+    if (p.y > 322.) { c = uMur*(1.5 - .4*step(328., p.y) + .5*step(bas - 5., p.y)*step(p.y, bas - 2.))*(.5 + .9*exp(-pow(p.x/420., 2.))) + .015; }
+    if (p.y > bas) { float z = 60./(p.y - bas + 26.), fx = p.x*z/46., fy = z*9.; float ran = floor(fy); fx += ran*.5; float n = h2(vec2(floor(fx), ran)); c = vec3(.26,.15,.08)*(.55 + .5*n + .25*bruit(vec2(fx*3., fy*26.)))*(.22 + .9*exp(-pow(p.x/460., 2.))); c *= .55 + .45*smoothstep(0., .05, abs(fract(fx) - .5)*-1. + .5); c += uMur*.5*exp(-(p.y - bas)/40.); }
+  }
+  float tn = min(length(uTourne), 1.), fl = max(40.*uOuvert, 90.*tn); vec2 q = abs(p - vec2(10., 20.)) - (b - 14.)*vec2(cos(uTourne.x), 1.); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.); c *= 1. - (.78 - .35*max(uOuvert, tn))*smoothstep(38. + fl, -6. - .8*fl, d);                       // l'ombre du cadre
   o = vec4(c*smoothstep(0., .9, uT), 1.);
 }`;
 

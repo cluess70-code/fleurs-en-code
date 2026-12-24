@@ -61,7 +61,7 @@ void main(){
     c += vec3(1.,.55,.18)*(exp(-length(lq)/15.)*.75 + exp(-length(lq)/52.)*.20)*vac*ne;
     c = mix(c, vec3(1.,.82,.46)*vac, step(max(abs(lq.x)/6., abs(lq.y)/8.), 1.)*ne); c = mix(c, uA*.2, step(abs(lq.x), 8.5)*step(abs(abs(lq.y) - 9.), 1.8)*ne); }
   float col = 588. + 10.*sin(p.x*.011 + 1.) - 6.*bruit(vec2(p.x*.08, 1.));
-  vec3 sol = uB*(.18 + .50*h2(floor(p/4.)))*smoothstep(640., 588., p.y) + uC*.35*smoothstep(col + 5., col, p.y);
+  vec3 sol = uB*(.18 + .50*h2(floor(p/4.)))*max(smoothstep(640., 588., p.y), .16) + uC*.35*smoothstep(col + 5., col, p.y);
   c = mix(c, sol, smoothstep(col - 1., col + 1., p.y)*ne);
   o = vec4(c, 1.);
 }`;

@@ -165,11 +165,12 @@ const pousser = (L, x, y, angle, long, large, n, t, o) => {
 };
 // Une scène peinte pixel par pixel, avec par-dessus des essaims : lanternes, lucioles, étincelles, pluie...
 const VS_ESSAIM = `#version 300 es
-precision highp float; precision highp int; uniform float uT, uGraine; uniform vec2 uSouris; uniform vec3 uClic, uA, uB, uC, uD; out vec2 q; out float vA, vK;
+precision highp float; precision highp int; uniform float uT, uGraine; uniform vec2 uSouris; uniform vec3 uClic, uA, uB, uC, uD; uniform float uNb; uniform vec2 uSuite; out vec2 q; out float vA, vK;
 BRUIT
+// suite: [period, number offset], continues the swarm on each side when the scene fills a wide screen.
 // place() donne la position, la demi-taille, l'inclinaison, l'éclat et la nuance du grain numéro i.
 PLACE
-void main(){ vec2 p = vec2(-99.), s = vec2(0.); float an = 0.; vA = 0.; vK = 0.; place(float(gl_InstanceID), p, s, an, vA, vK); q = vec2(gl_VertexID&1, gl_VertexID>>1)*2. - 1.; vec2 c = q*s; float C = cos(an), S = sin(an); c = vec2(C*c.x - S*c.y, S*c.x + C*c.y);
+void main(){ vec2 p = vec2(-99.), s = vec2(0.); float an = 0.; vA = 0.; vK = 0.; float n = floor(float(gl_InstanceID)/uNb), i = float(gl_InstanceID) - n*uNb; n = n < .5 ? 0. : n < 1.5 ? -1. : 1.; place(i + n*uSuite.y, p, s, an, vA, vK); p.x += n*uSuite.x; q = vec2(gl_VertexID&1, gl_VertexID>>1)*2. - 1.; vec2 c = q*s; float C = cos(an), S = sin(an); c = vec2(C*c.x - S*c.y, S*c.x + C*c.y);
   gl_Position = vA < .004 ? vec4(9.) : vec4((p.x + c.x)/288. - 1., 1. - (p.y + c.y)/316., 0., 1.); }`;
 const FS_ESSAIM = `#version 300 es
 precision highp float; in vec2 q; in float vA, vK; out vec4 o; uniform vec3 uA, uB, uC, uD; uniform float uT;
@@ -177,7 +178,7 @@ GRAIN
 void main(){ vec4 c = grain(q, vK); o = vec4(c.rgb, c.a*vA); }`;
 const essaims = (liste, gl, { programme, vide, BRUIT, additif, alpha }) => {
   const es = (liste || []).map(e => ({ ...e, p: programme(VS_ESSAIM.replace('BRUIT', BRUIT).replace('PLACE', e.place), FS_ESSAIM.replace('GRAIN', e.grain)) }));
-  return (u, avant = false) => { gl.bindVertexArray(vide); for (const e of es) if (!!e.derriere === avant) { e.opaque ? alpha() : additif(); e.p.utiliser(u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, e.nb); } };
+  return (u, avant = false) => { gl.bindVertexArray(vide); for (const e of es) if (!!e.derriere === avant) { e.opaque ? alpha() : additif(); e.p.utiliser({ ...u, uNb: e.nb, uSuite: e.suite || [0, 0] }); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, e.suite ? e.nb * 3 : e.nb); } };
 };
 const scene = d => mise(d, { source: d.fond + (d.essaims || []).map(e => '\n' + e.place + '\n' + e.grain).join(''), preparer(gl, outils) {
   const { programme, plein, VS_PLEIN, ENTETE, communs } = outils, p = programme(VS_PLEIN, ENTETE + d.fond), nuee = essaims(d.essaims, gl, outils);

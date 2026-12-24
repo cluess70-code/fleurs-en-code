@@ -26,12 +26,12 @@ void main(){
   float drap = fract(n*5.5); drap = .10 + .90*drap*drap*smoothstep(1., .93, drap);   // sharp folds, like fabric
   // Where the smoke sits around the bouquet: x, y, width, height.
   float zone = 0.; vec2 e = uv + (r-.5)*.22;
-  vec4 N[6] = vec4[6](vec4(.10,.13,.24,.18), vec4(.44,.93,.22,.20), vec4(.92,.74,.16,.34), vec4(.84,.24,.21,.24), vec4(.10,.52,.10,.16), vec4(.42,.25,.20,.16));
-  for(int i=0;i<6;i++){ vec2 k = (e-N[i].xy)/N[i].zw; zone += exp(-dot(k,k)); }
+  vec4 N[12] = vec4[12](vec4(.10,.13,.24,.18), vec4(.44,.93,.22,.20), vec4(.92,.74,.16,.34), vec4(.84,.24,.21,.24), vec4(.10,.52,.10,.16), vec4(.42,.25,.20,.16), vec4(-.20,.30,.24,.22), vec4(-.40,.72,.26,.20), vec4(-.62,.24,.22,.26), vec4(1.24,.40,.22,.24), vec4(1.42,.80,.26,.20), vec4(1.64,.34,.22,.28));
+  for(int i=0;i<12;i++){ vec2 k = (e-N[i].xy)/N[i].zw; zone += exp(-dot(k,k)); }
   zone = smoothstep(.22, .85, zone);
   vec2 d = uv - vec2(.57, 0.);
   float depart = smoothstep(0., .9, uAge - 1.7*length(d*vec2(1.,.95)));   // the smoke starts at the base
-  float sol = smoothstep(.0, .10, uv.y)*smoothstep(0., .07, uv.x)*smoothstep(1., .93, uv.x)*smoothstep(1., .95, uv.y);   // fades at the edges
+  float sol = smoothstep(-.7, -.2, uv.y)*smoothstep(1.7, 1.2, uv.y);
   vec3 c = uFumee*(voile*drap*1.9 + bord*.75*voile + .10)*zone*depart*sol;
   o = vec4(c, 1.);
 }`;

@@ -139,30 +139,34 @@ arbre({
   feuille: `vec4 feuille(vec2 q, float t, float k){ float a = atan(q.y, q.x), r = length(q), R = .62 + .38*cos(a*5.); vec3 c = t < .5 ? mix(uB*.28, uB, t*2.) : mix(uB, uC, (t - .5)*1.7); return vec4(c, smoothstep(R, R - .3, r)); }`,
   chute: { nb: 12, zone: [150, 200, 300, 200], vitesse: 24, taille: 5, sol: 556 },
   fond: CIEL + MONTS + `void main(){ vec2 p = P, l = p - vec2(292., 286.); float r = length(l); vec3 mur = uA*(.62 + .10*bruit(p*.05))*(1. - .3*smoothstep(200., 420., r)) + uD*.20*exp(-max(r - 224., 0.)/34.); vec3 c = mix(mix(uD, uC, .55)*.95, uD*.62, smoothstep(80., 500., p.y)); float R = length(p - vec2(372., 190.)); c = mix(c, vec3(1.,.97,.90), smoothstep(36., 33., R)*.85); for (float k = 0.; k < 3.; k++) { float y = 470. + 10.*k - mont(p.x + 170.*k, k + 11., 250. - 70.*k); if (p.y > y) c = mix(mix(uD*.62, uA*1.5 + uB*.2, (k + 1.)/3.2), uD*.78, smoothstep(0., 110., p.y - y)*.6); }
-    float n = fbm(vec2(p.x*.006 + uT*.015, p.y*.03)); c = mix(c, mix(uD, uC, .6)*.85, smoothstep(.45, .8, n)*.45); c = mix(mur, c, smoothstep(222., 219., r)); c = mix(c, vec3(.26,.15,.10)*(1.1 + .3*sin(atan(l.y, l.x)*40.)*.1), smoothstep(4.5, 3., abs(r - 226.)));
-    if (p.y > 552.) { float d = p.y - 552.; c = mix(vec3(.30,.17,.11), vec3(.12,.06,.05), d/80.)*(.8 + .3*bruit(vec2(p.x*.02, p.y*.7))); c += uD*.12*exp(-d/14.); } c *= 1. - .45*exp(-pow(length((p - vec2(296., 560.))/vec2(150., 9.)), 2.)); o = vec4(c*smoothstep(0., 1., uT), 1.); }`,
+    float n = fbm(vec2(p.x*.006 + uT*.015, p.y*.03)); c = mix(c, mix(uD, uC, .6)*.85, smoothstep(.45, .8, n)*.45); // On wide screens: the sliding paper doors on each side of the round window.
+    float ex = abs(p.x - 292.) - 318.; if (ex > 0.) { float m = mod(ex, 236.), h = p.y - 40.; vec2 q = vec2(mod(m - 14., 52.), mod(h, 73.)); bool papier = m > 14. && m < 222. && h > 0. && p.y < 470.; vec3 bois = vec3(.17,.10,.07)*(.8 + .4*bruit(vec2(p.x*.5, p.y*.02))) + uD*.05*exp(-ex/90.); vec3 pa = (mix(uD, uC, .45)*(.20 + .16*exp(-ex/150.)) + uA*.5)*(.86 + .20*fbm(p*vec2(.03, .012) + 7.)); float bras = fbm(vec2(p.x*.012, p.y*.03 + uT*.02)); pa *= 1. - .30*smoothstep(.48, .62, bras); if (papier && (q.x < 2.6 || q.y < 2.6)) pa = bois*1.1; mur = papier ? pa : p.y >= 470. && m > 14. && m < 222. ? bois*(1.15 - .3*step(.94, fract(m/52.))) : bois*.8; }
+    c = mix(mur, c, smoothstep(222., 219., r)); c = mix(c, vec3(.26,.15,.10)*(1.1 + .3*sin(atan(l.y, l.x)*40.)*.1), smoothstep(4.5, 3., abs(r - 226.)));
+    if (p.y > 552.) { float d = p.y - 552.; c = mix(vec3(.30,.17,.11), vec3(.12,.06,.05), min(d/80., 1.))*(.8 + .3*bruit(vec2(p.x*.02, p.y*.7))); c += uD*.12*exp(-d/14.); } c *= 1. - .45*exp(-pow(length((p - vec2(296., 560.))/vec2(150., 9.)), 2.)); o = vec4(c*smoothstep(0., 1., uT), 1.); }`,
   devant: `void main(){ vec2 p = P - vec2(296., 524.); float w = 122. - max(p.y + 24., 0.)*.42, a = smoothstep(1.5, 0., abs(p.x) - w)*step(-24., p.y)*step(p.y, 28.); vec3 c = mix(uB*.55 + uA*.5, uA*.7, smoothstep(-24., 28., p.y))*(1.15 - .8*pow(abs(p.x)/w, 2.)); c += uC*.25*exp(-pow((p.x + 58.)/16., 2.)); float bo = step(p.y, -13.)*step(-28., p.y)*smoothstep(1.5, 0., abs(p.x) - 130.); c = mix(c, uB*.6 + uA*.5 + .10*step(p.y, -24.), bo); float pi = step(28., p.y)*step(p.y, 36.)*step(abs(abs(p.x) - 74.), 16.); c = mix(c, uA*.5, pi); float mo = smoothstep(1., .9, length(vec2(p.x/118., (p.y + 28.)/13.)))*step(p.y, -28.); vec3 mg = mix(vec3(.10,.22,.07), vec3(.40,.60,.20), h2(floor(P/3.))); o = vec4(mix(c, mg, mo), max(max(a, bo), max(pi, mo))*smoothstep(0., .8, uT)); }`,
 });
 
 arbre({
   id: 'bouleau', nom: 'The birch forest', envie: 'I want birches', autre: 'Walk farther', teinte: '#ffd04a', pastille: 'b', vent: 5,
   palettes: { or: pal('Gold', [.10,.16,.24], [1,.62,.05], [1,.92,.44], [1,.84,.52]), vert: pal('Summer', [.04,.20,.18], [.28,.66,.12], [.84,1,.44], [.84,1,.70]), rouge: pal('Flame', [.20,.08,.18], [.95,.24,.06], [1,.70,.28], [1,.60,.44]), hiver: pal('Frost', [.10,.16,.36], [.46,.66,.94], [.94,.99,1], [.74,.84,1]) },
+  // The forest goes on beyond each side of the frame, for wide screens.
   composer(L) {
-    for (let k = 0; k < 4; k++) {
+    for (const cote of [0, -1, 1]) for (let k = 0; k < 4; k++) {
       const n = [9, 6, 4, 3][k], w = [5, 9, 15, 25][k], cl = [.34, .54, .76, .96][k], sol = [470, 498, 540, 640][k];
       for (let i = 0; i < n; i++) {
-        const x = k === 3 ? [52, 236, 520][i] + L.v * L.j(40) : (i + .5 + L.j(.32)) / n * 600 - 12, X = x + L.j(26), T = .1 + k * .15 + L.r() * .3, bl = [.94, .93, .88].map((v, c) => v * cl + [.10, .16, .22][c] * (1 - cl));
-        L.branche([x, sol], [(x + X) / 2 + L.j(8), sol / 2], [X, -30], w, w * .72, bl, T, 1.2);
+        const x = k === 3 ? [52, 236, 520][i] + L.v * L.j(40) + cote * (600 + 40 * L.r()) : (i + .5 + L.j(.32)) / n * 600 - 12 + cote * 600, X = x + L.j(26), T = .1 + k * .15 + L.r() * .3, bl = [.94, .93, .88].map((v, c) => v * cl + [.10, .16, .22][c] * (1 - cl));
+        { const g = 390 / (sol + 30), hx = X + (X - x) * g; L.branche([x, sol], [(x + hx) / 2 + L.j(8), (sol - 420) / 2], [hx, -420], w, w * .55, bl, T, 1.2); }
         for (let q = 0; q < 26; q++) { const f = L.r(), y = sol - f * (sol + 20), cx = x + (X - x) * f, s = L.r() < .5 ? -1 : 1, l = w * (.5 + 1.1 * L.r()); L.branche([cx + s * w * .92, y], [cx + s * (w - l * .5), y + 1.5], [cx + s * (w - l), y + L.j(2)], (.8 + 2.2 * L.r()) * (.4 + w / 25), .3, [.13, .11, .12], T + f + .1, .3); }
         for (let q = 0; q < 5; q++) { const y = 60 + 260 * L.r(), f = 1 - y / sol, bx = x + (X - x) * f, s = L.r() < .5 ? -1 : 1, l = 50 + 60 * L.r(); L.branche([bx, y], [bx + s * l * .5, y - 26], [bx + s * l, y - 34 + L.j(20)], w * .16 + .6, .5, [.20, .15, .15].map(v => v * (.6 + cl * .5)), T + f, .6); }
       }
-      for (let i = 0; i < [420, 380, 330, 260][k]; i++) { const y = -10 + 330 * Math.pow(L.r(), 1.5), t = Math.min(1, Math.max(0, [.22, .42, .60, .78][k] + L.j(.24))); L.feuille(L.r() * 640 - 32, y, [4.5, 6, 8, 10.5][k], .8 + k * .2 + L.r() * 1.2, L.r() * 6.28, t, 0, 2 + k); }
+      for (let i = 0; i < [420, 380, 330, 260][k]; i++) { const y = -10 + 330 * Math.pow(L.r(), 1.5), t = Math.min(1, Math.max(0, [.22, .42, .60, .78][k] + L.j(.24))); L.feuille(L.r() * 640 - 32 + cote * 640, y, [4.5, 6, 8, 10.5][k], .8 + k * .2 + L.r() * 1.2, L.r() * 6.28, t, 0, 2 + k); }
+      if (!cote) for (let i = 0; i < [200, 170, 140, 90][k]; i++) L.feuille(L.r() * 640 - 32, -10 - 420 * L.r(), [4.5, 6, 8, 10.5][k], .8 + k * .2 + L.r() * 1.2, L.r() * 6.28, Math.min(1, Math.max(0, [.22, .42, .60, .78][k] + L.j(.24))), 0, 2 + k);   // higher up, for phones held upright
     }
   },
   feuille: `vec4 feuille(vec2 q, float t, float k){ float w = .62*sqrt(max(1. - q.y*q.y, 0.))*(1. - .35*q.y); vec3 c = t < .5 ? mix(uB*.42, uB, t*2.) : mix(uB, uC, (t - .5)*1.7); return vec4(c*(1. - .3*smoothstep(.10, 0., abs(q.x))), smoothstep(w, w - .16, abs(q.x))); }`,
   chute: { nb: 60, zone: [-40, 60, 660, 300], vitesse: 40, taille: 6.5, sol: 600 },
   fond: CIEL + `void main(){ vec2 p = P; vec3 c = mix(mix(uA, uD, .30), mix(uA, uD, .72), smoothstep(0., 440., p.y)); vec2 l = p - vec2(350., 300.); c += uD*exp(-dot(l, l)/30000.)*.42; float f = step(.5, bruit(vec2(p.x*.09, 1.)))*.16; c = mix(c, uA, f*smoothstep(460., 200., p.y)); c = mix(c, uB*.75, smoothstep(.42, .72, fbm(p*.02))*smoothstep(330., 60., p.y)*.6);
-    float y = 462. + 6.*sin(p.x*.02); if (p.y > y) { float d = (p.y - y)/170.; vec2 g = floor(p/(3. + 5.*d)); float n = h2(g); c = mix(mix(uB, uD, .45)*.80, uB*.50, d)*(.62 + .55*n); float x = abs(p.x - 330. - 60.*sin(d*3.)); c = mix(c, mix(uD, vec3(.45,.34,.24), .55)*.85, smoothstep(26. + 90.*d, 10. + 60.*d, x)*.75); } o = vec4(c*smoothstep(0., 1., uT), 1.); }`,
+    float y = 462. + 6.*sin(p.x*.02); if (p.y > y) { float d = min((p.y - y)/170., 1.15); vec2 g = floor(p/(3. + 5.*d)); float n = h2(g); c = mix(mix(uB, uD, .45)*.80, uB*.50, d)*(.62 + .55*n); float x = abs(p.x - 330. - 60.*sin(d*3.)); c = mix(c, mix(uD, vec3(.45,.34,.24), .55)*.85, smoothstep(26. + 90.*d, 10. + 60.*d, x)*.75); } o = vec4(c*smoothstep(0., 1., uT), 1.); }`,
   devant: `void main(){ vec2 q = rot(-.5)*(P - vec2(350., -60.)); float r = pow(bruit(vec2(atan(q.x, q.y)*9. + uT*.05, uT*.12)), 2.5); vec3 c = mix(uD, uC, .5); o = vec4(c, r*.55*smoothstep(640., 100., P.y)*smoothstep(1., 3., uT)); }`,
 });
 }

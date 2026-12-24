@@ -47,6 +47,12 @@ void main(){
   float r = length(e), ouv = smoothstep(.1, 1.6, uT);
   c += uA*(exp(-length(d)/20.)*.75 + exp(-r/52.)*.42)*ouv;
   c += mix(uB, uC, .5)*exp(-r/120.)*.16*(.5 + fbm(e*.02 + uT*.02))*ouv;
+  // Far away: clouds of dust, big stars and small galaxies all around.
+  float loin = smoothstep(230., 460., length(d)), n1 = fbm(p*.0045 + 2. + uGraine), n2 = fbm(p*.009 + n1*2.);
+  c += (mix(uC, uB, n2)*smoothstep(.46, .82, n1)*.42*n2 + uD*.10*smoothstep(.55, .85, n2))*loin*ouv;
+  vec2 k = p/84., i = floor(k); float m = h2(i + 5. + uGraine); vec2 s = (fract(k) - .5 - .5*(vec2(h2(i + 1.), h2(i + 2.)) - .5))*84.; float l = length(s);
+  if (m > .55) c += mix(vec3(1.), m > .8 ? uD : uC, .4)*loin*(exp(-l*l/3.)*1.1 + .5*exp(-abs(s.x)/7. - abs(s.y)*1.6) + .5*exp(-abs(s.y)/7. - abs(s.x)*1.6))*(.7 + .3*sin(uT + m*50.));
+  else if (m > .44) { s = rot(m*90.)*s; s.y *= 2.4; float a = length(s); c += mix(uA, uB, smoothstep(0., 14., a))*loin*exp(-a/6.)*(.7 + .3*sin(atan(s.y, s.x)*2. + a*.5)); }
   o = vec4(c, 1.);
 }`;
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });

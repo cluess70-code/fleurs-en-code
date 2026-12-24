@@ -20,7 +20,8 @@ const PLATES = new Set(['cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bon
 let penche = null;
 const incliner = () => {
   const plat = enPage && creation && PLATES.has(creation.id) && Math.hypot(...angle) > .002, c = plat ? loupe.plein || !toile.closest('.scene') ? toile : toile.parentNode : null; if (penche && penche !== c) penche.style.transform = ''; penche = c;
-  if (c) c.style.transform = `perspective(${Math.round(toile.clientWidth * 2.1)}px) rotateY(${(.72 * Math.tanh(angle[0] * .6)).toFixed(4)}rad) rotateX(${(-.55 * Math.tanh(angle[1] * .9)).toFixed(4)}rad) scale(${(1 - .07 * Math.min(1, Math.hypot(...angle))).toFixed(4)})`;
+  const f = plat && loupe.plein ? .4 : 1, g = Math.min(1, Math.hypot(...angle));                    // en plein écran l'image penche moins et grandit un peu : ses bords restent hors de l'écran
+  if (c) c.style.transform = `perspective(${Math.round(toile.clientWidth * 2.1)}px) rotateY(${(f * .72 * Math.tanh(angle[0] * .6)).toFixed(4)}rad) rotateX(${(f * -.55 * Math.tanh(angle[1] * .9)).toFixed(4)}rad) scale(${(f < 1 ? 1 + .34 * g : 1 - .07 * g).toFixed(4)})`;
 };
 // On tient l'œuvre : elle suit le doigt, reste là tant qu'on ne lâche pas, puis revient d'elle-même.
 const TOURNE = { terre: .16 };                    // celles qui tournent seules s'arrêtent dans la main
@@ -63,7 +64,15 @@ const accrocher = (c, boite) => {
   boite.addEventListener('focus', () => { touche = performance.now(); animer(k); });
   return k;
 };
-accrocher(trouver('dragon'), $('vedette'));
+// L'entrée montre une grande création à la fois, dans un ordre tiré au sort à chaque visite : comment la nommer dans la phrase, et l'endroit du gros plan.
+const VEDETTES = { dragon: ['dragon', Envers.OEIL], bouquet: ['bouquet', [215, 270]], millenaire: ['old tree', [282, 430]], barriere: ['coral reef', [300, 170]], savane: ['savanna', [395, 265]], systeme: ['solar system', [284, 295]], metropole: ['city', [288, 200]], 'nuit-etoilee': ['Starry Night', [400, 205]], 'grande-vague': ['Great Wave', [215, 265]], joconde: ['Mona Lisa', [285, 175]] };
+const tirage = Object.keys(VEDETTES).map(id => [Math.random(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+const affiche = accrocher(trouver(tirage[0]), $('vedette'));
+const annoncer = c => {
+  const [nom] = VEDETTES[c.id]; $('vedette').href = '#' + c.id; $('vedette').setAttribute('aria-label', `Open: ${c.nom}`); $('vedette').style.setProperty('--teinte', c.teinte); $('nomVedette').textContent = c.nom;
+  $('phrase').textContent = c.artiste ? `Look closely: this ${nom} is repainted stroke by stroke, then drawn with nothing but characters. Everything is computed before your eyes.` : `Look closely: this ${nom} is made of nothing but characters. No video, no photo. Everything is computed before your eyes.`;
+};
+annoncer(affiche.c);
 for (const s of SALLES) {
   const sec = el('section', 'salle'), tete = el('header'), h = el('h2', '', s.nom), rang = el('div', 'rang'), defile = el('div', 'defile');
   sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, defile); defile.append(rang); if (s.ids.length < 3) sec.classList.add('duo');
@@ -103,12 +112,12 @@ for (const [id, essai, titre, texte] of [['pissenlit', 'souffler', 'Blow on it',
 const barre = Barre.creer({ SALLES, photo, trouver });
 ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').src = 'img/atelier.jpg';
 let touche = -1e9, vive = null, film = { actif: false, situer: () => false };
-// À l'arrivée, le grand dragon commence en gros plan sur son œil, puis la caméra recule une fois.
+// À l'arrivée, la première création commence en gros plan (l'œil du dragon, le visage de la Joconde), puis la caméra recule une fois.
 let recul = calme ? 9 : 0, vu = 0;
 const ouverture = (l, h) => {
   if (recul > 5 || enPage || !vive || vive !== cadres[0]) return null;
-  if (!recul) debut = performance.now() - 13900; recul += Math.min(.05, (performance.now() - vu) / 1000); vu = performance.now();   // une page lente à charger ne mange pas le gros plan
-  const k = 1 - Envers.doux(1.5, 4.9, recul), [x, y] = Envers.OEIL, q = Math.min(1, k * 1.6); return Envers.cadrer(l, h, Math.pow(5.6, k), 288 + (x - 288) * q, 316 + (y - 316) * q);
+  if (!recul && affiche.c.id === 'dragon') debut = performance.now() - 13900; recul += Math.min(.05, (performance.now() - vu) / 1000); vu = performance.now();   // une page lente à charger ne mange pas le gros plan
+  const k = 1 - Envers.doux(1.5, 4.9, recul), [x, y] = VEDETTES[affiche.c.id][1], q = Math.min(1, k * 1.6); return Envers.cadrer(l, h, Math.pow(5.6, k), 288 + (x - 288) * q, 316 + (y - 316) * q);
 };
 // Le cadre survolé s'anime : la même toile passe d'un cadre à l'autre.
 const animer = k => {
@@ -127,6 +136,25 @@ const tourDeRole = force => {
   const vues = cadres.filter(visible); if (vues.length) animer(vues[(vues.indexOf(vive) + 1) % vues.length]);
 };
 setInterval(tourDeRole, 5000);
+
+// L'entrée passe d'une création à l'autre : la suivante arrive en fondu sur une image, puis la toile animée prend sa place. Seule celle qu'on voit est calculée.
+const SEJOUR = 11000, PAUSE = 45000; let numero = 0, passage = 0, prochain = performance.now() + SEJOUR + 3000, fondu = null;
+const voisine = sens => trouver(tirage[(numero + sens + tirage.length) % tirage.length]);
+const peinte = c => (c.artiste ? Promise.race([new Promise(ok => TABLEAUX.demander(c.id, ok)), new Promise(ok => setTimeout(ok, 4000))]) : null);
+const passer = async sens => {
+  const c = voisine(sens), moi = ++passage; numero = (numero + sens + tirage.length) % tirage.length; recul = 9; prochain = Math.max(prochain, performance.now() + SEJOUR); annoncer(c); if (fondu) fondu.finish();
+  const im = photo(c), boite = affiche.boite; im.loading = 'eager'; try { await Promise.all([im.decode(), peinte(c)]); } catch { /* L'image arrivera pendant le fondu. */ }
+  if (moi !== passage) return;
+  boite.append(im); fondu = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme ? 1 : 800, easing: 'ease' }); try { await fondu.finished; } catch { /* Le fondu a été coupé. */ }
+  const vivante = vive === affiche; for (const x of boite.querySelectorAll('img')) if (x !== im) x.remove(); boite.prepend(im); affiche.c = c;
+  if (vivante) { vive = null; toile.style.display = 'none'; if (moi === passage) animer(affiche); }
+};
+for (const [id, sens] of [['avantVedette', -1], ['apresVedette', 1]]) $(id).addEventListener('click', () => { $('nomVedette').setAttribute('aria-live', 'polite'); prochain = performance.now() + PAUSE; passer(sens); });
+const survolee = () => affiche.boite.matches(':hover, :focus-visible') || $('tour').matches(':focus-within');
+if (!calme) setInterval(() => {
+  if (enPage || film.actif || document.hidden || !visible(affiche) || survolee()) { prochain = Math.max(prochain, performance.now() + 5000); return; }
+  if (performance.now() > prochain) { $('nomVedette').removeAttribute('aria-live'); passer(1); }
+}, 500);
 
 // Les murs changent de couleur quand on passe d'une salle à l'autre.
 let ici = null;

@@ -21,25 +21,16 @@ void main(){
   const FS_ASCII = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D uScene, uGlyphes, uHalo, uHaloLarge;
-uniform vec2 uGrille, uGrille2; uniform float uNb, uT, uPassage; uniform vec3 uEtape; uniform vec4 uCadre, uLoupe;   // cadre de l'image dans la toile ; déborder autour, netteté des caractères dans chaque grille
+uniform vec2 uGrille, uGrille2; uniform float uNb, uT, uPassage; uniform vec3 uEtape; uniform vec4 uCadre; uniform vec2 uNet;   // cadre de l'image dans la toile ; netteté des caractères dans chaque grille
 uniform vec4 uZone, uZoneH;   // de l'image entière à la partie redessinée en fin : échelle, décalage
 uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-// Hors de l'image, on étire les couleurs de son bord.
-vec2 bord(vec2 p){ vec2 q = p - .5; return .5 + sign(q)*(min(abs(q), .5) - .12*max(abs(q) - .5, 0.)); }
 vec3 scene(vec2 p){ vec2 b = .5/vec2(textureSize(uScene, 0)); return texture(uScene, clamp(p*uZone.xy + uZone.zw, b, 1. - b)).rgb; }
 vec3 halo(sampler2D s, vec2 p){ vec2 b = .5/vec2(textureSize(s, 0)); return texture(s, clamp(p*uZoneH.xy + uZoneH.zw, b, 1. - b)).rgb; }
-vec3 lettres(vec2 w, vec2 uGrille, float net, out vec3 c, out float encre, out vec2 f, out vec2 q){
+vec3 lettres(vec2 w, vec2 uGrille, float net, out vec3 c, out float encre, out vec2 f){
   vec2 g = w*uGrille, id = floor(g); f = g - id; c = vec3(0.);
   for(int y=0;y<3;y++) for(int x=0;x<3;x++) c += scene((id+(vec2(x,y)+.5)/3.)/uGrille);
   c /= 9.;
-  // En plein écran, les couleurs de l'image se prolongent en caractères jusqu'aux bords.
-  vec2 m = (id + .5)/uGrille; q = abs(m - .5); float hors = max(uLoupe.x*smoothstep(.40, .5, q.x), uLoupe.y*smoothstep(.40, .5, q.y));
-  if (hors > 0.) {
-    vec3 s = vec3(0.); vec2 e = bord(m), pas = uLoupe.yx*.05*smoothstep(.45, .8, max(q.x, q.y)) + uLoupe.xy*.012;
-    for (float i = -3.; i < 4.; i++) s += halo(uHaloLarge, e + pas*i)/7.;
-    c = mix(c, s*mix(1., .38, smoothstep(.5, 1.1, max(q.x, q.y))), hors);
-  }
   float l = max(c.r, max(c.g, c.b));
   float n = .5*sin(uT*1.4 + h(id)*6.283);                 // scintillement doux
   float k = clamp(pow(l,.75) + n*.05*smoothstep(.03,.2,l), 0., 1.)*(uNb-1.);
@@ -52,10 +43,10 @@ vec3 lettres(vec2 w, vec2 uGrille, float net, out vec3 c, out float encre, out v
 void main(){
   vec2 w = ((gl_FragCoord.xy - uCadre.xy)/uCadre.zw - .5)*(1. - .045*uMusique.x*uMusique.w) + .5;                     // les graves poussent l'image vers toi
   // Quand on s'approche, une grille plus fine prend le relais en fondu.
-  vec3 c; float encre, net = uLoupe.z; vec2 f, q; vec3 col = lettres(w, uGrille, uLoupe.z, c, encre, f, q);
-  if (uPassage > 0.) { vec3 c2; float e2; vec2 f2, q2; col = mix(col, lettres(w, uGrille2, uLoupe.w, c2, e2, f2, q2), uPassage); net = mix(net, uLoupe.w, uPassage); }
+  vec3 c; float encre, net = uNet.x; vec2 f; vec3 col = lettres(w, uGrille, uNet.x, c, encre, f);
+  if (uPassage > 0.) { vec3 c2; float e2; vec2 f2; col = mix(col, lettres(w, uGrille2, uNet.y, c2, e2, f2), uPassage); net = mix(net, uNet.y, uPassage); }
   col = mix(vec3(dot(col, vec3(.3, .59, .11))), col, 1. + .35*uMusique.y);
-  vec2 v = bord(w); col = max(col, 0.) + (halo(uHalo, v)*.24 + halo(uHaloLarge, v)*.26*(1. - .5*smoothstep(.5, 1.1, max(q.x, q.y))))*(1. + .8*uMusique.x)*(1. - .55*net);
+  col = max(col, 0.) + (halo(uHalo, w)*.24 + halo(uHaloLarge, w)*.26)*(1. + .8*uMusique.x)*(1. - .55*net);
   // L'envers du décor : 0 la scène calculée, 1 les cases, 2 les caractères, 3 la lumière. Un trait descend d'une étape à l'autre.
   if (uEtape.x < 3.) {
     float y = 1. - w.y, e = uEtape.x + step(y, uEtape.y); vec2 b = abs(f - .5);
@@ -112,9 +103,11 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     if (!gl) return null;
 
     // Lance la compilation sans l'attendre : la carte graphique travaille pendant que la page reste fluide.
-    const lances = new Map(); let grain = 1;       // grain : de combien la scène est agrandie par rapport à sa taille normale
+    const lances = new Map(); let grain = 1, ecran = [1, 1];       // grain : de combien la scène est agrandie par rapport à sa taille normale ; ecran : combien d'images la scène couvre en largeur et en hauteur
     const lancer = (vs, fs) => {
       if (vs.includes('gl_PointSize')) vs = vs.replace(/gl_PointSize\s*=\s*([^;]+);/g, 'gl_PointSize = ($1)*uGrain;').replace(/^#version 300 es\n/, '#version 300 es\nuniform highp float uGrain;\n');
+      // En plein écran la scène est dessinée au-delà de son cadre : même échelle, un champ plus large. Les ombres, vues de la lumière, ne changent pas.
+      if (!vs.includes('#define OMBRE')) vs = vs.replace('void main(){', 'uniform highp vec2 uEcran;\nvoid dessin(){').replaceAll('vec4(9.)', 'vec4(9., 9., 9., 1.)') + (vs === VS_PLEIN ? '\nvoid main(){ dessin(); uv = .5 + (uv - .5)*uEcran; }' : '\nvoid main(){ dessin(); gl_Position.xy /= uEcran; }');
       const cle = vs + fs; if (lances.has(cle)) return lances.get(cle);
       const p = gl.createProgram(), morceaux = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
       gl.linkProgram(p); lances.set(cle, { p, morceaux, cle }); return lances.get(cle);
@@ -139,7 +132,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
           else gl['uniform' + v.length + 'fv'](x.l, v);
         }
       };
-      return { utiliser(vals) { gl.useProgram(p); if (u.uGrain) gl.uniform1f(u.uGrain.l, grain); mettre(vals || {}); }, mettre };
+      return { utiliser(vals) { gl.useProgram(p); if (u.uGrain) gl.uniform1f(u.uGrain.l, grain); if (u.uEcran) gl.uniform2fv(u.uEcran.l, ecran); mettre(vals || {}); }, mettre };
     };
 
     const cible = (w, h, prof) => {
@@ -227,10 +220,17 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     const zone = (s, D, vue) => {
       const [G, V] = s.grille, bloc = (a, n) => Math.max(0, Math.floor(a * n / 8 - .5) * 8), fin = (a, n) => Math.min(n, Math.ceil(a * n / 8 + .5) * 8), x0 = bloc(vue[0], G), y0 = bloc(vue[1], V), nx = Math.max(8, fin(vue[2], G) - x0), ny = Math.max(8, fin(vue[3], V) - y0), q = 3 * D, px = Math.ceil(nx * q), py = Math.ceil(ny * q);
       if (!fine || fine.q !== q || fine.nx < nx || fine.ny < ny || fine.nx > nx * 2.2 + 48) {
-        if (fine) { for (const k of ['scene', 'a', 'b', 'c', 'd']) { gl.deleteTexture(fine[k].tex); gl.deleteFramebuffer(fine[k].fb); if (fine[k].r) gl.deleteRenderbuffer(fine[k].r); } }
+        if (fine) jeter(fine);
         const X = Math.ceil(nx / 16 + 1) * 16, Y = Math.ceil(ny / 16 + 1) * 16; fine = { q, nx: X, ny: Y, scene: cible(X * q, Y * q, true), a: cible(X, Y), b: cible(X, Y), c: cible(X >> 2, Y >> 2), d: cible(X >> 2, Y >> 2) };
       }
       return { part: [nx / fine.nx, ny / fine.ny], fenetre: [-x0 * q, -y0 * q, Math.round(G * q), Math.round(V * q)], image: [G / fine.nx, V / fine.ny, -x0 / fine.nx, -y0 / fine.ny] };
+    };
+    // La scène élargie du plein écran a sa propre grille, refaite seulement quand la taille de l'écran change.
+    let large = null; const jeter = s => { for (const k of ['scene', 'a', 'b', 'c', 'd']) { gl.deleteTexture(s[k].tex); gl.deleteFramebuffer(s[k].fb); if (s[k].r) gl.deleteRenderbuffer(s[k].r); } };
+    const planches = (cols, rows) => ({ grille: [cols, rows], scene: cible(cols * 3, rows * 3, true), a: cible(cols, rows), b: cible(cols, rows), c: cible(cols >> 2, rows >> 2), d: cible(cols >> 2, rows >> 2) });
+    const elargir = (s, [x, y]) => {
+      const cols = Math.round(s.grille[0] * x), rows = Math.round(s.grille[1] * y); if (!large || large.grille[0] !== cols || large.grille[1] !== rows) { if (large) jeter(large); large = planches(cols, rows); }
+      return { ...large, dessiner: s.dessiner, ecran: [cols / s.grille[0], rows / s.grille[1]] };
     };
     const pretes = new Map();
     let actuelle = null;
@@ -242,17 +242,11 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       charger(creation) {
         actuelle = pretes.get(creation.id); if (actuelle) return;
         const W = creation.largeur || 576, H = creation.hauteur || 632;
-        const cols = Math.round(W / 2.5), rows = Math.round(H / 3.2);
-        actuelle = {
-          grille: [cols, rows],
-          scene: cible(cols * 3, rows * 3, true),
-          a: cible(cols, rows), b: cible(cols, rows), c: cible(cols >> 2, rows >> 2), d: cible(cols >> 2, rows >> 2),
-          dessiner: creation.preparer(gl, outils),
-        };
+        actuelle = { ...planches(Math.round(W / 2.5), Math.round(H / 3.2)), dessiner: creation.preparer(gl, outils) };
         pretes.set(creation.id, actuelle);
       },
       rendre(t, options) {
-        const s = actuelle; if (!s) return;
+        if (!actuelle) return; const s = options.ecran && Math.max(...options.ecran) > 1.004 ? elargir(actuelle, options.ecran) : actuelle;
         const but = options.vers || { fb: null, w: canvas.width, h: canvas.height }, [x, y, l, h] = options.cadre || [0, 0, but.w, but.h], etape = options.etape ?? 3, reste = etape % 1;   // le cadre peut dépasser de la toile : c'est le zoom
         const bas = but.h - y - h, [G, V] = s.grille, detail = options.detail || [1, 1, 0], D = Math.max(detail[0], detail[1]);
         // De près, seule la partie visible est redessinée, avec d'autant plus de cases : de vrais détails apparaissent, pour le même travail.
@@ -263,16 +257,16 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
         };
         gl.bindFramebuffer(gl.FRAMEBUFFER, c.scene.fb); if (z) gl.viewport(...z.fenetre); else gl.viewport(0, 0, s.scene.w, s.scene.h);
         gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        grain = z ? D : 1; const apres = s.dessiner(t, options); grain = 1;
+        grain = z ? D : 1; ecran = s.ecran || [1, 1]; const apres = s.dessiner(t, options); grain = 1; ecran = [1, 1];
         gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
         vers(c.a, c.scene, 1, 0, voir); vers(c.b, c.a, 0, .8, voir);      // halo serré
         vers(c.c, c.b, 1, 0, voir); vers(c.d, c.c, 0, 1, voir);           // halo large
         gl.bindFramebuffer(gl.FRAMEBUFFER, but.fb); gl.viewport(0, 0, but.w, but.h);
         lier(0, c.scene.tex); lier(1, glyphes); lier(2, c.b.tex); lier(3, c.d.tex);
         const net = k => { const px = l / G / k / (options.points || 1); return options.net === undefined ? 0 : Math.min(1, Math.max(0, (px - 6) / 7)); }, tout = [1, 1, 0, 0];
-        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: [G * detail[0], V * detail[0]].map(Math.round), uGrille2: [G * detail[1], V * detail[1]].map(Math.round), uPassage: detail[2], uZone: z ? z.image : tout, uZoneH: z ? z.image : tout, uNb: RAMPE.length, uT: t, uCadre: [x, bas, l, h], uLoupe: [...(options.deborde || [0, 0]), net(detail[0]), net(detail[1])], uEtape: [Math.floor(etape), reste ? (reste * but.h - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
+        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: [G * detail[0], V * detail[0]].map(Math.round), uGrille2: [G * detail[1], V * detail[1]].map(Math.round), uPassage: detail[2], uZone: z ? z.image : tout, uZoneH: z ? z.image : tout, uNb: RAMPE.length, uT: t, uCadre: [x, bas, l, h], uNet: [net(detail[0]), net(detail[1])], uEtape: [Math.floor(etape), reste ? (reste * but.h - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
         plein();
-        gl.viewport(x, bas, l, h); if (apres) apres();                                    // détails nets, par-dessus les caractères
+        gl.viewport(x, bas, l, h); ecran = s.ecran || [1, 1]; if (apres) apres(); ecran = [1, 1];                                    // détails nets, par-dessus les caractères
         gl.disable(gl.BLEND);
       },
     };

@@ -89,11 +89,18 @@ h2:focus{outline:none}
 /* Entrée */
 #entree{position:relative;margin-top:calc(-1*var(--barre));min-height:min(100svh,960px);display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0 0 clamp(20px,4vh,48px) var(--bord)}
 #vedette{border-radius:0 0 0 calc(var(--rond)*2)}
-#vedette{grid-column:2;grid-row:1;height:min(calc(100svh - clamp(20px,4vh,48px)),900px);max-width:50vw;align-self:start}
+#vedette{grid-column:2;grid-row:1;height:min(calc(100svh - 84px),900px);max-width:50vw;align-self:start}
+#vedette::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:150px;pointer-events:none;background:linear-gradient(rgb(0 0 0/.62),rgb(0 0 0/.34) 45%,transparent)}
+#tour{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px var(--bord) 0 0}
+#tour button{flex:none;display:grid;place-items:center;width:46px;height:46px;padding:0;color:var(--encre);background:var(--verre);border:1px solid color-mix(in srgb,var(--encre) 30%,transparent);transition:background .25s,color .25s,scale .2s}
+#tour svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#tour button:active{scale:.92}
+@media(hover:hover){#tour button:hover{background:var(--encre);color:var(--mur)}}
+#nomVedette{min-width:min(19em,46vw);text-align:center;font-weight:600;font-size:17px}
 #entree h1{position:absolute;z-index:1;left:var(--bord);top:calc(var(--barre) + clamp(16px,6vh,70px));width:min(50vw,104svh);pointer-events:none}
 #titre{display:block;width:100%;aspect-ratio:1/.40;color:var(--encre)}
 h1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.accroche{grid-column:1;grid-row:1;align-self:end;max-width:430px;padding-right:24px;display:grid;gap:26px;justify-items:start;font-size:19px}
+.accroche{grid-column:1;grid-row:1/span 2;align-self:end;max-width:430px;padding-right:24px;display:grid;gap:26px;justify-items:start;font-size:19px}
 
 /* Salles */
 .salle{padding:clamp(56px,10vh,120px) var(--bord) 0}
@@ -359,7 +366,8 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #barre::before{opacity:.8}
   #entree{min-height:0;display:block;padding:0}
   #vedette{height:auto;max-width:none;width:100%}
-  #vedette::after{content:"";position:absolute;z-index:1;inset:52% 0 0;border-radius:inherit;background:linear-gradient(transparent,color-mix(in srgb,#000 45%,var(--mur)) 78%)}
+  #vedette::after{inset:52% 0 0;height:auto;border-radius:inherit;background:linear-gradient(transparent,color-mix(in srgb,#000 45%,var(--mur)) 78%)}
+  #tour{position:relative;z-index:1;padding:14px var(--bord) 0;justify-content:space-between}
   #astre{left:auto;right:2vw;bottom:-6px;width:130px}
   #entree h1{position:relative;left:auto;top:auto;width:auto;margin:-21vw var(--bord) 0}
   .accroche{padding:22px var(--bord) 0;max-width:560px}
