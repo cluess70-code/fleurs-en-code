@@ -56,6 +56,7 @@ const TEXTES = {
   fusee: 'Une fusée perce les nuages. Pour rester en orbite autour de la Terre, un vaisseau doit filer à environ 28 000 kilomètres par heure.',
   galaxie: 'Des milliers d’étoiles s’enroulent en spirale autour d’un cœur brillant. Notre galaxie, la Voie lactée, a elle aussi des bras en spirale.',
   // La nuit
+  metropole: 'Plus de 15 000 fenêtres, et derrière chacune une petite pièce : une bibliothèque, un tableau, quelqu’un qui passe, un chat. Zoome pour entrer chez les gens. Autour, environ 500 voitures, un métro, des bateaux et deux ponts. Clique : la ville s’éteint, puis se rallume fenêtre par fenêtre.',
   lanternes: 'Des centaines de lanternes montent au-dessus de la ville et de son reflet. Une petite flamme chauffe l’air à l’intérieur, et cet air chaud les soulève.',
   chateau: 'Un château aux fenêtres allumées, des tombes, des chauves-souris et un fantôme timide. Rien de vrai ici, sauf l’envie de se faire peur.',
   granderoue: 'Une grande roue et ses chapiteaux se reflètent dans l’eau. La première roue géante a été construite pour l’exposition de Chicago, en 1893.',

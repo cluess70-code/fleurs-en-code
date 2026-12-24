@@ -2,7 +2,7 @@
 // Mètres : x vers la droite, y vers le haut, z vers l'arrière. Chaque salle a son repère : u en travers, v en profondeur depuis le centre du hall.
 window.Visite = (() => {
   const COTE = 9, A = COTE / 2 * (1 + Math.SQRT2), MUR = .4, V0 = A + MUR, LONG = 17, V1 = V0 + LONG, DEMI = 4.3, HAUT = 5.2, HALL = 7.4, YEUX = 1.65, PORTE = [2.3, 2.5, 4.7];   // porte : demi-largeur, début de l'arche, sommet
-  const VEDETTES = { jardin: 'bouquet', arbres: 'millenaire', eau: 'barriere', animaux: 'dragon', ciel: 'systeme', nuit: 'chateau', tableaux: 'nuit-etoilee' };   // l'œuvre géante au fond de chaque salle
+  const VEDETTES = { jardin: 'bouquet', arbres: 'millenaire', eau: 'barriere', animaux: 'dragon', ciel: 'systeme', nuit: 'metropole', tableaux: 'nuit-etoilee' };   // l'œuvre géante au fond de chaque salle
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), borne = (x, a, b) => Math.max(a, Math.min(b, x)), tour = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   const VUE = `#version 300 es
