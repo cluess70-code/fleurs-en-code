@@ -200,7 +200,7 @@ const couleurs = () => {
   for (const [id, p] of Object.entries(creation.palettes)) {
     const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span'), b = document.createElement('b');
     l.className = 'choix nuance'; i.type = 'radio'; i.name = 'couleur'; i.id = 'couleur-' + id; i.checked = id === palette;
-    const ton = c => `rgb(${c.map(x => Math.min(255, Math.round(Math.sqrt(Math.max(0, x)) * 235 + 12))).join()})`; b.style.background = `linear-gradient(100deg, ${ton(p.a)} 4%, ${pastille(creation, p)} 46%, ${ton(p.c)} 78%, ${ton(p.d)})`;
+    const ton = c => `rgb(${c.map(x => Math.min(255, Math.round(Math.sqrt(Math.max(0, x)) * 235 + 12))).join()})`; b.style.background = `linear-gradient(100deg, ${ton(p.a || p.sombre)} 4%, ${pastille(creation, p)} 46%, ${ton(p.c || p.coeur)} 78%, ${ton(p.d || p.lisere)})`;
     s.append(b, el('span', '', p.nom)); l.append(i, s); $('couleurs').append(l);
     i.addEventListener('change', () => { palette = voulue[creation.id] = id; if (calme) rendre(); });
   }
@@ -212,7 +212,7 @@ const ouvrir = c => {
   enPage = true; if (!$('carte').hidden) { Son.taire(); cartes.arreter(); } montrer('piece'); if (vive) vive.boite.classList.remove('vive'); vive = null; peindre(salleDe(c).mur); $('retour').textContent = salleDe(c).nom; $('retour').href = '#' + salleDe(c).id; if (deVisite) { $('retour').textContent = 'Resume the tour'; $('retour').href = '#visite'; }
   barre.situer($('retour').hash);
   document.documentElement.style.setProperty('--teinte', c.teinte);
-  $('nom').textContent = c.nom; $('artiste').textContent = c.artiste ? `${c.artiste}, ${c.date}` : ''; $('texte').textContent = TEXTES[c.id] || ''; $('astuce').textContent = c.astuce || ''; $('generer').textContent = c.autre; $('origine').hidden = true;
+  $('nom').textContent = c.nom; $('nom').classList.toggle('long', /\S{12,}/.test(c.nom)); $('artiste').textContent = c.artiste ? `${c.artiste}, ${c.date}` : ''; $('texte').textContent = TEXTES[c.id] || ''; $('astuce').textContent = c.astuce || ''; $('generer').textContent = c.autre; $('origine').hidden = true;
   const i = CREATIONS.indexOf(c), n = CREATIONS.length;
   for (const [id, v] of [['avant', CREATIONS[(i + n - 1) % n]], ['apres', CREATIONS[(i + 1) % n]]]) { $(id).textContent = v.nom; $(id).href = '#' + v.id; }
   // Une création lourde montre d'abord son image : elle s'anime dès que la carte graphique est prête.
@@ -220,7 +220,7 @@ const ouvrir = c => {
   if (attend) moteur.attendre(c).then(() => { if (creation !== c || !enPage || $('piece').hidden) return; try { moteur.charger(c); } catch (e) { console.error(c.id, e); return; } debut = performance.now(); toile.style.display = 'block'; $('cadre').style.backgroundImage = ''; rendre(); });
   toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadre').append(toile); loupe.installer();
   toile.style.display = ok ? 'block' : 'none'; $('cadre').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
-  jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo(0, 0); document.title = c.nom + ' in code';
+  jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = c.nom + ' in code';
   const essai = new URLSearchParams(location.hash.split('?')[1] || '').get('essai'); for (const b of $('jeux').querySelectorAll('button')) b.classList.toggle('appel', b.id === essai); if (essai === 'offrir') cartes.composer();
 };
 const fermer = salle => {
@@ -276,7 +276,7 @@ const visite = (() => {
     ouvrir() {
       const deja = this.active, q = new URLSearchParams(location.hash.split('?')[1] || '');
       if (!deja) {
-        enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('visite'); document.title = 'Museum tour, Fleurs en code'; scrollTo(0, 0);
+        enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('visite'); document.title = 'Museum tour, Fleurs en code'; scrollTo({ top: 0, behavior: 'instant' });
         barre.situer('#visite');
         const ok = creer(); $('sansVisite').hidden = ok; $('visite').classList.toggle('sans', !ok); toile.style.display = ok ? 'block' : 'none'; if (!ok) { peindre(ENTREE); return; }
         toile.setAttribute('aria-label', 'The museum in 3D'); scene.append(toile); V.ouvrir(); enVisite = true; peindre(V.lieu ? V.lieu.mur : ENTREE); if (calme && !boucler) boucler = requestAnimationFrame(tourner);
@@ -295,7 +295,7 @@ const codes = () => {
     for (const c of s.ids.map(trouver)) { const li = el('li'), a = el('a'), p = photo(c); a.href = '#' + c.id; const titre = el('b', '', c.nom); a.append(p, titre); if (c.artiste) titre.append(el('small', '', `${c.artiste}, ${c.date}`)); const place = el('span', 'place', 'Code coming soon'); place.id = 'code-' + c.id; li.append(a, place); ul.append(li); }
     $('listeCodes').append(sec);
   }
-  scrollTo(0, 0); document.title = 'Code, Fleurs en code';
+  scrollTo({ top: 0, behavior: 'instant' }); document.title = 'Code, Fleurs en code';
 };
 const router = premier => {
   const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { codes(); return; } if (id === 'visite') { visite.ouvrir(); return; }
@@ -349,7 +349,7 @@ const cartes = (() => {
       charger(c, 0); if (Object.hasOwn(c.palettes, q.get('c') || '')) palette = q.get('c'); graine = Math.max(0, Math.min(990, parseInt(q.get('g')) || 0));
       toile.style.display = 'none'; toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadreCarte').prepend(toile); $('cadreCarte').classList.remove('decachetee'); $('cadreCarte').style.backgroundImage = moteur ? '' : `url("${image(c)}")`;
       $('fermee').hidden = false; $('ouverte').hidden = true; $('ouverte').classList.remove('finie'); $('pour').textContent = plan.p ? 'A card for ' + plan.p : 'A card for you'; $('parQui').textContent = plan.d ? `${plan.d} picked a living image for you.` : 'Someone picked a living image for you.';
-      $('repondre').href = `#${c.id}?essai=offrir`; scrollTo(0, 0); document.title = $('pour').textContent; return true;
+      $('repondre').href = `#${c.id}?essai=offrir`; scrollTo({ top: 0, behavior: 'instant' }); document.title = $('pour').textContent; return true;
     },
     arreter,
   };
@@ -366,7 +366,7 @@ const atelier = (() => {
   const E = ATELIER.etat, F = FLEURISTE.etat, D = TRACE.etat, tons = { ...Object.fromEntries(Object.entries(ATELIER.palettes).map(([k, p]) => [k, p.nom])) };
   let ton = 'or', photoPrete = false, enregistre = false, mode = 'fleur';
   const MODES = { fleur: 'Flower', dessin: 'Drawing', mot: 'Word', photo: 'Photo' }, ouvrage = () => mode === 'fleur' ? FLEURISTE : mode === 'dessin' ? TRACE : ATELIER;
-  const CONSIGNES = { fleur: 'Drag to turn around it, click to see it close and bloom again.', dessin: 'Draw on the image with your mouse or finger. Every line comes alive.', mot: 'Click to send a ripple through your words.', photo: 'Move the mouse to give it depth, click to send a ripple through it.' };
+  const CONSIGNES = { fleur: 'Drag to turn around it. Click to make it close, then bloom again.', dessin: 'Draw right on the image: every line comes alive.', mot: 'Click to send a ripple through your words.', photo: 'Move the mouse to give it depth. Click to send a ripple through it.' };
   // Les petits dessins des boutons, au trait comme dans la barre du haut.
   const trait = d => `<svg class="dessin" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, chemin = d => trait(`<path d="${d}"/>`);
   const IMAGES = {
