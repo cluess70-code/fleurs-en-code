@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 <header id="barre">
@@ -73,12 +73,12 @@
     <div class="etabli">
       <div>
         <h2>The studio</h2>
-        <p>Type a name or choose a photo. The site turns it into a living image, with your colors, your setting and your motion.</p>
+        <p>Compose your own flower, draw with brushes that come alive, or turn a name or a photo into a living image.</p>
         <form id="essai">
           <label for="essaiMot">A name or a few words</label>
           <div><input id="essaiMot" maxlength="28" autocomplete="off" placeholder="Hello"><button class="fort">Draw it</button></div>
         </form>
-        <a class="lien" href="#atelier?photo">Start from a photo instead</a>
+        <div class="portesAtelier"><a class="bouton" href="#atelier?fleur">Compose a flower</a><a class="bouton" href="#atelier?dessin">Draw by hand</a><a class="bouton" href="#atelier?photo">Use a photo</a></div>
       </div>
       <a id="apercu" class="image" href="#atelier" aria-label="Open the studio"></a>
     </div>
@@ -153,26 +153,49 @@
 
 <main id="atelier" class="piece" hidden>
   <section class="scene seul" aria-label="Your animated image">
-    <div id="cadreAtelier" class="image"></div>
-    <div class="pupitre seul"><div class="reglette"><div class="commandes"></div></div></div>
+    <div id="cadreAtelier" class="image"><p id="invite" aria-hidden="true">Draw here</p></div>
+    <div class="pupitre seul"><div class="reglette"><p id="consigne"></p><div class="commandes"><button id="revoir" type="button" title="Replay" aria-label="Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500"/></svg></button></div></div></div>
   </section>
   <aside>
     <h2 id="titreAtelier" tabindex="-1">The studio</h2>
-    <div class="onglets" role="radiogroup" aria-label="Starting point">
-      <label class="choix"><input type="radio" name="type" value="mot" checked><span>A word</span></label>
-      <label class="choix"><input type="radio" name="type" value="photo"><span>A photo</span></label>
+    <div id="modes" class="tuiles quatre" role="radiogroup" aria-label="What to make"></div>
+    <div id="partFleur" class="partie" hidden>
+      <fieldset><legend>Petal shape</legend><div id="formes" class="tuiles trois"></div></fieldset>
+      <fieldset><legend>Colors</legend><div class="puitsDeCouleur">
+        <label><input type="color" data-fleur="petale"><span>Petals</span></label><label><input type="color" data-fleur="bout"><span>Tips</span></label><label><input type="color" data-fleur="centre"><span>Heart</span></label>
+      </div></fieldset>
+      <div class="curseurs"><label class="curseur"><span>Petals in a ring<output></output></span><input type="range" data-fleur="petales" min="3" max="24" step="1" value="9"></label><label class="curseur"><span>Rings<output></output></span><input type="range" data-fleur="rangs" min="1" max="6" step="1" value="3"></label><label class="curseur"><span>Opening<output></output></span><input type="range" data-fleur="ouverture" min="0" max="100" step="1" value="62"></label><label class="curseur"><span>Flowers<output></output></span><input type="range" data-fleur="fleurs" min="1" max="5" step="1" value="1"></label></div>
+      <fieldset><legend>Pattern</legend><div id="motifs" class="puces"></div></fieldset>
+      <fieldset><legend>Heart</legend><div id="coeurs" class="puces"></div></fieldset>
+      <fieldset><legend>Setting</legend><div id="decorsFleur" class="puces"></div></fieldset>
+      <button id="fleurHasard" type="button"><span>Grow a random flower</span></button>
     </div>
-    <div id="partMot"><label class="champ" for="mot">Your text, up to 28 characters</label><input id="mot" maxlength="28" autocomplete="off"></div>
+    <div id="partDessin" class="partie" hidden>
+      <fieldset><legend>Living brush</legend><div id="pinceaux" class="tuiles quatre"></div></fieldset>
+      <fieldset><legend>Color</legend><div id="encres" class="encres"></div></fieldset>
+      <label class="curseur"><span>Brush size<output></output></span><input type="range" id="epaisseur" min="4" max="22" step="1" value="9"></label>
+      <fieldset><legend>Symmetry</legend><div id="symetries" class="puces"></div></fieldset>
+      <fieldset><legend>Setting</legend><div id="decorsDessin" class="puces"></div></fieldset>
+      <div class="deux"><button id="defaire" type="button">Undo</button><button id="vider" type="button">Start over</button></div>
+    </div>
+    <div id="partMot" hidden><label class="champ" for="mot">Your text, up to 28 characters</label><input id="mot" maxlength="28" autocomplete="off"></div>
     <div id="partPhoto" hidden>
       <div class="deux"><label class="choix fichier"><input type="file" id="fichier" accept="image/*"><span>Choose a photo</span></label><button id="exemple">Sample photo</button></div>
       <label id="cadrage" class="curseur">Framing<input type="range" id="cadre0" min="0" max="1" step=".02" value=".5"></label>
       <p class="note">Your photo stays on your device. It is never sent anywhere.</p>
       <p class="note" id="souci" role="alert" hidden></p>
     </div>
-    <fieldset><legend>Color</legend><div id="tonsAtelier" class="puces"></div></fieldset>
-    <fieldset><legend>Setting</legend><div id="ambiances" class="puces"></div></fieldset>
-    <fieldset><legend>Motion</legend><div id="mouvements" class="puces"></div></fieldset>
-    <label id="reglage" class="curseur">Motion strength<input type="range" id="force" min="0" max="1" step=".05" value=".6"></label>
+    <div id="partEffets" class="partie" hidden>
+      <fieldset><legend>Color</legend><div id="tonsAtelier" class="puces"></div></fieldset>
+      <fieldset><legend>Setting</legend><div id="ambiances" class="puces"></div></fieldset>
+      <fieldset><legend>Motion</legend><div id="mouvements" class="puces"></div></fieldset>
+      <label id="reglage" class="curseur">Motion strength<input type="range" id="force" min="0" max="1" step=".05" value=".6"></label>
+    </div>
+    <fieldset><legend>Written with</legend>
+      <div class="deux"><label class="choix"><input type="radio" name="signes" value="" checked><span>Light characters</span></label><label class="choix"><input type="radio" name="signes" value="mots"><span>Your own words</span></label></div>
+      <div id="partSignes" class="partie" hidden><label class="champ" for="signes">The whole image is written with this, over and over</label><input id="signes" maxlength="24" autocomplete="off" value="I love you "></div>
+      <label class="curseur"><span>Character size<output></output></span><input type="range" id="gros" min="1" max="4" step=".25" value="1"></label>
+    </fieldset>
     <div class="actions">
       <button id="film" class="fort">Save the video</button>
       <div class="deux"><button id="cliche">Save the image</button><button id="partage">Copy the link</button></div>
@@ -237,52 +260,54 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/moteur.js?v=37"></script>
-<script src="js/creations/tableaux.js?v=37"></script>
-<script src="js/creations/lys.js?v=37"></script>
-<script src="js/creations/terre.js?v=37"></script>
-<script src="js/creations/papillon.js?v=37"></script>
-<script src="js/creations/meduse.js?v=37"></script>
-<script src="js/creations/galaxie.js?v=37"></script>
-<script src="js/creations/koi.js?v=37"></script>
-<script src="js/creations/baleine.js?v=37"></script>
-<script src="js/creations/cerisier.js?v=37"></script>
-<script src="js/creations/aurore.js?v=37"></script>
-<script src="js/creations/artifice.js?v=37"></script>
-<script src="js/creations/dragon.js?v=37"></script>
-<script src="js/creations/renard.js?v=37"></script>
-<script src="js/flore.js?v=37"></script>
-<script src="js/faune.js?v=37"></script>
-<script src="js/relief.js?v=37"></script>
-<script src="js/chair.js?v=37"></script>
-<script src="js/creations/fleurs.js?v=37"></script>
-<script src="js/creations/bouquet.js?v=37"></script>
-<script src="js/creations/millenaire.js?v=37"></script>
-<script src="js/creations/barriere.js?v=37"></script>
-<script src="js/creations/systeme.js?v=37"></script>
-<script src="js/creations/metropole.js?v=37"></script>
-<script src="js/creations/savane.js?v=37"></script>
-<script src="js/reliefs.js?v=37"></script>
-<script src="js/paysage.js?v=37"></script>
-<script src="js/creations/montagnes.js?v=37"></script>
-<script src="js/creations/natures.js?v=37"></script>
-<script src="js/creations/arbres.js?v=37"></script>
-<script src="js/creations/nuits.js?v=37"></script>
-<script src="js/creations/animaux.js?v=37"></script>
-<script src="js/creations/eaux.js?v=37"></script>
-<script src="js/creations/ciels.js?v=37"></script>
-<script src="js/atelier.js?v=37"></script>
-<script src="js/titre.js?v=37"></script>
-<script src="js/sens.js?v=37"></script>
-<script src="js/orchestre.js?v=37"></script>
-<script src="js/son.js?v=37"></script>
-<script src="js/heure.js?v=37"></script>
-<script src="js/envers.js?v=37"></script>
-<script src="js/loupe.js?v=37"></script>
-<script src="js/textes.js?v=37"></script>
-<script src="js/visite.js?v=37"></script>
-<script src="js/barre.js?v=37"></script>
-<script src="js/acceleration.js?v=37"></script>
-<script src="js/app.js?v=37"></script>
+<script src="js/moteur.js?v=38"></script>
+<script src="js/creations/tableaux.js?v=38"></script>
+<script src="js/creations/lys.js?v=38"></script>
+<script src="js/creations/terre.js?v=38"></script>
+<script src="js/creations/papillon.js?v=38"></script>
+<script src="js/creations/meduse.js?v=38"></script>
+<script src="js/creations/galaxie.js?v=38"></script>
+<script src="js/creations/koi.js?v=38"></script>
+<script src="js/creations/baleine.js?v=38"></script>
+<script src="js/creations/cerisier.js?v=38"></script>
+<script src="js/creations/aurore.js?v=38"></script>
+<script src="js/creations/artifice.js?v=38"></script>
+<script src="js/creations/dragon.js?v=38"></script>
+<script src="js/creations/renard.js?v=38"></script>
+<script src="js/flore.js?v=38"></script>
+<script src="js/faune.js?v=38"></script>
+<script src="js/relief.js?v=38"></script>
+<script src="js/chair.js?v=38"></script>
+<script src="js/creations/fleurs.js?v=38"></script>
+<script src="js/creations/bouquet.js?v=38"></script>
+<script src="js/creations/millenaire.js?v=38"></script>
+<script src="js/creations/barriere.js?v=38"></script>
+<script src="js/creations/systeme.js?v=38"></script>
+<script src="js/creations/metropole.js?v=38"></script>
+<script src="js/creations/savane.js?v=38"></script>
+<script src="js/reliefs.js?v=38"></script>
+<script src="js/paysage.js?v=38"></script>
+<script src="js/creations/montagnes.js?v=38"></script>
+<script src="js/creations/natures.js?v=38"></script>
+<script src="js/creations/arbres.js?v=38"></script>
+<script src="js/creations/nuits.js?v=38"></script>
+<script src="js/creations/animaux.js?v=38"></script>
+<script src="js/creations/eaux.js?v=38"></script>
+<script src="js/creations/ciels.js?v=38"></script>
+<script src="js/atelier.js?v=38"></script>
+<script src="js/fleuriste.js?v=38"></script>
+<script src="js/trace.js?v=38"></script>
+<script src="js/titre.js?v=38"></script>
+<script src="js/sens.js?v=38"></script>
+<script src="js/orchestre.js?v=38"></script>
+<script src="js/son.js?v=38"></script>
+<script src="js/heure.js?v=38"></script>
+<script src="js/envers.js?v=38"></script>
+<script src="js/loupe.js?v=38"></script>
+<script src="js/textes.js?v=38"></script>
+<script src="js/visite.js?v=38"></script>
+<script src="js/barre.js?v=38"></script>
+<script src="js/acceleration.js?v=38"></script>
+<script src="js/app.js?v=38"></script>
 </body>
 </html>

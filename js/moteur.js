@@ -23,6 +23,7 @@ precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D uScene, uGlyphes, uHalo, uHaloLarge;
 uniform vec2 uGrille, uGrille2; uniform float uNb, uT, uPassage; uniform vec3 uEtape; uniform vec4 uCadre; uniform vec2 uNet;   // cadre de l'image dans la toile ; netteté des caractères dans chaque grille
 uniform vec4 uZone, uZoneH;   // de l'image entière à la partie redessinée en fin : échelle, décalage
+uniform float uTexte;   // nombre de caractères choisis par le visiteur, écrits à la suite ; 0 : du plus sombre au plus lumineux
 uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 vec3 scene(vec2 p){ vec2 b = .5/vec2(textureSize(uScene, 0)); return texture(uScene, clamp(p*uZone.xy + uZone.zw, b, 1. - b)).rgb; }
@@ -34,6 +35,10 @@ vec3 lettres(vec2 w, vec2 uGrille, float net, out vec3 c, out float encre, out v
   float l = max(c.r, max(c.g, c.b));
   float n = .5*sin(uT*1.4 + h(id)*6.283);                 // scintillement doux
   float k = clamp(pow(l,.75) + n*.05*smoothstep(.03,.2,l), 0., 1.)*(uNb-1.);
+  if (uTexte > .5) {
+    vec2 a = vec2((mod(id.x + (uGrille.y - 1. - id.y)*floor(uGrille.x*.62), uTexte) + f.x)/uTexte, 1. - f.y); encre = textureGrad(uGlyphes, a, dFdx(w*uGrille)/vec2(uTexte, 1.), dFdy(w*uGrille)/vec2(uTexte, 1.)).r*smoothstep(0., .30, k/(uNb - 1.));
+    return c*mix(.42 + 1.1*encre, .13 + 1.9*encre, net);
+  }
   // On passe d'un caractère au suivant en fondu : le mouvement ne saute plus de case en case.
   float i = min(floor(k), uNb-2.);
   vec2 a = vec2((i+f.x)/uNb, 1.-f.y), dx = dFdx(w*uGrille)/vec2(uNb,1.), dy = dFdy(w*uGrille)/vec2(uNb,1.);
@@ -154,22 +159,30 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
 
     // Planche des caractères, du plus sombre au plus lumineux.
     const RAMPE = [...' .·-~:=+≡*#■'], GW = 32, GH = 40;
-    const planche = document.createElement('canvas');
-    planche.width = GW * RAMPE.length; planche.height = GH;
+    const planche = document.createElement('canvas'), ecrire = signes => {
+    planche.width = GW * signes.length; planche.height = GH;
     const c2 = planche.getContext('2d');
     c2.fillStyle = '#000'; c2.fillRect(0, 0, planche.width, GH);
     c2.fillStyle = '#fff'; c2.textAlign = 'center'; c2.textBaseline = 'middle';
     c2.font = `bold ${GH * .98}px Consolas, Menlo, "DejaVu Sans Mono", monospace`;
-    RAMPE.forEach((ch, i) => {
+    signes.forEach((ch, i) => {
       if (ch === '■') c2.fillRect(i * GW + 2, GH * .26, GW - 4, GH * .5);
       else { c2.save(); c2.beginPath(); c2.rect(i * GW, 0, GW, GH); c2.clip(); c2.fillText(ch, (i + .5) * GW, GH * .52, GW); c2.restore(); }
     });
+    return planche; }; ecrire(RAMPE);
     const glyphes = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, glyphes);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, planche);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+
+    // Les caractères choisis dans l'atelier : le texte du visiteur, refait seulement quand il change.
+    let choisis = null, signes = null;
+    const texteChoisi = texte => {
+      if (texte === choisis) return; choisis = texte; signes ||= gl.createTexture(); lier(1, signes); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, ecrire([...texte]));
+      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); for (const k of ['S', 'T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_WRAP_' + k], gl.CLAMP_TO_EDGE);
+    };
 
     const vide = gl.createVertexArray();
     const flou = programme(VS_PLEIN, FS_FLOU), ascii = programme(VS_PLEIN, FS_ASCII);
@@ -270,9 +283,10 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
         vers(c.a, c.scene, 1, 0, voir); vers(c.b, c.a, 0, .8, voir);      // halo serré
         vers(c.c, c.b, 1, 0, voir); vers(c.d, c.c, 0, 1, voir);           // halo large
         gl.bindFramebuffer(gl.FRAMEBUFFER, but.fb); gl.viewport(0, 0, but.w, but.h);
-        lier(0, c.scene.tex); lier(1, glyphes); lier(2, c.b.tex); lier(3, c.d.tex);
-        const net = k => { const px = l / G / k / (options.points || 1); return options.net === undefined ? 0 : Math.min(1, Math.max(0, (px - 6) / 7)); }, tout = [1, 1, 0, 0];
-        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: [G * detail[0], V * detail[0]].map(Math.round), uGrille2: [G * detail[1], V * detail[1]].map(Math.round), uPassage: detail[2], uZone: z ? z.image : tout, uZoneH: z ? z.image : tout, uNb: RAMPE.length, uT: t, uCadre: [x, bas, l, h], uNet: [net(detail[0]), net(detail[1])], uEtape: [Math.floor(etape), reste ? (reste * but.h - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
+        const { texte = '', gros = 1 } = options.lettrage || {}; if (texte) texteChoisi(texte);
+        lier(0, c.scene.tex); lier(1, texte ? signes : glyphes); lier(2, c.b.tex); lier(3, c.d.tex);
+        const net = k => { const px = l * gros / G / k / (options.points || 1); return options.net === undefined && gros === 1 ? 0 : Math.min(1, Math.max(0, (px - 6) / 7)); }, tout = [1, 1, 0, 0];
+        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uTexte: [...texte].length, uGrille: [G * detail[0] / gros, V * detail[0] / gros].map(Math.round), uGrille2: [G * detail[1] / gros, V * detail[1] / gros].map(Math.round), uPassage: detail[2], uZone: z ? z.image : tout, uZoneH: z ? z.image : tout, uNb: RAMPE.length, uT: t, uCadre: [x, bas, l, h], uNet: [net(detail[0]), net(detail[1])], uEtape: [Math.floor(etape), reste ? (reste * but.h - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
         plein();
         gl.viewport(x, bas, l, h); ecran = s.ecran || [1, 1]; if (apres) apres(); ecran = [1, 1];                                    // détails nets, par-dessus les caractères
         gl.disable(gl.BLEND);

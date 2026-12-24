@@ -34,7 +34,7 @@ const Barre = (() => {
     let garni = false; const garnir = () => { if (garni) return; garni = true; liens.forEach((a, i) => a.prepend(photo(trouver(SALLES[i].ids[0])))); };
     let ouvert = false, depart = 0;
     const basculer = (oui, rendre) => {
-      if (oui === ouvert) return; ouvert = oui; garnir(); depart = scrollY; bouton.setAttribute('aria-expanded', oui); menu.inert = !oui; document.body.classList.toggle('galeriesOuvertes', oui); eclairer();
+      if (oui === ouvert) return; ouvert = oui; garnir(); depart = scrollY; bouton.setAttribute('aria-expanded', oui); menu.inert = !oui; document.body.classList.toggle('galeriesOuvertes', oui); mesurer(); eclairer();
       if (rendre) bouton.focus();
     };
     bouton.addEventListener('pointerenter', garnir); bouton.addEventListener('focus', garnir);
@@ -53,6 +53,12 @@ const Barre = (() => {
       e.preventDefault(); e.stopPropagation();
     });
 
+    // L'onglet Galleries prend la largeur exacte du mot qu'il montre ; ses voisins glissent jusqu'à leur nouvelle place.
+    const panneau = bouton.querySelector('.panneau'), mesurer = () => {
+      const mot = bouton.classList.contains('situe') && !ouvert ? $('salleIci') : panneau.firstElementChild, w = Math.ceil(mot.offsetWidth) + 'px'; if (panneau.style.width === w) return;
+      const avant = onglets.map(o => o.getBoundingClientRect().left), neuf = !panneau.style.width; panneau.style.width = w; if (neuf || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      onglets.forEach((o, i) => { const d = avant[i] - o.getBoundingClientRect().left; if (Math.abs(d) > .5) o.animate([{ transform: `translateX(${d}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,1,.4,1)' }); });
+    };
     // Le projecteur glisse vers l'onglet survolé, puis revient sur celui de la page.
     const onglets = [bouton, ...nav.querySelectorAll('a')]; let ici = null, vise = null;
     const eclairer = () => {
@@ -62,14 +68,14 @@ const Barre = (() => {
     };
     for (const o of onglets) { o.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { vise = o; eclairer(); } }); o.addEventListener('focus', () => { if (o.matches(':focus-visible')) { vise = o; eclairer(); } }); o.addEventListener('blur', () => { vise = null; eclairer(); }); }
     nav.addEventListener('pointerleave', () => { vise = null; eclairer(); });
-    addEventListener('resize', () => eclairer()); if (document.fonts) document.fonts.ready.then(() => eclairer());
+    new ResizeObserver(() => { mesurer(); eclairer(); }).observe(nav); if (document.fonts) document.fonts.ready.then(() => { mesurer(); eclairer(); });
     return {
       // hash : la page ou la salle où l'on se trouve, vide sur l'accueil
       situer(hash) {
         const salle = SALLES.find(s => '#' + s.id === hash); ici = salle ? bouton : onglets.find(o => o.hash && o.hash === hash) || null;
         for (const o of onglets.slice(1)) o.toggleAttribute('aria-current', o === ici); for (const a of liens) a.toggleAttribute('aria-current', a.hash === hash);
-        // Dans une salle, l'onglet tourne comme un panneau : le nom de la salle prend la place du mot « Galleries », qui revient au survol.
-        if (salle) $('salleIci').innerHTML = dessin(salle.id) + `<span>${salle.nom}</span>`; bouton.setAttribute('aria-label', salle ? `Galleries, you are in ${salle.nom}` : 'Galleries'); bouton.classList.toggle('situe', !!salle); eclairer();
+        // Dans une salle, l'onglet tourne comme un panneau : le nom de la salle prend la place du mot « Galleries », qui revient quand le menu est ouvert.
+        if (salle) $('salleIci').innerHTML = dessin(salle.id) + `<span>${salle.nom}</span>`; bouton.setAttribute('aria-label', salle ? `Galleries, you are in ${salle.nom}` : 'Galleries'); bouton.classList.toggle('situe', !!salle); mesurer(); eclairer();
       },
     };
   };

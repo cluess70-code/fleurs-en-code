@@ -475,6 +475,98 @@
   {
    "fr": "?v=31",
    "en": "?v=32"
+  },
+  {
+   "fr": "Compose ta propre fleur, dessine avec des pinceaux qui prennent vie, ou transforme un prénom ou une photo en image vivante.",
+   "en": "Compose your own flower, draw with brushes that come alive, or turn a name or a photo into a living image."
+  },
+  {
+   "fr": "Composer une fleur",
+   "en": "Compose a flower"
+  },
+  {
+   "fr": "Dessiner à la main",
+   "en": "Draw by hand"
+  },
+  {
+   "fr": "Prendre une photo",
+   "en": "Use a photo"
+  },
+  {
+   "fr": "Forme des pétales",
+   "en": "Petal shape"
+  },
+  {
+   "fr": "Pétales par couronne",
+   "en": "Petals in a ring"
+  },
+  {
+   "fr": "Couronnes",
+   "en": "Rings"
+  },
+  {
+   "fr": "Ouverture",
+   "en": "Opening"
+  },
+  {
+   "fr": "Fleurs",
+   "en": "Flowers"
+  },
+  {
+   "fr": "Motif",
+   "en": "Pattern"
+  },
+  {
+   "fr": "Cœur",
+   "en": "Heart"
+  },
+  {
+   "fr": "Décor",
+   "en": "Setting"
+  },
+  {
+   "fr": "Faire pousser une fleur au hasard",
+   "en": "Grow a random flower"
+  },
+  {
+   "fr": "Pinceau vivant",
+   "en": "Living brush"
+  },
+  {
+   "fr": "Taille du pinceau",
+   "en": "Brush size"
+  },
+  {
+   "fr": "Symétrie",
+   "en": "Symmetry"
+  },
+  {
+   "fr": "Annuler",
+   "en": "Undo"
+  },
+  {
+   "fr": "Recommencer",
+   "en": "Start over"
+  },
+  {
+   "fr": "Écrit avec",
+   "en": "Written with"
+  },
+  {
+   "fr": "Caractères de lumière",
+   "en": "Light characters"
+  },
+  {
+   "fr": "Tes propres mots",
+   "en": "Your own words"
+  },
+  {
+   "fr": "Taille des caractères",
+   "en": "Character size"
+  },
+  {
+   "fr": "Dessine ici",
+   "en": "Draw here"
   }
  ],
  "js/app.js": [

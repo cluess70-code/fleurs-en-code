@@ -304,7 +304,7 @@ const router = premier => {
   const deCarte = !$('carte').hidden || !$('codes').hidden || !$('visite').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
   if (premier || calme || deCarte || !document.startViewTransition) { agir(); return; }
   // L'image choisie quitte le mur et grandit jusqu'à sa place dans la page.
-  const page = x => x === ATELIER ? $('cadreAtelier') : $('cadre'), de = enPage ? page(creation) : (vive && vive.c === c && visible(vive) ? vive : cadreDe(c)).boite; de.style.viewTransitionName = 'image';
+  const page = x => OUVRAGES.includes(x) ? $('cadreAtelier') : $('cadre'), de = enPage ? page(creation) : (vive && vive.c === c && visible(vive) ? vive : cadreDe(c)).boite; de.style.viewTransitionName = 'image';
   let vers; const tr = document.startViewTransition(() => { de.style.viewTransitionName = ''; agir(); vers = c ? page(c) : vive && vive.boite; if (vers) vers.style.viewTransitionName = 'image'; });
   tr.finished.finally(() => { if (vers) vers.style.viewTransitionName = ''; });
   tr.ready.catch(() => {});
@@ -361,38 +361,73 @@ $('rejouer').addEventListener('click', rejouer);
 $('voirCode').addEventListener('click', () => { const oui = $('scene').classList.toggle('seul'); $('voirCode').setAttribute('aria-pressed', !oui); if (calme) rendre(); });
 
 // ---------- L'atelier ----------
+const OUVRAGES = [FLEURISTE, TRACE, ATELIER], enAtelier = () => enPage && OUVRAGES.includes(creation), lettrage = { texte: '', gros: 1 };
 const atelier = (() => {
-  const E = ATELIER.etat, tons = { ...Object.fromEntries(Object.entries(ATELIER.palettes).map(([k, p]) => [k, p.nom])) };
-  let ton = 'or', photoPrete = false, enregistre = false;
-  const appliquer = () => {
-    palette = ton === 'origine' ? 'or' : ton; E.teinter = ton !== 'origine'; const p = ATELIER.palettes[palette];
-    $('cadreAtelier').style.setProperty('--teinte', pastille(ATELIER, p));
-    if (enPage && creation === ATELIER) history.replaceState(null, '', E.type === 'photo' ? '#atelier' : '#atelier?' + new URLSearchParams({ mot: E.mot, couleur: ton, decor: E.ambiance, mouvement: E.mouvement, force: E.force }));
-    $('partage').hidden = E.type === 'photo'; $('reglage').hidden = E.mouvement === 'aucun'; if (calme) rendre();
+  const E = ATELIER.etat, F = FLEURISTE.etat, D = TRACE.etat, tons = { ...Object.fromEntries(Object.entries(ATELIER.palettes).map(([k, p]) => [k, p.nom])) };
+  let ton = 'or', photoPrete = false, enregistre = false, mode = 'fleur';
+  const MODES = { fleur: 'Flower', dessin: 'Drawing', mot: 'Word', photo: 'Photo' }, ouvrage = () => mode === 'fleur' ? FLEURISTE : mode === 'dessin' ? TRACE : ATELIER;
+  const CONSIGNES = { fleur: 'Drag to turn around it, click to see it close and bloom again.', dessin: 'Draw on the image with your mouse or finger. Every line comes alive.', mot: 'Click to send a ripple through your words.', photo: 'Move the mouse to give it depth, click to send a ripple through it.' };
+  // Les petits dessins des boutons, au trait comme dans la barre du haut.
+  const trait = d => `<svg class="dessin" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, chemin = d => trait(`<path d="${d}"/>`);
+  const IMAGES = {
+    fleur: Barre.dessin('jardin'), dessin: chemin('M4 20c1-4 2-5 3.5-6.5L17 4l3 3-9.5 9.5C9 18 8 19 4 20zM14.5 6.5l3 3'), mot: chemin('M5 7V5h14v2M12 5v14M9 19h6'), photo: Barre.dessin('tableaux'),
+    ronde: chemin('M12 21C6 17 4.5 12.5 5.5 8.5a6.7 6.7 0 0 1 13 0C19.5 12.5 18 17 12 21z'), pointue: chemin('M12 21C6 15.5 6.5 9 12 3c5.5 6 6 12.5 0 18z'), coeur: chemin('M12 21C5 16 3.5 11 5 7.5 6.5 4 10.5 4 12 7.5 13.5 4 17.5 4 19 7.5 20.5 11 19 16 12 21z'), ondulee: chemin('M12 21c-3-2-4-4-4.5-6-2-1-2.5-3-1.5-4.5C5 8.5 6 6.5 8 6.5 8.5 4.5 10.5 3.5 12 4.5c1.5-1 3.5 0 4 2 2 0 3 2 2 4 1 1.5.5 3.5-1.5 4.5-.5 2-1.5 4-4.5 6z'), fine: chemin('M12 21c-2.3-5-2.3-13 0-18 2.3 5 2.3 13 0 18z'), frangee: chemin('M12 21C8 17.5 6 13 5.5 7l2 1.5L9 5l1.7 2.7L12 4l1.3 3.7L15 5l1.5 3.5 2-1.5C18 13 16 17.5 12 21z'),
+    lierre: chemin('M4 20c7-1 3-9 9-10 4-.7 4-4 7-6M9.5 14c-3 .5-5-1-5-3.5 3-.5 5 1 5 3.5zM13 10c-.5-3 1-5 3-5.5 1 3-.5 5-3 5.5zM12 15.5c2.5-1.5 5-.5 6 1.5-2 1.7-4.7 1-6-1.5z'), lumiere: chemin('M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4'), feu: chemin('M12 3c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 2 2.5C10 9 10.5 6 12 3z'), eau: Barre.dessin('eau'),
+    etoiles: chemin('M10 4l1.7 4.8L16.5 10.5l-4.8 1.7L10 17l-1.7-4.8L3.5 10.5l4.8-1.7zM18 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z'), papillons: chemin('M12 8v10M12 10C10 5 4.5 4 3.5 6.5S6 13 12 12.5M12 10c2-5 7.5-6 8.5-3.5S18 13 12 12.5M12 13c-3.5 0-6 2-5 4.5S11 19 12 15.5M12 13c3.5 0 6 2 5 4.5S13 19 12 15.5'), poissons: chemin('M3 12c3-5 9-6 13-1.5L21 7v10l-5-3.5C12 18 6 17 3 12zM7.5 11h.01'),
   };
+  const appliquer = () => {
+    const c = ouvrage(), p = c === ATELIER ? ATELIER.palettes[ton === 'origine' ? 'or' : ton] : null; if (creation === c) palette = p ? (ton === 'origine' ? 'or' : ton) : 'perso'; E.teinter = ton !== 'origine';
+    $('cadreAtelier').style.setProperty('--teinte', p ? pastille(ATELIER, p) : mode === 'fleur' ? F.petale : D.couleur);
+    if (enAtelier()) history.replaceState(null, '', mode === 'photo' ? '#atelier?photo' : mode === 'dessin' ? '#atelier?dessin' : '#atelier?' + new URLSearchParams({ ...(mode === 'fleur' ? { fleur: FLEURISTE.lien() } : { mot: E.mot, couleur: ton, decor: E.ambiance, mouvement: E.mouvement, force: E.force }), ...signesDuLien() }));
+    $('partage').hidden = mode === 'photo'; $('reglage').hidden = E.mouvement === 'aucun'; if (calme) rendre();
+  };
+  const signesDuLien = () => ({ ...(lettrage.texte ? { signes: lettrage.texte } : {}), ...(lettrage.gros > 1 ? { gros: lettrage.gros } : {}) });
   const puces = (boite, choix, lire, ecrire) => {
     $(boite).replaceChildren(...Object.entries(choix).map(([id, nom]) => {
       const l = el('label', 'choix'), i = el('input'), s = el('span'); i.type = 'radio'; i.name = boite; i.value = id; i.checked = lire() === id;
       if (ATELIER.palettes[id]) { const b = el('b'); b.style.background = pastille(ATELIER, ATELIER.palettes[id]); s.append(b); }
+      if ($(boite).classList.contains('tuiles')) s.innerHTML = IMAGES[id];
       s.append(nom); l.append(i, s); i.addEventListener('change', () => { ecrire(id); appliquer(); }); return l;
     }));
   };
-  const reglages = () => {
-    puces('tonsAtelier', E.type === 'photo' ? { origine: 'Original', ...tons } : tons, () => ton, v => { ton = v; });
-    puces('ambiances', ATELIER.AMBIANCES, () => E.ambiance, v => { E.ambiance = v; }); puces('mouvements', ATELIER.MOUVEMENTS, () => E.mouvement, v => { E.mouvement = v; });
-    $('force').value = E.force; $('mot').value = E.mot; $('partMot').hidden = E.type !== 'mot'; $('partPhoto').hidden = E.type !== 'photo';
-    for (const i of document.getElementsByName('type')) i.checked = i.value === E.type; appliquer();
+  const chiffres = () => { for (const o of $('atelier').querySelectorAll('.curseur output')) { const i = o.closest('.curseur').querySelector('input'); o.textContent = i.id === 'gros' ? '×' + i.value : i.value + (i.dataset.fleur === 'ouverture' ? '%' : ''); } };
+  const encres = () => {
+    $('encres').replaceChildren(...TRACE.COULEURS.map(c => { const l = el('label'), i = el('input'), b = el('b'); i.type = 'radio'; i.name = 'encre'; i.checked = D.couleur === c; i.setAttribute('aria-label', 'Color ' + c); b.style.background = c; l.append(i, b); i.addEventListener('change', () => { D.couleur = c; appliquer(); }); return l; }));
+    const l = el('label', 'libre'), i = el('input'); i.type = 'color'; i.value = D.couleur; i.setAttribute('aria-label', 'Any other color'); i.title = 'Any other color'; i.addEventListener('input', () => { D.couleur = i.value; for (const r of document.getElementsByName('encre')) r.checked = false; appliquer(); }); l.append(i); $('encres').append(l);
   };
+  const reglages = () => {
+    puces('modes', MODES, () => mode, changer);
+    if (mode === 'fleur') {
+      for (const [boite, liste, k] of [['formes', 'FORMES', 'forme'], ['motifs', 'MOTIFS', 'motif'], ['coeurs', 'COEURS', 'coeur'], ['decorsFleur', 'DECORS', 'decor']]) puces(boite, FLEURISTE[liste], () => F[k], v => FLEURISTE.changer(k, v));
+      for (const i of document.querySelectorAll('[data-fleur]')) i.value = F[i.dataset.fleur];
+    } else if (mode === 'dessin') { puces('pinceaux', TRACE.PINCEAUX, () => D.pinceau, v => { D.pinceau = v; }); puces('symetries', TRACE.SYMETRIES, () => D.symetrie, v => { D.symetrie = v; }); puces('decorsDessin', TRACE.DECORS, () => D.decor, v => { D.decor = v; }); $('epaisseur').value = D.taille; encres(); } else {
+      puces('tonsAtelier', mode === 'photo' ? { origine: 'Original', ...tons } : tons, () => ton, v => { ton = v; });
+      puces('ambiances', ATELIER.AMBIANCES, () => E.ambiance, v => { E.ambiance = v; }); puces('mouvements', ATELIER.MOUVEMENTS, () => E.mouvement, v => { E.mouvement = v; }); $('force').value = E.force; $('mot').value = E.mot;
+    }
+    for (const [id, oui] of [['partFleur', mode === 'fleur'], ['partDessin', mode === 'dessin'], ['partMot', mode === 'mot'], ['partPhoto', mode === 'photo'], ['partEffets', ouvrage() === ATELIER], ['partSignes', !!lettrage.texte]]) $(id).hidden = !oui;
+    for (const i of document.getElementsByName('signes')) i.checked = !!i.value === !!lettrage.texte; $('gros').value = lettrage.gros; if (lettrage.texte) $('signes').value = lettrage.texte;
+    $('consigne').textContent = CONSIGNES[mode]; $('invite').hidden = mode !== 'dessin' || !D.exemple; $('cadreAtelier').classList.toggle('feuille', mode === 'dessin'); chiffres(); appliquer();
+  };
+  // Passe d'un ouvrage à l'autre sans quitter la page.
+  const installer = () => { const c = ouvrage(); if (creation !== c || !toile.parentNode.isSameNode($('cadreAtelier'))) { const ok = charger(c, 0); $('cadreAtelier').prepend(toile); loupe.installer(); toile.style.display = ok ? 'block' : 'none'; } };
+  const changer = m => {
+    if (m === 'photo' && !photoPrete) { versPhoto('img/exemple-chat.jpg'); return; }
+    mode = m; if (m === 'mot') versMot($('mot').value || E.mot); if (m === 'photo') { E.type = 'photo'; E.version++; ton = 'origine'; } if (enPage) installer(); reglages(); $('modes').querySelector(':checked')?.focus({ preventScroll: true }); rejouer();
+  };
+  for (const i of document.querySelectorAll('[data-fleur]')) i.addEventListener('input', () => { FLEURISTE.changer(i.dataset.fleur, i.value); chiffres(); appliquer(); });
+  $('fleurHasard').insertAdjacentHTML('afterbegin', Barre.dessin('de')); $('fleurHasard').addEventListener('click', () => { FLEURISTE.hasard(); reglages(); rejouer(); });
+  $('epaisseur').addEventListener('input', e => { D.taille = +e.target.value; chiffres(); });
+  $('defaire').addEventListener('click', () => { TRACE.annuler(); $('invite').hidden = true; if (calme) rendre(); }); $('vider').addEventListener('click', () => { TRACE.vider(); $('invite').hidden = false; if (calme) rendre(); });
+  $('revoir').addEventListener('click', () => rejouer());
+  for (const i of document.getElementsByName('signes')) if (i.type === 'radio') i.addEventListener('change', () => { lettrage.texte = i.value ? $('signes').value || 'I love you ' : ''; if (i.value && lettrage.gros < 2) lettrage.gros = 2.5; if (!i.value) lettrage.gros = 1; reglages(); });
+  $('signes').addEventListener('input', e => { lettrage.texte = e.target.value.trim() ? e.target.value : ' '; appliquer(); }); $('gros').addEventListener('input', e => { lettrage.gros = +e.target.value; chiffres(); appliquer(); });
   const versPhoto = async src => {
     $('souci').hidden = true; const i = new Image(); i.src = src;
     try { await i.decode(); } catch { $('souci').textContent = 'This image won’t open. Try a JPG or PNG file.'; $('souci').hidden = false; return; }
-    ATELIER.photo(i); $('cadre0').value = .5; photoPrete = true; ton = 'origine'; reglages(); rejouer();
+    ATELIER.photo(i); $('cadre0').value = .5; photoPrete = true; mode = 'photo'; ton = 'origine'; if (enPage) installer(); reglages(); rejouer();
   };
   const versMot = m => { ATELIER.mot(m || 'Hello'); if (ton === 'origine') ton = 'or'; };
   const fichier = f => { if (f) { const u = URL.createObjectURL(f); versPhoto(u).finally(() => URL.revokeObjectURL(u)); } };
-  for (const i of document.getElementsByName('type')) i.addEventListener('change', () => {
-    if (i.value === 'mot') { versMot($('mot').value); reglages(); rejouer(); } else if (photoPrete) { E.type = 'photo'; E.version++; ton = 'origine'; reglages(); rejouer(); } else versPhoto('img/exemple-chat.jpg');
-  });
   $('mot').addEventListener('input', e => { ATELIER.mot(e.target.value || ' '); appliquer(); });
   $('fichier').addEventListener('change', e => { fichier(e.target.files[0]); e.target.value = ''; }); $('exemple').addEventListener('click', () => versPhoto('img/exemple-chat.jpg'));
   $('cadre0').addEventListener('input', e => { ATELIER.placer(+e.target.value); if (calme) rendre(); });
@@ -401,7 +436,7 @@ const atelier = (() => {
   $('essaiMot').addEventListener('input', e => { ATELIER.mot(e.target.value || 'Hello'); touche = performance.now(); animer(cadreDe(ATELIER)); if (calme) rendre(); });
   $('essai').addEventListener('submit', e => { e.preventDefault(); versMot($('essaiMot').value.trim()); location.hash = '#atelier?mot=' + encodeURIComponent(E.mot); });
 
-  const nomFichier = ext => (E.type === 'photo' ? 'my-photo' : E.mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio') + '-in-code.' + ext;
+  const nomFichier = ext => (mode === 'fleur' ? 'my-flower' : mode === 'dessin' ? 'my-drawing' : mode === 'photo' ? 'my-photo' : E.mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio') + '-in-code.' + ext;
   const telecharger = (blob, nom) => { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
   const dire = (b, texte) => { const avant = b.dataset.nom ||= b.textContent; b.textContent = texte; clearTimeout(b.minuteur); b.minuteur = setTimeout(() => { b.textContent = avant; }, 2600); };
   $('cliche').addEventListener('click', () => {
@@ -412,21 +447,21 @@ const atelier = (() => {
   $('film').addEventListener('click', () => {
     if (enregistre) return; enregistre = true; const b = $('film'), nom = b.textContent, [l, h] = [toile.width, toile.height]; toile.width = 720; toile.height = 790; fige = true;
     const flux = toile.captureStream(30), m = new MediaRecorder(flux, { mimeType: format, videoBitsPerSecond: 9e6 }), bouts = []; let reste = 8;
-    const fin = () => { clearInterval(tic); if (m.state !== 'inactive') m.stop(); }, tic = setInterval(() => { if (--reste <= 0 || creation !== ATELIER || !enPage) fin(); else b.textContent = `Recording, ${reste} s left`; }, 1000);
+    const fin = () => { clearInterval(tic); if (m.state !== 'inactive') m.stop(); }, tic = setInterval(() => { if (--reste <= 0 || !enAtelier()) fin(); else b.textContent = `Recording, ${reste} s left`; }, 1000);
     m.ondataavailable = e => { if (e.data.size) bouts.push(e.data); };
     m.onstop = () => { flux.getTracks().forEach(t => t.stop()); fige = false; toile.width = l; toile.height = h; enregistre = false; b.textContent = nom; if (reste <= 0) telecharger(new Blob(bouts, { type: format.split(';')[0] }), nomFichier(format.includes('mp4') ? 'mp4' : 'webm')); };
     rejouer(); rendre(); b.textContent = `Recording, ${reste} s left`; m.start(500);
   });
-  $('partage').addEventListener('click', async e => { try { await navigator.clipboard.writeText(location.href); dire(e.currentTarget || $('partage'), 'Link copied'); } catch { dire($('partage'), 'Copy the link from the address bar'); } });
+  $('partage').addEventListener('click', async e => { if (mode === 'dessin') history.replaceState(null, '', '#atelier?' + new URLSearchParams({ dessin: TRACE.lien(), ...signesDuLien() })); try { await navigator.clipboard.writeText(location.href); dire(e.currentTarget || $('partage'), 'Link copied'); } catch { dire($('partage'), 'Copy the link from the address bar'); } });
   return {
     ouvrir() {
       const q = new URLSearchParams(location.hash.split('?')[1] || ''), choix = (n, l, d) => Object.hasOwn(l, q.get(n) || '') ? q.get(n) : d;
       enPage = true; jeux.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; Son.taire(); montrer('atelier'); peindre($('etabli').dataset.mur);
       barre.situer('#atelier');
       ton = choix('couleur', tons, ton); E.ambiance = choix('decor', ATELIER.AMBIANCES, E.ambiance); E.mouvement = choix('mouvement', ATELIER.MOUVEMENTS, E.mouvement); if (q.has('force')) E.force = Math.max(0, Math.min(1, +q.get('force') || 0));
-      if (q.has('mot')) versMot(q.get('mot'));
-      const ok = charger(ATELIER, 0); toile.setAttribute('aria-label', 'Your animated image'); $('cadreAtelier').append(toile); loupe.installer(); toile.style.display = ok ? 'block' : 'none';
-      reglages(); if (q.has('photo') && !photoPrete) versPhoto('img/exemple-chat.jpg'); else if (q.has('photo')) { E.type = 'photo'; E.version++; ton = 'origine'; reglages(); }
+      if (q.has('signes')) lettrage.texte = [...q.get('signes')].slice(0, 24).join(''); if (q.has('gros')) lettrage.gros = Math.max(1, Math.min(4, +q.get('gros') || 1));
+      if (q.has('mot')) { mode = 'mot'; versMot(q.get('mot')); } else if (q.has('fleur')) { mode = 'fleur'; FLEURISTE.lire(q.get('fleur')); } else if (q.has('dessin')) { mode = 'dessin'; if (q.get('dessin')) TRACE.lire(q.get('dessin')); } else if (q.has('photo') && photoPrete) { mode = 'photo'; E.type = 'photo'; E.version++; ton = 'origine'; }
+      toile.setAttribute('aria-label', 'Your animated image'); creation = null; installer(); reglages(); if (q.has('photo') && !photoPrete) versPhoto('img/exemple-chat.jpg');
       rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = 'The studio, Fleurs en code';
     },
     ton: () => ton === 'origine' ? 'or' : ton,
@@ -434,6 +469,9 @@ const atelier = (() => {
 })();
 
 // ---------- Souris et doigt ----------
+let plume = null;                                            // le doigt ou la souris qui dessine dans l'atelier
+addEventListener('pointermove', e => { if (e.pointerId !== plume) return; for (const x of e.getCoalescedEvents?.() || [e]) TRACE.suite(loupe.point(x.clientX, x.clientY)); if (calme) rendre(); });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === plume) { TRACE.fin(n === 'pointerup'); plume = null; if (calme) rendre(); } });
 addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !guide && !prise) { but[0] = e.clientX / innerWidth * 2 - 1; but[1] = e.clientY / innerHeight * 2 - 1; }
   if (!prise || prise.id !== e.pointerId) return; if (Math.hypot(e.clientX - prise.x, e.clientY - prise.y) > 7) prise.bouge = true; if (loupe.occupe || !prise.bouge) return;
@@ -442,6 +480,7 @@ addEventListener('pointermove', e => {
 });
 toile.addEventListener('pointerdown', e => {
   if (enVisite) return; if (film.actif) { film.toucher(e); return; } if (!enPage) return;
+  if (creation === TRACE && !loupe.occupe) { if (plume !== null) { TRACE.fin(false); plume = null; return; } if (e.button) return; $('invite').hidden = true; plume = e.pointerId; toile.setPointerCapture(plume); TRACE.debut(loupe.point(e.clientX, e.clientY)); if (calme) rendre(); return; }
   if (prise) { prise.bouge = true; return; } prise = { id: e.pointerId, x: e.clientX, y: e.clientY, ou: loupe.point(e.clientX, e.clientY) }; tire.fill(0); toile.setPointerCapture(e.pointerId);
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
@@ -460,7 +499,7 @@ const jeux = (() => {
     b.addEventListener('click', async () => {
       if (allumes[bouton]) { allumes[bouton](); return; } if (b.dataset.attend) return;
       b.dataset.attend = 1; dire(attente); for (const x of UN_SEUL[bouton] || []) if (allumes[x]) allumes[x]();
-      try { const stop = await demarrer(eteindre); allumes[bouton] = stop; b.setAttribute('aria-pressed', 'true'); dire(consigne); if (!enPage || creation === ATELIER) stop(); } catch (e) { dire(e.message); }
+      try { const stop = await demarrer(eteindre); allumes[bouton] = stop; b.setAttribute('aria-pressed', 'true'); dire(consigne); if (!enPage || enAtelier()) stop(); } catch (e) { dire(e.message); }
       delete b.dataset.attend;
     });
   };
@@ -520,7 +559,7 @@ function rendre() {
   suivre();
   const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
+  moteur.rendre(t, { palette, graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
 }
 addEventListener('peinture', () => { if (calme) rendre(); });          // sans boucle, un tableau dont les coups de pinceau arrivent tard doit être redessiné
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));

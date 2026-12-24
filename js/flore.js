@@ -4,7 +4,7 @@ const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 // Étoiles et poussières de lumière, communes aux décors.
 const CIEL = `vec3 etoiles(vec2 p, float t, float s){ vec2 g = floor(p/t); float n = h2(g + 2.); return uC*step(s, n)*smoothstep(.34, 0., length(fract(p/t) - .5))*(.4 + .4*sin(uT*(1. + n) + n*80.)); }
 vec3 poussiere(vec2 p){ vec3 c = vec3(0.); for (float k = 0.; k < 3.; k++) { float t = 60. + 34.*k; vec2 q = p + vec2(12.*sin(uT*.4 + k + p.y*.01), uT*(7. + 5.*k)); vec2 g = floor(q/t); float n = h2(g + k*9.); vec2 e = fract(q/t) - .5 - .6*(vec2(h2(g + 3.), h2(g + 6.)) - .5); c += mix(uC, uD, n)*step(.6, n)*smoothstep(.05, 0., length(e))*(.35 + .35*sin(uT*1.3 + n*60.)); } return c; }`;
-const mise = (creation, dessin) => CREATIONS.push(Object.assign(creation, dessin));
+const mise = (creation, dessin) => { Object.assign(creation, dessin); if (!creation.horsGalerie) CREATIONS.push(creation); };
 
 // ---------- Fleurs ----------
 // Chaque tête de fleur a une position à l'écran, une taille et une orientation. L'axe de la fleur regarde d'abord vers nous.
@@ -71,12 +71,12 @@ const fleur = d => mise(d, {
   astuce: d.astuce || 'Click to make it close and bloom again, drag to turn around it.', source: d.composer.toString() + '\n' + d.motif.trim() + '\n' + VS_PETALE,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, additif, maille, rubans }) {
     const fond = programme(VS_PLEIN, ENTETE + d.fond), devant = d.devant && programme(VS_PLEIN, ENTETE + d.devant), petale = programme(VS_PETALE, FS_PETALE.replace('BRUIT', BRUIT).replace('MOTIF', d.motif)), grain = programme(VS_GRAIN.replace('GESTE', d.geste || SANS_GESTE), FS_GRAIN.replace('TEINTE', d.teintes || 'vec3 teinte(float k, float g, float x){ return k < .5 ? uC : k < 1.5 ? uB : uD; }'));
-    const m = maille(...(d.finesse || [16, 12])), tP = gl.createBuffer(), tG = gl.createBuffer(), vG = gl.createVertexArray(), bois = rubans(); let g0 = null, nP = 0, nG = 0, tetes = [];
+    const m = maille(...(d.finesse || [16, 12])), tP = gl.createBuffer(), tG = gl.createBuffer(), vG = gl.createVertexArray(), bois = rubans(); let g0 = null, v0, nP = 0, nG = 0, tetes = [];
     const brancher = (vao, tampon, n) => { gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, tampon); for (let i = 0; i < n; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, n * 16, i * 16); gl.vertexAttribDivisor(i + 1, 1); } };
     brancher(m.vao, tP, 4); brancher(vG, tG, 3);
     return (t, o) => {
-      if (g0 !== o.graine) {
-        g0 = o.graine; const P = [], G = [], tiges = []; tetes = []; const r = Moteur.hasard(g0 * 7 + 3), j = a => (r() * 2 - 1) * a;
+      if (g0 !== o.graine || v0 !== d.version) {
+        v0 = d.version; g0 = o.graine; const P = [], G = [], tiges = []; tetes = []; const r = Moteur.hasard(g0 * 7 + 3), j = a => (r() * 2 - 1) * a;
         const L = {
           r, j, v: g0 ? 1 : 0,
           tete(x, y, s, lacet = 0, tang = 0, o = {}) { tetes.push({ x, y, z: 0, s, lacet, tang, roulis: 0, retard: 0, duree: 2.6, suit: 1, bal: 1, ...o }); return tetes.length - 1; },
@@ -90,6 +90,7 @@ const fleur = d => mise(d, {
       }
       const u = communs(t, o, this.palettes[o.palette]), age = u.uClic[2], vent = y => 7 * Math.sin(t * .8 + y * .008) * ((632 - y) / 632) ** 2;
       Object.assign(u, { uSens: 1, uEau: d.eau || 0, uVert: d.vert || 0, uOuvre: 1 - .62 * Math.min(1, age / .35) * Math.exp(-Math.max(0, age - .35) * 1.5) + .025 * Math.sin(t * .9) });
+      if (d.regler) d.regler(u);
       const tanh = Math.tanh, doux = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
       tetes.forEach((k, i) => {
         const b = k.bal * (d.eau ? .3 : 1); u[`uPos[${i}]`] = [k.x + vent(k.y) * b, k.y + (d.eau ? 2 * Math.sin(t * .9) : 0), k.z, k.s];
