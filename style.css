@@ -671,6 +671,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 .pochette{display:grid;gap:10px}
 #cadreMusique{aspect-ratio:576/500;border-radius:var(--rond);overflow:hidden;background:center/cover;display:grid;place-items:center;margin-bottom:8px}#cadreMusique canvas{width:100%;height:auto}
 .pochette h2{font-size:clamp(28px,2.5vw,40px)}#styleMusique{font-weight:600;color:var(--teinte)}.pochette .doux{color:var(--doux);font-size:16px}
+@media(min-width:821px) and (min-height:760px){.platine{position:sticky;top:clamp(84px,10vh,104px)}}
 #morceaux{display:grid;gap:6px;margin-top:8px}
 .morceau{justify-content:flex-start;text-align:left;gap:14px;padding:7px 16px 7px 7px;border:0;border-radius:18px;font-weight:600}
 .morceau img{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none}.morceau span{display:grid;line-height:1.25}.morceau small{font-size:15px;font-weight:400;color:var(--doux)}

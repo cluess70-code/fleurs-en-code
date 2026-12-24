@@ -56,6 +56,72 @@ window.Musique = (() => {
       ],
       gestes: [[0, 'ecrire', 'nappe'], [3, 'ecrire', 'arpege'], [4, 'glisser', 'nappe', 'lowpass', 2200, 12], [7, 'ecrire', 'kick'], [10, 'ecrire', 'basse'], [12, 'glisser', 'arpege', 'lowpass', 2600, 8], [13, 'ecrire', 'hat'], [15, 'ecrire', 'clap'], [19, 'ecrire', 'chant'],
         [28, 'couper', 'kick', 'basse', 'clap', 'hat'], [28, 'glisser', 'arpege', 'lowpass', 800, 3], [29, 'ecrire', 'cloche'], [32, 'glisser', 'arpege', 'lowpass', 4200, 4], [36, 'rendre', 'kick', 'basse', 'clap', 'hat'], [44, 'recopier', 'arpege', 'rhythm', '0123 4321 0246 5432'], [52, 'couper', 'chant'], [56, 'glisser', 'arpege', 'lowpass', 2200, 4]], plein: 36, reprise: 20, fin: 60 },
+    { id: 'boule', nom: 'Mirror Ball', style: 'French house', tempo: 124, swing: .12, creation: 'artifice', texte: 'A disco loop played through a filter that opens and closes, like a party heard from the street until someone opens the door. That trick made the Paris sound of the 1990s.',
+      lignes: [
+        l('violons', 'a disco loop, heard through a wall', 'strings', 'Dm9 G7 Cmaj9 Am9', 'X_.x _.x. .x_. x.x.', { lowpass: 260, gain: .56, room: .16, duck: .6 }),
+        l('kick', 'round and close, right in your chest', 'kick', QUATRE, '', { gain: .96 }),
+        l('hat', 'the cymbal that makes you nod', 'open', '..x. ..x. ..x. ..x.', '', { gain: .34, pan: .1 }),
+        l('basse', 'a funky bass that jumps an octave', 'bass', 'd2 g1 c2 a1', 'x..o x.x. .xo. x.ox', { lowpass: 620, gain: .60, duck: .4 }),
+        l('clap', 'hands on two and four', 'clap', '.... x... .... x...', '', { gain: .44, room: .14 }),
+        l('guitare', 'a guitar player with a quick wrist', 'pluck', 'Dm9 G7 Cmaj9 Am9', '.xx. x.x. .xx. .xxx', { lowpass: 1900, highpass: 420, decay: .10, gain: .30, pan: -.35, duck: .25 }),
+        l('hats', 'sixteen tiny steps in every bar', 'hat', 'xxxx xxxx xxxx xxxx', '', { gain: .26, pan: .3 }),
+        l('chant', 'four notes to hum on the way home', 'lead', 'a4 _ . c5 . . b4 _ | g4 _ . . . a4 . b4 | g4 _ . e4 . . g4 _ | a4 _ _ . . . . .', '', { lowpass: 2200, gain: .34, echo: .3, room: .25, duck: .3 }),
+      ],
+      gestes: [[0, 'ecrire', 'violons'], [3, 'ecrire', 'kick'], [5, 'glisser', 'violons', 'lowpass', 900, 7], [6, 'ecrire', 'hat'], [9, 'ecrire', 'basse'], [12, 'ecrire', 'clap'], [15, 'glisser', 'violons', 'lowpass', 4600, 5], [16, 'ecrire', 'guitare'], [19, 'ecrire', 'hats'],
+        [28, 'couper', 'kick', 'basse', 'clap', 'hat', 'hats'], [28, 'glisser', 'violons', 'lowpass', 240, 3], [32, 'glisser', 'violons', 'lowpass', 5200, 4], [31, 'ecrire', 'chant'], [35, 'couper', 'guitare'], [36, 'rendre', 'kick', 'basse', 'clap', 'hat', 'hats', 'guitare'], [44, 'recopier', 'basse', 'rhythm', 'x.xo ..x. x.ox .oxo'], [52, 'couper', 'chant'], [52, 'glisser', 'violons', 'lowpass', 700, 4], [56, 'glisser', 'violons', 'lowpass', 3800, 3]], plein: 36, reprise: 20, fin: 60 },
+    { id: 'dimanche', nom: 'Sunday Keys', style: 'Piano house', tempo: 123, swing: .10, creation: 'tournesol', texte: 'Big, happy piano chords that refuse to land on the beat. This is how dance music sounded in the clubs of Chicago when somebody brought a keyboard.',
+      lignes: [
+        l('piano', 'big happy chords, never quite on the beat', 'piano', 'F G Am7 Em7', 'X..x ..x. .x.. x.x.', { gain: .62, room: .24, echo: .08, duck: .2 }),
+        l('kick', 'the heartbeat', 'kick', QUATRE, '', { gain: .92 }),
+        l('clap', 'the whole room claps', 'clap', '.... x... .... x...', '', { gain: .48, room: .28 }),
+        l('hat', 'open, bright, between the kicks', 'open', '..x. ..x. ..x. ..x.', '', { gain: .32 }),
+        l('basse', 'an organ plays the bass', 'organ', 'f2 g2 a2 e2', 'x..x ..x. .xo. ..x.', { lowpass: 700, gain: .70, duck: .3 }),
+        l('tambourin', 'a tambourine, shaken by a friend', 'shaker', 'x.xX x.xX x.xX x.xX', '', { gain: .26, pan: .3 }),
+        l('voix', 'someone sings without words', 'voice', 'c5 _ _ a4 . . c5 _ | d5 _ _ b4 . . . . | e5 _ _ d5 _ c5 _ . | b4 _ _ _ g4 _ . .', '', { gain: .36, room: .4, echo: .25, duck: .25 }),
+        l('cordes', 'violins lift the ceiling', 'strings', 'F G Am7 Em7', 'x___ ____ ____ ____', { lowpass: 2400, highpass: 300, gain: .26, room: .4, duck: .4 }),
+      ],
+      gestes: [[0, 'ecrire', 'piano'], [4, 'ecrire', 'kick'], [6, 'ecrire', 'clap'], [8, 'ecrire', 'hat'], [10, 'ecrire', 'basse'], [14, 'ecrire', 'tambourin'], [18, 'ecrire', 'voix'],
+        [28, 'couper', 'kick', 'clap', 'hat', 'basse', 'tambourin'], [28, 'recopier', 'piano', 'rhythm', 'X___ __x_ x___ x_x_'], [30, 'ecrire', 'cordes'], [35, 'couper', 'voix'], [36, 'recopier', 'piano', 'rhythm', 'X..x ..x. .x.. x.x.'], [36, 'rendre', 'kick', 'clap', 'hat', 'basse', 'tambourin', 'voix'], [44, 'recopier', 'piano', 'rhythm', 'X.xx .xx. x.x. xx.x'], [52, 'couper', 'cordes', 'voix'], [56, 'recopier', 'piano', 'rhythm', 'X..x ..x. .x.. x.x.']], plein: 36, reprise: 20, fin: 60 },
+    { id: 'baobab', nom: 'Baobab Moon', style: 'Afro house', tempo: 120, swing: .16, creation: 'baobab', texte: 'The drums tell the story here. Several simple rhythms cross each other, and together they make one that nobody is playing.',
+      lignes: [
+        l('conga', 'two hands on a drum skin', 'conga', 'x..x ..x. x.x. .xX.', '', { gain: .44, pan: -.3, room: .22 }),
+        l('kick', 'soft, deep, patient', 'kick', QUATRE, '', { gain: .86, tune: .92 }),
+        l('shaker', 'dry seeds in a gourd', 'shaker', 'x.xX x.xX x.xX x.xX', '', { gain: .30, pan: .3 }),
+        l('bois', 'wooden bars answer each other', 'mallet', 'Fm9 Fm9 Dbmaj7 Eb', '0.2. 1..3 .2.4 ..1.', { gain: .52, decay: .40, echo: .35, room: .3, duck: .15 }),
+        l('tom', 'the big drum speaks last', 'tom', '.... ..x. .... x.xX | .... ..x. ...x ..x.', '', { gain: .52, room: .25 }),
+        l('basse', 'the bass leaves room for the drums', 'bass', 'f1 f1 db2 eb2', 'x... ..x. .x.. x...', { lowpass: 300, gain: .74, duck: .4 }),
+        l('rim', 'the key that holds it all together', 'rim', 'x..x ..x. ..x. x...', '', { gain: .26, pan: .4, echo: .15 }),
+        l('nappe', 'the sky, very slowly', 'pad', 'Fm9 Fm9 Dbmaj7 Eb', 'x___ ____ ____ ____', { lowpass: 700, highpass: 180, gain: .36, room: .5, duck: .4 }),
+        l('voix', 'a call, and the answer', 'voice', 'c5 _ bb4 _ ab4 _ _ . | . . . . . . . . | f4 _ ab4 _ bb4 _ _ . | . . . . g4 _ ab4 _', '', { gain: .36, room: .5, echo: .35, duck: .15 }),
+      ],
+      gestes: [[0, 'ecrire', 'conga'], [3, 'ecrire', 'kick'], [5, 'ecrire', 'shaker'], [7, 'ecrire', 'bois'], [11, 'ecrire', 'tom'], [13, 'ecrire', 'basse'], [16, 'ecrire', 'rim'], [19, 'ecrire', 'nappe'], [22, 'glisser', 'nappe', 'lowpass', 1800, 6],
+        [28, 'couper', 'kick', 'basse', 'tom', 'rim'], [27, 'ecrire', 'voix'], [32, 'recopier', 'bois', 'rhythm', '0.24 1.3. 5.2. 43.1'], [36, 'rendre', 'kick', 'basse', 'tom', 'rim'], [44, 'couper', 'voix'], [44, 'recopier', 'conga', 'motif', 'x.xx .xx. x.xx .xXx'], [50, 'rendre', 'voix'], [56, 'recopier', 'bois', 'rhythm', '0.2. 1..3 .2.4 ..1.']], plein: 36, reprise: 20, fin: 60 },
+    { id: 'neon', nom: 'Back Alley', style: 'Tech house', tempo: 127, swing: .10, creation: 'metropole', texte: 'A rubber bass, a dry kick and very little else. The holes between the notes do most of the work.',
+      lignes: [
+        l('kick', 'short and dry, like a knock on a door', 'kick', QUATRE, '', { gain: 1, tune: 1.06 }),
+        l('basse', 'the bass bounces, drag lowpass to wake it up', 'bass', 'g1 g1 g1 bb1', '..x. x.ox ..xo .xx.', { lowpass: 330, gain: .78, duck: .55 }),
+        l('hat', 'tight little cymbals', 'hat', '..x. ..xx ..x. .xx.', '', { gain: .52, pan: .15 }),
+        l('clap', 'a clap that arrives with friends', 'clap', '.... x... .... x..x', '', { gain: .46, room: .1 }),
+        l('rim', 'something is tapping on a pipe', 'rim', '.x.. ..x. x... .x..', '', { gain: .26, pan: -.4, echo: .2 }),
+        l('orgue', 'one organ chord, cut into pieces', 'organ', 'Gm7 Gm7 Gm7 Bb7', '...x ..x. .... x...', { lowpass: 1500, gain: .54, echo: .3, room: .15, duck: .2 }),
+        l('voix', 'a voice that only knows two notes', 'voice', '. . . . . d4 . d4 | . . . . f4 _ . .', '', { gain: .40, echo: .45, room: .15 }),
+        l('caisse', 'the drum roll before everything comes back', 'snare', '.... x... .... x... | x.x. x.x. xxxx xxxx', '', { gain: .26, room: .2 }),
+      ],
+      gestes: [[0, 'ecrire', 'kick'], [2, 'ecrire', 'basse'], [6, 'ecrire', 'hat'], [8, 'glisser', 'basse', 'lowpass', 780, 8], [9, 'ecrire', 'clap'], [12, 'ecrire', 'rim'], [15, 'ecrire', 'orgue'], [19, 'ecrire', 'voix'],
+        [28, 'couper', 'kick', 'clap', 'hat'], [28, 'glisser', 'basse', 'lowpass', 220, 3], [31, 'ecrire', 'caisse'], [32, 'glisser', 'orgue', 'lowpass', 4200, 4], [35, 'couper', 'basse'], [36, 'couper', 'caisse'], [36, 'rendre', 'kick', 'clap', 'hat', 'basse'], [36, 'glisser', 'basse', 'lowpass', 900, 1], [44, 'recopier', 'basse', 'rhythm', '..xx .ox. x.x. ox.o'], [44, 'couper', 'voix'], [52, 'rendre', 'voix'], [52, 'glisser', 'orgue', 'lowpass', 1500, 4], [56, 'recopier', 'basse', 'rhythm', '..x. x.ox ..xo .xx.']], plein: 36, reprise: 20, fin: 60 },
+    { id: 'orbite', nom: 'Long Way Up', style: 'Progressive house', tempo: 126, swing: 0, creation: 'galaxie', texte: 'It climbs for a long time before it gives you the melody. Every four bars, one small thing opens a little wider.',
+      lignes: [
+        l('arpege', 'each digit picks a note inside the chord', 'arp', 'Bm7 Gmaj7 D A', '0.2. 1.3. 0.2. 4.3.', { lowpass: 420, decay: .24, gain: .52, echo: .42, room: .25, duck: .35 }),
+        l('kick', 'the heartbeat', 'kick', QUATRE, '', { gain: .94 }),
+        l('nappe', 'a wide chord that breathes with the kick', 'pad', 'Bm7 Gmaj7 D A', 'x___ ____ ____ ____', { lowpass: 500, highpass: 170, gain: .44, room: .45, duck: .7 }),
+        l('basse', 'the bass runs between the kicks', 'bass', 'b1 g1 d2 a1', '.xxx .xxx .xxx .xxo', { lowpass: 360, gain: .60, duck: .7 }),
+        l('hat', 'open cymbals push everything forward', 'open', '..x. ..x. ..x. ..x.', '', { gain: .30 }),
+        l('clap', 'hands, in a very large room', 'clap', '.... x... .... x...', '', { gain: .38, room: .4 }),
+        l('chant', 'the melody you were waiting for', 'lead', 'f#4 _ . f#4 . b4 _ a4 | f#4 _ . d4 . e4 _ f#4 | a4 _ . a4 . d5 _ c#5 | a4 _ _ e4 _ f#4 _ _', '', { lowpass: 3000, gain: .46, echo: .32, room: .4, duck: .3 }),
+        l('caisse', 'the roll that says: now', 'snare', 'x... x... x... x... | x.x. x.x. xxxx xxxx', '', { gain: .24, room: .3 }),
+      ],
+      gestes: [[0, 'ecrire', 'arpege'], [2, 'glisser', 'arpege', 'lowpass', 1100, 10], [3, 'ecrire', 'kick'], [6, 'ecrire', 'nappe'], [8, 'glisser', 'nappe', 'lowpass', 1800, 14], [10, 'ecrire', 'basse'], [13, 'ecrire', 'hat'], [16, 'ecrire', 'clap'], [16, 'glisser', 'arpege', 'lowpass', 2600, 8],
+        [26, 'couper', 'kick', 'basse', 'clap', 'hat'], [26, 'glisser', 'arpege', 'lowpass', 600, 2], [27, 'ecrire', 'chant'], [29, 'glisser', 'arpege', 'lowpass', 4600, 7], [30, 'glisser', 'nappe', 'lowpass', 4200, 6], [33, 'ecrire', 'caisse'], [36, 'couper', 'caisse'], [36, 'rendre', 'kick', 'basse', 'clap', 'hat'], [44, 'recopier', 'arpege', 'rhythm', '0213 2435 0213 4642'], [52, 'couper', 'chant'], [54, 'glisser', 'arpege', 'lowpass', 1400, 4]], plein: 36, reprise: 20, fin: 60 },
   ];
   // Jusqu'où chaque réglage peut glisser ; « log » pour les fréquences, comme l'oreille.
   const BORNES = { gain: [0, 1.2], lowpass: [80, 8000, 'log'], highpass: [20, 2000, 'log'], room: [0, 1], echo: [0, 1], duck: [0, 1], pan: [-1, 1], squelch: [1, 22], decay: [.05, 2, 'log'], tune: [.5, 2, 'log'] }, JAUGES = new Set(['lowpass', 'squelch']);
@@ -127,7 +193,7 @@ window.Musique = (() => {
     const arreter = () => { if (!joue) return; joue = false; clearInterval(minuteur); if (table) table.fermer(); table = null; file = []; for (const v of vues) { for (const [s] of v.allumees) s.classList.remove('sonne'); v.allumees = []; if (v.tape) { v.tape = null; peindreLigne(v); } } aRemettre = true; etat(); };
     const etat = () => { $('musique').classList.toggle('enJeu', joue); $('musique').classList.toggle('ecoutee', joue || aRemettre); $('jouerMusique').setAttribute('aria-pressed', joue); $('jouerMusique').querySelector('span').textContent = joue ? 'Pause' : aRemettre ? 'Resume' : 'Play'; $('grandJouer').hidden = joue || aRemettre; situer(); };
     const situer = () => { const m = Math.max(0, ici), n = lignes.filter(x => x.ecrite).length; $('avancee').style.setProperty('--v', joue || aRemettre ? m / M.fin : 0); $('oueEst').textContent = joue || aRemettre ? `Bar ${m + 1}, ${n} of ${lignes.length} lines written` : `${lignes.length} lines of code, ${M.tempo} beats per minute`; };
-    const reglerMorceau = (n, garder) => { const jouait = joue; if (jouait) arreter(); M = n; lignes = Platine.depart(M); ici = 0; aRemettre = false; dresser(); etat(); for (const b of $('morceaux').children) b.toggleAttribute('aria-current', b.dataset.id === M.id); $('titreMusique').textContent = M.nom; $('texteMusique').textContent = M.texte; $('styleMusique').textContent = `${M.style}, ${M.tempo} bpm`; choisir(M); mesurer(); if (jouait && garder) demarrer(0); };
+    const reglerMorceau = (n, garder) => { const jouait = joue; if (jouait) arreter(); M = n; lignes = Platine.depart(M); ici = 0; aRemettre = false; dresser(); etat(); for (const b of $('morceaux').children) { const la = b.dataset.id === M.id, rang = $('morceaux'); b.toggleAttribute('aria-current', la); if (la && rang.scrollWidth > rang.clientWidth) rang.scrollTo({ left: b.offsetLeft - rang.offsetLeft - 16, behavior: calme ? 'auto' : 'smooth' }); } $('titreMusique').textContent = M.nom; $('texteMusique').textContent = M.texte; $('styleMusique').textContent = `${M.style}, ${M.tempo} bpm`; choisir(M); mesurer(); if (jouait && garder) demarrer(0); };
 
     // ---------- Chaque image : ce qui sonne s'allume, les notes défilent sous leur ligne ----------
     const dessiner = () => {

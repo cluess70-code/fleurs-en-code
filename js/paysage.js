@@ -101,7 +101,7 @@ precision highp float; in vec2 q; in vec4 vC; out vec4 o; uniform float uNet; vo
 const paysage = d => {
   const lum = Object.fromEntries(['aube', 'jour', 'soir', 'nuit'].map(k => [k, { ...LUMIERES[k], ...(d.commun || {}), ...(d.lumieres?.[k] || {}) }])), ordre = d.ordre || ['jour', 'aube', 'soir', 'nuit'], CH = d.champ || 2.5;
   CREATIONS.push({
-    maitresse: d.maitresse, largeur: 744, hauteur: 816, repos: d.repos || 5, pastille: 'd', id: d.id, nom: d.nom, envie: d.envie, autre: d.autre, teinte: d.teinte, astuce: d.astuce,
+    ville: d.ville, maitresse: d.maitresse, largeur: 744, hauteur: 816, repos: d.repos || 5, pastille: 'd', id: d.id, nom: d.nom, envie: d.envie, autre: d.autre, teinte: d.teinte, astuce: d.astuce,
     palettes: Object.fromEntries(ordre.map(k => [k, pal(lum[k].nom, lum[k].zen, lum[k].brume, lum[k].clair, lum[k].teinte)])),
     source: [d.sol && '// The shape of the land\nconst sol = ' + d.sol.toString(), '// The materials\n' + d.matiere.trim(), d.grains && '// The particles\n' + [d.grains].flat().map(g => g.glsl.trim()).join('\n\n')].filter(Boolean).join('\n\n'),
     preparer(gl, outils) {
