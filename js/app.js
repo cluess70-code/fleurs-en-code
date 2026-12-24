@@ -15,8 +15,9 @@ let moteur = null;
 try { moteur = Moteur.creer(toile); } catch (e) { console.error(e); }
 if (!moteur) $('erreur').hidden = false;
 
+const loupe = Loupe.creer({ toile, calme, rendre: () => rendre() });
 const charger = (c, depart) => {
-  creation = c; palette = Object.keys(c.palettes)[0]; graine = 0; debut = performance.now() - depart * 1000;
+  loupe.remettre(); creation = c; palette = Object.keys(c.palettes)[0]; graine = 0; debut = performance.now() - depart * 1000;
   angle.fill(0); elan.fill(0); but.fill(0); clic = [0, 0, -1e9];
   if (!moteur) return false;
   try { moteur.charger(c); return true; } catch (e) { console.error(c.id, e); return false; }
@@ -83,7 +84,7 @@ const glisser = k => { const carte = k.boite.parentNode, rang = carte.parentNode
 for (const [id, essai, titre, texte] of [['pissenlit', 'souffler', 'Souffle dessus', 'Avec ton micro, les graines du pissenlit s’envolent pour de vrai.'], ['papillon', 'main', 'Attire-les de la main', 'Devant ta caméra, les papillons viennent se poser près de tes doigts.'], ['rose', 'offrir', 'Offre-la en carte', 'Écris un mot, envoie le lien : l’image pousse sous les yeux de la personne.']]) {
   const c = trouver(id), carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'); a.href = `#${id}?essai=${essai}`; a.setAttribute('aria-label', titre); cartel.append(el('h3', '', titre), el('p', '', texte)); carte.append(a, cartel); $('essais').append(carte); accrocher(c, a); cadres.splice(1, 0, cadres.pop());
 }
-const lienAtelier = el('a', '', 'L’atelier'); lienAtelier.href = '#atelier'; $('salles').append(lienAtelier);
+const lienAtelier = el('a', '', 'L’atelier'); lienAtelier.href = '#atelier'; $('salles').append(lienAtelier); const lienCodes = el('a', '', 'Les codes'); lienCodes.href = '#codes'; $('salles').append(lienCodes);
 ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').src = 'img/atelier.jpg';
 let touche = -1e9, vive = null, film = { actif: false, situer: () => false };
 // À l'arrivée, le grand dragon commence en gros plan sur son œil, puis la caméra recule une fois.
@@ -129,7 +130,7 @@ Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
 
 // Le bas de page : le plan du site, puis le nom écrit une dernière fois en caractères.
 for (const [titre, href, liens] of [...SALLES.map(s => [s.nom, s.id, s.ids.map(i => [trouver(i).nom, '#' + i])]),
-  ['Le site', '', [['Accueil', '#'], ['L’envers du décor', '#envers'], ['L’atelier', '#atelier'], ['Code sur GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
+  ['Le site', '', [['Accueil', '#'], ['L’envers du décor', '#envers'], ['L’atelier', '#atelier'], ['Les codes', '#codes'], ['Code sur GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
   const col = el('div'), h = el('h2'), ul = el('ul'); if (href) { const a = el('a', '', titre); a.href = '#' + href; h.append(a); } else h.textContent = titre;
   for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
   col.append(h, ul); $('plan').append(col);
@@ -148,7 +149,7 @@ const couleurs = () => {
     i.addEventListener('change', () => { palette = voulue[creation.id] = id; if (calme) rendre(); });
   }
 };
-const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte']) $(n).hidden = n !== id; if (film.actif) projeter(); };
+const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte', 'codes']) $(n).hidden = n !== id; if (film.actif) projeter(); loupe.quitter(); };
 const rejouer = () => { debut = performance.now(); if (calme) rendre(); };
 const ouvrir = c => {
   enPage = true; if (!$('carte').hidden) { Son.taire(); cartes.arreter(); } montrer('piece'); if (vive) vive.boite.classList.remove('vive'); vive = null; peindre(salleDe(c).mur); $('retour').textContent = salleDe(c).nom; $('retour').href = '#' + salleDe(c).id;
@@ -158,7 +159,7 @@ const ouvrir = c => {
   const i = CREATIONS.indexOf(c), n = CREATIONS.length;
   for (const [id, v] of [['avant', CREATIONS[(i + n - 1) % n]], ['apres', CREATIONS[(i + 1) % n]]]) { $(id).textContent = v.nom; $(id).href = '#' + v.id; }
   const ok = charger(c, 0); if (voulue[c.id]) palette = voulue[c.id];
-  toile.setAttribute('aria-label', c.nom + ', illustration animée'); $('cadre').append(toile);
+  toile.setAttribute('aria-label', c.nom + ', illustration animée'); $('cadre').append(toile); loupe.installer();
   toile.style.display = ok ? 'block' : 'none'; $('cadre').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
   jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo(0, 0); document.title = c.nom + ' en code';
   const essai = new URLSearchParams(location.hash.split('?')[1] || '').get('essai'); for (const b of $('jeux').querySelectorAll('button')) b.classList.toggle('appel', b.id === essai); if (essai === 'offrir') cartes.composer();
@@ -171,11 +172,23 @@ const fermer = salle => {
   if (salle) $(salle.id).scrollIntoView({ behavior: 'instant' }); else if (k && location.hash) k.boite.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' });
   ici = undefined; situer(); projeter(); animer(k && visible(k) ? k : cadres.find(visible) || cadres[0]);
 };
+// La page des codes : toutes les créations par salle, chacune avec la place réservée à son code.
+const codes = () => {
+  enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('codes'); peindre(ENTREE);
+  for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === '#codes');
+  if (!$('listeCodes').children.length) for (const s of SALLES) {
+    const sec = el('section'), h = el('h3'), lien = el('a', '', s.nom), ul = el('ul'); lien.href = '#' + s.id; h.append(lien); sec.append(h, ul);
+    for (const c of s.ids.map(trouver)) { const li = el('li'), a = el('a'), p = photo(c); a.href = '#' + c.id; a.append(p, el('b', '', c.nom)); const place = el('span', 'place', 'Code à venir'); place.id = 'code-' + c.id; li.append(a, place); ul.append(li); }
+    $('listeCodes').append(sec);
+  }
+  $('salles').scrollLeft = 1e4;
+  scrollTo(0, 0); document.title = 'Les codes, Fleurs en code';
+};
 const router = premier => {
-  const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return;
+  const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { codes(); return; }
   const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
   if (!c && !enPage && !premier) return;                               // simple défilement dans la galerie
-  const deCarte = !$('carte').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
+  const deCarte = !$('carte').hidden || !$('codes').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
   if (premier || calme || deCarte || !document.startViewTransition) { agir(); return; }
   // L'image choisie quitte le mur et grandit jusqu'à sa place dans la page.
   const page = x => x === ATELIER ? $('cadreAtelier') : $('cadre'), de = enPage ? page(creation) : (vive && vive.c === c && visible(vive) ? vive : cadreDe(c)).boite; de.style.viewTransitionName = 'image';
@@ -192,7 +205,7 @@ for (const [quoi, titre, noms] of [['heure', 'Heure', Heure.PHASES], ['saison', 
 $('reglerHeure').addEventListener('beforetoggle', e => { const b = $('heure').getBoundingClientRect(), s = e.target.style; s.left = Math.max(12, Math.min(b.left, innerWidth - Math.min(460, innerWidth - 24) - 12)) + 'px'; s.bottom = innerHeight - b.top + 12 + 'px'; });
 Heure.lancer(() => { $('nomHeure').textContent = Heure.nom(); peindre(murVoulu); });
 
-addEventListener('hashchange', () => { router(false); if (enPage) $(!$('carte').hidden ? 'pour' : creation === ATELIER ? 'titreAtelier' : 'nom').focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { router(false); if (enPage) $(!$('codes').hidden ? 'titreCodes' : !$('carte').hidden ? 'pour' : creation === ATELIER ? 'titreAtelier' : 'nom').focus({ preventScroll: true }); });
 
 // ---------- Les cartes à offrir : tout tient dans l'adresse, rien n'est enregistré ----------
 const cartes = (() => {
@@ -299,7 +312,7 @@ const atelier = (() => {
       for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === '#atelier');
       ton = choix('couleur', tons, ton); E.ambiance = choix('decor', ATELIER.AMBIANCES, E.ambiance); E.mouvement = choix('mouvement', ATELIER.MOUVEMENTS, E.mouvement); if (q.has('force')) E.force = Math.max(0, Math.min(1, +q.get('force') || 0));
       if (q.has('mot')) versMot(q.get('mot'));
-      const ok = charger(ATELIER, 0); toile.setAttribute('aria-label', 'Ton image animée'); $('cadreAtelier').append(toile); toile.style.display = ok ? 'block' : 'none';
+      const ok = charger(ATELIER, 0); toile.setAttribute('aria-label', 'Ton image animée'); $('cadreAtelier').append(toile); loupe.installer(); toile.style.display = ok ? 'block' : 'none';
       reglages(); if (q.has('photo') && !photoPrete) versPhoto('img/exemple-chat.jpg'); else if (q.has('photo')) { E.type = 'photo'; E.version++; ton = 'origine'; reglages(); }
       rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = 'L’atelier, Fleurs en code';
     },
@@ -310,7 +323,7 @@ const atelier = (() => {
 // ---------- Souris et doigt ----------
 addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !guide) { but[0] = e.clientX / innerWidth * 2 - 1; but[1] = e.clientY / innerHeight * 2 - 1; }
-  if (!prise) return;
+  if (!prise || loupe.occupe) return;
   const l = toile.clientWidth || 1, dx = (e.clientX - prise[0]) / l * 3.2, dy = (e.clientY - prise[1]) / l * 2.4;
   prise = [e.clientX, e.clientY]; angle[0] += dx; angle[1] = Math.max(-1.3, Math.min(1.3, angle[1] + dy)); elan[0] = Math.max(-.06, Math.min(.06, dx * .4)); elan[1] = 0;
   if (calme) rendre();
@@ -318,7 +331,7 @@ addEventListener('pointermove', e => {
 toile.addEventListener('pointerdown', e => {
   if (film.actif) { film.toucher(e); return; } if (!enPage) return;
   prise = [e.clientX, e.clientY]; elan.fill(0); toile.setPointerCapture(e.pointerId);
-  const b = toile.getBoundingClientRect(); clic = [(e.clientX - b.left) / b.width * 576, (e.clientY - b.top) / b.height * 632, performance.now()]; Son.clic(creation.id);
+  clic = [...loupe.point(e.clientX, e.clientY), performance.now()]; Son.clic(creation.id);
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { prise = null; });
 
@@ -366,7 +379,7 @@ const ecrire = (() => {
     remplir,
     depart() {
       lignes = creation.source.split('\n').filter(l => l.trim() && !/^#version|^precision/.test(l)); code.replaceChildren();
-      for (n = 0; n < 14; n++) remplir(ligne(), n + 1, lignes[n]);
+      for (n = 0; n < 14; n++) { const i = n % lignes.length; remplir(ligne(), i + 1, lignes[i]); }
       k = 0;
     },
     avancer() {
@@ -386,13 +399,13 @@ let horloge = 0;
 function enBoucle() { return Math.max(horloge, performance.now() - 40); }
 function rendre() {
   if (!moteur || !creation) return; if (film.actif) { for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07; film.rendre(finesse, souris); return; }
-  const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, large = toile.parentNode.clientWidth || 512, l = Math.max(1, Math.round(enPage ? large * d : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(l * 632 / 576);
+  const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, large = toile.parentNode.clientWidth || 512, haut = toile.parentNode.clientHeight, r = loupe.plein ? Math.min(d, Math.sqrt(2.8e6 * finesse / (large * haut))) : d, l = Math.max(1, Math.round(enPage ? large * r : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(loupe.plein ? haut * r : l * 632 / 576);
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   if (!prise) { angle[0] += elan[0]; elan[0] *= .95; }
   const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, cadre: ouverture(l, h) });
+  moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enPage && !fige ? loupe.viser(l, h) : { cadre: ouverture(l, h) }) });
 }
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
 // Si l'ordinateur peine, on réduit la finesse de l'image plutôt que la fluidité.

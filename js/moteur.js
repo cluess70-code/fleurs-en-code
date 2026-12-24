@@ -21,14 +21,24 @@ void main(){
   const FS_ASCII = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D uScene, uGlyphes, uHalo, uHaloLarge;
-uniform vec2 uGrille; uniform float uNb, uT; uniform vec3 uEtape; uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
+uniform vec2 uGrille; uniform float uNb, uT; uniform vec3 uEtape; uniform vec4 uCadre; uniform vec3 uLoupe;   // cadre de l'image dans la toile ; déborder autour, netteté des caractères
+uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+// Hors de l'image, on étire les couleurs de son bord.
+vec2 bord(vec2 p){ vec2 q = p - .5; return .5 + sign(q)*(min(abs(q), .5) - .12*max(abs(q) - .5, 0.)); }
 void main(){
-  vec2 w = (uv - .5)*(1. - .045*uMusique.x*uMusique.w) + .5;                     // les graves poussent l'image vers toi
+  vec2 w = ((gl_FragCoord.xy - uCadre.xy)/uCadre.zw - .5)*(1. - .045*uMusique.x*uMusique.w) + .5;                     // les graves poussent l'image vers toi
   vec2 g = w*uGrille, id = floor(g), f = g-id;
   vec3 c = vec3(0.);
   for(int y=0;y<3;y++) for(int x=0;x<3;x++) c += texture(uScene, (id+(vec2(x,y)+.5)/3.)/uGrille).rgb;
   c /= 9.;
+  // En plein écran, les couleurs de l'image se prolongent en caractères jusqu'aux bords.
+  vec2 m = (id + .5)/uGrille, q = abs(m - .5); float hors = max(uLoupe.x*smoothstep(.40, .5, q.x), uLoupe.y*smoothstep(.40, .5, q.y));
+  if (hors > 0.) {
+    vec3 s = vec3(0.); vec2 e = bord(m), pas = uLoupe.yx*.05*smoothstep(.45, .8, max(q.x, q.y)) + uLoupe.xy*.012;
+    for (float i = -3.; i < 4.; i++) s += texture(uHaloLarge, e + pas*i).rgb/7.;
+    c = mix(c, s*mix(1., .38, smoothstep(.5, 1.1, max(q.x, q.y))), hors);
+  }
   float l = max(c.r, max(c.g, c.b));
   float n = .5*sin(uT*1.4 + h(id)*6.283);                 // scintillement doux
   float k = clamp(pow(l,.75) + n*.05*smoothstep(.03,.2,l), 0., 1.)*(uNb-1.);
@@ -36,9 +46,9 @@ void main(){
   float i = min(floor(k), uNb-2.);
   vec2 a = vec2((i+f.x)/uNb, 1.-f.y), dx = dFdx(w*uGrille)/vec2(uNb,1.), dy = dFdy(w*uGrille)/vec2(uNb,1.);
   float encre = mix(textureGrad(uGlyphes, a, dx, dy).r, textureGrad(uGlyphes, a + vec2(1./uNb,0.), dx, dy).r, smoothstep(0., 1., k-i));
-  vec3 col = c*(.42 + .95*encre)*(1. + .30*uMusique.x + .8*uMusique.z*step(.86, h(id + floor(uT*9.))));
+  vec3 col = c*mix(.42 + .95*encre, .10 + 1.45*encre, uLoupe.z)*(1. + .30*uMusique.x + .8*uMusique.z*step(.86, h(id + floor(uT*9.))));
   col = mix(vec3(dot(col, vec3(.3, .59, .11))), col, 1. + .35*uMusique.y);
-  col = max(col, 0.) + (texture(uHalo, w).rgb*.24 + texture(uHaloLarge, w).rgb*.26)*(1. + .8*uMusique.x);
+  vec2 v = bord(w); col = max(col, 0.) + (texture(uHalo, v).rgb*.24 + texture(uHaloLarge, v).rgb*.26*(1. - .5*smoothstep(.5, 1.1, max(q.x, q.y))))*(1. + .8*uMusique.x)*(1. - .55*uLoupe.z);
   // L'envers du décor : 0 la scène calculée, 1 les cases, 2 les caractères, 3 la lumière. Un trait descend d'une étape à l'autre.
   if (uEtape.x < 3.) {
     float y = 1. - w.y, e = uEtape.x + step(y, uEtape.y); vec2 b = abs(f - .5);
@@ -234,11 +244,11 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
         vers(s.a, s.scene, 1, 0); vers(s.b, s.a, 0, .8);      // halo serré
         vers(s.c, s.b, 1, 0); vers(s.d, s.c, 0, 1);           // halo large
         const [x, y, l, h] = options.cadre || [0, 0, canvas.width, canvas.height], etape = options.etape ?? 3, reste = etape % 1;   // le cadre peut dépasser de la toile : c'est le zoom
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x, canvas.height - y - h, l, h);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
         lier(0, s.scene.tex); lier(1, glyphes); lier(2, s.b.tex); lier(3, s.d.tex);
-        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uEtape: [Math.floor(etape), reste ? (reste * canvas.height - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
+        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uCadre: [x, canvas.height - y - h, l, h], uLoupe: [...(options.deborde || [0, 0]), options.net || 0], uEtape: [Math.floor(etape), reste ? (reste * canvas.height - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
         plein();
-        if (apres) apres();                                    // détails nets, par-dessus les caractères
+        gl.viewport(x, canvas.height - y - h, l, h); if (apres) apres();                                    // détails nets, par-dessus les caractères
         gl.disable(gl.BLEND);
       },
     };
