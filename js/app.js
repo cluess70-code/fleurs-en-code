@@ -23,9 +23,9 @@ const charger = (c, depart) => {
 
 // ---------- Accueil ----------
 const cases = new Map();
-for (let r = 0; r < CREATIONS.length; r += 4) {
+for (let r = 0; r < CREATIONS.length; r += 5) {
   const rang = document.createElement('div'); rang.className = 'rang';
-  for (const c of CREATIONS.slice(r, r + 4)) {
+  for (const c of CREATIONS.slice(r, r + 5)) {
     const a = document.createElement('a'), i = new Image(), s = document.createElement('span');
     a.className = 'case'; a.href = '#' + c.id; a.style.setProperty('--teinte', c.teinte);
     i.src = image(c); i.alt = ''; i.width = 576; i.height = 632; s.textContent = c.envie;
@@ -148,20 +148,23 @@ const ecrire = (() => {
 if (!calme) setInterval(() => { if (enPage && !document.hidden && $('voirCode').checked) ecrire.avancer(); }, 45);
 
 // ---------- Boucle ----------
+// L'heure de l'image affichée, plus régulière que l'heure du calcul.
+let horloge = 0;
+function enBoucle() { return Math.max(horloge, performance.now() - 40); }
 function rendre() {
   if (!moteur || !creation) return;
   const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, l = enPage ? Math.max(1, Math.round($('cadre').clientWidth * d)) : 768, h = Math.round(l * 632 / 576);
   if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   if (!prise) { angle[0] += elan[0]; elan[0] *= .95; }
-  const t = force ?? (calme ? FIN : (performance.now() - debut) / 1000);
+  const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
   moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)] });
 }
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
 // Si l'ordinateur peine, on réduit la finesse de l'image plutôt que la fluidité.
 let avant = 0, lent = 0;
 const boucle = maintenant => {
-  const dt = maintenant - avant; avant = maintenant;
+  const dt = maintenant - avant; avant = horloge = maintenant;
   if (dt > 42 && dt < 250 && !document.hidden) lent++; else if (lent) lent -= .5;
   if (lent > 60 && finesse > .6) { finesse -= .2; lent = 0; }
   if (force === null && toile.style.display === 'block') rendre();

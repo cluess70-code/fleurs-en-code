@@ -27,15 +27,18 @@ void main(){
   float n = uBas > .5 ? 7. : 8., cel = fract(k*n), id = floor(k*n);
   vec3 c = mix(uA, uB, smoothstep(.15, .85, r + .18*sin(k*9. + uGraine)));
   c = mix(c, uD, .40*exp(-pow((r-.34)*5., 2.)));
-  c *= .82 + .36*h(floor(gl_FragCoord.xy/3.));
+  c *= .92 + .16*h(floor(gl_FragCoord.xy/3.));
+  c *= .62 + .55*smoothstep(.0, .42, r) ;
   float reflet = .5 + .5*sin(r*9. - uT*1.3 + k*5.); c += uB*.20*reflet;
-  float marge = smoothstep(.74, .86, r + .05*sin(k*n*6.283 + 1.6)); if (uBas < .5) marge = max(marge, smoothstep(.80, .97, k)*.9);
+  float marge = smoothstep(.70, .76, r + .045*cos(cel*6.283)); if (uBas < .5) marge = max(marge, smoothstep(.86, .93, k));
   c = mix(c, uA*.13, marge);
-  float larg = .16/(r*n*.30 + .1)*.10;                                     // nervures
+  float larg = .0062/(r + .08);                                     // nervures
   float ner = smoothstep(larg*2.2, larg*.6, min(cel, 1.-cel)/n*1.4);
-  c = mix(c, uC*.80, ner*(.42 + .4*marge)*smoothstep(.04, .2, r));
-  float arc = smoothstep(px*4., px*1.2, abs(r - .47 - .05*cos(cel*6.283)))*step(.12, k); c = mix(c, uC*.8, arc*.45);
-  vec2 pt = vec2((cel-.5)/n*3.0, r - .905); c = mix(c, uC, smoothstep(.034, .018, length(pt)));
+  c = mix(c, uA*.10, ner*.92*smoothstep(.10, .26, r));                    // nervures sombres, comme un vitrail
+  c += uB*.35*exp(-pow((r-.62)*9., 2.))*(1.-ner)*(1.-marge);
+  float arc = smoothstep(.022, .010, abs(r - .40 - .03*cos(cel*6.283))); c = mix(c, uA*.10, arc*.9*smoothstep(.05,.12,k));
+  vec2 pt = vec2((cel-.5)/n*3.0, r - .905); c = mix(c, uC, smoothstep(.040, .024, length(pt)));
+  vec2 p2 = vec2((fract(cel*2.)-.5)/n*1.6, r - .81); c = mix(c, uD, smoothstep(.026, .014, length(p2))*marge);
   if (uBas > .5) { vec2 oc = vec2((cel-.5)/n*3., r - .66); float d = length(oc)*step(abs(id-3.), 1.5) + 9.*step(1.5, abs(id-3.));
     c = mix(c, uA*.15, smoothstep(.085, .07, d)); c = mix(c, uD, smoothstep(.058, .044, d)); c = mix(c, uC, smoothstep(.024, .012, d)); }
   c = mix(c, uC, 1. - smoothstep(px*1.6, px*3.8, 1.-r));

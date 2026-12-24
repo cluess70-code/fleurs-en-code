@@ -18,7 +18,7 @@ precision highp float; in vec2 q; in float vT, vG; out vec4 o; uniform vec3 uA, 
 void main(){
   float r = length(q), a = atan(q.y, q.x), R = .62 + .34*abs(cos(a*2.5));           // cinq pétales
   if (r > R || vG <= 0.) discard;
-  vec3 c = mix(uB, uC, vT); c = mix(c*1.05, c*.72, smoothstep(.5, .1, r)); c = mix(c, uC, smoothstep(R - .30, R - .05, r)*.75);
+  vec3 c = mix(uB*.72, uC, vT*vT*.6 + vT*.4); c = mix(c, c*.60, smoothstep(.5, .1, r)); c = mix(c, uC, smoothstep(R - .26, R - .04, r)*(.18 + .55*vT));
   c = mix(c, uD, smoothstep(.26, .12, r)); o = vec4(c, .95);
 }`;
 const VS_CHUTE = `#version 300 es
@@ -47,6 +47,19 @@ void main(){
   c += uD*(exp(-max(r - 102., 0.)/13.)*.30 + exp(-max(r - 102., 0.)/80.)*.12)*(1.-lune)*ne;
   float br = fbm(vec2(p.x*.006 + uT*.03, p.y*.022)); c = mix(c, uB*.30, smoothstep(.42, .75, br)*smoothstep(330., 560., p.y)*.7*ne);
   vec2 g = floor(p/10.); float n = h2(g + 2.); c += uC*step(.975, n)*(1.-lune)*smoothstep(.3, 0., length(fract(p/10.)-.5))*.5*smoothstep(420., 200., p.y);
+  // Au loin : un volcan enneigé
+  float vx = abs(p.x - 128. + uSouris.x*5.), vy = 566. - 212.*min(exp(-vx/88.), .90 - .012*sin(vx*.5)) - 4.*bruit(p.x*.09 + vec2(0.));
+  if (p.y > vy) { float ng = smoothstep(6., -6., p.y - 424. - 26.*bruit(vec2(p.x*.11, 2.)) - vx*.10); vec3 v = mix(uA*.42, mix(uD, uC, .5)*.62, ng);
+    v *= .72 + .42*smoothstep(100., 170., p.x); v += uC*.30*exp(-(p.y - vy)*.5); c = mix(c, mix(v, uB*.22, smoothstep(440., 570., p.y)*.8), ne); }
+  // Un torii sur la colline
+  vec2 to = p - vec2(108., 590.); float ty = -to.y, tx = abs(to.x);
+  float pil = step(abs(tx - 30. + ty*.045), 3.6)*step(ty, 88.), lin = step(abs(ty - 90. - tx*tx*.0040), 4.6)*step(tx, 47.), l2 = step(abs(ty - 72.), 2.6)*step(tx, 36.), cen = step(tx, 2.4)*step(72., ty)*step(ty, 88.);
+  float tor = max(max(pil, lin), max(l2, cen))*step(-2., ty);
+  c = mix(c, mix(vec3(.62,.13,.09), uC, .10)*(.55 + .5*smoothstep(-40., 45., to.x)) + uC*.5*lin*step(93., ty - tx*tx*.004), tor*ne);
+  // Lanternes posées dans l'herbe
+  for (float k = 0.; k < 2.; k++) { vec2 lq = p - vec2(k < 1. ? 176. : 404., 577.); float vac = .85 + .15*sin(uT*3. + k*2.)*sin(uT*7.1);
+    c += vec3(1.,.55,.18)*(exp(-length(lq)/15.)*.75 + exp(-length(lq)/52.)*.20)*vac*ne;
+    c = mix(c, vec3(1.,.82,.46)*vac, step(max(abs(lq.x)/6., abs(lq.y)/8.), 1.)*ne); c = mix(c, uA*.2, step(abs(lq.x), 8.5)*step(abs(abs(lq.y) - 9.), 1.8)*ne); }
   float col = 588. + 10.*sin(p.x*.011 + 1.) - 6.*bruit(vec2(p.x*.08, 1.));
   vec3 sol = uB*(.18 + .50*h2(floor(p/4.)))*smoothstep(640., 588., p.y) + uC*.35*smoothstep(col + 5., col, p.y);
   c = mix(c, sol, smoothstep(col - 1., col + 1., p.y)*ne);
@@ -62,7 +75,7 @@ function pousser(graine) {
     const v = .62 + r() * .3; if (niv === 4) teinte = r() * .5 - .08 + (300 - y) * .0012;
     branches.push({ a: [x, y], b: [mx, my], c: [fx, fy], l: [ep, ep * .70], t, d, rgb: [.44 * v, .30 * v, .30 * v] });
     if (niv >= 4) for (let k = 0; k < (niv > 5 ? 5 : 2); k++) {
-      const u = r(), R = 15; fleurs.push([x + (fx - x) * u + j(R), y + (fy - y) * u + j(R), 5 + r() * 5, 2.4 + (t + d) * .55 + r() * .9, r() * 6.28, Math.min(1, Math.max(0, r() * .55 + teinte)), 0, 0]);
+      const u = r(), R = 15; fleurs.push([x + (fx - x) * u + j(R), y + (fy - y) * u + j(R), 5.2 + r() * 5.4, 2.4 + (t + d) * .55 + r() * .9, r() * 6.28, Math.min(1, Math.max(0, r() * .55 + teinte)), 0, 0]);
     }
     if (niv >= 7 || long < 12) return;
     const n = niv < 1 ? 3 : r() < .32 ? 3 : 2;

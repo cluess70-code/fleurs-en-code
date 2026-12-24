@@ -29,10 +29,12 @@ void main(){
   for(int y=0;y<3;y++) for(int x=0;x<3;x++) c += texture(uScene, (id+(vec2(x,y)+.5)/3.)/uGrille).rgb;
   c /= 9.;
   float l = max(c.r, max(c.g, c.b));
-  float n = h(id + floor(uT*5.)*.37) - .5;
-  float k = clamp(pow(l,.75) + n*.07*smoothstep(.03,.2,l), 0., .999);
-  float i = floor(k*uNb);
-  float encre = texture(uGlyphes, vec2((i+f.x)/uNb, 1.-f.y)).r;
+  float n = .5*sin(uT*1.4 + h(id)*6.283);                 // scintillement doux
+  float k = clamp(pow(l,.75) + n*.05*smoothstep(.03,.2,l), 0., 1.)*(uNb-1.);
+  // On passe d'un caractère au suivant en fondu : le mouvement ne saute plus de case en case.
+  float i = min(floor(k), uNb-2.);
+  vec2 a = vec2((i+f.x)/uNb, 1.-f.y), dx = dFdx(uv*uGrille)/vec2(uNb,1.), dy = dFdy(uv*uGrille)/vec2(uNb,1.);
+  float encre = mix(textureGrad(uGlyphes, a, dx, dy).r, textureGrad(uGlyphes, a + vec2(1./uNb,0.), dx, dy).r, smoothstep(0., 1., k-i));
   vec3 col = c*(.42 + .95*encre);
   col += texture(uHalo, uv).rgb*.24 + texture(uHaloLarge, uv).rgb*.26;
   o = vec4(1.-exp(-col*1.45), 1.);
@@ -97,7 +99,8 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       const u = {};
       for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
         const a = gl.getActiveUniform(p, i);
-        u[a.name] = { l: gl.getUniformLocation(p, a.name), t: a.type };
+        const base = a.name.replace('[0]', '');
+        for (let k = 0; k < a.size; k++) { const n = a.size > 1 ? `${base}[${k}]` : a.name; u[n] = { l: gl.getUniformLocation(p, n), t: a.type }; }
       }
       // Envoie un objet { nom: valeur } au programme.
       const mettre = vals => {
@@ -199,7 +202,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       charger(creation) {
         actuelle = pretes.get(creation.id); if (actuelle) return;
         const W = creation.largeur || 576, H = creation.hauteur || 632;
-        const cols = Math.round(W / 3.0), rows = Math.round(H / 3.85);
+        const cols = Math.round(W / 2.5), rows = Math.round(H / 3.2);
         actuelle = {
           grille: [cols, rows],
           scene: cible(cols * 3, rows * 3, true),

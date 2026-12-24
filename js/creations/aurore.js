@@ -42,11 +42,21 @@ vec3 decor(vec2 p){
       m += uB*.55*exp(-(p.y - y)*.35)*lueur; c = mix(m, uA*.55, .32*(1. - k*.4));
     }
   }
+  // Une cabane éclairée au bord de l'eau
+  vec2 q = p - vec2(142. - uSouris.x*26., 461.); float ax = abs(q.x), hy = -q.y;
+  float mur = step(ax, 25.)*step(0., hy)*step(hy, 24.), toit = step(ax*.72 + hy, 46.)*step(21., hy), che = step(abs(q.x - 14.), 3.6)*step(20., hy)*step(hy, 49.);
+  vec3 bois = vec3(.20,.12,.08)*(.7 + .5*step(.4, fract(hy/4.8))); vec3 neig = mix(vec3(.55,.66,.76), uB, .30);
+  c = mix(c, vec3(.13,.09,.08), che); c = mix(c, bois, mur); c = mix(c, neig*(.55 + .5*smoothstep(8., 0., 46. - ax*.72 - hy)), toit);
+  float fen = max(step(max(abs(q.x + 12.)/4.8, abs(hy - 12.5)/5.), 1.), step(max(abs(q.x - 12.)/4., abs(hy - 8.)/8.), 1.));
+  c = mix(c, vec3(1.,.70,.30)*(.92 + .08*sin(uT*5.)), fen);
+  c += vec3(1.,.52,.18)*exp(-length(q + vec2(0., 11.))/26.)*.42;
+  float fy = hy - 49., fx = q.x - 14. - fy*.22 - 7.*sin(fy*.05 - uT*.8)*fy/60.;
+  c += vec3(.36,.38,.44)*step(0., fy)*exp(-fy/46.)*smoothstep(3. + fy*.13, 0., abs(fx))*(.4 + .8*fbm(vec2(fx*.12, fy*.07 - uT*.8)));
   // Sapins de la rive
   float x = p.x + uSouris.x*30.; for (float k = 0.; k < 2.; k++) {
     float pas = 21. + 8.*k, id = floor(x/pas + k*.5), u = (fract(x/pas + k*.5) - .5)*pas, h = (26. + 46.*h1(id + k*31. + uGraine))*(.45 + .75*smoothstep(.0, 1., abs(p.x - 300.)/280.));
     float v = (462. - p.y)/h; float la = (1. - v)*pas*.52*(.62 + .38*fract(v*6.)*-1. + .38);
-    if (v > 0. && v < 1. && abs(u) < la) c = uA*.10 + uB*.42*smoothstep(la - 3., la, abs(u))*(.4 + .6*v);
+    if (v > 0. && v < 1. && abs(u) < la && abs(p.x - 142. + uSouris.x*26.) > 34.) c = uA*.10 + uB*.42*smoothstep(la - 3., la, abs(u))*(.4 + .6*v);
   }
   return c;
 }

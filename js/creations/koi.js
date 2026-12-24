@@ -80,6 +80,12 @@ void main(){
       v += vec3(.45,.75,.42)*(smoothstep(R - 5., R - 1., r) + smoothstep(.27, .21, am))*.8; c = v; al = .97*ne;
     }
   }
+  // Pétales tombés à la surface
+  for (float k = 0.; k < 9.; k++) {
+    vec2 ct = vec2(mod(h1(k + 3.)*600. + uT*(3. + 3.*h1(k)), 620.) - 20., h1(k + 9.)*600. + 14.*sin(uT*.3 + k*2.));
+    vec2 e = rot(k*1.7 + .4*sin(uT*.35 + k))*(p - ct - on*9.); e.y *= 1.7; float rr = length(e);
+    if (rr < 7. && !(e.x > 3.5 && abs(e.y) < 1.8)) { c = mix(uC, uB, .22 + .25*smoothstep(4., -6., e.x)); al = .95*ne; }
+  }
   // Un lotus posé dessus
   vec2 d = p - vec2(66., 78.); float r = length(d), an = atan(d.y, d.x);
   for (float k = 0.; k < 3.; k++) { float R = (40. - k*11.)*(.62 + .38*pow(abs(cos(an*3.5 + k*1.1)), .7))*smoothstep(1., 2.4, uT); if (r < R) { al = ne; c = mix(mix(uC, uB, .35 + .4*r/R - k*.12), uC, smoothstep(R - 4., R - 1., r)); } }

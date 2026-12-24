@@ -47,10 +47,15 @@ void main(){
     vec3 qn = q; qn.xz = rot(uT*.012)*qn.xz;                               // les nuages glissent sur la Terre
     float nua = smoothstep(.50, .74, fbm(qn*vec3(3.2,5.2,3.2) + vec3(0., 0., fbm(qn*2.5)*1.6)));
     k = mix(k, vec3(1.,.98,.97), nua*.72);
+    float ombre = smoothstep(.50, .74, fbm((qn + vec3(-.05,.04,.03))*vec3(3.2,5.2,3.2) + vec3(0., 0., fbm(qn*2.5)*1.6)));
+    k *= 1. - .30*ombre*(1.-nua);                                          // ombre des nuages au sol
     k *= .05 + 1.05*lum;
     // Villes allumées du côté nuit
     float ville = step(.80, h3(floor(q*46.)))*smoothstep(.45,.62, fbm(q*5. + 9.))*sol;
     k += vec3(1.,.70,.30)*ville*smoothstep(.10, -.22, jour)*(1.-nua)*1.2;
+    // Aurores autour des pôles, côté nuit
+    float lat = abs(q.y) - .90 - .006*sin(atan(q.x,q.z)*4. + uT*.6);
+    k += mix(vec3(.15,1.,.55), uD, .3)*exp(-lat*lat*2600.)*(.35 + .9*bruit(vec2(atan(q.x,q.z)*9., uT*.5)))*smoothstep(.35, -.15, jour)*.9;
     // Méridiens, visibles pendant l'apparition
     vec2 m = vec2(atan(q.x,q.z), asin(clamp(q.y,-1.,1.)))*57.2958;
     vec2 gr = abs(fract(m/15. + .5) - .5)*15.;
@@ -68,6 +73,11 @@ void main(){
     vec3 N = vec3((d - L.xy)/rl, 0.); N.z = sqrt(max(0., 1. - dot(N.xy,N.xy)));
     float cra = .65 + .5*fbm(N*4. + 7.) - .28*smoothstep(.56, .64, bruit(N*3.5));
     c = mix(c, vec3(.92,.90,.86)*cra*(.06 + smoothstep(-.1, .8, dot(N, soleil))), smoothstep(1.2, 2., age));
+  }
+  // Un satellite et sa traînée
+  float sa = uT*.55 + 1.; for (float k = 0.; k < 9.; k++) {
+    float a = sa - k*.035; vec3 s = vec3(cos(a)*1.16, sin(a)*.62 + cos(a)*.30, sin(a)*.95); float ds = length(d - s.xy)*RAYON;
+    if (s.z > 0. || length(s.xy) > 1.) c += mix(vec3(1.), uD, k/9.)*smoothstep(k < 1. ? 4.4 : 2.6, .5, ds)*(k < 1. ? 1. : .55*(1. - k/9.))*smoothstep(2.4, 3.2, age);
   }
   o = vec4(c, 1.);
 }`;

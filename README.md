@@ -1,6 +1,6 @@
 # Fleurs en code
 
-Des illustrations animées, dessinées entièrement par du code : lys, Terre, papillons, méduses, galaxie, carpes koï, cerisier, aurore boréale.
+Des illustrations animées, dessinées entièrement par du code : lys, Terre, papillons, méduses, galaxie, carpes koï, baleine, cerisier, aurore boréale, feu d'artifice.
 
 Le site en ligne : https://cluess70-code.github.io/fleurs-en-code/
 

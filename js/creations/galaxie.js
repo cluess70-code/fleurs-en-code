@@ -1,9 +1,9 @@
-// Création : une galaxie spirale de 26 000 étoiles, calculée étoile par étoile.
+// Création : une galaxie spirale de 38 000 étoiles, calculée étoile par étoile.
 {
 const VS = `#version 300 es
 precision highp float; precision highp int;
 uniform float uT, uGraine; uniform vec2 uAngle, uSouris; uniform vec3 uA, uB, uC, uD;
-out vec3 vC;
+out vec3 vC; out float vN;
 BRUIT
 void main(){
   float i = float(gl_VertexID), a = h1(i*.0131 + 1.), b = h1(i*.0217 + 2.), c = h1(i*.0373 + 3.), d = h1(i*.0419 + 4.);
@@ -28,11 +28,15 @@ void main(){
   vC = k*(.46 + .55*h1(i*.0813) + grande*.9 + rose*.35)*naissance*(1. - .45*smoothstep(.2,.7,abs(ecart)));
   vC *= .85 + .15*sin(uT*2. + i);
   gl_Position = vec4(q.x/288.-1., 1.-q.y/316., 0., 1.);
-  gl_PointSize = (1.5 + 2.4*grande + 1.6*rose)*prof;
+  gl_PointSize = (1.8 + 3.*grande + 2.*rose)*prof; vN = 0.;
+  if (gl_VertexID < 1500) {                                 // nuages de gaz : grands, doux, le long des bras
+    vN = 1.; gl_PointSize = (18. + 34.*h1(i*.0171))*prof*smoothstep(.10, .5, r);
+    vC = mix(k, uD, .45*step(.6, d))*.052*naissance*(1. - smoothstep(.3, .9, abs(ecart)));
+  }
 }`;
 const FS = `#version 300 es
-precision highp float; in vec3 vC; out vec4 o;
-void main(){ float d = length(gl_PointCoord-.5)*2.; o = vec4(vC, smoothstep(1.05, .2, d)); }`;
+precision highp float; in vec3 vC; in float vN; out vec4 o;
+void main(){ float d = length(gl_PointCoord-.5)*2.; o = vec4(vC, mix(smoothstep(1.05, .2, d), pow(max(0., 1.-d), 1.6), vN)); }`;
 const FOND = `
 void main(){
   vec2 p = P, d = p - vec2(288.,312.); vec3 c = vec3(0.);
@@ -61,7 +65,7 @@ CREATIONS.push({
     return (t, o) => {
       const u = communs(t, o, this.palettes[o.palette]);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); fond.utiliser(u); plein();
-      additif(); etoiles.utiliser(u); points(26000);
+      additif(); etoiles.utiliser(u); points(38000);
     };
   },
 });
