@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fleurs en code</title>
-<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code, accrochées dans sept salles : le jardin (lys, rose, tournesol, lotus, orchidée, coquelicots, dahlia, pissenlit, tulipes, papillons), les arbres (cerisier, saule, érable, glycine, baobab, bonsaï, palmiers, bouleaux, sapin), l'eau (baleine, tortue marine, grande vague, récif de corail, dauphins, pieuvre, carpes koï, hippocampe, méduses), les animaux (dragon, lion, renard, paon, chouette, panda, éléphant, perroquet, chat), le ciel (montgolfières, Saturne, aurore boréale, éclipse, trou noir, Terre, orage, fusée, galaxie), la nuit (lanternes, château hanté, fête foraine, ville sous la pluie, train de nuit, phare, feu de camp, lucioles, feu d'artifice) et les tableaux (La Nuit étoilée, La Grande Vague, La Joconde, Le Cri, La Jeune Fille à la perle, Le Baiser, Stańczyk, Le Voyageur contemplant une mer de nuages, Impression soleil levant), qui se peignent coup par coup puis s'ouvrent en 3D. On change leurs couleurs, on en génère une autre et on joue avec à la souris.">
+<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code, à parcourir aussi en visite virtuelle 3D, accrochées dans sept salles : le jardin (lys, rose, tournesol, lotus, orchidée, coquelicots, dahlia, pissenlit, tulipes, papillons), les arbres (cerisier, saule, érable, glycine, baobab, bonsaï, palmiers, bouleaux, sapin), l'eau (baleine, tortue marine, grande vague, récif de corail, dauphins, pieuvre, carpes koï, hippocampe, méduses), les animaux (dragon, lion, renard, paon, chouette, panda, éléphant, perroquet, chat), le ciel (montgolfières, Saturne, aurore boréale, éclipse, trou noir, Terre, orage, fusée, galaxie), la nuit (lanternes, château hanté, fête foraine, ville sous la pluie, train de nuit, phare, feu de camp, lucioles, feu d'artifice) et les tableaux (La Nuit étoilée, La Grande Vague, La Joconde, Le Cri, La Jeune Fille à la perle, Le Baiser, Stańczyk, Le Voyageur contemplant une mer de nuages, Impression soleil levant), qui se peignent coup par coup puis s'ouvrent en 3D. On change leurs couleurs, on en génère une autre et on joue avec à la souris.">
 <meta name="description" content="Choisis une image et regarde le code la dessiner.">
 <meta property="og:title" content="Fleurs en code">
 <meta property="og:description" content="Des images vivantes, dessinées caractère par caractère. Souffle dessus, attrape-les, offre-les.">
@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header id="barre">
@@ -47,6 +47,9 @@
       <div class="colle"><div id="plateau"><img src="img/dragon.jpg" alt="" width="576" height="632"></div></div>
     </div>
   </section>
+  <section id="invitation" class="salle" data-mur="#4f0d1a" data-lien="visite">
+    <a class="image" href="#visite"><img src="img/visite.jpg" alt="Le hall du musée en 3D, avec les portes des salles autour d’une fleur de lumière" width="1600" height="800" loading="lazy"><span class="legende"><b>Entre dans le musée</b><span>Promène-toi en 3D dans les sept salles, avec toutes les images accrochées aux murs.</span><i>Commencer la visite</i></span></a>
+  </section>
   <section id="jouer" class="salle" data-mur="#6d2410">
     <header><h2>Elles réagissent</h2><p>Trois façons de jouer avec, à essayer tout de suite.</p></header>
     <div id="essais"></div>
@@ -68,6 +71,25 @@
   </section>
 </main>
 
+<main id="visite" hidden>
+  <div id="musee" tabindex="0" role="group" aria-labelledby="titreVisite" aria-describedby="aideVisite"></div>
+  <div class="ou"><h2 id="titreVisite" tabindex="-1">La visite</h2><p id="lieu" role="status">Le hall</p></div>
+  <nav id="planVisite" aria-label="Plan du musée"></nav>
+  <p id="aideVisite"></p>
+  <div id="manche" aria-hidden="true"><i></i></div>
+  <section id="fiche" aria-label="Œuvre devant toi" hidden>
+    <div class="texte"><h3 id="ficheNom"></h3><p id="ficheArtiste"></p><p id="ficheTexte"></p></div>
+    <div class="deux"><button id="redessiner" type="button">La voir se dessiner</button><a id="versPage" class="fort" href="#">Ouvrir sa page</a></div>
+  </section>
+  <div id="commandes">
+    <button id="oeuvreAvant" class="rond" type="button" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+    <button id="guider" type="button" aria-pressed="false">Visite guidée</button>
+    <button id="ambianceVisite" type="button" aria-pressed="false">Écouter l’ambiance</button>
+    <button id="oeuvreApres" class="rond" type="button" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
+  </div>
+  <div id="sansVisite" hidden><p>La visite en 3D a besoin de WebGL 2, qui est désactivé dans ce navigateur. Toutes les images t’attendent dans la galerie.</p><a class="fort" href="#jardin">Aller à la galerie</a></div>
+</main>
+
 <main id="codes" hidden>
   <header><h2 id="titreCodes" tabindex="-1">Les codes</h2><p>Chaque création aura bientôt son code ici, prêt à copier. En attendant, clique sur une image pour l’ouvrir, ou sur le nom d’une salle pour la visiter.</p></header>
   <div id="listeCodes"></div>
@@ -82,6 +104,8 @@
     <a id="retour" href="#">Retour à la salle</a>
     <div>
       <h2 id="nom" tabindex="-1"></h2>
+      <p id="artiste"></p>
+      <p id="texte"></p>
       <p id="astuce"></p>
     </div>
     <fieldset>
@@ -195,35 +219,37 @@
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=21"></script>
-<script src="js/creations/tableaux.js?v=21"></script>
-<script src="js/creations/lys.js?v=21"></script>
-<script src="js/creations/terre.js?v=21"></script>
-<script src="js/creations/papillon.js?v=21"></script>
-<script src="js/creations/meduse.js?v=21"></script>
-<script src="js/creations/galaxie.js?v=21"></script>
-<script src="js/creations/koi.js?v=21"></script>
-<script src="js/creations/baleine.js?v=21"></script>
-<script src="js/creations/cerisier.js?v=21"></script>
-<script src="js/creations/aurore.js?v=21"></script>
-<script src="js/creations/artifice.js?v=21"></script>
-<script src="js/creations/dragon.js?v=21"></script>
-<script src="js/creations/renard.js?v=21"></script>
-<script src="js/flore.js?v=21"></script>
-<script src="js/faune.js?v=21"></script>
-<script src="js/creations/fleurs.js?v=21"></script>
-<script src="js/creations/arbres.js?v=21"></script>
-<script src="js/creations/nuits.js?v=21"></script>
-<script src="js/creations/animaux.js?v=21"></script>
-<script src="js/creations/eaux.js?v=21"></script>
-<script src="js/creations/ciels.js?v=21"></script>
-<script src="js/atelier.js?v=21"></script>
-<script src="js/titre.js?v=21"></script>
-<script src="js/sens.js?v=21"></script>
-<script src="js/son.js?v=21"></script>
-<script src="js/heure.js?v=21"></script>
-<script src="js/envers.js?v=21"></script>
-<script src="js/loupe.js?v=21"></script>
-<script src="js/app.js?v=21"></script>
+<script src="js/moteur.js?v=22"></script>
+<script src="js/creations/tableaux.js?v=22"></script>
+<script src="js/creations/lys.js?v=22"></script>
+<script src="js/creations/terre.js?v=22"></script>
+<script src="js/creations/papillon.js?v=22"></script>
+<script src="js/creations/meduse.js?v=22"></script>
+<script src="js/creations/galaxie.js?v=22"></script>
+<script src="js/creations/koi.js?v=22"></script>
+<script src="js/creations/baleine.js?v=22"></script>
+<script src="js/creations/cerisier.js?v=22"></script>
+<script src="js/creations/aurore.js?v=22"></script>
+<script src="js/creations/artifice.js?v=22"></script>
+<script src="js/creations/dragon.js?v=22"></script>
+<script src="js/creations/renard.js?v=22"></script>
+<script src="js/flore.js?v=22"></script>
+<script src="js/faune.js?v=22"></script>
+<script src="js/creations/fleurs.js?v=22"></script>
+<script src="js/creations/arbres.js?v=22"></script>
+<script src="js/creations/nuits.js?v=22"></script>
+<script src="js/creations/animaux.js?v=22"></script>
+<script src="js/creations/eaux.js?v=22"></script>
+<script src="js/creations/ciels.js?v=22"></script>
+<script src="js/atelier.js?v=22"></script>
+<script src="js/titre.js?v=22"></script>
+<script src="js/sens.js?v=22"></script>
+<script src="js/son.js?v=22"></script>
+<script src="js/heure.js?v=22"></script>
+<script src="js/envers.js?v=22"></script>
+<script src="js/loupe.js?v=22"></script>
+<script src="js/textes.js?v=22"></script>
+<script src="js/visite.js?v=22"></script>
+<script src="js/app.js?v=22"></script>
 </body>
 </html>

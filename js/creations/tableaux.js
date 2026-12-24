@@ -3,7 +3,7 @@
 {
 const attente = {}, donnees = {};
 window.TABLEAUX = {
-  poser(id, texte) { const s = atob(texte), d = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) d[i] = s.charCodeAt(i); donnees[id] = d; for (const f of attente[id] || []) f(d); delete attente[id]; },
+  poser(id, texte) { const s = atob(texte), d = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) d[i] = s.charCodeAt(i); donnees[id] = d; for (const f of attente[id] || []) f(d); delete attente[id]; dispatchEvent(new Event('peinture')); },
   demander(id, suite) { if (donnees[id]) { suite(donnees[id]); return; } if (attente[id]) { attente[id].push(suite); return; } attente[id] = [suite]; const s = document.createElement('script'); s.src = `js/tableaux/${id}.js${VERSION}`; document.head.append(s); },
 };
 const VERSION = (document.currentScript.src.match(/\?.*$/) || [''])[0];

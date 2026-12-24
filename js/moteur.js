@@ -1,6 +1,6 @@
 // Moteur commun : dessine une scène WebGL2, puis la convertit en caractères lumineux.
 // Chaque création fournit : { id, nom, envie, autre, largeur, hauteur, palettes, source, preparer(gl, outils) -> dessiner(t, options) }
-// options : { graine, palette, souris: [-1..1, -1..1], angle: [lacet, tangage], clic: [x, y, age] }
+// options : { graine, palette, souris: [-1..1, -1..1], angle: [lacet, tangage], clic: [x, y, age], vers: où dessiner, la toile par défaut }
 window.CREATIONS = [];
 
 window.Moteur = (() => {
@@ -217,6 +217,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     let actuelle = null;
 
     return {
+      gl, outils, glyphes, nbGlyphes: RAMPE.length,
       chauffer(creation) { if (!pretes.has(creation.id)) creation.preparer(gl, { ...outils, programme: lancer }); },
       preparer(creation) { const avant = actuelle; try { this.charger(creation); } finally { actuelle = avant; } },
       charger(creation) {
@@ -243,12 +244,12 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
         gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
         vers(s.a, s.scene, 1, 0); vers(s.b, s.a, 0, .8);      // halo serré
         vers(s.c, s.b, 1, 0); vers(s.d, s.c, 0, 1);           // halo large
-        const [x, y, l, h] = options.cadre || [0, 0, canvas.width, canvas.height], etape = options.etape ?? 3, reste = etape % 1;   // le cadre peut dépasser de la toile : c'est le zoom
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+        const but = options.vers || { fb: null, w: canvas.width, h: canvas.height }, [x, y, l, h] = options.cadre || [0, 0, but.w, but.h], etape = options.etape ?? 3, reste = etape % 1;   // le cadre peut dépasser de la toile : c'est le zoom
+        gl.bindFramebuffer(gl.FRAMEBUFFER, but.fb); gl.viewport(0, 0, but.w, but.h);
         lier(0, s.scene.tex); lier(1, glyphes); lier(2, s.b.tex); lier(3, s.d.tex);
-        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uCadre: [x, canvas.height - y - h, l, h], uLoupe: [...(options.deborde || [0, 0]), options.net || 0], uEtape: [Math.floor(etape), reste ? (reste * canvas.height - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
+        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uCadre: [x, but.h - y - h, l, h], uLoupe: [...(options.deborde || [0, 0]), options.net || 0], uEtape: [Math.floor(etape), reste ? (reste * but.h - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
         plein();
-        gl.viewport(x, canvas.height - y - h, l, h); if (apres) apres();                                    // détails nets, par-dessus les caractères
+        gl.viewport(x, but.h - y - h, l, h); if (apres) apres();                                    // détails nets, par-dessus les caractères
         gl.disable(gl.BLEND);
       },
     };
