@@ -9,6 +9,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 - `js/moteur.js` : transforme n'importe quelle scène en caractères lumineux.
 - `js/creations/` : un fichier par création (formes, couleurs, mouvement).
 - `js/flore.js` : les outils communs aux fleurs, aux arbres et aux scènes de nuit (pétales en 3D, branches, feuilles, essaims de lumières). Leurs descriptions sont dans `fleurs.js`, `arbres.js` et `nuits.js`.
+- `js/faune.js` : les outils communs aux animaux (un squelette couvert de poils, de plumes ou d'écailles). Les animaux sont dans `animaux.js` et `eaux.js`, les scènes de ciel dans `ciels.js`.
 - `js/app.js` : la galerie, les salles, les boutons, la souris. `js/titre.js` : le grand titre en caractères. `polices/` : Unbounded, Figtree, Mona Sans et JetBrains Mono (licence OFL). `style.css` : la mise en page.
 - `js/atelier.js` : l'atelier, qui dessine un mot ou une photo du visiteur. Tout reste dans son navigateur.
 - `img/` : les images fixes de la galerie, une par création.

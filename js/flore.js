@@ -175,9 +175,13 @@ const FS_ESSAIM = `#version 300 es
 precision highp float; in vec2 q; in float vA, vK; out vec4 o; uniform vec3 uA, uB, uC, uD; uniform float uT;
 GRAIN
 void main(){ vec4 c = grain(q, vK); o = vec4(c.rgb, c.a*vA); }`;
-const scene = d => mise(d, { source: d.fond + (d.essaims || []).map(e => '\n' + e.place + '\n' + e.grain).join(''), preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, additif, alpha }) {
-  const p = programme(VS_PLEIN, ENTETE + d.fond), es = (d.essaims || []).map(e => ({ ...e, p: programme(VS_ESSAIM.replace('BRUIT', BRUIT).replace('PLACE', e.place), FS_ESSAIM.replace('GRAIN', e.grain)) }));
-  return (t, o) => { const u = communs(t, o, this.palettes[o.palette]); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); p.utiliser(u); plein(); gl.bindVertexArray(vide); for (const e of es) { e.opaque ? alpha() : additif(); e.p.utiliser(u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, e.nb); } };
+const essaims = (liste, gl, { programme, vide, BRUIT, additif, alpha }) => {
+  const es = (liste || []).map(e => ({ ...e, p: programme(VS_ESSAIM.replace('BRUIT', BRUIT).replace('PLACE', e.place), FS_ESSAIM.replace('GRAIN', e.grain)) }));
+  return (u, avant = false) => { gl.bindVertexArray(vide); for (const e of es) if (!!e.derriere === avant) { e.opaque ? alpha() : additif(); e.p.utiliser(u); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, e.nb); } };
+};
+const scene = d => mise(d, { source: d.fond + (d.essaims || []).map(e => '\n' + e.place + '\n' + e.grain).join(''), preparer(gl, outils) {
+  const { programme, plein, VS_PLEIN, ENTETE, communs } = outils, p = programme(VS_PLEIN, ENTETE + d.fond), nuee = essaims(d.essaims, gl, outils);
+  return (t, o) => { const u = communs(t, o, this.palettes[o.palette]); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); p.utiliser(u); plein(); nuee(u); };
 } });
-return { pal, CIEL, fleur, arbre, pousser, scene };
+return { pal, CIEL, mise, essaims, fleur, arbre, pousser, scene };
 })();
