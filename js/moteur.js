@@ -21,7 +21,7 @@ void main(){
   const FS_ASCII = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D uScene, uGlyphes, uHalo, uHaloLarge;
-uniform vec2 uGrille; uniform float uNb, uT; uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
+uniform vec2 uGrille; uniform float uNb, uT; uniform vec3 uEtape; uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 void main(){
   vec2 w = (uv - .5)*(1. - .045*uMusique.x*uMusique.w) + .5;                     // les graves poussent l'image vers toi
@@ -39,6 +39,12 @@ void main(){
   vec3 col = c*(.42 + .95*encre)*(1. + .30*uMusique.x + .8*uMusique.z*step(.86, h(id + floor(uT*9.))));
   col = mix(vec3(dot(col, vec3(.3, .59, .11))), col, 1. + .35*uMusique.y);
   col = max(col, 0.) + (texture(uHalo, w).rgb*.24 + texture(uHaloLarge, w).rgb*.26)*(1. + .8*uMusique.x);
+  // L'envers du décor : 0 la scène calculée, 1 les cases, 2 les caractères, 3 la lumière. Un trait descend d'une étape à l'autre.
+  if (uEtape.x < 3.) {
+    float y = 1. - w.y, e = uEtape.x + step(y, uEtape.y); vec2 b = abs(f - .5);
+    if (e < 1.) col = texture(uScene, w).rgb*1.2; else if (e < 2.) col = c*1.25*(b.x < .45 && b.y < .46 ? 1. : .35); else if (e < 3.) col = c*(.10 + 1.5*encre);
+    col += vec3(1., .86, .62)*uEtape.z*exp(-abs(y - uEtape.y)*uGrille.y*1.4);
+  }
   o = vec4(1.-exp(-col*1.45), 1.);
 }`;
 
@@ -227,9 +233,10 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
         gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
         vers(s.a, s.scene, 1, 0); vers(s.b, s.a, 0, .8);      // halo serré
         vers(s.c, s.b, 1, 0); vers(s.d, s.c, 0, 1);           // halo large
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
+        const [x, y, l, h] = options.cadre || [0, 0, canvas.width, canvas.height], etape = options.etape ?? 3, reste = etape % 1;   // le cadre peut dépasser de la toile : c'est le zoom
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x, canvas.height - y - h, l, h);
         lier(0, s.scene.tex); lier(1, glyphes); lier(2, s.b.tex); lier(3, s.d.tex);
-        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
+        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uEtape: [Math.floor(etape), reste ? (reste * canvas.height - y) / h : -1, Math.min(1, reste * 8, (1 - reste) * 8) * (reste ? 1 : 0)], uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
         plein();
         if (apres) apres();                                    // détails nets, par-dessus les caractères
         gl.disable(gl.BLEND);

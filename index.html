@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <header id="barre">
@@ -26,9 +26,25 @@
     <a id="vedette" class="image" href="#dragon" aria-label="Ouvrir le dragon"></a>
     <h1><canvas id="titre" aria-hidden="true"></canvas><span>Fleurs en code</span></h1>
     <div class="accroche">
-      <p>Des images vivantes, dessinées caractère par caractère. Choisis-en une, change ses couleurs, touche-la&nbsp;: elle réagit.</p>
-      <div class="deux"><a class="fort" href="#jardin">Visiter la galerie</a><button id="heure" type="button" popovertarget="reglerHeure"><i></i><span id="nomHeure">Nuit</span></button></div>
+      <p>Regarde de près&nbsp;: ce dragon n’est fait que de caractères. Aucune vidéo, aucune photo. Tout est calculé sous tes yeux.</p>
+      <div class="deux"><a class="fort" href="#envers">Voir l’envers du décor</a><a class="bouton" href="#jardin">Visiter la galerie</a><button id="heure" type="button" popovertarget="reglerHeure"><i></i><span id="nomHeure">Nuit</span></button></div>
       <div id="reglerHeure" popover><p>Le musée suit ton heure et ta saison. Tu peux aussi les choisir.</p></div>
+    </div>
+  </section>
+  <section id="envers" class="salle" data-mur="#5c1420">
+    <header><h2>L’envers du décor</h2><p>Fais défiler&nbsp;: l’image se fabrique devant toi.</p></header>
+    <div class="film">
+      <div class="etapes">
+        <div class="pas"><h3>D’abord, un dessin calculé</h3><p>Le corps du dragon est une courbe qui passe par onze points. Le code l’habille d’écailles, ajoute la crinière et les griffes, puis place la lune derrière.</p></div>
+        <div class="pas"><h3>Puis on le découpe en cases</h3><p>Une grille de 230 cases sur 198 se pose sur le dessin, soit plus de 45&nbsp;000 cases. Chacune ne garde qu’une couleur, la moyenne de ce qu’elle recouvre.</p></div>
+        <div class="pas"><h3>Chaque case devient un caractère</h3><p>Il n’y en a que onze. Une case sombre reçoit un point, une case claire un carré plein.</p><p id="rampe" aria-label="Les onze caractères, du plus sombre au plus clair">.·-~:=+≡*#■</p></div>
+        <div class="pas"><h3>Et la lumière déborde</h3><p>Les couleurs vives éclairent leurs voisines, comme une enseigne la nuit. Recule un peu&nbsp;: c’est un dragon. Clique dessus, il crache du feu.</p></div>
+        <div class="pas"><h3>Le cerisier pousse dans du code</h3><p>Une seule règle&nbsp;: chaque branche se divise en branches plus petites, jusqu’aux fleurs. Voici le début du vrai code.</p><pre id="pousse" aria-hidden="true"></pre></div>
+        <div class="pas"><h3>Quelques nombres, une autre saison</h3><p>L’arbre ne change pas. Seules ses couleurs changent, et une couleur, ici, ce sont trois nombres.</p><div id="quatre" class="puces" role="group" aria-label="Saison du cerisier"><button type="button" aria-pressed="true">Printemps</button><button type="button" aria-pressed="false">Été</button><button type="button" aria-pressed="false">Automne</button><button type="button" aria-pressed="false">Hiver</button></div></div>
+        <div class="pas"><h3>Le trou noir plie la lumière</h3><p>Une formule dévie le fond étoilé autour de lui, une version simple de ce que fait la gravité. Rien n’est filmé&nbsp;: l’image est refaite plusieurs dizaines de fois par seconde.</p><p class="note souris">Bouge la souris pour changer d’angle.</p></div>
+        <div class="pas"><h3>À toi de jouer</h3><p>Cinquante-cinq créations t’attendent, toutes fabriquées ainsi. Tu peux changer leurs couleurs, les toucher, ou dessiner la tienne avec un prénom.</p><div class="deux"><a class="fort" href="#jardin">Visiter la galerie</a><a class="bouton" href="#atelier">Ouvrir l’atelier</a></div></div>
+      </div>
+      <div class="colle"><div id="plateau"><img src="img/dragon.jpg" alt="" width="576" height="632"></div></div>
     </div>
   </section>
   <section id="jouer" class="salle" data-mur="#6d2410">
@@ -174,32 +190,33 @@
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=18"></script>
-<script src="js/creations/lys.js?v=18"></script>
-<script src="js/creations/terre.js?v=18"></script>
-<script src="js/creations/papillon.js?v=18"></script>
-<script src="js/creations/meduse.js?v=18"></script>
-<script src="js/creations/galaxie.js?v=18"></script>
-<script src="js/creations/koi.js?v=18"></script>
-<script src="js/creations/baleine.js?v=18"></script>
-<script src="js/creations/cerisier.js?v=18"></script>
-<script src="js/creations/aurore.js?v=18"></script>
-<script src="js/creations/artifice.js?v=18"></script>
-<script src="js/creations/dragon.js?v=18"></script>
-<script src="js/creations/renard.js?v=18"></script>
-<script src="js/flore.js?v=18"></script>
-<script src="js/faune.js?v=18"></script>
-<script src="js/creations/fleurs.js?v=18"></script>
-<script src="js/creations/arbres.js?v=18"></script>
-<script src="js/creations/nuits.js?v=18"></script>
-<script src="js/creations/animaux.js?v=18"></script>
-<script src="js/creations/eaux.js?v=18"></script>
-<script src="js/creations/ciels.js?v=18"></script>
-<script src="js/atelier.js?v=18"></script>
-<script src="js/titre.js?v=18"></script>
-<script src="js/sens.js?v=18"></script>
-<script src="js/son.js?v=18"></script>
-<script src="js/heure.js?v=18"></script>
-<script src="js/app.js?v=18"></script>
+<script src="js/moteur.js?v=19"></script>
+<script src="js/creations/lys.js?v=19"></script>
+<script src="js/creations/terre.js?v=19"></script>
+<script src="js/creations/papillon.js?v=19"></script>
+<script src="js/creations/meduse.js?v=19"></script>
+<script src="js/creations/galaxie.js?v=19"></script>
+<script src="js/creations/koi.js?v=19"></script>
+<script src="js/creations/baleine.js?v=19"></script>
+<script src="js/creations/cerisier.js?v=19"></script>
+<script src="js/creations/aurore.js?v=19"></script>
+<script src="js/creations/artifice.js?v=19"></script>
+<script src="js/creations/dragon.js?v=19"></script>
+<script src="js/creations/renard.js?v=19"></script>
+<script src="js/flore.js?v=19"></script>
+<script src="js/faune.js?v=19"></script>
+<script src="js/creations/fleurs.js?v=19"></script>
+<script src="js/creations/arbres.js?v=19"></script>
+<script src="js/creations/nuits.js?v=19"></script>
+<script src="js/creations/animaux.js?v=19"></script>
+<script src="js/creations/eaux.js?v=19"></script>
+<script src="js/creations/ciels.js?v=19"></script>
+<script src="js/atelier.js?v=19"></script>
+<script src="js/titre.js?v=19"></script>
+<script src="js/sens.js?v=19"></script>
+<script src="js/son.js?v=19"></script>
+<script src="js/heure.js?v=19"></script>
+<script src="js/envers.js?v=19"></script>
+<script src="js/app.js?v=19"></script>
 </body>
 </html>

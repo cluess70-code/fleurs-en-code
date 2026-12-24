@@ -85,10 +85,17 @@ for (const [id, essai, titre, texte] of [['pissenlit', 'souffler', 'Souffle dess
 }
 const lienAtelier = el('a', '', 'L’atelier'); lienAtelier.href = '#atelier'; $('salles').append(lienAtelier);
 ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').src = 'img/atelier.jpg';
-let touche = -1e9, vive = null;
+let touche = -1e9, vive = null, film = { actif: false, situer: () => false };
+// À l'arrivée, le grand dragon commence en gros plan sur son œil, puis la caméra recule une fois.
+let recul = calme ? 9 : 0, vu = 0;
+const ouverture = (l, h) => {
+  if (recul > 5 || enPage || !vive || vive !== cadres[0]) return null;
+  if (!recul) debut = performance.now() - 13900; recul += Math.min(.05, (performance.now() - vu) / 1000); vu = performance.now();   // une page lente à charger ne mange pas le gros plan
+  const k = 1 - Envers.doux(1.5, 4.9, recul), [x, y] = Envers.OEIL, q = Math.min(1, k * 1.6); return Envers.cadrer(l, h, Math.pow(5.6, k), 288 + (x - 288) * q, 316 + (y - 316) * q);
+};
 // Le cadre survolé s'anime : la même toile passe d'un cadre à l'autre.
 const animer = k => {
-  if (enPage || vive === k) return;
+  if (enPage || vive === k || film.actif) return;
   if (vive) vive.boite.classList.remove('vive');
   vive = k; k.boite.classList.add('vive');
   toile.style.display = 'none';
@@ -99,7 +106,7 @@ const animer = k => {
 const visible = k => { const b = k.boite.getBoundingClientRect(), x = (b.left + b.right) / 2, h = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); return h > b.height * .4 && x > 0 && x < innerWidth; };
 // Sans survol, les images à l'écran s'animent à tour de rôle.
 const tourDeRole = force => {
-  if (enPage || calme || document.hidden || (vive && visible(vive) && (force === true || performance.now() - touche < 6000))) return;
+  if (enPage || calme || film.actif || document.hidden || (vive && visible(vive) && (force === true || performance.now() - touche < 6000))) return;
   const vues = cadres.filter(visible); if (vues.length) animer(vues[(vues.indexOf(vive) + 1) % vues.length]);
 };
 setInterval(tourDeRole, 5000);
@@ -113,14 +120,16 @@ const situer = () => {
   const a = $('salles').querySelector('[aria-current]'), n = $('salles'); if (a && n.scrollWidth > n.clientWidth) n.scrollTo({ left: a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
 };
 let pause = 0;
-addEventListener('scroll', () => { situer(); clearTimeout(pause); pause = setTimeout(() => tourDeRole(true), 180); }, { passive: true });
+const projeter = () => { if (film.situer(!enPage)) { if (vive) vive.boite.classList.remove('vive'); vive = null; if (!film.actif) { film.rendreToile(); toile.style.display = 'none'; if (!enPage) animer(cadres.find(visible) || cadres[0]); } } };
+addEventListener('resize', () => projeter());
+addEventListener('scroll', () => { situer(); projeter(); clearTimeout(pause); pause = setTimeout(() => tourDeRole(true), 180); }, { passive: true });
 addEventListener('resize', () => { ici = undefined; situer(); });
 $('hasard').addEventListener('click', () => { const l = CREATIONS.filter(c => c !== creation); location.hash = l[Math.floor(Math.random() * l.length)].id; });
 Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
 
 // Le bas de page : le plan du site, puis le nom écrit une dernière fois en caractères.
 for (const [titre, href, liens] of [...SALLES.map(s => [s.nom, s.id, s.ids.map(i => [trouver(i).nom, '#' + i])]),
-  ['Le site', '', [['Accueil', '#'], ['L’atelier', '#atelier'], ['Code sur GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
+  ['Le site', '', [['Accueil', '#'], ['L’envers du décor', '#envers'], ['L’atelier', '#atelier'], ['Code sur GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
   const col = el('div'), h = el('h2'), ul = el('ul'); if (href) { const a = el('a', '', titre); a.href = '#' + href; h.append(a); } else h.textContent = titre;
   for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
   col.append(h, ul); $('plan').append(col);
@@ -139,7 +148,7 @@ const couleurs = () => {
     i.addEventListener('change', () => { palette = voulue[creation.id] = id; if (calme) rendre(); });
   }
 };
-const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte']) $(n).hidden = n !== id; };
+const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte']) $(n).hidden = n !== id; if (film.actif) projeter(); };
 const rejouer = () => { debut = performance.now(); if (calme) rendre(); };
 const ouvrir = c => {
   enPage = true; if (!$('carte').hidden) { Son.taire(); cartes.arreter(); } montrer('piece'); if (vive) vive.boite.classList.remove('vive'); vive = null; peindre(salleDe(c).mur); $('retour').textContent = salleDe(c).nom; $('retour').href = '#' + salleDe(c).id;
@@ -160,11 +169,11 @@ const fermer = salle => {
   if (c && etait) for (const [i, x] of [...cadreDe(c).boite.parentNode.querySelectorAll('.tons button')].entries()) x.setAttribute('aria-pressed', Object.keys(c.palettes)[i] === palette);
   const k = c && etait && (!salle || salle.ids.includes(c.id)) && location.hash !== '#' ? cadreDe(c) : null; if (k) glisser(k);
   if (salle) $(salle.id).scrollIntoView({ behavior: 'instant' }); else if (k && location.hash) k.boite.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' });
-  ici = undefined; situer(); animer(k && visible(k) ? k : cadres.find(visible) || cadres[0]);
+  ici = undefined; situer(); projeter(); animer(k && visible(k) ? k : cadres.find(visible) || cadres[0]);
 };
 const router = premier => {
   const id = location.hash.slice(1).split('?')[0]; if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return;
-  const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id);
+  const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
   if (!c && !enPage && !premier) return;                               // simple défilement dans la galerie
   const deCarte = !$('carte').hidden, agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
   if (premier || calme || deCarte || !document.startViewTransition) { agir(); return; }
@@ -307,7 +316,7 @@ addEventListener('pointermove', e => {
   if (calme) rendre();
 });
 toile.addEventListener('pointerdown', e => {
-  if (!enPage) return;
+  if (film.actif) { film.toucher(e); return; } if (!enPage) return;
   prise = [e.clientX, e.clientY]; elan.fill(0); toile.setPointerCapture(e.pointerId);
   const b = toile.getBoundingClientRect(); clic = [(e.clientX - b.left) / b.width * 576, (e.clientY - b.top) / b.height * 632, performance.now()]; Son.clic(creation.id);
 });
@@ -354,6 +363,7 @@ const ecrire = (() => {
   };
   const ligne = () => { const d = document.createElement('div'); code.append(d); while (code.children.length > 22) code.firstChild.remove(); return d; };
   return {
+    remplir,
     depart() {
       lignes = creation.source.split('\n').filter(l => l.trim() && !/^#version|^precision/.test(l)); code.replaceChildren();
       for (n = 0; n < 14; n++) remplir(ligne(), n + 1, lignes[n]);
@@ -375,14 +385,14 @@ if (!calme) setInterval(() => { if (!$('piece').hidden && !document.hidden && $(
 let horloge = 0;
 function enBoucle() { return Math.max(horloge, performance.now() - 40); }
 function rendre() {
-  if (!moteur || !creation) return;
+  if (!moteur || !creation) return; if (film.actif) { for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07; film.rendre(finesse, souris); return; }
   const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, large = toile.parentNode.clientWidth || 512, l = Math.max(1, Math.round(enPage ? large * d : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(l * 632 / 576);
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   if (!prise) { angle[0] += elan[0]; elan[0] *= .95; }
   const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande });
+  moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, cadre: ouverture(l, h) });
 }
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
 // Si l'ordinateur peine, on réduit la finesse de l'image plutôt que la fluidité.
@@ -392,10 +402,12 @@ const boucle = maintenant => {
   const dt = maintenant - avant; avant = horloge = maintenant;
   if (dt > 42 && dt < 250 && !document.hidden) lent++; else if (lent) lent -= .5;
   if (lent > 60 && finesse > .6) { finesse -= .2; lent = 0; }
-  if (force === null && toile.style.display === 'block' && (enPage || !vive || proche(vive))) rendre();
+  if (force === null && toile.style.display === 'block' && (enPage || !vive || film.actif || proche(vive))) rendre();
   requestAnimationFrame(boucle);
 };
+film = Envers.creer({ moteur, toile, calme, trouver, colorer: ecrire.remplir, peindre: mur => { if (ici && ici.id === 'envers') peindre(mur); } });
 router(true);
+if (moteur && !calme) for (const [i, id] of ['cerisier', 'trounoir'].entries()) { setTimeout(() => moteur.chauffer(trouver(id)), 2500 + i * 900); setTimeout(() => { try { moteur.preparer(trouver(id)); } catch (e) { console.error(id, e); } }, 5200 + i * 900); }
 if (!calme) requestAnimationFrame(boucle);
 document.fonts.load('900 expanded 100px "Mona Sans"').then(() => { ATELIER.etat.version++; }, () => {});
 // Prépare en douceur les créations qui approchent de l'écran, pour que le survol réponde tout de suite.
