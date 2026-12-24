@@ -31,3 +31,5 @@ Photo d'exemple de l'atelier : Stefan van der Walt (CC0).
 Tableaux : œuvres du domaine public (Van Gogh, Hokusai, Léonard de Vinci, Munch, Vermeer, Klimt, Matejko, Friedrich, Monet), d'après les reproductions de Wikimedia Commons.
 
 Contours des continents : Natural Earth (domaine public).
+
+La barre du haut est dans `js/barre.js` : le logo fleuri (calculé, copie dans `img/logo.svg`), le projecteur qui suit l'onglet et le menu des galeries, construit d'après `SALLES`. `js/acceleration.js` prévient le visiteur quand son navigateur dessine sans carte graphique.

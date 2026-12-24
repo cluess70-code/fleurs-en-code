@@ -13,7 +13,7 @@ const souris = [0, 0], but = [0, 0], angle = [0, 0], tire = [0, 0]; let clic = [
 let guide = null;                                // la main vue par la caméra : [x, y, présence]
 let moteur = null;
 try { moteur = Moteur.creer(toile); } catch (e) { console.error(e); }
-if (!moteur) $('erreur').hidden = false;
+Acceleration.prevenir(!moteur);
 
 // Les images peintes à plat n'ont pas de dos : c'est le cadre entier qu'on incline, comme une toile tenue à la main.
 const PLATES = new Set(['cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin', 'vague', 'recif', 'koi', 'aurore', 'trounoir', 'saturne', 'montgolfieres', 'eclipse', 'orage', 'fusee', 'chateau', 'granderoue', 'lanternes', 'phare', 'train', 'ville', 'lucioles', 'campement', 'artifice', 'atelier']);
@@ -65,8 +65,8 @@ const accrocher = (c, boite) => {
 };
 accrocher(trouver('dragon'), $('vedette'));
 for (const s of SALLES) {
-  const lien = el('a', '', s.nom), sec = el('section', 'salle'), tete = el('header'), h = el('h2', '', s.nom), rang = el('div', 'rang'), defile = el('div', 'defile');
-  lien.href = '#' + s.id; $('salles').append(lien); sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, defile); defile.append(rang); if (s.ids.length < 3) sec.classList.add('duo');
+  const sec = el('section', 'salle'), tete = el('header'), h = el('h2', '', s.nom), rang = el('div', 'rang'), defile = el('div', 'defile');
+  sec.id = s.id; sec.dataset.mur = s.mur; h.tabIndex = -1; tete.append(h, el('p', '', s.phrase)); sec.append(tete, defile); defile.append(rang); if (s.ids.length < 3) sec.classList.add('duo');
   for (const c of s.ids.map(trouver)) {
     const carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'), h3 = el('h3', '', c.nom), tons = el('div', 'tons');
     a.href = '#' + c.id; a.append(el('span', 'envie', c.envie)); if (c.maitresse) a.append(el('span', 'maitresse', 'Pièce maîtresse')); const k = accrocher(c, a);
@@ -100,7 +100,7 @@ const glisser = k => { const carte = k.boite.parentNode, rang = carte.parentNode
 for (const [id, essai, titre, texte] of [['pissenlit', 'souffler', 'Souffle dessus', 'Avec ton micro, les graines du pissenlit s’envolent pour de vrai.'], ['papillon', 'main', 'Attire-les de la main', 'Devant ta caméra, les papillons viennent se poser près de tes doigts.'], ['rose', 'offrir', 'Offre-la en carte', 'Écris un mot, envoie le lien : l’image pousse sous les yeux de la personne.']]) {
   const c = trouver(id), carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'); a.href = `#${id}?essai=${essai}`; a.setAttribute('aria-label', titre); cartel.append(el('h3', '', titre), el('p', '', texte)); carte.append(a, cartel); $('essais').append(carte); accrocher(c, a); cadres.splice(1, 0, cadres.pop());
 }
-const lienVisite = el('a', '', 'La visite'); lienVisite.href = '#visite'; $('salles').append(lienVisite); const lienAtelier = el('a', '', 'L’atelier'); lienAtelier.href = '#atelier'; $('salles').append(lienAtelier); const lienCodes = el('a', '', 'Les codes'); lienCodes.href = '#codes'; $('salles').append(lienCodes);
+const barre = Barre.creer({ SALLES, photo, trouver });
 ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').src = 'img/atelier.jpg';
 let touche = -1e9, vive = null, film = { actif: false, situer: () => false };
 // À l'arrivée, le grand dragon commence en gros plan sur son œil, puis la caméra recule une fois.
@@ -133,8 +133,7 @@ let ici = null;
 const situer = () => {
   document.body.classList.toggle('descendu', scrollY > 40); if (enPage) return; let s = null; for (const x of document.querySelectorAll('.salle')) if (x.getBoundingClientRect().top < innerHeight * .55) s = x;
   if (s === ici) return; ici = s; peindre(s ? s.dataset.mur : ENTREE);
-  for (const a of $('salles').children) a.toggleAttribute('aria-current', !!s && a.hash === '#' + (s.dataset.lien || s.id));
-  const a = $('salles').querySelector('[aria-current]'), n = $('salles'); if (a && n.scrollWidth > n.clientWidth) n.scrollTo({ left: a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+  barre.situer(s ? '#' + (s.dataset.lien || s.id) : '');
 };
 let pause = 0, defile = 0;                       // defile : le dernier défilement, pour ne rien préparer de lourd pendant qu'on se déplace
 const projeter = () => { if (film.situer(!enPage)) { if (vive) vive.boite.classList.remove('vive'); vive = null; if (!film.actif) { film.rendreToile(); toile.style.display = 'none'; if (!enPage) animer(cadres.find(visible) || cadres[0]); } } };
@@ -170,7 +169,7 @@ const rejouer = () => { debut = performance.now(); if (calme) rendre(); };
 const ouvrir = c => {
   const deVisite = !$('visite').hidden;
   enPage = true; if (!$('carte').hidden) { Son.taire(); cartes.arreter(); } montrer('piece'); if (vive) vive.boite.classList.remove('vive'); vive = null; peindre(salleDe(c).mur); $('retour').textContent = salleDe(c).nom; $('retour').href = '#' + salleDe(c).id; if (deVisite) { $('retour').textContent = 'Reprendre la visite'; $('retour').href = '#visite'; }
-  for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === $('retour').hash);
+  barre.situer($('retour').hash);
   document.documentElement.style.setProperty('--teinte', c.teinte);
   $('nom').textContent = c.nom; $('artiste').textContent = c.artiste ? `${c.artiste}, ${c.date}` : ''; $('texte').textContent = TEXTES[c.id] || ''; $('astuce').textContent = c.astuce || ''; $('generer').textContent = c.autre; $('origine').hidden = true;
   const i = CREATIONS.indexOf(c), n = CREATIONS.length;
@@ -235,7 +234,7 @@ const visite = (() => {
       const deja = this.active, q = new URLSearchParams(location.hash.split('?')[1] || '');
       if (!deja) {
         enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('visite'); document.title = 'La visite, Fleurs en code'; scrollTo(0, 0);
-        for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === '#visite'); lienVisite.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+        barre.situer('#visite');
         const ok = creer(); $('sansVisite').hidden = ok; $('visite').classList.toggle('sans', !ok); toile.style.display = ok ? 'block' : 'none'; if (!ok) { peindre(ENTREE); return; }
         toile.setAttribute('aria-label', 'Le musée en trois dimensions'); scene.append(toile); V.ouvrir(); enVisite = true; peindre(V.lieu ? V.lieu.mur : ENTREE); if (calme && !boucler) boucler = requestAnimationFrame(tourner);
       }
@@ -247,13 +246,12 @@ const visite = (() => {
 // La page des codes : toutes les créations par salle, chacune avec la place réservée à son code.
 const codes = () => {
   enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('codes'); peindre(ENTREE);
-  for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === '#codes');
+  barre.situer('#codes');
   if (!$('listeCodes').children.length) for (const s of SALLES) {
     const sec = el('section'), h = el('h3'), lien = el('a', '', s.nom), ul = el('ul'); lien.href = '#' + s.id; h.append(lien); sec.append(h, ul);
     for (const c of s.ids.map(trouver)) { const li = el('li'), a = el('a'), p = photo(c); a.href = '#' + c.id; const titre = el('b', '', c.nom); a.append(p, titre); if (c.artiste) titre.append(el('small', '', `${c.artiste}, ${c.date}`)); const place = el('span', 'place', 'Code à venir'); place.id = 'code-' + c.id; li.append(a, place); ul.append(li); }
     $('listeCodes').append(sec);
   }
-  $('salles').scrollLeft = 1e4;
   scrollTo(0, 0); document.title = 'Les codes, Fleurs en code';
 };
 const router = premier => {
@@ -304,7 +302,7 @@ const cartes = (() => {
     recevoir() {
       const q = new URLSearchParams(location.hash.split('?')[1] || ''), c = trouver(q.get('i') || ''); if (!c) return false; const lire = (k, n) => (q.get(k) || '').trim().slice(0, n);
       plan = { p: lire('p', 30), m: lire('m', 240), d: lire('d', 30) }; jeux.arreter(); Son.taire(); arreter(); enPage = true; if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('carte'); peindre(salleDe(c).mur); document.documentElement.style.setProperty('--teinte', c.teinte);
-      for (const a of $('salles').children) a.removeAttribute('aria-current');
+      barre.situer('');
       charger(c, 0); if (Object.hasOwn(c.palettes, q.get('c') || '')) palette = q.get('c'); graine = Math.max(0, Math.min(990, parseInt(q.get('g')) || 0));
       toile.style.display = 'none'; toile.setAttribute('aria-label', c.nom + ', illustration animée'); $('cadreCarte').prepend(toile); $('cadreCarte').classList.remove('decachetee'); $('cadreCarte').style.backgroundImage = moteur ? '' : `url("${image(c)}")`;
       $('fermee').hidden = false; $('ouverte').hidden = true; $('ouverte').classList.remove('finie'); $('pour').textContent = plan.p ? 'Une carte pour ' + plan.p : 'Une carte pour toi'; $('parQui').textContent = plan.d ? `${plan.d} t’a choisi une image vivante.` : 'Quelqu’un t’a choisi une image vivante.';
@@ -381,7 +379,7 @@ const atelier = (() => {
     ouvrir() {
       const q = new URLSearchParams(location.hash.split('?')[1] || ''), choix = (n, l, d) => Object.hasOwn(l, q.get(n) || '') ? q.get(n) : d;
       enPage = true; jeux.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; Son.taire(); montrer('atelier'); peindre($('etabli').dataset.mur);
-      for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === '#atelier');
+      barre.situer('#atelier');
       ton = choix('couleur', tons, ton); E.ambiance = choix('decor', ATELIER.AMBIANCES, E.ambiance); E.mouvement = choix('mouvement', ATELIER.MOUVEMENTS, E.mouvement); if (q.has('force')) E.force = Math.max(0, Math.min(1, +q.get('force') || 0));
       if (q.has('mot')) versMot(q.get('mot'));
       const ok = charger(ATELIER, 0); toile.setAttribute('aria-label', 'Ton image animée'); $('cadreAtelier').append(toile); loupe.installer(); toile.style.display = ok ? 'block' : 'none';
