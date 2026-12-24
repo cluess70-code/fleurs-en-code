@@ -9,7 +9,7 @@ const mise = (creation, dessin) => { Object.assign(creation, dessin); if (!creat
 // ---------- Fleurs ----------
 // Chaque tête de fleur a une position à l'écran, une taille et une orientation. L'axe de la fleur regarde d'abord vers nous.
 const TETES = `
-uniform float uT, uOuvre, uSens, uEau; uniform vec4 uPos[24], uAxe[24];
+uniform float uT, uOuvre, uEclos, uSens, uEau; uniform vec4 uPos[24], uAxe[24];
 vec3 orienter(vec3 p, vec4 a){
   float c = cos(a.w), s = sin(a.w); p.xy = mat2(c, s, -s, c)*p.xy; c = cos(a.y); s = sin(a.y); p.yz = mat2(c, s, -s, c)*p.yz; c = cos(a.x); s = sin(a.x); p.xz = mat2(c, -s, s, c)*p.xz; return p;
 }
@@ -23,7 +23,7 @@ precision highp float; precision highp int; layout(location=0) in vec2 a; layout
 out vec2 q; out vec3 N; out float vG, vK, vZ;
 ${TETES}
 vec3 petale(vec2 a, float g){
-  float u = clamp(a.x, 0., 1.), v = a.y, ouv = i1.x*mix(.10, 1., g*uOuvre), cb = i1.y*g + .0001, L = i1.z*mix(.25, 1., g), th = ouv + cb*u;
+  float u = clamp(a.x, 0., 1.), v = a.y, ouv = i1.x*mix(.10, 1., g*uOuvre*(i3.z > 8.5 ? 1. : uEclos)), cb = i1.y*g + .0001, L = i1.z*mix(.25, 1., g), th = ouv + cb*u;
   float r = L*(cos(ouv) - cos(th))/cb, h = L*(sin(th) - sin(ouv))/cb;
   float w = i1.w*mix(.4, 1., g)*pow(max(sin(3.1416*pow(u*.955 + .03, i2.z)), 0.), i2.w), cr = i2.x + .0001, x = w*sin(v*cr)/cr, z = w*(1. - cos(v*cr))/cr;
   z += i2.y*u*u*(sin(v*5. + i3.y*40. + uT*.5) + .6*sin(v*11. + i3.y*17.))*abs(v)*i1.w*.22;
@@ -95,7 +95,7 @@ const fleur = d => mise(d, {
       const tanh = Math.tanh, doux = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
       tetes.forEach((k, i) => {
         const b = k.bal * (d.eau ? .3 : 1); u[`uPos[${i}]`] = [k.x + vent(k.y) * b, k.y + (d.eau ? 2 * Math.sin(t * .9) : 0), k.z, k.s];
-        u[`uAxe[${i}]`] = [k.lacet + k.suit * (1.25 * tanh(u.uAngle[0]) + .16 * u.uSouris[0]) + .05 * k.bal * Math.sin(t * .7 + i * 1.7), k.tang + k.suit * (1.1 * tanh(u.uAngle[1]) + .10 * u.uSouris[1]) + .04 * k.bal * Math.sin(t * .55 + i), doux((t - k.retard) / k.duree), k.roulis + .04 * k.bal * Math.sin(t * .6 + i * 2)];
+        u[`uAxe[${i}]`] = [k.lacet + k.suit * (u.uSuivre + 1.25 * tanh(u.uAngle[0]) + .16 * u.uSouris[0]) + .05 * k.bal * Math.sin(t * .7 + i * 1.7), k.tang + k.suit * (1.1 * tanh(u.uAngle[1]) + .10 * u.uSouris[1]) + .04 * k.bal * Math.sin(t * .55 + i), doux((t - k.retard) / k.duree), k.roulis + .04 * k.bal * Math.sin(t * .6 + i * 2)];
       });
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); fond.utiliser(u); plein(); alpha();
       if (nP) for (const sens of d.eau ? [-1, 1] : [1]) {
@@ -111,18 +111,18 @@ const fleur = d => mise(d, {
 // ---------- Arbres ----------
 const VS_FEUILLE = `#version 300 es
 precision highp float; layout(location=1) in vec4 a; layout(location=2) in vec4 b;   // x, y, size, birth; angle, tint, type, flexibility
-uniform float uT, uForce, uSens, uEau; uniform vec3 uClic; out vec2 q; out float vT, vK, vY;
+uniform float uT, uForce, uSens, uEau, uNu, uGel; uniform vec3 uClic; out vec2 q; out float vT, vK, vY;
 void main(){
-  vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1)*2.-1., p = a.xy; float g = smoothstep(0., 1., (uT - a.w)/.6), h = clamp((600. - p.y)/520., 0., 1.5), an = b.x + .14*sin(uT*1.1 + b.x*5.);
+  vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1)*2.-1., p = a.xy; float g = smoothstep(0., 1., (uT - a.w)/.6)*step(uNu, fract(sin(dot(a.xy, vec2(12.9898, 78.233)))*43758.5453)), h = clamp((600. - p.y)/520., 0., 1.5), an = b.x + .14*sin(uT*1.1 + b.x*5.);
   p.x += uForce*sin(uT*.8 + p.y*.008 + p.x*.004)*h*h + b.w*sin(uT*1.1 + p.y*.013 + p.x*.02);
   vec2 d = p - uClic.xy; float r = length(d), on = exp(-pow((r - uClic.z*300.)/60., 2.))*exp(-uClic.z*1.3); p += d/(r + 1.)*on*16.; an += on*1.6;
-  p += mat2(cos(an), sin(an), -sin(an), cos(an))*c*a.z*g*(1. + .25*sin(g*3.1416)); if (uSens < 0.) p = vec2(p.x + 3.*sin(p.y*.09 + uT*1.6), 2.*uEau - p.y);
+  if (uGel > .5) { an = 0.; c.y *= .62; } p += mat2(cos(an), sin(an), -sin(an), cos(an))*c*a.z*g*(1. + .25*sin(g*3.1416)); if (uSens < 0.) p = vec2(p.x + 3.*sin(p.y*.09 + uT*1.6), 2.*uEau - p.y);
   q = c; vT = b.y; vK = b.z; vY = a.y; gl_Position = g < .01 ? vec4(9.) : vec4(p.x/288.-1., 1.-p.y/316., 0., 1.);
 }`;
 const FS_FEUILLE = `#version 300 es
-precision highp float; in vec2 q; in float vT, vK, vY; out vec4 o; uniform vec3 uA, uB, uC, uD; uniform float uT, uSens;
+precision highp float; in vec2 q; in float vT, vK, vY; out vec4 o; uniform vec3 uA, uB, uC, uD; uniform float uT, uSens, uGel;
 FEUILLE
-void main(){ vec4 c = feuille(q, vT, vK); if (c.a < .02) discard; o = vec4(c.rgb*(uSens < 0. ? .55 : 1.), c.a); }`;
+void main(){ vec4 c = feuille(q, vT, vK); if (uGel > .5) c = vec4(mix(vec3(.55,.66,.86), vec3(.98), clamp(.75 - .5*q.y, 0., 1.)), smoothstep(1., .7, length(q))); if (c.a < .02) discard; o = vec4(c.rgb*(uSens < 0. ? .55 : 1.), c.a); }`;
 const VS_CHUTE = `#version 300 es
 precision highp float; precision highp int; uniform float uT, uSol; uniform vec2 uSouris; uniform vec4 uZone; uniform vec3 uPluie; out vec2 q; out float vT, vK, vY, vF;
 BRUIT
@@ -144,14 +144,14 @@ const arbre = d => mise(d, {
         const L = { r, j, v: g0 ? 1 : 0, branche(a, b, c, l0, l1, rgb, t = 0, d = 1) { branches.push({ a, b, c, l: [l0, l1], rgb, t, d }); }, feuille(x, y, taille, ne, angle = r() * 6.28, teinte = r(), type = 0, souple = 0) { feuilles.push([x, y, taille, ne, angle, teinte, type, souple]); } };
         d.composer(L, g0); if (d.trier) feuilles.sort((a, b) => a[5] - b[5]); bois.remplir(branches); nb = feuilles.length; gl.bindBuffer(gl.ARRAY_BUFFER, tampon); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(feuilles.flat()), gl.STATIC_DRAW);
       }
-      const u = communs(t, o, this.palettes[o.palette]), force = (d.vent ?? 8) * (1 + 1.2 * Math.abs(u.uSouris[0])); Object.assign(u, { uForce: force, uEau: d.eau || 0 });
+      const u = communs(t, o, this.palettes[o.palette]), force = (d.vent ?? 8) * u.uVent * (1 + 1.2 * Math.abs(u.uSouris[0])); Object.assign(u, { uForce: force, uEau: d.eau || 0 });
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); fond.utiliser(u); plein(); alpha();
       for (const sens of d.eau ? [-1, 1] : [1]) {
         bois.dessiner(t, { vent: [force, .8, 600, 520], ...(sens < 0 ? { decal: [0, 2 * d.eau], echelle: [1, -1] } : {}) });
         feuille.utiliser({ ...u, uSens: sens }); gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nb);
         if (sens < 0 && d.voile) { devant.utiliser(u); plein(); }
       }
-      if (chute) { chute.utiliser({ ...u, uSens: 1, uZone: d.chute.zone, uPluie: [d.chute.vitesse, d.chute.taille, 0], uSol: d.chute.sol }); gl.bindVertexArray(vide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, d.chute.nb); }
+      if (chute && !u.uCalme) { chute.utiliser({ ...u, uSens: 1, uZone: d.chute.zone, uPluie: [d.chute.vitesse, d.chute.taille, 0], uSol: d.chute.sol }); gl.bindVertexArray(vide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, d.chute.nb); }
       if (devant && !d.voile) { devant.utiliser(u); plein(); }
     };
   },
@@ -167,7 +167,7 @@ const pousser = (L, x, y, angle, long, large, n, t, o) => {
 };
 // Une scène peinte pixel par pixel, avec par-dessus des essaims : lanternes, lucioles, étincelles, pluie...
 const VS_ESSAIM = `#version 300 es
-precision highp float; precision highp int; uniform float uT, uGraine; uniform vec2 uSouris; uniform vec3 uClic, uA, uB, uC, uD; uniform float uNb; uniform vec2 uSuite; out vec2 q; out float vA, vK;
+precision highp float; precision highp int; uniform float uT, uGraine; uniform vec2 uSouris; uniform vec3 uClic, uA, uB, uC, uD; uniform float uNb, uVie; uniform vec2 uSuite; out vec2 q; out float vA, vK;
 BRUIT
 // suite: [period, number offset], continues the swarm on each side when the scene fills a wide screen.
 // place() donne la position, la demi-taille, l'inclinaison, l'éclat et la nuance du grain numéro i.

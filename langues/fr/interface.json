@@ -1072,5 +1072,259 @@
    "fr": "Comment y remédier",
    "en": "How to fix it"
   }
+ ],
+ "js/vivant.js": [
+  {
+   "fr": "Temps clair",
+   "en": "Clear"
+  },
+  {
+   "fr": "Nuit claire",
+   "en": "Clear night"
+  },
+  {
+   "fr": "Saison sèche",
+   "en": "Dry season"
+  },
+  {
+   "fr": "Beau temps",
+   "en": "Fair"
+  },
+  {
+   "fr": "Bon vent",
+   "en": "Fair wind"
+  },
+  {
+   "fr": "Pluie",
+   "en": "Rain"
+  },
+  {
+   "fr": "Suivre le soleil",
+   "en": "Following the sun"
+  },
+  {
+   "fr": "Moment",
+   "en": "Moment"
+  },
+  {
+   "fr": "Saison",
+   "en": "Season"
+  },
+  {
+   "fr": "Saison et pelage",
+   "en": "Season and coat"
+  },
+  {
+   "fr": "Vue de la Terre en",
+   "en": "Seen from Earth in"
+  },
+  {
+   "fr": "Âge de la fleur",
+   "en": "Stage of life"
+  },
+  {
+   "fr": "Heure",
+   "en": "Time of day"
+  },
+  {
+   "fr": "Météo",
+   "en": "Weather"
+  },
+  {
+   "fr": "2025, par la tranche",
+   "en": "2025, edge-on"
+  },
+  {
+   "fr": "2028",
+   "en": "2028"
+  },
+  {
+   "fr": "2032, grands ouverts",
+   "en": "2032, wide open"
+  },
+  {
+   "fr": "Après la pluie",
+   "en": "After the rain"
+  },
+  {
+   "fr": "Automne",
+   "en": "Autumn"
+  },
+  {
+   "fr": "Avant les lumières",
+   "en": "Before the lights"
+  },
+  {
+   "fr": "Bouton",
+   "en": "Bud"
+  },
+  {
+   "fr": "Soir de Noël",
+   "en": "Christmas Eve"
+  },
+  {
+   "fr": "Plein hiver",
+   "en": "Deep winter"
+  },
+  {
+   "fr": "Averse",
+   "en": "Downpour"
+  },
+  {
+   "fr": "Saison sèche, sans feuilles",
+   "en": "Dry season, bare"
+  },
+  {
+   "fr": "Soir, face à l’ouest",
+   "en": "Evening, facing west"
+  },
+  {
+   "fr": "Fanée",
+   "en": "Fading"
+  },
+  {
+   "fr": "Première bouchée",
+   "en": "First bite"
+  },
+  {
+   "fr": "Premières pluies",
+   "en": "First rains"
+  },
+  {
+   "fr": "Première neige",
+   "en": "First snow"
+  },
+  {
+   "fr": "Brouillard",
+   "en": "Fog"
+  },
+  {
+   "fr": "Pleine floraison",
+   "en": "Full bloom"
+  },
+  {
+   "fr": "Boule entière",
+   "en": "Full clock"
+  },
+  {
+   "fr": "À moitié soufflé",
+   "en": "Half blown"
+  },
+  {
+   "fr": "Forte neige",
+   "en": "Heavy snow"
+  },
+  {
+   "fr": "Dernières graines",
+   "en": "Last seeds"
+  },
+  {
+   "fr": "Fin du printemps",
+   "en": "Late spring"
+  },
+  {
+   "fr": "Midi, ouvert",
+   "en": "Midday, open"
+  },
+  {
+   "fr": "Brume",
+   "en": "Mist"
+  },
+  {
+   "fr": "Matin",
+   "en": "Morning"
+  },
+  {
+   "fr": "Brume du matin",
+   "en": "Morning mist"
+  },
+  {
+   "fr": "Matin, face à l’est",
+   "en": "Morning, facing east"
+  },
+  {
+   "fr": "Matin, au réveil",
+   "en": "Morning, waking"
+  },
+  {
+   "fr": "Nuit, fermé",
+   "en": "Night, closed"
+  },
+  {
+   "fr": "Midi",
+   "en": "Noon"
+  },
+  {
+   "fr": "Éclosion",
+   "en": "Opening"
+  },
+  {
+   "fr": "Saison des pluies",
+   "en": "Rainy season"
+  },
+  {
+   "fr": "Saison des pluies, en feuilles",
+   "en": "Rainy season, in leaf"
+  },
+  {
+   "fr": "Tempête de sable",
+   "en": "Sandstorm"
+  },
+  {
+   "fr": "Neige",
+   "en": "Snow"
+  },
+  {
+   "fr": "Printemps",
+   "en": "Spring"
+  },
+  {
+   "fr": "Grain",
+   "en": "Squall"
+  },
+  {
+   "fr": "Tempête",
+   "en": "Storm"
+  },
+  {
+   "fr": "Été",
+   "en": "Summer"
+  },
+  {
+   "fr": "Été, presque sans neige",
+   "en": "Summer, almost bare"
+  },
+  {
+   "fr": "Été, poil court",
+   "en": "Summer, short coat"
+  },
+  {
+   "fr": "L’orage",
+   "en": "The storm"
+  },
+  {
+   "fr": "Mince croissant",
+   "en": "Thin crescent"
+  },
+  {
+   "fr": "Totalité",
+   "en": "Totality"
+  },
+  {
+   "fr": "Pluie tropicale",
+   "en": "Tropical rain"
+  },
+  {
+   "fr": "Midi chaud, grande ouverte",
+   "en": "Warm noon, wide open"
+  },
+  {
+   "fr": "Hiver",
+   "en": "Winter"
+  },
+  {
+   "fr": "Hiver, poil épais",
+   "en": "Winter, thick coat"
+  }
  ]
 }

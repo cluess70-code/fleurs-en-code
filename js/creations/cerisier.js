@@ -4,18 +4,19 @@ const VENT = `
 vec2 vent(vec2 p, float t, float f){ float h = clamp((600.-p.y)/520., 0., 1.5); p.x += f*sin(t*.8 + p.y*.008 + p.x*.004)*h*h; return p; }`;
 const VS_FLEUR = `#version 300 es
 precision highp float; layout(location=0) in vec4 a; layout(location=1) in vec4 b;   // x, y, size, birth; angle, tint, fall, -
-uniform float uT, uForce; uniform vec2 uSouris; out vec2 q; out float vT, vG;
+uniform float uT, uForce, uNu, uGel; uniform vec2 uSouris; out vec2 q; out float vT, vG;
 VENT
 void main(){
-  vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1)*2.-1.; float g = smoothstep(0., 1., (uT - a.w)/.55);
+  vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1)*2.-1.; float g = smoothstep(0., 1., (uT - a.w)/.55)*step(uNu, fract(sin(dot(a.xy, vec2(12.9898, 78.233)))*43758.5453)); if (uGel > .5) c.y *= .6;
   g *= 1. + .25*sin(g*3.1416); vec2 p = vent(a.xy, uT, uForce);
   float an = b.x + .12*sin(uT + b.x*5.);
   p += mat2(cos(an), sin(an), -sin(an), cos(an))*c*a.z*g; q = c; vT = b.y; vG = g;
   gl_Position = vec4(p.x/288.-1., 1.-p.y/316., 0., 1.);
 }`;
 const FS_FLEUR = `#version 300 es
-precision highp float; in vec2 q; in float vT, vG; out vec4 o; uniform vec3 uA, uB, uC, uD;
+precision highp float; in vec2 q; in float vT, vG; out vec4 o; uniform vec3 uA, uB, uC, uD; uniform float uGel;
 void main(){
+  if (uGel > .5) { if (vG <= 0. || length(q) > 1.) discard; o = vec4(mix(vec3(.55,.66,.86), vec3(.98), clamp(.75 - .5*q.y, 0., 1.)), .95); return; }
   float r = length(q), a = atan(q.y, q.x), R = .62 + .34*abs(cos(a*2.5));           // five petals
   if (r > R || vG <= 0.) discard;
   vec3 c = mix(uB*.72, uC, vT*vT*.6 + vT*.4); c = mix(c, c*.60, smoothstep(.5, .1, r)); c = mix(c, uC, smoothstep(R - .26, R - .04, r)*(.18 + .55*vT));
@@ -115,7 +116,7 @@ CREATIONS.push({
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); fond.utiliser(u); plein(); alpha();
       bois.dessiner(t, { vent: [force, .8, 600, 520] });
       fleur.utiliser({ ...u, uForce: force }); gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nb);
-      chute.utiliser(u); gl.bindVertexArray(vide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 90);
+      if (u.uCalme) return; chute.utiliser(u); gl.bindVertexArray(vide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 90);
     };
   },
 });

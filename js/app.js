@@ -7,7 +7,7 @@ const FIN = 9;                                   // instant où toutes les image
 const trouver = id => CREATIONS.find(c => c.id === id);
 const image = c => `img/${c.id}.jpg`;
 
-let creation = null, palette = '', graine = 0, debut = performance.now(), force = null, fige = false, enPage = false, finesse = 1, enVisite = false;
+let creation = null, palette = '', vie = 0, graine = 0, debut = performance.now(), force = null, fige = false, enPage = false, finesse = 1, enVisite = false;
 const souris = [0, 0], but = [0, 0], angle = [0, 0], tire = [0, 0]; let clic = [0, 0, -1e9], prise = null;
 
 let guide = null;                                // la main vue par la caméra : [x, y, présence]
@@ -33,13 +33,14 @@ const suivre = () => {
 
 const loupe = Loupe.creer({ toile, calme, rendre: () => rendre() });
 const charger = (c, depart, plusTard) => {
-  loupe.remettre(); creation = c; palette = Object.keys(c.palettes)[0]; graine = 0; debut = performance.now() - depart * 1000;
+  loupe.remettre(); creation = c; palette = Object.keys(c.palettes)[0]; vie = 0; graine = 0; debut = performance.now() - depart * 1000;
   angle.fill(0); tire.fill(0); incliner(); but.fill(0); clic = [0, 0, -1e9]; prise = null;
   if (!moteur) return false; if (plusTard) return true;
   try { moteur.charger(c); return true; } catch (e) { console.error(c.id, e); return false; }
 };
 
 // ---------- La galerie : des salles, chacune avec la couleur de ses murs et une rangée qui défile ----------
+VIVANT.pose(CREATIONS);
 const SALLES = [
   { id: 'jardin', nom: 'Garden', mur: '#5a1240', phrase: 'Things that grow, bloom and fly away.', ids: ['bouquet', 'lys', 'rose', 'tournesol', 'lotus', 'orchidee', 'coquelicot', 'dahlia', 'pissenlit', 'tulipe', 'papillon'] },
   { id: 'arbres', nom: 'Trees', mur: '#124226', phrase: 'From bonsai to baobab, through the seasons.', ids: ['millenaire', 'cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
@@ -207,9 +208,15 @@ const couleurs = () => {
     i.addEventListener('change', () => { palette = voulue[creation.id] = id; if (calme) rendre(); });
   }
 };
+// Les changements de la vraie vie, pour celles qui en ont : saison, météo, moment.
+const vies = {}, varier = () => (creation && creation.reel ? creation.reel.choix[vie] : null);
+const vivre = () => {
+  $('vie').hidden = !creation.reel; $('choixVie').replaceChildren(); if (!creation.reel) return; $('titreVie').textContent = creation.reel.titre;
+  creation.reel.choix.forEach((x, n) => { const l = el('label', 'choix'), i = el('input'); i.type = 'radio'; i.name = 'vie'; i.checked = n === vie; i.addEventListener('change', () => { vie = vies[creation.id] = n; if (calme) rendre(); }); l.append(i, el('span', '', x.nom)); $('choixVie').append(l); });
+};
 // Une image fixe à n'importe quelle taille : la toile la dessine, puis reprend aussitôt sa place.
 const fonds = Fonds.creer({
-  saisir: () => ({ t: Math.max(calme ? FIN : 0, (performance.now() - debut) / 1000), palette, graine, souris: [...souris], angle: [...angle], clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)] }),
+  saisir: () => ({ t: Math.max(calme ? FIN : 0, (performance.now() - debut) / 1000), palette, vie: varier(), graine, souris: [...souris], angle: [...angle], clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)] }),
   dessiner(l, h, instant, vue, prendre) {
     const [l0, h0] = [toile.width, toile.height]; toile.width = l; toile.height = h; moteur.rendre(instant.t, { ...instant, ...(enAtelier() && { lettrage }), ...vue }); prendre(toile); toile.width = l0; toile.height = h0; rendre();
   },
@@ -228,11 +235,11 @@ const ouvrir = c => {
   const i = CREATIONS.indexOf(c), n = CREATIONS.length;
   for (const [id, v] of [['avant', CREATIONS[(i + n - 1) % n]], ['apres', CREATIONS[(i + 1) % n]]]) { $(id).textContent = v.nom; $(id).href = '#' + v.id; }
   // Une création lourde montre d'abord son image : elle s'anime dès que la carte graphique est prête.
-  const attend = moteur && !calme && !moteur.prete(c), ok = charger(c, 0, attend) && !attend; if (voulue[c.id]) palette = voulue[c.id];
+  const attend = moteur && !calme && !moteur.prete(c), ok = charger(c, 0, attend) && !attend; if (voulue[c.id]) palette = voulue[c.id]; vie = vies[c.id] || 0;
   if (attend) moteur.attendre(c).then(() => { if (creation !== c || !enPage || $('piece').hidden) return; try { moteur.charger(c); } catch (e) { console.error(c.id, e); return; } debut = performance.now(); toile.style.display = 'block'; $('cadre').style.backgroundImage = ''; rendre(); });
   toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadre').append(toile); loupe.installer();
   toile.style.display = ok ? 'block' : 'none'; $('cadre').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
-  aimer(); jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = c.nom + ' in code';
+  aimer(); jeux.suivre(); couleurs(); vivre(); ecrire.depart(); rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = c.nom + ' in code';
   const essai = new URLSearchParams(location.hash.split('?')[1] || '').get('essai'); for (const b of $('jeux').querySelectorAll('button')) b.classList.toggle('appel', b.id === essai); if (essai === 'offrir') cartes.composer();
 };
 const fermer = salle => {
@@ -356,7 +363,7 @@ addEventListener('hashchange', () => { router(false); if (visite.active) $('muse
 // ---------- Les cartes à offrir : tout tient dans l'adresse, rien n'est enregistré ----------
 const cartes = (() => {
   const adresse = () => (location.protocol === 'file:' ? 'https://cluess70-code.github.io/fleurs-en-code/' : location.origin + location.pathname) + '#carte?' + suite();
-  const suite = () => { const q = new URLSearchParams({ i: creation.id, c: palette }); if (graine) q.set('g', graine); for (const [k, id] of [['p', 'cartePour'], ['m', 'carteMot'], ['d', 'carteDe']]) { const v = $(id).value.trim(); if (v) q.set(k, v); } return q; };
+  const suite = () => { const q = new URLSearchParams({ i: creation.id, c: palette }); if (vie) q.set('v', vie); if (graine) q.set('g', graine); for (const [k, id] of [['p', 'cartePour'], ['m', 'carteMot'], ['d', 'carteDe']]) { const v = $(id).value.trim(); if (v) q.set(k, v); } return q; };
   const note = $('noteCarte').textContent; let minuteurs = [], plan = null;
   const noter = t => { $('noteCarte').textContent = t; };
   $('offrir').addEventListener('click', () => cartes.composer());
@@ -379,7 +386,7 @@ const cartes = (() => {
       const q = new URLSearchParams(location.hash.split('?')[1] || ''), c = trouver(q.get('i') || ''); if (!c) return false; const lire = (k, n) => (q.get(k) || '').trim().slice(0, n);
       plan = { p: lire('p', 30), m: lire('m', 240), d: lire('d', 30) }; jeux.arreter(); Son.taire(); arreter(); enPage = true; if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('carte'); peindre(salleDe(c).mur); document.documentElement.style.setProperty('--teinte', c.teinte);
       barre.situer('');
-      charger(c, 0); if (Object.hasOwn(c.palettes, q.get('c') || '')) palette = q.get('c'); graine = Math.max(0, Math.min(990, parseInt(q.get('g')) || 0));
+      charger(c, 0); if (Object.hasOwn(c.palettes, q.get('c') || '')) palette = q.get('c'); vie = c.reel ? Math.max(0, Math.min(c.reel.choix.length - 1, parseInt(q.get('v')) || 0)) : 0; graine = Math.max(0, Math.min(990, parseInt(q.get('g')) || 0));
       toile.style.display = 'none'; toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadreCarte').prepend(toile); $('cadreCarte').classList.remove('decachetee'); $('cadreCarte').style.backgroundImage = moteur ? '' : `url("${image(c)}")`;
       $('fermee').hidden = false; $('ouverte').hidden = true; $('ouverte').classList.remove('finie'); $('pour').textContent = plan.p ? 'A card for ' + plan.p : 'A card for you'; $('parQui').textContent = plan.d ? `${plan.d} picked a living image for you.` : 'Someone picked a living image for you.';
       $('repondre').href = `#${c.id}?essai=offrir`; scrollTo({ top: 0, behavior: 'instant' }); document.title = $('pour').textContent; return true;
@@ -592,7 +599,7 @@ function rendre() {
   suivre();
   const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
+  moteur.rendre(t, { palette, vie: varier(), graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
 }
 addEventListener('peinture', () => { if (calme) rendre(); });          // sans boucle, un tableau dont les coups de pinceau arrivent tard doit être redessiné
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));

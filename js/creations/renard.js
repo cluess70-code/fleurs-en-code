@@ -68,11 +68,11 @@ vec4 ecran(vec3 p){ float f = 900./(900. - p.z); return vec4((p.x*1.72*f - 8.)/2
 `;
 const VS = `#version 300 es
 precision highp float; layout(location=1) in vec4 i0; layout(location=2) in vec4 i1; layout(location=3) in vec4 i2; layout(location=4) in vec2 i3;
-out vec3 vN; out float vX, vP, vH; uniform float uNe;
+out vec3 vN; out float vX, vP, vH; uniform float uNe, uPoil;
 ${POSE}
 void main(){
   float bout = float(gl_VertexID>>1), cote = float(gl_VertexID&1)*2.-1., h = i2.w; vec3 n = i1.xyz, d = i2.xyz, p = i0.xyz;
-  float ne = smoothstep(0., 1., (uNe*1.5 - p.y/260. - h*.2)*3.), L = i0.w*ne;
+  float ne = smoothstep(0., 1., (uNe*1.5 - p.y/260. - h*.2)*3.), L = i0.w*ne*uPoil;
   vec3 q = p - n*3. + (d + n*(.34 + .10*sin(uT*1.3 + p.x*.05 + p.y*.04)))*L*bout;
   vec3 A = tourner(poser(p - n*3., i3.x, i3.y, 1.)), B = tourner(poser(p - n*3. + (d + n*.34)*max(L, .1), i3.x, i3.y, 1.));
   vec2 t = normalize(B.xy - A.xy + 1e-4), v = vec2(-t.y, t.x); vec3 P = tourner(poser(q, i3.x, i3.y, 1.));
@@ -104,7 +104,7 @@ void main(){
   vec3 c = mix(vec3(1., .66, .14), vec3(.75, .30, .03), smoothstep(.15, .60, r)); c = mix(c, vec3(.01), smoothstep(.06, .0, length(e*vec2(1.5, .8)) - .26)); c = mix(c, vec3(.02), smoothstep(.62, .74, r));
   c += vec3(1.)*smoothstep(.17, .08, length(e - vec2(.16, .22))); if (abs(l.y) > .95 - cl) c = uB*.3; o = vec4(c, 1.);
 }`;
-const FOND = `
+const FOND = `uniform vec3 uTapis;
 float tronc(vec2 p, float x, float l, out float u){ u = (p.x - x - 5.*sin(p.y*.012 + x))/l; return step(abs(u), 1.); }
 void main(){
   vec2 p = P; float ne = smoothstep(0., 1.2, uT), sol = 446. + 14.*sin(p.x*.012 + 2. + uGraine) + 7.*bruit(vec2(p.x*.03, uGraine)); vec2 l = p - vec2(420. - uSouris.x*8., 128.); float r = length(l);
@@ -163,18 +163,18 @@ CREATIONS.push({
     [[1, 4, 0], [2, 4, 16], [3, 4, 32], [4, 2, 48]].forEach(([i, n, d]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 56, d); gl.vertexAttribDivisor(i, 1); });
     return (t, o) => {
       // Il regarde la souris, et l'endroit où l'on vient de cliquer.
-      const u = communs(t, o, this.palettes[o.palette]), c = u.uClic, w = c[2] < 2.5 ? 1 : 0, dt = Math.max(0, Math.min(.1, t - avant)); avant = t;
+      const u = communs(t, o, this.palettes[o.palette]), c = u.uClic, w = c[2] < 2.5 ? 1 : 0, brun = o.palette === 'polaire' && (u.uSaison === 2 || u.uSaison === 1), dt = Math.max(0, Math.min(.1, t - avant)); avant = t;
       const vise = [(w ? (c[0] - 190) / 260 : u.uSouris[0]) * .55 + .10 * Math.sin(t * .37), -(w ? (c[1] - 230) / 320 : u.uSouris[1]) * .32]; for (const i of [0, 1]) tete[i] += (vise[i] - tete[i]) * (1 - Math.exp(-dt * 5));
-      u.uTete = [-tete[0] - .22, tete[1]]; u.uNe = Math.min(1, t / 3.2);
+      u.uTete = [-tete[0] - .22, tete[1]]; u.uNe = Math.min(1, t / 3.2); if (brun) u.uB = [.46, .38, .32];                  // le renard polaire perd sa robe blanche en été
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); fond.utiliser(u); plein();
-      alpha(); flocon.utiliser({ ...u, uDevant: 0 }); gl.bindVertexArray(vide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 130); gl.disable(gl.BLEND);
+      alpha(); if (!u.uSaison) flocon.utiliser({ ...u, uDevant: 0 }), gl.bindVertexArray(vide), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 130); gl.disable(gl.BLEND);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
       poil.utiliser(u); gl.bindVertexArray(vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nb);
       if (t > 2.6) {
         boule.utiliser(u); boule.mettre({ uOeil: 0, uBoule: [116, 180, 0, 6.4], uEch: [.9, .8, 1.1] }); mBoule();
         for (const k of [-1, 1]) { boule.mettre({ uOeil: 1, uCoteO: k, uBoule: [80, 197, k * 14.5, 6.6], uEch: [.9, .9, 1] }); mBoule(); }
       }
-      gl.disable(gl.DEPTH_TEST); alpha(); flocon.utiliser({ ...u, uDevant: 1 }); gl.bindVertexArray(vide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 130);
+      gl.disable(gl.DEPTH_TEST); alpha(); if (!u.uSaison) flocon.utiliser({ ...u, uDevant: 1 }), gl.bindVertexArray(vide), gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 130);
     };
   },
 });
