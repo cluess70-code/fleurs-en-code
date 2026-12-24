@@ -86,15 +86,16 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: true });
     if (!gl) return null;
 
+    // Lance la compilation sans l'attendre : la carte graphique travaille pendant que la page reste fluide.
+    const lances = new Map();
+    const lancer = (vs, fs) => {
+      const cle = vs + fs; if (lances.has(cle)) return lances.get(cle);
+      const p = gl.createProgram(), morceaux = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); return s; });
+      gl.linkProgram(p); lances.set(cle, { p, morceaux }); return lances.get(cle);
+    };
     const programme = (vs, fs) => {
-      const p = gl.createProgram();
-      for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
-        const s = gl.createShader(type);
-        gl.shaderSource(s, src); gl.compileShader(s);
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-        gl.attachShader(p, s);
-      }
-      gl.linkProgram(p);
+      const { p, morceaux } = lancer(vs, fs); lances.delete(vs + fs);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) for (const s of morceaux) if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
       const u = {};
       for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
@@ -198,6 +199,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     let actuelle = null;
 
     return {
+      chauffer(creation) { if (!pretes.has(creation.id)) creation.preparer(gl, { ...outils, programme: lancer }); },
       preparer(creation) { const avant = actuelle; try { this.charger(creation); } finally { actuelle = avant; } },
       charger(creation) {
         actuelle = pretes.get(creation.id); if (actuelle) return;

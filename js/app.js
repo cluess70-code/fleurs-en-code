@@ -325,7 +325,11 @@ document.fonts.load('900 expanded 100px "Mona Sans"').then(() => { ATELIER.etat.
 if (moteur && !calme) {
   const file = new Set(), oeil = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { file.add(cadres.find(k => k.boite === e.target).c); oeil.unobserve(e.target); } }, { rootMargin: '30%' });
   for (const k of cadres) oeil.observe(k.boite);
-  setInterval(() => { const [c] = file; if (!c || document.hidden || enPage) return; file.delete(c); try { moteur.preparer(c); } catch (e) { console.error(c.id, e); } }, 600);
+  setInterval(() => {
+    const [c] = file; if (!c || document.hidden || enPage) return; file.delete(c);
+    const essayer = f => { try { f(); } catch (e) { console.error(c.id, e); } };
+    essayer(() => moteur.chauffer(c)); setTimeout(() => essayer(() => moteur.preparer(c)), 2500);
+  }, 450);
 }
 
 // Pour vérifier une image précise depuis la console : figer(4.5), puis figer(null).
