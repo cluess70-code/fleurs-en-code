@@ -13,19 +13,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <header id="barre">
   <a class="marque" href="#" aria-label="Fleurs en code, home"><span>Fleurs<br>en code</span></a>
   <nav id="salles" aria-label="Main menu">
     <i id="faisceau" aria-hidden="true"></i>
-    <button id="ouvrirGaleries" type="button" aria-expanded="false" aria-controls="galeries"><span>Galleries</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg><small id="salleIci"></small></button>
+    <button id="ouvrirGaleries" type="button" aria-expanded="false" aria-controls="galeries"><span class="panneau"><span>Galleries</span><span id="salleIci"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
     <a href="#visite">Museum tour</a>
     <a href="#atelier">Studio</a>
     <a href="#codes">Code</a>
   </nav>
-  <button id="hasard" type="button">Surprise me</button>
+  <button id="hasard" type="button"><span>Surprise me</span></button>
   <div id="galeries" inert><div id="portes" role="group" aria-label="The eight rooms"></div><p>Curious how it’s all made? <a href="#envers">Go behind the scenes</a></p></div>
 </header>
 <div id="voile"></div>
@@ -222,9 +222,9 @@
   <div class="plan">
     <div class="apropos">
       <p>Fleurs en code is a free gallery of living illustrations. Each one is drawn live by your browser, character by character, with no video and no ads.</p>
-      <a class="fort" href="#atelier">Make your own</a>
+      <a class="bouton" href="#atelier">Make your own</a>
     </div>
-    <nav id="plan" aria-label="Site map"></nav>
+    <nav id="plan" aria-label="Site map"><div class="rampe"></div></nav>
   </div>
   <canvas id="signature" aria-hidden="true"></canvas>
   <div class="bas">
@@ -237,52 +237,52 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/moteur.js?v=36"></script>
-<script src="js/creations/tableaux.js?v=36"></script>
-<script src="js/creations/lys.js?v=36"></script>
-<script src="js/creations/terre.js?v=36"></script>
-<script src="js/creations/papillon.js?v=36"></script>
-<script src="js/creations/meduse.js?v=36"></script>
-<script src="js/creations/galaxie.js?v=36"></script>
-<script src="js/creations/koi.js?v=36"></script>
-<script src="js/creations/baleine.js?v=36"></script>
-<script src="js/creations/cerisier.js?v=36"></script>
-<script src="js/creations/aurore.js?v=36"></script>
-<script src="js/creations/artifice.js?v=36"></script>
-<script src="js/creations/dragon.js?v=36"></script>
-<script src="js/creations/renard.js?v=36"></script>
-<script src="js/flore.js?v=36"></script>
-<script src="js/faune.js?v=36"></script>
-<script src="js/relief.js?v=36"></script>
-<script src="js/chair.js?v=36"></script>
-<script src="js/creations/fleurs.js?v=36"></script>
-<script src="js/creations/bouquet.js?v=36"></script>
-<script src="js/creations/millenaire.js?v=36"></script>
-<script src="js/creations/barriere.js?v=36"></script>
-<script src="js/creations/systeme.js?v=36"></script>
-<script src="js/creations/metropole.js?v=36"></script>
-<script src="js/creations/savane.js?v=36"></script>
-<script src="js/reliefs.js?v=36"></script>
-<script src="js/paysage.js?v=36"></script>
-<script src="js/creations/montagnes.js?v=36"></script>
-<script src="js/creations/natures.js?v=36"></script>
-<script src="js/creations/arbres.js?v=36"></script>
-<script src="js/creations/nuits.js?v=36"></script>
-<script src="js/creations/animaux.js?v=36"></script>
-<script src="js/creations/eaux.js?v=36"></script>
-<script src="js/creations/ciels.js?v=36"></script>
-<script src="js/atelier.js?v=36"></script>
-<script src="js/titre.js?v=36"></script>
-<script src="js/sens.js?v=36"></script>
-<script src="js/orchestre.js?v=36"></script>
-<script src="js/son.js?v=36"></script>
-<script src="js/heure.js?v=36"></script>
-<script src="js/envers.js?v=36"></script>
-<script src="js/loupe.js?v=36"></script>
-<script src="js/textes.js?v=36"></script>
-<script src="js/visite.js?v=36"></script>
-<script src="js/barre.js?v=36"></script>
-<script src="js/acceleration.js?v=36"></script>
-<script src="js/app.js?v=36"></script>
+<script src="js/moteur.js?v=37"></script>
+<script src="js/creations/tableaux.js?v=37"></script>
+<script src="js/creations/lys.js?v=37"></script>
+<script src="js/creations/terre.js?v=37"></script>
+<script src="js/creations/papillon.js?v=37"></script>
+<script src="js/creations/meduse.js?v=37"></script>
+<script src="js/creations/galaxie.js?v=37"></script>
+<script src="js/creations/koi.js?v=37"></script>
+<script src="js/creations/baleine.js?v=37"></script>
+<script src="js/creations/cerisier.js?v=37"></script>
+<script src="js/creations/aurore.js?v=37"></script>
+<script src="js/creations/artifice.js?v=37"></script>
+<script src="js/creations/dragon.js?v=37"></script>
+<script src="js/creations/renard.js?v=37"></script>
+<script src="js/flore.js?v=37"></script>
+<script src="js/faune.js?v=37"></script>
+<script src="js/relief.js?v=37"></script>
+<script src="js/chair.js?v=37"></script>
+<script src="js/creations/fleurs.js?v=37"></script>
+<script src="js/creations/bouquet.js?v=37"></script>
+<script src="js/creations/millenaire.js?v=37"></script>
+<script src="js/creations/barriere.js?v=37"></script>
+<script src="js/creations/systeme.js?v=37"></script>
+<script src="js/creations/metropole.js?v=37"></script>
+<script src="js/creations/savane.js?v=37"></script>
+<script src="js/reliefs.js?v=37"></script>
+<script src="js/paysage.js?v=37"></script>
+<script src="js/creations/montagnes.js?v=37"></script>
+<script src="js/creations/natures.js?v=37"></script>
+<script src="js/creations/arbres.js?v=37"></script>
+<script src="js/creations/nuits.js?v=37"></script>
+<script src="js/creations/animaux.js?v=37"></script>
+<script src="js/creations/eaux.js?v=37"></script>
+<script src="js/creations/ciels.js?v=37"></script>
+<script src="js/atelier.js?v=37"></script>
+<script src="js/titre.js?v=37"></script>
+<script src="js/sens.js?v=37"></script>
+<script src="js/orchestre.js?v=37"></script>
+<script src="js/son.js?v=37"></script>
+<script src="js/heure.js?v=37"></script>
+<script src="js/envers.js?v=37"></script>
+<script src="js/loupe.js?v=37"></script>
+<script src="js/textes.js?v=37"></script>
+<script src="js/visite.js?v=37"></script>
+<script src="js/barre.js?v=37"></script>
+<script src="js/acceleration.js?v=37"></script>
+<script src="js/app.js?v=37"></script>
 </body>
 </html>

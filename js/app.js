@@ -176,17 +176,20 @@ const projeter = () => { if (film.situer(!enPage)) { if (vive) vive.boite.classL
 addEventListener('resize', () => projeter());
 addEventListener('scroll', () => { defile = performance.now(); situer(); projeter(); clearTimeout(pause); pause = setTimeout(() => tourDeRole(true), 180); }, { passive: true });
 addEventListener('resize', () => { ici = undefined; situer(); });
-$('hasard').addEventListener('click', () => { const l = CREATIONS.filter(c => c !== creation); location.hash = l[Math.floor(Math.random() * l.length)].id; });
+$('hasard').addEventListener('click', () => { const de = $('hasard').querySelector('.dessin'); if (!calme) de.animate([{ transform: 'none' }, { transform: 'rotate(200deg) scale(1.2)' }, { transform: 'rotate(360deg)' }], { duration: 620, easing: 'cubic-bezier(.3,.8,.3,1)' }); const l = CREATIONS.filter(c => c !== creation); location.hash = l[Math.floor(Math.random() * l.length)].id; });
 Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
 
-// Le bas de page : le plan du site, puis le nom écrit une dernière fois en caractères.
-for (const [titre, href, liens] of [...SALLES.map(s => [s.nom, s.id, s.ids.map(i => [trouver(i).nom, '#' + i])]),
-  ['The site', '', [['Home', '#'], ['3D museum tour', '#visite'], ['Behind the scenes', '#envers'], ['Studio', '#atelier'], ['Code', '#codes'], ['Source on GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
-  // Chaque salle est un menu fermé au départ ; en ouvrir un referme le précédent.
-  const col = el('details'), tete = el('summary'), ul = el('ul'); col.name = 'plan'; tete.append(el('h2', '', titre)); tete.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg>');
-  if (href) { const s = SALLES.find(x => x.id === href); col.style.setProperty('--porte', s.mur); liens.unshift(['Visit this room', '#' + href]); ul.className = 'salleDuPlan'; }
-  for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
-  col.append(tete, ul); $('plan').append(col);
+// Le bas de page : une rangée de salles, translucide comme la barre du haut ; en toucher une ouvre sa liste en dessous.
+{
+  const rampe = $('plan').firstElementChild, volets = [];
+  for (const [id, titre, liens] of [...SALLES.map(s => [s.id, s.nom, s.ids.map(i => [trouver(i).nom, '#' + i])]),
+    ['site', 'The site', [['Home', '#'], ['3D museum tour', '#visite'], ['Behind the scenes', '#envers'], ['Studio', '#atelier'], ['Code', '#codes'], ['Source on GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
+    const b = el('button'), volet = el('div', 'volet'), ul = el('ul'); b.type = 'button'; b.innerHTML = Barre.dessin(id); b.append(el('span', '', titre)); volet.id = 'plan-' + id; volet.inert = true; b.setAttribute('aria-expanded', false); b.setAttribute('aria-controls', volet.id);
+    if (id !== 'site') liens.unshift(['Visit this room', '#' + id]);
+    for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
+    if (id !== 'site') ul.className = 'salleDuPlan'; volet.append(ul); rampe.append(b); $('plan').append(volet); volets.push([b, volet]);
+    b.addEventListener('click', () => { const oui = b.getAttribute('aria-expanded') !== 'true'; for (const [x, v] of volets) { const la = oui && x === b; x.setAttribute('aria-expanded', la); v.inert = !la; v.classList.toggle('ouvert', la); } });
+  }
 }
 $('haut').addEventListener('click', () => scrollTo({ top: 0 }));
 Titre.dessiner($('signature'), ['Fleurs en code'], calme);
