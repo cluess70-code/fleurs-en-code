@@ -13,6 +13,7 @@ const TEXTES = {
   tulipe: 'Des tulipes devant un moulin hollandais. Au XVIIe siècle, leurs bulbes se sont vendus à prix d’or aux Pays-Bas.',
   papillon: 'Des papillons tournent dans la nuit, les ailes lumineuses. Les leurs sont couvertes d’écailles minuscules, posées comme les tuiles d’un toit.',
   // Les arbres
+  millenaire: 'Un chêne géant et ses 26 000 feuilles, une chouette dans le tronc, un faon, un écureuil et une balançoire. Un cœur est gravé dans l’écorce : à toi de le trouver. Un chêne peut vraiment devenir aussi vieux : au Danemark, on estime l’âge du chêne du roi, le Kongeegen, entre 1 500 et 2 000 ans.',
   cerisier: 'Un cerisier en fleurs sous la pleine lune, près d’un portique japonais. Au Japon, on se réunit chaque printemps sous les cerisiers : cette fête s’appelle hanami.',
   saule: 'Un rideau de branches tombe jusqu’à l’eau et se balance au vent. Le saule aime les berges, où ses racines retiennent la terre.',
   erable: 'Un érable d’automne sur son île. En automne, le vert des feuilles s’efface et laisse place au rouge.',
