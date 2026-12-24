@@ -2,16 +2,17 @@
 window.Loupe = (() => {
   const LARGEUR = 576, HAUTEUR = 632, CASES = 230, icone = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const creer = ({ toile, calme, rendre }) => {
-    const vise = { z: 1, x: 288, y: 316 }, vue = { ...vise }; let cadre = null, plein = false, avant = 0, repos = 0, retour = null;
+    const vise = { z: 1, x: 288, y: 316 }, vue = { ...vise }; let cadre = null, hote = null, plein = false, avant = 0, repos = 0, retour = null;
     const outils = document.createElement('div'); outils.id = 'outils';
     const bouton = (classe, nom, contenu, f) => { const b = document.createElement('button'); b.type = 'button'; b.className = classe; b.setAttribute('aria-label', nom); b.title = nom; b.innerHTML = contenu; b.addEventListener('click', f); outils.append(b); return b; };
     const pres = bouton('texte', '', '', () => (vise.z > 1.05 ? entier() : approcher())), moins = bouton('', 'Zoom out', icone('M5 12h14'), () => zoomer(1 / 1.6)), plus = bouton('', 'Zoom in', icone('M5 12h14M12 5v14'), () => zoomer(1.6)), grand = bouton('', '', '', () => basculer()); pres.removeAttribute('title'); pres.removeAttribute('aria-label');
 
     const taille = () => { const b = toile.parentNode; return [b.clientWidth || 1, b.clientHeight || 1]; };
     // Sans zoom, l'image tient tout entière dans l'écran.
-    const base = (l, h) => plein ? Math.min(l / LARGEUR, h / HAUTEUR) : l / LARGEUR;
+    const large = () => plein || !!hote && hote.id === 'cadre';       // la page d'une création montre, elle aussi, la scène au-delà de son cadre
+    const base = (l, h) => large() ? Math.min(l / LARGEUR, h / HAUTEUR) : l / LARGEUR;
     // En plein écran, la scène continue autour de l'image : combien de fois sa largeur et sa hauteur, puis la marge de chaque côté.
-    const champ = (l, h) => plein ? [Math.max(1, l / (LARGEUR * base(l, h))), Math.max(1, h / (HAUTEUR * base(l, h)))] : [1, 1], marge = (l, h) => champ(l, h).map((c, i) => (c - 1) / 2 * [LARGEUR, HAUTEUR][i]);
+    const champ = (l, h) => large() ? [Math.max(1, l / (LARGEUR * base(l, h))), Math.max(1, h / (HAUTEUR * base(l, h)))] : [1, 1], marge = (l, h) => champ(l, h).map((c, i) => (c - 1) / 2 * [LARGEUR, HAUTEUR][i]);
     const maximum = () => { const [l, h] = taille(); return Math.max(3, 60 * CASES / (base(l, h) * LARGEUR)); };   // chaque case de départ fait alors 60 pixels, et s'est elle-même divisée en cases plus fines
     const borner = () => { const [l, h] = taille(), e = base(l, h) * vise.z, a = marge(l, h); for (const [k, ecran, total, autour] of [['x', l, LARGEUR, a[0]], ['y', h, HAUTEUR, a[1]]]) { const m = ecran / e / 2 - autour; vise[k] = m * 2 >= total ? total / 2 : Math.max(m, Math.min(total - m, vise[k])); } };
     const noter = () => {
@@ -35,9 +36,11 @@ window.Loupe = (() => {
       vise.z = Math.max(2.4, maximum() * .6); borner(); noter();
     };
 
+    // Les boutons sont rangés sous l'image ; en plein écran ils passent dessus.
+    const ranger = () => { const place = !plein && hote.closest('.scene')?.querySelector('.commandes'); (place || hote).append(outils); outils.classList.toggle('dessus', !place); };
     // ---------- Plein écran : celui du navigateur, ou à défaut l'image qui couvre toute la fenêtre ----------
     const poser = oui => {
-      if (plein === oui) return; const b = toile.parentNode; plein = oui; document.body.classList.toggle('plein', oui); (oui ? b : retour || b).classList.toggle('grand', oui); retour = oui ? b : null; Object.assign(vise, { z: 1, x: 288, y: 316 }); Object.assign(vue, vise); reveiller(); noter(); rendre();
+      if (plein === oui) return; const b = toile.parentNode; plein = oui; document.body.classList.toggle('plein', oui); (oui ? b : retour || b).classList.toggle('grand', oui); retour = oui ? b : null; Object.assign(vise, { z: 1, x: 288, y: 316 }); Object.assign(vue, vise); ranger(); reveiller(); noter(); rendre();
     };
     const basculer = async () => {
       if (plein) { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); poser(false); grand.focus({ preventScroll: true }); return; }
@@ -50,13 +53,13 @@ window.Loupe = (() => {
     for (const n of ['pointermove', 'pointerdown', 'keydown']) addEventListener(n, () => { if (plein) reveiller(); }, { passive: true });
     addEventListener('resize', () => { borner(); if (calme) rendre(); });
 
-    toile.addEventListener('wheel', e => { if (!outils.isConnected || outils.parentNode !== toile.parentNode || !(plein || e.ctrlKey || vise.z > 1.01)) return; e.preventDefault(); const b = toile.getBoundingClientRect(); zoomer(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .012 : .0032)), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
+    toile.addEventListener('wheel', e => { if (!outils.isConnected || hote !== toile.parentNode || !(plein || e.ctrlKey || vise.z > 1.01)) return; e.preventDefault(); const b = toile.getBoundingClientRect(); zoomer(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .012 : .0032)), e.clientX - b.left, e.clientY - b.top); }, { passive: false });
     // Deux doigts pour zoomer ; un seul pour se déplacer une fois l'image agrandie.
     const doigts = new Map(); let ecart = 0;
     toile.addEventListener('pointerdown', e => { doigts.set(e.pointerId, [e.clientX, e.clientY]); ecart = 0; });
     for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { doigts.delete(e.pointerId); ecart = 0; });
     addEventListener('pointermove', e => {
-      const p = doigts.get(e.pointerId); if (!p || outils.parentNode !== toile.parentNode) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
+      const p = doigts.get(e.pointerId); if (!p || hote !== toile.parentNode) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY;
       if (doigts.size === 2) { const [a, c] = [...doigts.values()], d = Math.hypot(a[0] - c[0], a[1] - c[1]), b = toile.getBoundingClientRect(); if (ecart) zoomer(d / ecart, (a[0] + c[0]) / 2 - b.left, (a[1] + c[1]) / 2 - b.top); ecart = d; }
       else if (vise.z > 1.01) { const [l, h] = taille(), e2 = base(l, h) * vise.z; vise.x -= dx / e2; vise.y -= dy / e2; borner(); vue.x = vise.x; vue.y = vise.y; if (calme) rendre(); }
     });
@@ -71,8 +74,8 @@ window.Loupe = (() => {
 
     noter();
     return {
-      get plein() { return plein; }, get occupe() { return vise.z > 1.01 || doigts.size > 1; },
-      installer() { toile.parentNode.append(outils); noter(); },
+      get plein() { return plein; }, get large() { return large() && toile.parentNode === hote; }, get occupe() { return vise.z > 1.01 || doigts.size > 1; },
+      installer() { hote = toile.parentNode; ranger(); noter(); },
       remettre() { Object.assign(vise, { z: 1, x: 288, y: 316 }); Object.assign(vue, vise); noter(); },
       quitter() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); poser(false); },
       taille,

@@ -196,9 +196,9 @@ const couleurs = () => {
   $('couleurs').replaceChildren();
   for (const [id, p] of Object.entries(creation.palettes)) {
     const l = document.createElement('label'), i = document.createElement('input'), s = document.createElement('span'), b = document.createElement('b');
-    l.className = 'choix'; i.type = 'radio'; i.name = 'couleur'; i.id = 'couleur-' + id; i.checked = id === palette;
-    b.style.background = pastille(creation, p);
-    s.append(b, p.nom); l.append(i, s); $('couleurs').append(l);
+    l.className = 'choix nuance'; i.type = 'radio'; i.name = 'couleur'; i.id = 'couleur-' + id; i.checked = id === palette;
+    const ton = c => `rgb(${c.map(x => Math.min(255, Math.round(Math.sqrt(Math.max(0, x)) * 235 + 12))).join()})`; b.style.background = `linear-gradient(100deg, ${ton(p.a)} 4%, ${pastille(creation, p)} 46%, ${ton(p.c)} 78%, ${ton(p.d)})`;
+    s.append(b, el('span', '', p.nom)); l.append(i, s); $('couleurs').append(l);
     i.addEventListener('change', () => { palette = voulue[creation.id] = id; if (calme) rendre(); });
   }
 };
@@ -355,7 +355,7 @@ const cartes = (() => {
 $('generer').addEventListener('click', () => { graine = 1 + Math.floor(Math.random() * 990); $('origine').hidden = false; rejouer(); });
 $('origine').addEventListener('click', () => { graine = 0; $('origine').hidden = true; $('generer').focus(); rejouer(); });
 $('rejouer').addEventListener('click', rejouer);
-$('voirCode').addEventListener('change', e => $('scene').classList.toggle('seul', !e.target.checked));
+$('voirCode').addEventListener('click', () => { const oui = $('scene').classList.toggle('seul'); $('voirCode').setAttribute('aria-pressed', !oui); if (calme) rendre(); });
 
 // ---------- L'atelier ----------
 const atelier = (() => {
@@ -502,7 +502,7 @@ const ecrire = (() => {
     },
   };
 })();
-if (!calme) setInterval(() => { if (!$('piece').hidden && !document.hidden && $('voirCode').checked) ecrire.avancer(); }, 45);
+if (!calme) setInterval(() => { if (!$('piece').hidden && !document.hidden && !$('scene').classList.contains('seul')) ecrire.avancer(); }, 45);
 
 // ---------- Boucle ----------
 // L'heure de l'image affichée, plus régulière que l'heure du calcul.
@@ -511,7 +511,7 @@ function enBoucle() { return Math.max(horloge, performance.now() - 40); }
 function rendre() {
   if (enVisite) { if (!calme) visite.image(enBoucle()); return; }
   if (!moteur || !creation || (!film.actif && !calme && !moteur.prete(creation))) return; if (film.actif) { for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07; film.rendre(finesse, souris); return; }
-  const d = Math.min(devicePixelRatio || 1, enPage ? 2 : 1.5) * finesse, large = toile.parentNode.clientWidth || 512, haut = toile.parentNode.clientHeight, r = loupe.plein ? Math.min(d, Math.sqrt(2.8e6 * finesse / (large * haut))) : d, l = Math.max(1, Math.round(enPage ? large * r : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(loupe.plein ? haut * r : l * 632 / 576);
+  const d = Math.min(devicePixelRatio || 1, enPage ? 2 : 1.5) * finesse, large = toile.parentNode.clientWidth || 512, haut = toile.parentNode.clientHeight, r = loupe.large ? Math.min(d, Math.sqrt(2.8e6 * finesse / (large * haut))) : d, l = Math.max(1, Math.round(enPage ? large * r : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(loupe.large ? haut * r : l * 632 / 576);
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   suivre();

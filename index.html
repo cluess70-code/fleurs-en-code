@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="style.css?v=36">
 </head>
 <body>
 <header id="barre">
@@ -112,7 +112,13 @@
 <main id="piece" class="piece" hidden>
   <section id="scene" class="scene" aria-label="Animated illustration">
     <div id="cadre" class="image"><canvas id="apercuCamera" aria-hidden="true" hidden></canvas></div>
-    <pre id="code" aria-hidden="true"></pre>
+    <div class="pupitre">
+      <pre id="code" aria-hidden="true"></pre>
+      <div class="reglette">
+        <div class="commandes"><button id="voirCode" type="button" aria-pressed="true" aria-label="Show the code" title="Show the code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5"/></svg></button></div>
+        <nav class="suite" aria-label="Other creations"><a id="avant"></a><a id="apres"></a></nav>
+      </div>
+    </div>
   </section>
   <aside>
     <a id="retour" href="#">Back to the room</a>
@@ -128,29 +134,27 @@
     </fieldset>
     <fieldset id="jeux">
       <legend>More ways to play</legend>
-      <div class="puces">
-        <button id="souffler" type="button" aria-pressed="false">Blow on it</button>
-        <button id="main" type="button" aria-pressed="false">Wave your hand</button>
-        <button id="ambiance" type="button" aria-pressed="false">Play ambient sound</button>
-        <button id="danser" type="button" aria-pressed="false">Dance to my music</button>
+      <div class="jeux">
+        <button id="souffler" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg><span>Blow on it</span></button>
+        <button id="main" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13V7a1.6 1.6 0 0 1 3.2 0v4V5a1.6 1.6 0 0 1 3.2 0v6V6.2a1.6 1.6 0 0 1 3.2 0V13v-2.6a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.6c-2.2 0-3.6-.9-4.8-2.7L4.2 14.4a1.6 1.6 0 0 1 2.6-1.8z"/></svg><span>Wave your hand</span></button>
+        <button id="ambiance" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Ambient sound</span></button>
+        <button id="danser" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.6 2.6 0 1 1-5.2 0A2.6 2.6 0 0 1 9 18zM19 16a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0z"/></svg><span>Dance to my music</span></button>
       </div>
       <input type="file" id="morceau" accept="audio/*" hidden>
       <p id="dire" class="note" role="status"></p>
     </fieldset>
     <div class="actions">
       <button id="generer" class="fort"></button>
-      <button id="offrir" type="button">Send as a card</button>
-      <button id="rejouer">Replay</button>
+      <div class="deux"><button id="offrir" type="button">Send as a card</button><button id="rejouer" type="button">Replay</button></div>
       <button id="origine" hidden>Back to the first one</button>
     </div>
-    <label class="bascule"><input type="checkbox" id="voirCode" checked> Show the code</label>
-    <div class="suite"><a id="avant"></a><a id="apres"></a></div>
   </aside>
 </main>
 
 <main id="atelier" class="piece" hidden>
   <section class="scene seul" aria-label="Your animated image">
     <div id="cadreAtelier" class="image"></div>
+    <div class="pupitre seul"><div class="reglette"><div class="commandes"></div></div></div>
   </section>
   <aside>
     <h2 id="titreAtelier" tabindex="-1">The studio</h2>
@@ -233,52 +237,52 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/moteur.js?v=35"></script>
-<script src="js/creations/tableaux.js?v=35"></script>
-<script src="js/creations/lys.js?v=35"></script>
-<script src="js/creations/terre.js?v=35"></script>
-<script src="js/creations/papillon.js?v=35"></script>
-<script src="js/creations/meduse.js?v=35"></script>
-<script src="js/creations/galaxie.js?v=35"></script>
-<script src="js/creations/koi.js?v=35"></script>
-<script src="js/creations/baleine.js?v=35"></script>
-<script src="js/creations/cerisier.js?v=35"></script>
-<script src="js/creations/aurore.js?v=35"></script>
-<script src="js/creations/artifice.js?v=35"></script>
-<script src="js/creations/dragon.js?v=35"></script>
-<script src="js/creations/renard.js?v=35"></script>
-<script src="js/flore.js?v=35"></script>
-<script src="js/faune.js?v=35"></script>
-<script src="js/relief.js?v=35"></script>
-<script src="js/chair.js?v=35"></script>
-<script src="js/creations/fleurs.js?v=35"></script>
-<script src="js/creations/bouquet.js?v=35"></script>
-<script src="js/creations/millenaire.js?v=35"></script>
-<script src="js/creations/barriere.js?v=35"></script>
-<script src="js/creations/systeme.js?v=35"></script>
-<script src="js/creations/metropole.js?v=35"></script>
-<script src="js/creations/savane.js?v=35"></script>
-<script src="js/reliefs.js?v=35"></script>
-<script src="js/paysage.js?v=35"></script>
-<script src="js/creations/montagnes.js?v=35"></script>
-<script src="js/creations/natures.js?v=35"></script>
-<script src="js/creations/arbres.js?v=35"></script>
-<script src="js/creations/nuits.js?v=35"></script>
-<script src="js/creations/animaux.js?v=35"></script>
-<script src="js/creations/eaux.js?v=35"></script>
-<script src="js/creations/ciels.js?v=35"></script>
-<script src="js/atelier.js?v=35"></script>
-<script src="js/titre.js?v=35"></script>
-<script src="js/sens.js?v=35"></script>
-<script src="js/orchestre.js?v=35"></script>
-<script src="js/son.js?v=35"></script>
-<script src="js/heure.js?v=35"></script>
-<script src="js/envers.js?v=35"></script>
-<script src="js/loupe.js?v=35"></script>
-<script src="js/textes.js?v=35"></script>
-<script src="js/visite.js?v=35"></script>
-<script src="js/barre.js?v=35"></script>
-<script src="js/acceleration.js?v=35"></script>
-<script src="js/app.js?v=35"></script>
+<script src="js/moteur.js?v=36"></script>
+<script src="js/creations/tableaux.js?v=36"></script>
+<script src="js/creations/lys.js?v=36"></script>
+<script src="js/creations/terre.js?v=36"></script>
+<script src="js/creations/papillon.js?v=36"></script>
+<script src="js/creations/meduse.js?v=36"></script>
+<script src="js/creations/galaxie.js?v=36"></script>
+<script src="js/creations/koi.js?v=36"></script>
+<script src="js/creations/baleine.js?v=36"></script>
+<script src="js/creations/cerisier.js?v=36"></script>
+<script src="js/creations/aurore.js?v=36"></script>
+<script src="js/creations/artifice.js?v=36"></script>
+<script src="js/creations/dragon.js?v=36"></script>
+<script src="js/creations/renard.js?v=36"></script>
+<script src="js/flore.js?v=36"></script>
+<script src="js/faune.js?v=36"></script>
+<script src="js/relief.js?v=36"></script>
+<script src="js/chair.js?v=36"></script>
+<script src="js/creations/fleurs.js?v=36"></script>
+<script src="js/creations/bouquet.js?v=36"></script>
+<script src="js/creations/millenaire.js?v=36"></script>
+<script src="js/creations/barriere.js?v=36"></script>
+<script src="js/creations/systeme.js?v=36"></script>
+<script src="js/creations/metropole.js?v=36"></script>
+<script src="js/creations/savane.js?v=36"></script>
+<script src="js/reliefs.js?v=36"></script>
+<script src="js/paysage.js?v=36"></script>
+<script src="js/creations/montagnes.js?v=36"></script>
+<script src="js/creations/natures.js?v=36"></script>
+<script src="js/creations/arbres.js?v=36"></script>
+<script src="js/creations/nuits.js?v=36"></script>
+<script src="js/creations/animaux.js?v=36"></script>
+<script src="js/creations/eaux.js?v=36"></script>
+<script src="js/creations/ciels.js?v=36"></script>
+<script src="js/atelier.js?v=36"></script>
+<script src="js/titre.js?v=36"></script>
+<script src="js/sens.js?v=36"></script>
+<script src="js/orchestre.js?v=36"></script>
+<script src="js/son.js?v=36"></script>
+<script src="js/heure.js?v=36"></script>
+<script src="js/envers.js?v=36"></script>
+<script src="js/loupe.js?v=36"></script>
+<script src="js/textes.js?v=36"></script>
+<script src="js/visite.js?v=36"></script>
+<script src="js/barre.js?v=36"></script>
+<script src="js/acceleration.js?v=36"></script>
+<script src="js/app.js?v=36"></script>
 </body>
 </html>
