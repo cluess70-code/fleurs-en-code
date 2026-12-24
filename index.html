@@ -12,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <header id="barre">
@@ -71,7 +71,10 @@
       <div class="puces">
         <button id="souffler" type="button" aria-pressed="false">Souffler dessus</button>
         <button id="main" type="button" aria-pressed="false">Bouger la main</button>
+        <button id="ambiance" type="button" aria-pressed="false">Écouter l’ambiance</button>
+        <button id="danser" type="button" aria-pressed="false">Danser sur ma musique</button>
       </div>
+      <input type="file" id="morceau" accept="audio/*" hidden>
       <p id="dire" class="note" role="status"></p>
     </fieldset>
     <div class="actions">
@@ -123,7 +126,7 @@
     <div id="fermee">
       <h2 id="pour" tabindex="-1"></h2>
       <p id="parQui"></p>
-      <button id="ouvrirCarte" class="fort" type="button">Ouvrir la carte</button>
+      <div class="deux"><button id="ouvrirCarte" class="fort" type="button">Ouvrir la carte</button><button id="ouvrirSon" type="button">Ouvrir avec le son</button></div>
     </div>
     <div id="ouverte" hidden>
       <p id="message"></p>
@@ -170,30 +173,31 @@
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=16"></script>
-<script src="js/creations/lys.js?v=16"></script>
-<script src="js/creations/terre.js?v=16"></script>
-<script src="js/creations/papillon.js?v=16"></script>
-<script src="js/creations/meduse.js?v=16"></script>
-<script src="js/creations/galaxie.js?v=16"></script>
-<script src="js/creations/koi.js?v=16"></script>
-<script src="js/creations/baleine.js?v=16"></script>
-<script src="js/creations/cerisier.js?v=16"></script>
-<script src="js/creations/aurore.js?v=16"></script>
-<script src="js/creations/artifice.js?v=16"></script>
-<script src="js/creations/dragon.js?v=16"></script>
-<script src="js/creations/renard.js?v=16"></script>
-<script src="js/flore.js?v=16"></script>
-<script src="js/faune.js?v=16"></script>
-<script src="js/creations/fleurs.js?v=16"></script>
-<script src="js/creations/arbres.js?v=16"></script>
-<script src="js/creations/nuits.js?v=16"></script>
-<script src="js/creations/animaux.js?v=16"></script>
-<script src="js/creations/eaux.js?v=16"></script>
-<script src="js/creations/ciels.js?v=16"></script>
-<script src="js/atelier.js?v=16"></script>
-<script src="js/titre.js?v=16"></script>
-<script src="js/sens.js?v=16"></script>
-<script src="js/app.js?v=16"></script>
+<script src="js/moteur.js?v=17"></script>
+<script src="js/creations/lys.js?v=17"></script>
+<script src="js/creations/terre.js?v=17"></script>
+<script src="js/creations/papillon.js?v=17"></script>
+<script src="js/creations/meduse.js?v=17"></script>
+<script src="js/creations/galaxie.js?v=17"></script>
+<script src="js/creations/koi.js?v=17"></script>
+<script src="js/creations/baleine.js?v=17"></script>
+<script src="js/creations/cerisier.js?v=17"></script>
+<script src="js/creations/aurore.js?v=17"></script>
+<script src="js/creations/artifice.js?v=17"></script>
+<script src="js/creations/dragon.js?v=17"></script>
+<script src="js/creations/renard.js?v=17"></script>
+<script src="js/flore.js?v=17"></script>
+<script src="js/faune.js?v=17"></script>
+<script src="js/creations/fleurs.js?v=17"></script>
+<script src="js/creations/arbres.js?v=17"></script>
+<script src="js/creations/nuits.js?v=17"></script>
+<script src="js/creations/animaux.js?v=17"></script>
+<script src="js/creations/eaux.js?v=17"></script>
+<script src="js/creations/ciels.js?v=17"></script>
+<script src="js/atelier.js?v=17"></script>
+<script src="js/titre.js?v=17"></script>
+<script src="js/sens.js?v=17"></script>
+<script src="js/son.js?v=17"></script>
+<script src="js/app.js?v=17"></script>
 </body>
 </html>

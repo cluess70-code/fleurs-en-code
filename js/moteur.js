@@ -21,10 +21,11 @@ void main(){
   const FS_ASCII = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o;
 uniform sampler2D uScene, uGlyphes, uHalo, uHaloLarge;
-uniform vec2 uGrille; uniform float uNb, uT;
+uniform vec2 uGrille; uniform float uNb, uT; uniform vec4 uMusique;   // graves, médiums, aigus, zoom permis
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 void main(){
-  vec2 g = uv*uGrille, id = floor(g), f = g-id;
+  vec2 w = (uv - .5)*(1. - .045*uMusique.x*uMusique.w) + .5;                     // les graves poussent l'image vers toi
+  vec2 g = w*uGrille, id = floor(g), f = g-id;
   vec3 c = vec3(0.);
   for(int y=0;y<3;y++) for(int x=0;x<3;x++) c += texture(uScene, (id+(vec2(x,y)+.5)/3.)/uGrille).rgb;
   c /= 9.;
@@ -33,10 +34,11 @@ void main(){
   float k = clamp(pow(l,.75) + n*.05*smoothstep(.03,.2,l), 0., 1.)*(uNb-1.);
   // On passe d'un caractère au suivant en fondu : le mouvement ne saute plus de case en case.
   float i = min(floor(k), uNb-2.);
-  vec2 a = vec2((i+f.x)/uNb, 1.-f.y), dx = dFdx(uv*uGrille)/vec2(uNb,1.), dy = dFdy(uv*uGrille)/vec2(uNb,1.);
+  vec2 a = vec2((i+f.x)/uNb, 1.-f.y), dx = dFdx(w*uGrille)/vec2(uNb,1.), dy = dFdy(w*uGrille)/vec2(uNb,1.);
   float encre = mix(textureGrad(uGlyphes, a, dx, dy).r, textureGrad(uGlyphes, a + vec2(1./uNb,0.), dx, dy).r, smoothstep(0., 1., k-i));
-  vec3 col = c*(.42 + .95*encre);
-  col += texture(uHalo, uv).rgb*.24 + texture(uHaloLarge, uv).rgb*.26;
+  vec3 col = c*(.42 + .95*encre)*(1. + .30*uMusique.x + .8*uMusique.z*step(.86, h(id + floor(uT*9.))));
+  col = mix(vec3(dot(col, vec3(.3, .59, .11))), col, 1. + .35*uMusique.y);
+  col = max(col, 0.) + (texture(uHalo, w).rgb*.24 + texture(uHaloLarge, w).rgb*.26)*(1. + .8*uMusique.x);
   o = vec4(1.-exp(-col*1.45), 1.);
 }`;
 
@@ -227,7 +229,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
         vers(s.c, s.b, 1, 0); vers(s.d, s.c, 0, 1);           // halo large
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
         lier(0, s.scene.tex); lier(1, glyphes); lier(2, s.b.tex); lier(3, s.d.tex);
-        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t });
+        ascii.utiliser({ uScene: 0, uGlyphes: 1, uHalo: 2, uHaloLarge: 3, uGrille: s.grille, uNb: RAMPE.length, uT: t, uMusique: [...(options.musique || [0, 0, 0]), apres ? 0 : 1] });
         plein();
         if (apres) apres();                                    // détails nets, par-dessus les caractères
         gl.disable(gl.BLEND);

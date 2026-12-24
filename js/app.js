@@ -142,7 +142,7 @@ const couleurs = () => {
 const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte']) $(n).hidden = n !== id; };
 const rejouer = () => { debut = performance.now(); if (calme) rendre(); };
 const ouvrir = c => {
-  enPage = true; montrer('piece'); if (vive) vive.boite.classList.remove('vive'); vive = null; peindre(salleDe(c).mur); $('retour').textContent = salleDe(c).nom; $('retour').href = '#' + salleDe(c).id;
+  enPage = true; if (!$('carte').hidden) { Son.taire(); cartes.arreter(); } montrer('piece'); if (vive) vive.boite.classList.remove('vive'); vive = null; peindre(salleDe(c).mur); $('retour').textContent = salleDe(c).nom; $('retour').href = '#' + salleDe(c).id;
   for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === $('retour').hash);
   document.documentElement.style.setProperty('--teinte', c.teinte);
   $('nom').textContent = c.nom; $('astuce').textContent = c.astuce || ''; $('generer').textContent = c.autre; $('origine').hidden = true;
@@ -151,11 +151,11 @@ const ouvrir = c => {
   const ok = charger(c, 0); if (voulue[c.id]) palette = voulue[c.id];
   toile.setAttribute('aria-label', c.nom + ', illustration animée'); $('cadre').append(toile);
   toile.style.display = ok ? 'block' : 'none'; $('cadre').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
-  couleurs(); ecrire.depart(); rendre(); scrollTo(0, 0); document.title = c.nom + ' en code';
+  jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo(0, 0); document.title = c.nom + ' en code';
   const essai = new URLSearchParams(location.hash.split('?')[1] || '').get('essai'); for (const b of $('jeux').querySelectorAll('button')) b.classList.toggle('appel', b.id === essai); if (essai === 'offrir') cartes.composer();
 };
 const fermer = salle => {
-  const c = creation, etait = enPage; enPage = false; jeux.arreter(); montrer('accueil');
+  const c = creation, etait = enPage; enPage = false; jeux.arreter(); montrer('accueil'); Son.taire();
   document.title = 'Fleurs en code'; touche = performance.now(); vive = null; toile.style.display = 'none';
   if (c && etait) for (const [i, x] of [...cadreDe(c).boite.parentNode.querySelectorAll('.tons button')].entries()) x.setAttribute('aria-pressed', Object.keys(c.palettes)[i] === palette);
   const k = c && etait && (!salle || salle.ids.includes(c.id)) && location.hash !== '#' ? cadreDe(c) : null; if (k) glisser(k);
@@ -195,12 +195,12 @@ const cartes = (() => {
     const m = $('message'), d = plan.d ? 'De la part de ' + plan.d : ''; m.replaceChildren(...(plan.m || 'Cette image est pour toi.').split(/(\s+)/).map(x => { if (!x.trim()) return x; const w = el('span', '', x); return w; })); $('signe').textContent = d; $('signe').classList.remove('la');
     const mots = [...m.children]; mots.forEach((w, i) => attendre(() => w.classList.add('la'), 3400 + i * 130)); attendre(() => { $('signe').classList.add('la'); $('ouverte').classList.add('finie'); }, 3900 + mots.length * 130);
   };
-  $('ouvrirCarte').addEventListener('click', () => { jouer(); $('message').tabIndex = -1; $('message').focus({ preventScroll: true }); }); $('encore').addEventListener('click', () => { $('ouverte').classList.remove('finie'); jouer(); });
+  for (const b of ['ouvrirCarte', 'ouvrirSon']) $(b).addEventListener('click', () => { if (b === 'ouvrirSon') Son.scene(creation.id, salleDe(creation).id); jouer(); $('message').tabIndex = -1; $('message').focus({ preventScroll: true }); }); $('encore').addEventListener('click', () => { $('ouverte').classList.remove('finie'); jouer(); });
   return {
     composer() { $('choisie').textContent = `${creation.nom}, dans la couleur et la version que tu as choisies.`; noter(note); $('ecrireCarte').showModal(); },
     recevoir() {
       const q = new URLSearchParams(location.hash.split('?')[1] || ''), c = trouver(q.get('i') || ''); if (!c) return false; const lire = (k, n) => (q.get(k) || '').trim().slice(0, n);
-      plan = { p: lire('p', 30), m: lire('m', 240), d: lire('d', 30) }; jeux.arreter(); arreter(); enPage = true; if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('carte'); peindre(salleDe(c).mur); document.documentElement.style.setProperty('--teinte', c.teinte);
+      plan = { p: lire('p', 30), m: lire('m', 240), d: lire('d', 30) }; jeux.arreter(); Son.taire(); arreter(); enPage = true; if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('carte'); peindre(salleDe(c).mur); document.documentElement.style.setProperty('--teinte', c.teinte);
       for (const a of $('salles').children) a.removeAttribute('aria-current');
       charger(c, 0); if (Object.hasOwn(c.palettes, q.get('c') || '')) palette = q.get('c'); graine = Math.max(0, Math.min(990, parseInt(q.get('g')) || 0));
       toile.style.display = 'none'; toile.setAttribute('aria-label', c.nom + ', illustration animée'); $('cadreCarte').prepend(toile); $('cadreCarte').classList.remove('decachetee'); $('cadreCarte').style.backgroundImage = moteur ? '' : `url("${image(c)}")`;
@@ -277,7 +277,7 @@ const atelier = (() => {
   return {
     ouvrir() {
       const q = new URLSearchParams(location.hash.split('?')[1] || ''), choix = (n, l, d) => Object.hasOwn(l, q.get(n) || '') ? q.get(n) : d;
-      enPage = true; jeux.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('atelier'); peindre($('etabli').dataset.mur);
+      enPage = true; jeux.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; Son.taire(); montrer('atelier'); peindre($('etabli').dataset.mur);
       for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === '#atelier');
       ton = choix('couleur', tons, ton); E.ambiance = choix('decor', ATELIER.AMBIANCES, E.ambiance); E.mouvement = choix('mouvement', ATELIER.MOUVEMENTS, E.mouvement); if (q.has('force')) E.force = Math.max(0, Math.min(1, +q.get('force') || 0));
       if (q.has('mot')) versMot(q.get('mot'));
@@ -300,19 +300,21 @@ addEventListener('pointermove', e => {
 toile.addEventListener('pointerdown', e => {
   if (!enPage) return;
   prise = [e.clientX, e.clientY]; elan.fill(0); toile.setPointerCapture(e.pointerId);
-  const b = toile.getBoundingClientRect(); clic = [(e.clientX - b.left) / b.width * 576, (e.clientY - b.top) / b.height * 632, performance.now()];
+  const b = toile.getBoundingClientRect(); clic = [(e.clientX - b.left) / b.width * 576, (e.clientY - b.top) / b.height * 632, performance.now()]; Son.clic(creation.id);
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { prise = null; });
 
 // ---------- Souffler dans le micro, bouger la main devant la caméra ----------
-const toucher = (x, y) => { const age = (performance.now() - clic[2]) / 1000; if (age < (creation.repos || 1.4)) return; clic = [x, y, performance.now()]; if (calme) rendre(); };
+const toucher = (x, y) => { const age = (performance.now() - clic[2]) / 1000; if (age < (creation.repos || 1.4)) return; clic = [x, y, performance.now()]; Son.clic(creation.id); if (calme) rendre(); };
 const jeux = (() => {
   const dire = t => { $('dire').textContent = t; }, allumes = {};
+  // Le micro entendrait l'ambiance ou la musique : un seul des trois à la fois.
+  const UN_SEUL = { souffler: ['ambiance', 'danser'], ambiance: ['souffler', 'danser'], danser: ['souffler', 'ambiance'] };
   const jeu = (bouton, attente, consigne, demarrer) => {
     const b = $(bouton), eteindre = () => { b.setAttribute('aria-pressed', 'false'); delete allumes[bouton]; if (!Object.keys(allumes).length) dire(''); };
     b.addEventListener('click', async () => {
       if (allumes[bouton]) { allumes[bouton](); return; } if (b.dataset.attend) return;
-      b.dataset.attend = 1; dire(attente);
+      b.dataset.attend = 1; dire(attente); for (const x of UN_SEUL[bouton] || []) if (allumes[x]) allumes[x]();
       try { const stop = await demarrer(eteindre); allumes[bouton] = stop; b.setAttribute('aria-pressed', 'true'); dire(consigne); if (!enPage || creation === ATELIER) stop(); } catch (e) { dire(e.message); }
       delete b.dataset.attend;
     });
@@ -320,7 +322,12 @@ const jeux = (() => {
   jeu('souffler', 'Ton navigateur te demande l’accès au micro.', 'Souffle doucement vers ton micro. Le son reste sur ton appareil.', fin => Sens.micro({ fin, niveau: v => $('souffler').style.setProperty('--force', v), souffle: () => toucher(288, 260) }));
   jeu('main', 'Ton navigateur te demande l’accès à la caméra.', 'Bouge la main devant ta caméra : l’image la suit, un grand geste la fait réagir. La vidéo reste sur ton appareil.', fin => { const v = $('apercuCamera'); return Sens.camera({ apercu: v, fin: () => { v.hidden = true; guide = null; but.fill(0); fin(); },
     bouge: (x, y, la) => { v.hidden = false; guide = [x * 576, y * 632, la]; but[0] = (x * 2 - 1) * la; but[1] = (y * 2 - 1) * la; }, geste: (x, y) => toucher(x * 576, y * 632) }); });
-  return { arreter() { for (const k in allumes) allumes[k](); dire(''); } };
+  jeu('ambiance', '', 'Chaque son est fabriqué en code. Touche l’image pour en déclencher un autre.', async fin => { Son.scene(creation.id, salleDe(creation).id); return () => { Son.taire(); fin(); }; });
+  // Le visiteur choisit un morceau sur son appareil ; un second clic l'arrête.
+  let choisi = null; jeu('danser', '', 'L’image danse sur ta musique. Le fichier reste sur ton appareil.', async fin => { try { await Son.musique.jouer(choisi); } catch { throw new Error('Ce fichier ne se lit pas. Essaie avec un MP3, un M4A ou un WAV.'); } return () => { Son.musique.arreter(); fin(); }; });
+  $('danser').addEventListener('click', e => { if (!allumes.danser && !choisi) { e.stopImmediatePropagation(); $('morceau').click(); } }, true);
+  $('morceau').addEventListener('change', e => { choisi = e.target.files[0]; e.target.value = ''; if (choisi) { $('danser').click(); choisi = null; } }); $('danser').hidden = calme;
+  return { suivre() { if (allumes.ambiance) Son.scene(creation.id, salleDe(creation).id); }, arreter() { for (const k in allumes) allumes[k](); dire(''); } };
 })();
 
 // ---------- Le vrai code de la création, qui s'écrit ligne après ligne ----------
@@ -364,8 +371,9 @@ function rendre() {
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   if (!prise) { angle[0] += elan[0]; elan[0] *= .95; }
+  const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide });
+  moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande });
 }
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
 // Si l'ordinateur peine, on réduit la finesse de l'image plutôt que la fluidité.
