@@ -15,6 +15,7 @@ On your computer, double-click `index.html`. There is nothing to install.
 - `js/heure.js`: walls, light, moon and seasons follow the visitor's clock.
 - `js/fleuriste.js` and `js/trace.js`: the studio's flower composer and its living brushes. Everything fits in the link.
 - `js/favoris.js`: hearts and the visitor's own room, kept in the browser. `js/fonds.js`: wallpapers at the exact size of a phone, tablet or computer.
+- `js/monde.js`: the World page. A globe made of characters, lit by the real position of the sun, with one light per city. `js/terres.js` is the map of the land, prepared by `outils/terres.py`. `js/ville.js` builds the cities (blocks, roofs, domes, bridges, traffic), described in `js/creations/villes1.js` and `villes2.js`.
 - `js/platine.js` and `js/musique.js`: the Music page. A tiny music language (drum patterns, notes, chords, settings) played live with the Web Audio API, no recording, and nine original tracks written in it.
 - `js/vivant.js`: real-life changes added to the colors (seasons, weather, time of day, age of a flower), chosen in the right column of a creation.
 - `js/textes.js`: the short text of each creation.
@@ -22,4 +23,4 @@ On your computer, double-click `index.html`. There is nothing to install.
 
 To add a creation: copy a file from `js/creations/`, change its `id`, `nom` and `envie`, add `img/<id>.jpg`, a text in `js/textes.js`, a `<script>` line in `index.html`, then its `id` in `SALLES` at the top of `js/app.js`.
 
-Credits: sample photo by Stefan van der Walt (CC0). Paintings in the public domain (Van Gogh, Hokusai, Leonardo da Vinci, Munch, Vermeer, Klimt, Matejko, Friedrich, Monet), after Wikimedia Commons reproductions. Elevation: Terrain Tiles (Mapzen, Registry of Open Data on AWS), built from SRTM and GMTED2010 (U.S. Geological Survey), ETOPO1 (NOAA), EU-DEM (produced using Copernicus data and information funded by the European Union) and Kartverket (Norway). Continent outlines: Natural Earth (public domain). Fonts: Unbounded, Figtree, Mona Sans, JetBrains Mono (OFL).
+Credits: sample photo by Stefan van der Walt (CC0). Paintings in the public domain (Van Gogh, Hokusai, Leonardo da Vinci, Munch, Vermeer, Klimt, Matejko, Friedrich, Monet), after Wikimedia Commons reproductions. Globe: Natural Earth (public domain). Elevation: Terrain Tiles (Mapzen, Registry of Open Data on AWS), built from SRTM and GMTED2010 (U.S. Geological Survey), ETOPO1 (NOAA), EU-DEM (produced using Copernicus data and information funded by the European Union) and Kartverket (Norway). Continent outlines: Natural Earth (public domain). Fonts: Unbounded, Figtree, Mona Sans, JetBrains Mono (OFL).

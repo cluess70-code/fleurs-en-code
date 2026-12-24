@@ -989,6 +989,126 @@
     "Soir",
     "Clair de lune"
    ]
+  },
+  "paris": {
+   "nom": "Paris",
+   "envie": "Je veux aller à Paris",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour faire le tour de la tour.",
+   "pal": [
+    "Soir",
+    "Clair de lune",
+    "Plein jour",
+    "Aube"
+   ]
+  },
+  "londres": {
+   "nom": "Londres",
+   "envie": "Je veux aller à Londres",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour traverser la Tamise.",
+   "pal": [
+    "Clair de lune",
+    "Soir",
+    "Plein jour",
+    "Aube"
+   ]
+  },
+  "rome": {
+   "nom": "Rome",
+   "envie": "Je veux aller à Rome",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour faire le tour du Colisée.",
+   "pal": [
+    "Soir",
+    "Clair de lune",
+    "Plein jour",
+    "Aube"
+   ]
+  },
+  "lecaire": {
+   "nom": "Le Caire",
+   "envie": "Je veux aller au Caire",
+   "autre": "Déplacer la caravane",
+   "astuce": "Glisse pour faire le tour des pyramides.",
+   "pal": [
+    "Aube",
+    "Soir",
+    "Clair de lune",
+    "Plein jour"
+   ]
+  },
+  "newyork": {
+   "nom": "New York",
+   "envie": "Je veux aller à New York",
+   "autre": "Reconstruire les gratte-ciel",
+   "astuce": "Glisse pour survoler Manhattan.",
+   "pal": [
+    "Clair de lune",
+    "Soir",
+    "Aube",
+    "Plein jour"
+   ]
+  },
+  "rio": {
+   "nom": "Rio de Janeiro",
+   "envie": "Je veux aller à Rio de Janeiro",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour voler autour de la statue.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "tokyo": {
+   "nom": "Tokyo",
+   "envie": "Je veux aller à Tokyo",
+   "autre": "Reconstruire la ville",
+   "astuce": "Glisse pour voler autour de la tour.",
+   "pal": [
+    "Clair de lune",
+    "Soir",
+    "Aube",
+    "Plein jour"
+   ]
+  },
+  "pekin": {
+   "nom": "Pékin",
+   "envie": "Je veux aller à Pékin",
+   "autre": "Redessiner les vieilles rues",
+   "astuce": "Glisse pour faire le tour du palais.",
+   "pal": [
+    "Soir",
+    "Plein jour",
+    "Clair de lune",
+    "Aube"
+   ]
+  },
+  "sydney": {
+   "nom": "Sydney",
+   "envie": "Je veux aller à Sydney",
+   "autre": "Reconstruire les gratte-ciel",
+   "astuce": "Glisse pour naviguer autour de l’Opéra.",
+   "pal": [
+    "Plein jour",
+    "Soir",
+    "Clair de lune",
+    "Aube"
+   ]
+  },
+  "istanbul": {
+   "nom": "Istanbul",
+   "envie": "Je veux aller à Istanbul",
+   "autre": "Redessiner les vieilles rues",
+   "astuce": "Glisse pour naviguer autour de la vieille ville.",
+   "pal": [
+    "Soir",
+    "Clair de lune",
+    "Aube",
+    "Plein jour"
+   ]
   }
  }
 }

@@ -655,6 +655,38 @@
   {
    "fr": "Morceaux",
    "en": "Tracks"
+  },
+  {
+   "fr": "<a href=\"#monde\">Le monde</a>",
+   "en": "<a href=\"#monde\">World</a>"
+  },
+  {
+   "fr": "aria-label=\"Globe. Fais-le glisser, ou utilise les flèches du clavier, pour le tourner.\"",
+   "en": "aria-label=\"Globe. Drag it, or use the arrow keys, to turn it.\""
+  },
+  {
+   "fr": "<h2 id=\"titreMonde\" tabindex=\"-1\">Le monde</h2>",
+   "en": "<h2 id=\"titreMonde\" tabindex=\"-1\">World</h2>"
+  },
+  {
+   "fr": "Chaque lumière est une ville écrite en code. Fais tourner le globe, puis touche une lumière pour t’y envoler.",
+   "en": "Every light is a city written in code. Spin the globe, then touch a light to fly there."
+  },
+  {
+   "fr": "Ton navigateur ne peut pas dessiner le globe, mais toutes les villes t’attendent en dessous.",
+   "en": "Your browser can’t draw the globe, but every city is waiting below."
+  },
+  {
+   "fr": "Les monuments suivent les vrais. Le code redessine les rues autour chaque fois que tu le demandes.",
+   "en": "The landmarks follow the real ones. The streets around them are redrawn by code whenever you ask."
+  },
+  {
+   "fr": "aria-label=\"S’éloigner\"",
+   "en": "aria-label=\"Zoom out\""
+  },
+  {
+   "fr": "aria-label=\"S’approcher\"",
+   "en": "aria-label=\"Zoom in\""
   }
  ],
  "js/app.js": [
@@ -921,6 +953,14 @@
   {
    "fr": "Ce fichier ne se lit pas. Essaie avec un MP3, un M4A ou un WAV.",
    "en": "This file won’t play. Try an MP3, M4A or WAV."
+  },
+  {
+   "fr": "nom: 'Le monde'",
+   "en": "nom: 'World'"
+  },
+  {
+   "fr": "'Le monde, Fleurs en code'",
+   "en": "'World, Fleurs en code'"
   }
  ],
  "js/barre.js": [
@@ -1403,6 +1443,44 @@
   {
    "fr": "Reprendre",
    "en": "Resume"
+  }
+ ],
+ "js/monde.js": [
+  {
+   "fr": "Royaume-Uni",
+   "en": "United Kingdom"
+  },
+  {
+   "fr": "Italie",
+   "en": "Italy"
+  },
+  {
+   "fr": "Turquie",
+   "en": "Turkey"
+  },
+  {
+   "fr": "Égypte",
+   "en": "Egypt"
+  },
+  {
+   "fr": "Chine",
+   "en": "China"
+  },
+  {
+   "fr": "Japon",
+   "en": "Japan"
+  },
+  {
+   "fr": "Australie",
+   "en": "Australia"
+  },
+  {
+   "fr": "Brésil",
+   "en": "Brazil"
+  },
+  {
+   "fr": "États-Unis",
+   "en": "United States"
   }
  ]
 }

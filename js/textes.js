@@ -89,4 +89,15 @@ const TEXTES = {
   stanczyk: 'Stańczyk was jester to the kings of Poland, known for his sharp mind. While the court dances next door, he alone is worried: the city of Smolensk has just been lost. Matejko was not yet 25 when he finished this painting in 1862. It is at the National Museum in Warsaw.',
   voyageur: 'A man seen from behind watches the peaks rise out of the fog. Friedrich sketched real rocks in the Elbe mountains, then rearranged them in his studio. Nobody knows for certain who the man is. The painting is at the Hamburger Kunsthalle.',
   'soleil-levant': 'Monet painted the port of Le Havre in a few hours, from his hotel window. In 1874, a critic mocked the title and wrote of an exhibition “of the Impressionists”. The name stuck to the whole movement. The painting is at the Musée Marmottan Monet in Paris.',
+  // Les villes du globe
+  paris: 'The Eiffel Tower beside the Seine, girder by girder. It is 330 meters tall and was built in just over two years for the 1889 World’s Fair. It was only meant to stand for twenty years, but it proved too useful as a radio mast to take down.',
+  londres: 'Westminster at the edge of the Thames, with red buses on the bridge. Big Ben is really the name of the great bell. The tower around it, 96 meters tall, has been called the Elizabeth Tower since 2012.',
+  rome: 'The Colosseum opened in the year 80 and could hold around 50,000 people. Look inside: the arena floor is long gone, so you see the corridors where animals and gladiators waited below. Behind it stands the dome of St. Peter’s.',
+  lecaire: 'The pyramids of Giza stand at the edge of Cairo, where the city meets the desert. The Great Pyramid is about 4,500 years old, and it stayed the tallest building on Earth for more than 3,800 years.',
+  newyork: 'Manhattan seen from beside the Brooklyn Bridge, with thousands of windows lit one by one. The Empire State Building went up in about 410 days and opened in 1931. It was the tallest building in the world for almost forty years.',
+  rio: 'Christ the Redeemer looks out over the bay from the top of Corcovado, about 700 meters above the sea. The statue is 30 meters tall without its base, and it is covered in thousands of small triangles of soapstone.',
+  tokyo: 'Tokyo Tower was finished in 1958 and took its shape from the Eiffel Tower. At 333 meters, it is a little taller. Its orange and white bands are there so that planes can see it. On clear days, Mount Fuji shows on the horizon.',
+  pekin: 'The Forbidden City was built between 1406 and 1420, and 24 emperors ruled from it over almost five centuries. The golden roofs were a privilege: yellow was the color of the emperor.',
+  sydney: 'The Opera House opened in 1973, ten years later than planned. Its white shells look free, but they are all pieces of the same sphere. That idea is what finally made them possible to build. They carry more than a million tiles.',
+  istanbul: 'Two great domes face each other across a garden. Hagia Sophia, with its pink walls, was finished in 537. The Blue Mosque, with its six minarets, came more than a thousand years later, in 1616.',
 };

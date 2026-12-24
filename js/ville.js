@@ -29,6 +29,12 @@ const maconner = r => {
     colonnes(points, y, h, ray, mat = M.pierre, col = 0) { for (const [x, z] of points) K.rond(x, y, z, [[ray * 1.1, 0], [ray, h * .1], [ray * .86, h * .92], [ray * 1.25, h]], mat, col, { n: 8 }); },
     // Un îlot : quatre corps de bâtiment autour d'une cour, sous des toits à la Mansart ou à deux pentes.
     ilot(w, d, h, { mur = M.facade, col = 0, toit = 1, ep = 13, comble = 7, pente = false } = {}) { const e = Math.min(ep, w / 2.6, d / 2.6), g = r(); for (const [x, z, a, b] of [[0, d / 2 - e / 2, w, e], [0, e / 2 - d / 2, w, e], [w / 2 - e / 2, 0, e, d - 2 * e], [e / 2 - w / 2, 0, e, d - 2 * e]]) { K.bloc(x, 0, z, a, h, b, mur, col, a, b, g); if (pente) { if (a >= b) K.pignon(x, h, z, a + 1, comble, b + 1, M.toit, toit); else K.dans([x, h, z], Math.PI / 2, 1, () => K.pignon(0, 0, 0, b + 1, comble, a + 1, M.toit, toit)); } else { K.bloc(x, h, z, a + .8, comble, b + .8, M.toit, toit, a - 5, b - 5, g); for (let i = 0; i < 2; i++) K.bloc(x + (r() - .5) * (a - 5), h + comble - .5, z + (r() - .5) * (b - 5), 1.6, 4, 4, 0, col); } } },
+    // Un toit asiatique : quatre pans creux dont les coins se relèvent. fin : nombre de découpes.
+    toiture(x, y, z, w, d, h, { mat = M.or, col = 0, faite = .5, coin = 0, fin = 8, rangs = 5, dessous = 6 } = {}) {
+      const g = r(), f = w * faite, L = Math.max(0, w >= d ? (w - d * .9) / 2 : 0) || w * .5 * faite, prof = d >= w ? Math.max(0, (d - w * .9) / 2) : 0; const pt = (cote, u, k) => { const e = 1 - k, W = w / 2 * e + (w >= d ? L : 0) * k, D = d / 2 * e + prof * k, yy = y + h * (k * .42 + k * k * .58) + coin * Math.abs(u) ** 4 * e * e; return cote === 0 ? [x + u * W, yy, z + D] : cote === 1 ? [x + W, yy, z - u * D] : cote === 2 ? [x - u * W, yy, z - D] : [x - W, yy, z + u * D]; };
+      for (let c = 0; c < 4; c++) for (let i = 0; i < rangs; i++) for (let j = 0; j < fin; j++) { const a = j / fin * 2 - 1, b = (j + 1) / fin * 2 - 1, k = i / rangs, l = (i + 1) / rangs; face(pt(c, b, k), pt(c, a, k), pt(c, a, l), pt(c, b, l), mat, col, g); }
+      K.bloc(x, y - .6, z, w * .90, .8, d * .90, 0, dessous); if (w >= d) K.bloc(x, y + h - .4, z, 2 * L + 1.4, h * .10 + .5, 1, mat, col); else K.bloc(x, y + h - .4, z, 1, h * .10 + .5, 2 * prof + 1.4, mat, col);
+    },
     // Un pont à arches : du point A au point B, tablier à la hauteur y, n arches.
     pont([x0, z0], [x1, z1], y, larg, n, { mat = M.pierre, col = 0, fond = -14, pile = 5, creux = .86 } = {}) {
       const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(-(z1 - z0), x1 - x0); K.dans([x0, 0, z0], a, 1, () => { const p = L / n, g = r(), b = larg / 2; K.bloc(L / 2, y, 0, L, 2.2, larg + 2, mat, col); for (let i = 0; i < n; i++) { const cx = (i + .5) * p, R = p / 2 - pile / 2, f = u => fond + (y - fond) * creux * Math.sqrt(Math.max(0, 1 - u * u)), N = 14; for (let k = 0; k < N; k++) { const u0 = Math.cos(Math.PI * (1 - k / N)), u1 = Math.cos(Math.PI * (1 - (k + 1) / N)), X0 = cx + u0 * R, X1 = cx + u1 * R, Y0 = f(u0), Y1 = f(u1); face([X0, Y0, b], [X1, Y1, b], [X1, y, b], [X0, y, b], mat, col, g); face([X1, Y1, -b], [X0, Y0, -b], [X0, y, -b], [X1, y, -b], mat, col, g); face([X0, Y0, -b], [X1, Y1, -b], [X1, Y1, b], [X0, Y0, b], mat, col, g); } } for (let i = 0; i <= n; i++) K.bloc(i * p, fond, 0, pile, y - fond, larg + 3, mat, col); });
@@ -79,6 +85,9 @@ const ARBRES = {
   palmier(S, h, c = [.20, .36, .14]) { S.tube([0, 0, 0], [h * .05, h * .5, 0], [h * .1, h, 0], h * .035, h * .025, [.36, .27, .18], { type: 3 }); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, x = h * .1; S.tube([x, h, 0], [x + Math.cos(a) * h * .22, h * 1.12, Math.sin(a) * h * .22], [x + Math.cos(a) * h * .40, h * .86, Math.sin(a) * h * .40], h * .035, h * .008, c, { type: 1 }); } },
 };
 
+// Une tour en treillis : large(y) donne sa demi-largeur, ys les étages, teinte(y) la couleur de la peinture.
+const treillis = (S, large, ys, teinte, ray = .7, vide = 0) => { const T = (A, B, r, y) => S.tube(A, null, B, r, r, teinte(y), { type: 12 }), coins = y => { const e = large(y); return [[e, y, e], [-e, y, e], [-e, y, -e], [e, y, -e]]; }; for (let i = 0; i < ys.length - 1; i++) { const A = coins(ys[i]), B = coins(ys[i + 1]), y = (ys[i] + ys[i + 1]) / 2; for (let k = 0; k < 4; k++) { const n = (k + 1) % 4; T(A[k], B[k], ray * 1.6, y); if (y < vide) continue; T(A[k], B[n], ray * .6, y); T(A[n], B[k], ray * .6, y); T(B[k], B[n], ray * .8, y); } } };
+
 const LAMPES = { jour: 0, aube: .40, soir: .72, nuit: 1 };
 // L'eau des villes garde mieux les reflets que celle des grands espaces : on y voit les lumières des quais.
 const REFLET = `void enPlus(inout vec3 c, inout vec3 n, vec3 p, vec2 q){ vec2 s = (gl_FragCoord.xy - uZone.xy)/uZone.zw + n.xz*vec2(.05, .16); c = mix(c, texture(uReflet, clamp(s, .002, .998)).rgb, .42); }`;
@@ -87,5 +96,5 @@ const creer = d => paysage({
   matiere: MATIERE(d.couleurs, d.terre, d.choses), reglages: (t, u, p) => ({ uLampes: LAMPES[p], ...(d.reglages?.(t, u, p) || {}) }),
   peupler(o) { const { atelier, m, graine } = o; if (m.quoi !== graine || !m.bati) { m.quoi = graine; const r = Moteur.hasard(graine * 31 + 11), K = maconner(r), S = sculpteur(r); d.batir(K, S, r, o); m.bati = atelier.solide(K, 20); m.vert = atelier.modele(S, [2, 1], d.finesse || [4, 6]); if (d.mobiles) d.mobiles(o, r); } return [{ m: m.bati }, { m: m.vert }]; },
 });
-return { creer, maconner, trafic, mouettes, ARBRES, M, TAU, fbm, bruit, borne, doux, tour, qx };
+return { creer, maconner, treillis, trafic, mouettes, ARBRES, M, TAU, fbm, bruit, borne, doux, tour, qx };
 })();

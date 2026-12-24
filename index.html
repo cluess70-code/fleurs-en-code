@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 </head>
 <body>
 <header id="barre">
@@ -22,6 +22,7 @@
     <i id="faisceau" aria-hidden="true"></i>
     <button id="ouvrirGaleries" type="button" aria-expanded="false" aria-controls="galeries"><span class="panneau"><span>Galleries</span><span id="salleIci"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.8 6 6.2l4.5-4.4"/></svg></button>
     <a href="#visite"><span><span class="long">Museum </span>tour</span></a>
+    <a href="#monde">World</a>
     <a href="#atelier">Studio</a>
     <a href="#musique">Music</a>
     <a href="#codes">Code</a>
@@ -103,6 +104,22 @@
     <button id="oeuvreApres" class="rond" type="button" aria-label="Next artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
   </div>
   <div id="sansVisite" hidden><p>The 3D tour needs WebGL 2, which is turned off in this browser. All the images are waiting for you in the gallery.</p><a class="fort" href="#jardin">Go to the gallery</a></div>
+</main>
+
+<main id="monde" hidden>
+  <section id="globe" tabindex="0" role="group" aria-label="Globe. Drag it, or use the arrow keys, to turn it.">
+    <canvas id="toileMonde" aria-hidden="true"></canvas>
+    <div class="depart">
+      <h2 id="titreMonde" tabindex="-1">World</h2>
+      <p>Every light is a city written in code. Spin the globe, then touch a light to fly there.</p>
+      <a id="escale" href="#paris"><span id="escaleImage"></span><span><b id="escaleNom"></b><small id="escaleLieu"></small></span></a>
+    </div>
+    <div id="placeGlobe"><p>Your browser can’t draw the globe, but every city is waiting below.</p></div>
+    <div id="nomsMonde"></div>
+    <div class="altitude" role="group" aria-label="Zoom"><button id="moinsMonde" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="plusMonde" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
+  </section>
+  <p class="noteMonde">The landmarks follow the real ones. The streets around them are redrawn by code whenever you ask.</p>
+  <div id="villesMonde"></div>
 </main>
 
 <main id="musique" hidden>
@@ -326,59 +343,64 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=45"></script>
-<script src="js/moteur.js?v=45"></script>
-<script src="js/creations/tableaux.js?v=45"></script>
-<script src="js/creations/lys.js?v=45"></script>
-<script src="js/creations/terre.js?v=45"></script>
-<script src="js/creations/papillon.js?v=45"></script>
-<script src="js/creations/meduse.js?v=45"></script>
-<script src="js/creations/galaxie.js?v=45"></script>
-<script src="js/creations/koi.js?v=45"></script>
-<script src="js/creations/baleine.js?v=45"></script>
-<script src="js/creations/cerisier.js?v=45"></script>
-<script src="js/creations/aurore.js?v=45"></script>
-<script src="js/creations/artifice.js?v=45"></script>
-<script src="js/creations/dragon.js?v=45"></script>
-<script src="js/creations/renard.js?v=45"></script>
-<script src="js/flore.js?v=45"></script>
-<script src="js/faune.js?v=45"></script>
-<script src="js/relief.js?v=45"></script>
-<script src="js/chair.js?v=45"></script>
-<script src="js/creations/fleurs.js?v=45"></script>
-<script src="js/creations/bouquet.js?v=45"></script>
-<script src="js/creations/millenaire.js?v=45"></script>
-<script src="js/creations/barriere.js?v=45"></script>
-<script src="js/creations/systeme.js?v=45"></script>
-<script src="js/creations/metropole.js?v=45"></script>
-<script src="js/creations/savane.js?v=45"></script>
-<script src="js/reliefs.js?v=45"></script>
-<script src="js/paysage.js?v=45"></script>
-<script src="js/creations/montagnes.js?v=45"></script>
-<script src="js/creations/natures.js?v=45"></script>
-<script src="js/creations/arbres.js?v=45"></script>
-<script src="js/creations/nuits.js?v=45"></script>
-<script src="js/creations/animaux.js?v=45"></script>
-<script src="js/creations/eaux.js?v=45"></script>
-<script src="js/creations/ciels.js?v=45"></script>
-<script src="js/atelier.js?v=45"></script>
-<script src="js/fleuriste.js?v=45"></script>
-<script src="js/trace.js?v=45"></script>
-<script src="js/titre.js?v=45"></script>
-<script src="js/sens.js?v=45"></script>
-<script src="js/orchestre.js?v=45"></script>
-<script src="js/son.js?v=45"></script>
-<script src="js/heure.js?v=45"></script>
-<script src="js/envers.js?v=45"></script>
-<script src="js/loupe.js?v=45"></script>
-<script src="js/textes.js?v=45"></script>
-<script src="js/visite.js?v=45"></script>
-<script src="js/barre.js?v=45"></script>
-<script src="js/favoris.js?v=45"></script>
-<script src="js/fonds.js?v=45"></script>
-<script src="js/acceleration.js?v=45"></script>
-<script src="js/platine.js?v=45"></script>
-<script src="js/musique.js?v=45"></script>
-<script src="js/app.js?v=45"></script>
+<script src="js/vivant.js?v=46"></script>
+<script src="js/moteur.js?v=46"></script>
+<script src="js/creations/tableaux.js?v=46"></script>
+<script src="js/creations/lys.js?v=46"></script>
+<script src="js/creations/terre.js?v=46"></script>
+<script src="js/creations/papillon.js?v=46"></script>
+<script src="js/creations/meduse.js?v=46"></script>
+<script src="js/creations/galaxie.js?v=46"></script>
+<script src="js/creations/koi.js?v=46"></script>
+<script src="js/creations/baleine.js?v=46"></script>
+<script src="js/creations/cerisier.js?v=46"></script>
+<script src="js/creations/aurore.js?v=46"></script>
+<script src="js/creations/artifice.js?v=46"></script>
+<script src="js/creations/dragon.js?v=46"></script>
+<script src="js/creations/renard.js?v=46"></script>
+<script src="js/flore.js?v=46"></script>
+<script src="js/faune.js?v=46"></script>
+<script src="js/relief.js?v=46"></script>
+<script src="js/chair.js?v=46"></script>
+<script src="js/creations/fleurs.js?v=46"></script>
+<script src="js/creations/bouquet.js?v=46"></script>
+<script src="js/creations/millenaire.js?v=46"></script>
+<script src="js/creations/barriere.js?v=46"></script>
+<script src="js/creations/systeme.js?v=46"></script>
+<script src="js/creations/metropole.js?v=46"></script>
+<script src="js/creations/savane.js?v=46"></script>
+<script src="js/reliefs.js?v=46"></script>
+<script src="js/paysage.js?v=46"></script>
+<script src="js/creations/montagnes.js?v=46"></script>
+<script src="js/creations/natures.js?v=46"></script>
+<script src="js/ville.js?v=46"></script>
+<script src="js/creations/villes1.js?v=46"></script>
+<script src="js/creations/villes2.js?v=46"></script>
+<script src="js/creations/arbres.js?v=46"></script>
+<script src="js/creations/nuits.js?v=46"></script>
+<script src="js/creations/animaux.js?v=46"></script>
+<script src="js/creations/eaux.js?v=46"></script>
+<script src="js/creations/ciels.js?v=46"></script>
+<script src="js/atelier.js?v=46"></script>
+<script src="js/fleuriste.js?v=46"></script>
+<script src="js/trace.js?v=46"></script>
+<script src="js/titre.js?v=46"></script>
+<script src="js/sens.js?v=46"></script>
+<script src="js/orchestre.js?v=46"></script>
+<script src="js/son.js?v=46"></script>
+<script src="js/heure.js?v=46"></script>
+<script src="js/envers.js?v=46"></script>
+<script src="js/loupe.js?v=46"></script>
+<script src="js/textes.js?v=46"></script>
+<script src="js/visite.js?v=46"></script>
+<script src="js/barre.js?v=46"></script>
+<script src="js/favoris.js?v=46"></script>
+<script src="js/fonds.js?v=46"></script>
+<script src="js/acceleration.js?v=46"></script>
+<script src="js/platine.js?v=46"></script>
+<script src="js/musique.js?v=46"></script>
+<script src="js/terres.js?v=46"></script>
+<script src="js/monde.js?v=46"></script>
+<script src="js/app.js?v=46"></script>
 </body>
 </html>
