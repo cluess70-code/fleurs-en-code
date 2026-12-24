@@ -1,9 +1,29 @@
 // Création : un bassin de carpes koï vu du dessus. Chaque clic fait une onde dans l'eau.
 {
-const FS = `
+const ONDES = `
+float ondeClic(vec2 p){ float d = length(p - uClic.xy), a = uClic.z; return a > 6. ? 0. : sin((d - a*120.)*.16)*exp(-pow((d - a*120.)/34., 2.))*exp(-a*.8); }
+float goutte(vec2 p, float k){
+  float t = uT*.23 + k*.37, n = floor(t), a = fract(t)*4.3; vec2 c = vec2(h1(n*3.1 + k*7.), h1(n*5.7 + k*11.))*vec2(576., 632.);
+  float d = length(p - c); return sin((d - a*62.)*.20)*exp(-pow((d - a*62.)/20., 2.))*exp(-a*.9);
+}
+float ondes(vec2 p){ return ondeClic(p)*1.6 + goutte(p, 0.) + goutte(p, 1.) + goutte(p, 2.); }
+`;
+const EAU = `
+void main(){
+  vec2 p = P; float on = ondes(p);
+  vec2 q = p + on*7. + uSouris*-6.;
+  // Eau : reflets de lumière au fond, en mailles
+  vec2 z = q*.017; float cau = 1.; vec2 i = z;
+  for (float n = 1.; n < 4.; n++) { float t = uT*.42*(1. - .3/n); i = z*1.4 + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x)); cau = min(cau, abs(sin(i.x + n) + cos(i.y*1.1))*.5); }
+  vec3 c = uA*(.20 + .22*fbm(q*.007 + uT*.03)) + uD*pow(1. - cau, 16.)*.17;
+  c += uD*on*.55;
+  o = vec4(c*smoothstep(0., .8, uT), 1.);
+}`;
+const KOI = `
+uniform vec2 uCtr, uRay; uniform float uId, uVit, uTa, uDep, uOmbre, uVoile;
 // Un poisson nage sur un ovale : on déroule le pixel le long de ce chemin (x = le long du corps, y = en travers).
-vec4 koi(vec2 p, float id, vec2 centre, vec2 ray, float vit, float taille, float dep){
-  float t = uT*vit + dep; vec2 r = ray;
+vec4 koi(vec2 p, float id, vec2 centre, vec2 r, float vit, float taille, float dep){
+  float t = uT*vit + dep;
   vec2 tete = centre + r*vec2(cos(t), sin(t));
   vec2 dir = normalize(r*vec2(-sin(t), cos(t)))*sign(vit);
   float courbe = r.x*r.y/pow(length(r*vec2(sin(t), cos(t))), 3.)*sign(vit)*taille;          // le corps suit le virage
@@ -42,31 +62,14 @@ vec4 koi(vec2 p, float id, vec2 centre, vec2 ray, float vit, float taille, float
   }
   return res;
 }
-float ondeClic(vec2 p){ float d = length(p - uClic.xy), a = uClic.z; return a > 6. ? 0. : sin((d - a*120.)*.16)*exp(-pow((d - a*120.)/34., 2.))*exp(-a*.8); }
-float goutte(vec2 p, float k){
-  float t = uT*.23 + k*.37, n = floor(t), a = fract(t)*4.3; vec2 c = vec2(h1(n*3.1 + k*7.), h1(n*5.7 + k*11.))*vec2(576., 632.);
-  float d = length(p - c); return sin((d - a*62.)*.20)*exp(-pow((d - a*62.)/20., 2.))*exp(-a*.9);
-}
 void main(){
-  vec2 p = P; float on = ondeClic(p)*1.6 + goutte(p, 0.) + goutte(p, 1.) + goutte(p, 2.);
-  vec2 q = p + on*7. + uSouris*-6.;
-  // Eau : reflets de lumière au fond, en mailles
-  vec2 z = q*.017; float cau = 1.; vec2 i = z;
-  for (float n = 1.; n < 4.; n++) { float t = uT*.42*(1. - .3/n); i = z*1.4 + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x)); cau = min(cau, abs(sin(i.x + n) + cos(i.y*1.1))*.5); }
-  vec3 c = uA*(.20 + .22*fbm(q*.007 + uT*.03)) + uD*pow(1. - cau, 16.)*.17;
-  c += uD*on*.55;
-  float ne = smoothstep(.1, 1.5, uT);
-  // Trois couches : les plus profondes d'abord
-  for (float k = 0.; k < 5.; k++) {
-    float g = uGraine > .5 ? h1(k*3.7 + uGraine)*6.28 : 0.;
-    vec2 ctr = k < 1. ? vec2(300., 330.) : k < 2. ? vec2(286., 300.) : k < 3. ? vec2(170., 420.) : k < 4. ? vec2(400., 190.) : vec2(300., 330.);
-    vec2 ray = k < 1. ? vec2(230., 245.) : k < 2. ? vec2(165., 175.) : k < 3. ? vec2(110., 130.) : k < 4. ? vec2(118., 112.) : vec2(165., 175.);
-    float vit = k < 1. ? .20 : k < 2. ? .27 : k < 3. ? -.33 : k < 4. ? -.36 : .27;
-    float dep = k < 1. ? 1.0 : k < 2. ? 3.6 : k < 3. ? .6 : k < 4. ? 3.7 : .85;
-    float ta = k < 1. ? .80 : k < 2. ? 1.42 : k < 3. ? .72 : k < 4. ? .84 : 1.30;
-    vec4 om = koi(q + vec2(-15., -22.), k, ctr, ray, vit, ta, dep + g); c *= 1. - .62*om.a*ne;
-    vec4 f = koi(q, k, ctr, ray, vit, ta, dep + g); c = mix(c, f.rgb*(ta > 1. ? 1. : .72), f.a*ne);
-  }
+  vec2 p = P, q = p + ondes(p)*7. + uSouris*-6.;
+  vec4 f = koi(q - uOmbre*vec2(15., 22.), uId, uCtr, uRay, uVit, uTa, uDep);
+  o = uOmbre > .5 ? vec4(0., 0., 0., f.a*.62*uVoile) : vec4(f.rgb*(uTa > 1. ? 1. : .72), f.a*uVoile);
+}`;
+const NENUPHARS = `
+void main(){
+  vec2 p = P; float on = ondes(p), ne = smoothstep(.1, 1.5, uT), al = 0.; vec3 c = vec3(0.);
   // Nénuphars
   for (float k = 0.; k < 5.; k++) {
     vec2 ctr = k < 1. ? vec2(66., 78.) : k < 2. ? vec2(150., 34.) : k < 3. ? vec2(520., 566.) : k < 4. ? vec2(438., 606.) : vec2(548., 470.);
@@ -74,15 +77,21 @@ void main(){
     vec2 d = p - ctr - vec2(4.*sin(uT*.4 + k), 3.*cos(uT*.33 + k*2.)) - on*3.; float r = length(d), an = atan(d.y, d.x), am = abs(mod(an - k*1.9 + 3.1416, 6.28318) - 3.1416);
     if (r < R + 1.5 && am > .20) {
       vec3 v = mix(vec3(.08,.30,.16), vec3(.22,.52,.24), r/R)*(.85 + .3*pow(.5 + .5*cos(an*11.), 8.));
-      v += vec3(.45,.75,.42)*(smoothstep(R - 5., R - 1., r) + smoothstep(.27, .21, am))*.8; c = mix(c, v, .96*ne);
+      v += vec3(.45,.75,.42)*(smoothstep(R - 5., R - 1., r) + smoothstep(.27, .21, am))*.8; c = v; al = .97*ne;
     }
   }
   // Un lotus posé dessus
   vec2 d = p - vec2(66., 78.); float r = length(d), an = atan(d.y, d.x);
-  for (float k = 0.; k < 3.; k++) { float R = (40. - k*11.)*(.62 + .38*pow(abs(cos(an*3.5 + k*1.1)), .7))*smoothstep(1., 2.4, uT); if (r < R) c = mix(mix(uC, uB, .35 + .4*r/R - k*.12), uC, smoothstep(R - 4., R - 1., r)); }
+  for (float k = 0.; k < 3.; k++) { float R = (40. - k*11.)*(.62 + .38*pow(abs(cos(an*3.5 + k*1.1)), .7))*smoothstep(1., 2.4, uT); if (r < R) { al = ne; c = mix(mix(uC, uB, .35 + .4*r/R - k*.12), uC, smoothstep(R - 4., R - 1., r)); } }
   if (r < 7.*ne) c = vec3(1.,.80,.30);
-  o = vec4(c*smoothstep(0., .8, uT), 1.);
+  o = vec4(c, al);
 }`;
+// Chaque carpe est dessinée seulement dans un carré autour d'elle, pour rester fluide.
+const VS_CARRE = `#version 300 es
+uniform vec4 uCarre; out vec2 uv;
+void main(){ vec2 c = vec2(gl_VertexID&1, gl_VertexID>>1)*2.-1.; vec2 p = uCarre.xy + c*uCarre.z; uv = vec2(p.x/576., 1.-p.y/632.); gl_Position = vec4(uv*2.-1., 0., 1.); }`;
+// centre et rayons de l'ovale, vitesse, taille, départ ; les plus profondes d'abord
+const BANC = [[300, 330, 230, 245, .20, .80, 1.0], [286, 300, 165, 175, .27, 1.42, 3.6], [170, 420, 110, 130, -.33, .72, .6], [400, 190, 118, 112, -.36, .84, 3.7], [300, 330, 165, 175, .27, 1.30, .85]];
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
   id: 'koi', nom: 'Les carpes koï', envie: 'Je veux des poissons', autre: 'Générer d’autres carpes', teinte: '#ff8a5c',
@@ -93,10 +102,22 @@ CREATIONS.push({
     sakura: pal('Rose', [.18,.08,.28], [.94,.30,.52], [1,.88,.92], [.80,.52,.94]),
     nuit: pal('Bleu nuit', [.02,.09,.22], [.20,.44,.96], [.86,.93,1], [.32,.52,.94]),
   },
-  source: FS,
-  preparer(gl, { programme, plein, VS_PLEIN, ENTETE, communs }) {
-    const prog = programme(VS_PLEIN, ENTETE + FS);
-    return (t, o) => { gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); prog.utiliser(communs(t, o, this.palettes[o.palette])); plein(); };
+  source: KOI + EAU + NENUPHARS,
+  preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, communs, alpha }) {
+    const eau = programme(VS_PLEIN, ENTETE + ONDES + EAU), koi = programme(VS_CARRE, ENTETE + ONDES + KOI), nen = programme(VS_PLEIN, ENTETE + ONDES + NENUPHARS);
+    return (t, o) => {
+      const u = communs(t, o, this.palettes[o.palette]), voile = Math.min(1, Math.max(0, (t - .1) / 1.4)), r = Moteur.hasard(o.graine || 0);
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); eau.utiliser(u); plein(); alpha();
+      koi.utiliser({ ...u, uVoile: voile });
+      BANC.forEach(([cx, cy, rx, ry, vit, ta, dep], id) => {
+        const d = dep + (o.graine ? r() * 6.28 : 0), a = t * vit + d, sg = Math.sign(vit), tx = -rx * Math.sin(a) * sg, ty = ry * Math.cos(a) * sg, L = Math.hypot(tx, ty);
+        const x = cx + rx * Math.cos(a) - tx / L * 95 * ta, y = cy + ry * Math.sin(a) - ty / L * 95 * ta;   // milieu du corps
+        koi.mettre({ uCtr: [cx, cy], uRay: [rx, ry], uId: id, uVit: vit, uTa: ta, uDep: d });
+        gl.bindVertexArray(vide);
+        for (const ombre of [1, 0]) { koi.mettre({ uOmbre: ombre, uCarre: [x + ombre * 15, y + ombre * 22, 150 * ta + 14, 0] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      });
+      nen.utiliser(u); plein();
+    };
   },
 });
 }

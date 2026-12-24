@@ -7,7 +7,7 @@ const FIN = 9;                                   // instant où toutes les image
 const trouver = id => CREATIONS.find(c => c.id === id);
 const image = c => `img/${c.id}.jpg`;
 
-let creation = null, palette = '', graine = 0, debut = performance.now(), force = null, enPage = false;
+let creation = null, palette = '', graine = 0, debut = performance.now(), force = null, enPage = false, finesse = 1;
 const souris = [0, 0], but = [0, 0], angle = [0, 0], elan = [0, 0]; let clic = [0, 0, -1e9], prise = null;
 
 let moteur = null;
@@ -150,7 +150,7 @@ if (!calme) setInterval(() => { if (enPage && !document.hidden && $('voirCode').
 // ---------- Boucle ----------
 function rendre() {
   if (!moteur || !creation) return;
-  const d = Math.min(devicePixelRatio || 1, 2), l = enPage ? Math.max(1, Math.round($('cadre').clientWidth * d)) : 768, h = Math.round(l * 632 / 576);
+  const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, l = enPage ? Math.max(1, Math.round($('cadre').clientWidth * d)) : 768, h = Math.round(l * 632 / 576);
   if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   if (!prise) { angle[0] += elan[0]; elan[0] *= .95; }
@@ -158,9 +158,17 @@ function rendre() {
   moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)] });
 }
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
-const boucle = () => { if (force === null && toile.style.display === 'block') rendre(); requestAnimationFrame(boucle); };
+// Si l'ordinateur peine, on réduit la finesse de l'image plutôt que la fluidité.
+let avant = 0, lent = 0;
+const boucle = maintenant => {
+  const dt = maintenant - avant; avant = maintenant;
+  if (dt > 24 && dt < 250 && !document.hidden) lent++; else if (lent) lent -= .5;
+  if (lent > 60 && finesse > .6) { finesse -= .2; lent = 0; }
+  if (force === null && toile.style.display === 'block') rendre();
+  requestAnimationFrame(boucle);
+};
 router(true);
-if (!calme) boucle();
+if (!calme) requestAnimationFrame(boucle);
 // Prépare les autres créations en douceur, pour que le survol réponde tout de suite.
 if (moteur && !calme) CREATIONS.forEach((c, i) => setTimeout(() => { try { moteur.preparer(c); } catch (e) { console.error(c.id, e); } }, 1500 + i * 700));
 
