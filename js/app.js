@@ -41,7 +41,7 @@ const charger = (c, depart) => {
 // ---------- La galerie : des salles, chacune avec la couleur de ses murs et une rangée qui défile ----------
 const SALLES = [
   { id: 'jardin', nom: 'Le jardin', mur: '#5a1240', phrase: 'Ce qui pousse, éclôt et s’envole.', ids: ['bouquet', 'lys', 'rose', 'tournesol', 'lotus', 'orchidee', 'coquelicot', 'dahlia', 'pissenlit', 'tulipe', 'papillon'] },
-  { id: 'arbres', nom: 'Les arbres', mur: '#124226', phrase: 'Du bonsaï au baobab, au fil des saisons.', ids: ['cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
+  { id: 'arbres', nom: 'Les arbres', mur: '#124226', phrase: 'Du bonsaï au baobab, au fil des saisons.', ids: ['millenaire', 'cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
   { id: 'eau', nom: 'L’eau', mur: '#00474f', phrase: 'De l’étang jusqu’aux grands fonds.', ids: ['baleine', 'tortue', 'vague', 'recif', 'dauphin', 'pieuvre', 'koi', 'hippocampe', 'meduse'] },
   { id: 'animaux', nom: 'Les animaux', mur: '#6b1019', phrase: 'Poils, plumes et écailles, posés un par un.', ids: ['dragon', 'lion', 'renard', 'paon', 'chouette', 'panda', 'elephant', 'ara', 'chat'] },
   { id: 'ciel', nom: 'Le ciel', mur: '#24288a', phrase: 'En levant les yeux, de plus en plus loin.', ids: ['montgolfieres', 'saturne', 'aurore', 'eclipse', 'trounoir', 'terre', 'orage', 'fusee', 'galaxie'] },

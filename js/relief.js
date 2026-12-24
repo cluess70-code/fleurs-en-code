@@ -53,7 +53,7 @@ void main(){
 #endif
 }`;
 const VS_SOLIDE = `layout(location=0) in vec3 a; layout(location=1) in vec3 n; layout(location=2) in vec2 c; uniform float uType; out vec2 q; out vec3 N, W; out float vG, vK; out vec3 vC; out vec4 vO;
-void main(){ q = c; vG = 0.; vK = uType; vC = vec3(1.); W = uLieu + tourne(uTourne, a*uTaille);
+void main(){ q = c; vG = 0.; vK = uType; vC = vec3(1.); W = monde(a);
 #ifdef OMBRE
   gl_Position = uOmbre*vec4(W, 1.);
 #else
@@ -145,9 +145,18 @@ const monter = (gl, outils, { matiere, vent = VENT, creux = CREUX, air = AIR, ca
       };
       if (!repos) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, ombres.fb); gl.viewport(0, 0, carte, carte); gl.clear(gl.DEPTH_BUFFER_BIT); passe(1); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(...zone); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, ombres.tex); gl.activeTexture(gl.TEXTURE0); passe(0);
-      return { vue, oeil };
+      return { vue, lum, oeil, L };
     },
   };
 };
-return { plus, moins, fois, mele, scal, croix, unite, qx, tour, tourner, vers, produit, regard, perspective, sculpteur, tournage, terrain, monter };
+// Un gros tronc qui suit une ligne de points : rayon(u) et relief(u, angle) sculptent l'écorce.
+const tronc = (pts, rayon, relief, n = 28, pas = 7) => {
+  const P = [], I = [], L = [], cr = (a, b, c, d, t) => a.map((_, i) => .5 * (2 * b[i] + (c[i] - a[i]) * t + (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i]) * t * t + (3 * b[i] - a[i] - 3 * c[i] + d[i]) * t * t * t)), en = i => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < pas; k++) L.push(cr(en(i - 1), en(i), en(i + 1), en(i + 2), k / pas)); L.push(pts[pts.length - 1]); const m = L.length - 1; let X = null, long = 0; const G = [];
+  L.forEach((p, i) => { const T = unite(moins(L[Math.min(m, i + 1)], L[Math.max(0, i - 1)])); X = unite(X ? moins(X, fois(T, scal(X, T))) : croix(T, Math.abs(T[1]) < .9 ? [0, 1, 0] : [0, 0, 1])); const Y = croix(T, X), u = i / m, r = rayon(u); if (i) long += Math.hypot(...moins(p, L[i - 1])); G.push(Array.from({ length: n + 1 }, (_, k) => { const a = k / n * 2 * Math.PI, R = r * relief(u, a, long); return plus(p, plus(fois(X, Math.cos(a) * R), fois(Y, Math.sin(a) * R))); })); G[i].long = long; });
+  for (let i = 0; i <= m; i++) for (let k = 0; k <= n; k++) { const a = G[Math.max(0, i - 1)][k], b = G[Math.min(m, i + 1)][k], c = G[i][(k + n - 1) % n], d = G[i][(k + 1) % n], N = unite(croix(moins(d, c), moins(b, a))); P.push(...G[i][k], ...N, G[i].long, k / n); }
+  for (let i = 0; i < m; i++) for (let k = 0; k < n; k++) { const q = i * (n + 1) + k; I.push(q, q + 1, q + n + 1, q + 1, q + n + 2, q + n + 1); } return { P, I, ligne: L };
+};
+const assembler = liste => { const P = [], I = []; for (const s of liste) { const d = P.length / 8; for (const v of s.P) P.push(v); for (const i of s.I) I.push(i + d); } return { P, I }; };
+return { tronc, assembler, plus, moins, fois, mele, scal, croix, unite, qx, tour, tourner, vers, produit, regard, perspective, sculpteur, tournage, terrain, monter };
 })();

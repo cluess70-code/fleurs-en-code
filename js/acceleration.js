@@ -22,7 +22,7 @@ const Acceleration = (() => {
     boite.querySelector('b').textContent = e === 'absente' ? 'Tu vois des images fixes' : 'Les animations risquent de saccader';
     boite.querySelector('p').textContent = (e === 'absente' ? 'Ton navigateur ne peut pas lancer les animations\u00a0: ' : 'Ton navigateur dessine sans ta carte graphique\u00a0: ') + (nom && !mobile ? 'l’accélération graphique est sans doute désactivée. La réactiver prend une minute.' : 'essaie avec une version récente de Chrome, Edge, Firefox ou Safari.');
     if (nom && !mobile) for (const t of ETAPES[nom]) { const li = document.createElement('li'); li.textContent = t; liste.append(li); } else liste.hidden = true;
-    boite.querySelector('summary').textContent = 'Pourquoi, et comment y remédier';
+    boite.querySelector('summary').textContent = 'Comment y remédier';
     boite.querySelector('button').addEventListener('click', () => { boite.hidden = true; memoire(true); });
     boite.hidden = false;
   };

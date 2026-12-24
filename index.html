@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fleurs en code</title>
-<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code, à parcourir aussi en visite virtuelle 3D, accrochées dans sept salles : le jardin (grand bouquet, lys, rose, tournesol, lotus, orchidée, coquelicots, dahlia, pissenlit, tulipes, papillons), les arbres (cerisier, saule, érable, glycine, baobab, bonsaï, palmiers, bouleaux, sapin), l'eau (baleine, tortue marine, grande vague, récif de corail, dauphins, pieuvre, carpes koï, hippocampe, méduses), les animaux (dragon, lion, renard, paon, chouette, panda, éléphant, perroquet, chat), le ciel (montgolfières, Saturne, aurore boréale, éclipse, trou noir, Terre, orage, fusée, galaxie), la nuit (lanternes, château hanté, fête foraine, ville sous la pluie, train de nuit, phare, feu de camp, lucioles, feu d'artifice) et les tableaux (La Nuit étoilée, La Grande Vague, La Joconde, Le Cri, La Jeune Fille à la perle, Le Baiser, Stańczyk, Le Voyageur contemplant une mer de nuages, Impression soleil levant), qui se peignent coup par coup puis s'ouvrent en 3D. On change leurs couleurs, on en génère une autre et on joue avec à la souris.">
+<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code, à parcourir aussi en visite virtuelle 3D, accrochées dans sept salles : le jardin (grand bouquet, lys, rose, tournesol, lotus, orchidée, coquelicots, dahlia, pissenlit, tulipes, papillons), les arbres (arbre millénaire, cerisier, saule, érable, glycine, baobab, bonsaï, palmiers, bouleaux, sapin), l'eau (baleine, tortue marine, grande vague, récif de corail, dauphins, pieuvre, carpes koï, hippocampe, méduses), les animaux (dragon, lion, renard, paon, chouette, panda, éléphant, perroquet, chat), le ciel (montgolfières, Saturne, aurore boréale, éclipse, trou noir, Terre, orage, fusée, galaxie), la nuit (lanternes, château hanté, fête foraine, ville sous la pluie, train de nuit, phare, feu de camp, lucioles, feu d'artifice) et les tableaux (La Nuit étoilée, La Grande Vague, La Joconde, Le Cri, La Jeune Fille à la perle, Le Baiser, Stańczyk, Le Voyageur contemplant une mer de nuages, Impression soleil levant), qui se peignent coup par coup puis s'ouvrent en 3D. On change leurs couleurs, on en génère une autre et on joue avec à la souris.">
 <meta name="description" content="Choisis une image et regarde le code la dessiner.">
 <meta property="og:title" content="Fleurs en code">
 <meta property="og:description" content="Des images vivantes, dessinées caractère par caractère. Souffle dessus, attrape-les, offre-les.">
@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <header id="barre">
@@ -51,7 +51,7 @@
         <div class="pas"><h3>Le cerisier pousse dans du code</h3><p>Une seule règle&nbsp;: chaque branche se divise en branches plus petites, jusqu’aux fleurs. Voici le début du vrai code.</p><pre id="pousse" aria-hidden="true"></pre></div>
         <div class="pas"><h3>Quelques nombres, une autre saison</h3><p>L’arbre ne change pas. Seules ses couleurs changent, et une couleur, ici, ce sont trois nombres.</p><div id="quatre" class="puces" role="group" aria-label="Saison du cerisier"><button type="button" aria-pressed="true">Printemps</button><button type="button" aria-pressed="false">Été</button><button type="button" aria-pressed="false">Automne</button><button type="button" aria-pressed="false">Hiver</button></div></div>
         <div class="pas"><h3>Le trou noir plie la lumière</h3><p>Une formule dévie le fond étoilé autour de lui, une version simple de ce que fait la gravité. Rien n’est filmé&nbsp;: l’image est refaite plusieurs dizaines de fois par seconde.</p><p class="note souris">Bouge la souris pour changer d’angle.</p></div>
-        <div class="pas"><h3>À toi de jouer</h3><p>Soixante-cinq créations t’attendent, toutes fabriquées ainsi. Tu peux changer leurs couleurs, les toucher, ou dessiner la tienne avec un prénom.</p><div class="deux"><a class="fort" href="#jardin">Visiter la galerie</a><a class="bouton" href="#atelier">Ouvrir l’atelier</a></div></div>
+        <div class="pas"><h3>À toi de jouer</h3><p>Soixante-six créations t’attendent, toutes fabriquées ainsi. Tu peux changer leurs couleurs, les toucher, ou dessiner la tienne avec un prénom.</p><div class="deux"><a class="fort" href="#jardin">Visiter la galerie</a><a class="bouton" href="#atelier">Ouvrir l’atelier</a></div></div>
       </div>
       <div class="colle"><div id="plateau"><img src="img/dragon.jpg" alt="" width="576" height="632"></div></div>
     </div>
@@ -228,41 +228,42 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Fermer ce message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/moteur.js?v=26"></script>
-<script src="js/creations/tableaux.js?v=26"></script>
-<script src="js/creations/lys.js?v=26"></script>
-<script src="js/creations/terre.js?v=26"></script>
-<script src="js/creations/papillon.js?v=26"></script>
-<script src="js/creations/meduse.js?v=26"></script>
-<script src="js/creations/galaxie.js?v=26"></script>
-<script src="js/creations/koi.js?v=26"></script>
-<script src="js/creations/baleine.js?v=26"></script>
-<script src="js/creations/cerisier.js?v=26"></script>
-<script src="js/creations/aurore.js?v=26"></script>
-<script src="js/creations/artifice.js?v=26"></script>
-<script src="js/creations/dragon.js?v=26"></script>
-<script src="js/creations/renard.js?v=26"></script>
-<script src="js/flore.js?v=26"></script>
-<script src="js/faune.js?v=26"></script>
-<script src="js/relief.js?v=26"></script>
-<script src="js/creations/fleurs.js?v=26"></script>
-<script src="js/creations/bouquet.js?v=26"></script>
-<script src="js/creations/arbres.js?v=26"></script>
-<script src="js/creations/nuits.js?v=26"></script>
-<script src="js/creations/animaux.js?v=26"></script>
-<script src="js/creations/eaux.js?v=26"></script>
-<script src="js/creations/ciels.js?v=26"></script>
-<script src="js/atelier.js?v=26"></script>
-<script src="js/titre.js?v=26"></script>
-<script src="js/sens.js?v=26"></script>
-<script src="js/son.js?v=26"></script>
-<script src="js/heure.js?v=26"></script>
-<script src="js/envers.js?v=26"></script>
-<script src="js/loupe.js?v=26"></script>
-<script src="js/textes.js?v=26"></script>
-<script src="js/visite.js?v=26"></script>
-<script src="js/barre.js?v=26"></script>
-<script src="js/acceleration.js?v=26"></script>
-<script src="js/app.js?v=26"></script>
+<script src="js/moteur.js?v=27"></script>
+<script src="js/creations/tableaux.js?v=27"></script>
+<script src="js/creations/lys.js?v=27"></script>
+<script src="js/creations/terre.js?v=27"></script>
+<script src="js/creations/papillon.js?v=27"></script>
+<script src="js/creations/meduse.js?v=27"></script>
+<script src="js/creations/galaxie.js?v=27"></script>
+<script src="js/creations/koi.js?v=27"></script>
+<script src="js/creations/baleine.js?v=27"></script>
+<script src="js/creations/cerisier.js?v=27"></script>
+<script src="js/creations/aurore.js?v=27"></script>
+<script src="js/creations/artifice.js?v=27"></script>
+<script src="js/creations/dragon.js?v=27"></script>
+<script src="js/creations/renard.js?v=27"></script>
+<script src="js/flore.js?v=27"></script>
+<script src="js/faune.js?v=27"></script>
+<script src="js/relief.js?v=27"></script>
+<script src="js/creations/fleurs.js?v=27"></script>
+<script src="js/creations/bouquet.js?v=27"></script>
+<script src="js/creations/millenaire.js?v=27"></script>
+<script src="js/creations/arbres.js?v=27"></script>
+<script src="js/creations/nuits.js?v=27"></script>
+<script src="js/creations/animaux.js?v=27"></script>
+<script src="js/creations/eaux.js?v=27"></script>
+<script src="js/creations/ciels.js?v=27"></script>
+<script src="js/atelier.js?v=27"></script>
+<script src="js/titre.js?v=27"></script>
+<script src="js/sens.js?v=27"></script>
+<script src="js/son.js?v=27"></script>
+<script src="js/heure.js?v=27"></script>
+<script src="js/envers.js?v=27"></script>
+<script src="js/loupe.js?v=27"></script>
+<script src="js/textes.js?v=27"></script>
+<script src="js/visite.js?v=27"></script>
+<script src="js/barre.js?v=27"></script>
+<script src="js/acceleration.js?v=27"></script>
+<script src="js/app.js?v=27"></script>
 </body>
 </html>
