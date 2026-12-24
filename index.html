@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fleurs en code</title>
+<meta name="claude:search" content="Page qui génère des illustrations animées entièrement en code. On choisit une création, une couleur, puis on génère une nouvelle fleur. Deux lys roses lumineux et un bouton poussent sur fond noir, faits de caractères façon ASCII art, avec de la fumée et le code affiché dessous.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="scene" aria-label="Illustration animée">
+    <canvas id="toile" role="img" aria-label="Deux lys lumineux et un bouton qui s'ouvrent dans la fumée"></canvas>
+    <p id="erreur" hidden>Ce navigateur ne peut pas afficher l'animation (WebGL 2 est désactivé). Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
+    <pre id="code" aria-hidden="true"></pre>
+  </section>
+  <aside>
+    <h1>Fleurs en code</h1>
+    <fieldset>
+      <legend>Création</legend>
+      <div id="creations"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Couleur</legend>
+      <div id="couleurs"></div>
+    </fieldset>
+    <div class="actions">
+      <button id="generer" class="fort">Générer une autre fleur</button>
+      <button id="rejouer">Rejouer</button>
+      <button id="origine" hidden>Revenir à la première</button>
+    </div>
+    <label class="bascule"><input type="checkbox" id="voirCode" checked> Afficher le code sous la fleur</label>
+  </aside>
+</main>
+<script src="js/moteur.js"></script>
+<script src="js/creations/lys.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
