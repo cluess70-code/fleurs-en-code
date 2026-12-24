@@ -12,6 +12,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 - `js/faune.js` : les outils communs aux animaux (un squelette couvert de poils, de plumes ou d'écailles). Les animaux sont dans `animaux.js` et `eaux.js`, les scènes de ciel dans `ciels.js`.
 - `js/app.js` : la galerie, les salles, les boutons, la souris. `js/titre.js` : le grand titre en caractères. `polices/` : Unbounded, Figtree, Mona Sans et JetBrains Mono (licence OFL). `style.css` : la mise en page.
 - `js/sens.js` : le souffle dans le micro et la main devant la caméra. Rien ne s'allume sans un clic, et rien ne quitte le navigateur.
+- Les cartes à offrir (dans `app.js`) : le message tient dans l'adresse `#carte?...`, rien n'est enregistré.
 - `js/atelier.js` : l'atelier, qui dessine un mot ou une photo du visiteur. Tout reste dans son navigateur.
 - `img/` : les images fixes de la galerie, une par création.
 

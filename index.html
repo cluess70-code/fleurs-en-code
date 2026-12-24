@@ -5,9 +5,14 @@
 <title>Fleurs en code</title>
 <meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code, accrochées dans six salles : le jardin (lys, rose, tournesol, lotus, orchidée, coquelicots, dahlia, pissenlit, tulipes, papillons), les arbres (cerisier, saule, érable, glycine, baobab, bonsaï, palmiers, bouleaux, sapin), l'eau (baleine, tortue marine, grande vague, récif de corail, dauphins, pieuvre, carpes koï, hippocampe, méduses), les animaux (dragon, lion, renard, paon, chouette, panda, éléphant, perroquet, chat), le ciel (montgolfières, Saturne, aurore boréale, éclipse, trou noir, Terre, orage, fusée, galaxie) et la nuit (lanternes, château hanté, fête foraine, ville sous la pluie, train de nuit, phare, feu de camp, lucioles, feu d'artifice). On change leurs couleurs, on en génère une autre et on joue avec à la souris.">
 <meta name="description" content="Choisis une image et regarde le code la dessiner.">
+<meta property="og:title" content="Fleurs en code">
+<meta property="og:description" content="Des images vivantes, dessinées caractère par caractère. Souffle dessus, attrape-les, offre-les.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cluess70-code.github.io/fleurs-en-code/img/partage.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header id="barre">
@@ -24,6 +29,10 @@
       <p>Des images vivantes, dessinées caractère par caractère. Choisis-en une, change ses couleurs, touche-la&nbsp;: elle réagit.</p>
       <a class="fort" href="#jardin">Visiter la galerie</a>
     </div>
+  </section>
+  <section id="jouer" class="salle" data-mur="#6d2410">
+    <header><h2>Elles réagissent</h2><p>Trois façons de jouer avec, à essayer tout de suite.</p></header>
+    <div id="essais"></div>
   </section>
   <div id="galerie"></div>
   <section id="etabli" class="salle" data-mur="#0b4a34" data-lien="atelier">
@@ -67,6 +76,7 @@
     </fieldset>
     <div class="actions">
       <button id="generer" class="fort"></button>
+      <button id="offrir" type="button">Offrir en carte</button>
       <button id="rejouer">Rejouer</button>
       <button id="origine" hidden>Revenir à la première</button>
     </div>
@@ -103,6 +113,44 @@
   </aside>
 </main>
 
+<main id="carte" class="piece" hidden>
+  <section class="scene seul" aria-label="La carte">
+    <div id="cadreCarte" class="image">
+      <svg id="pli" viewBox="0 0 576 632" aria-hidden="true"><rect width="576" height="632" class="fondPli"/><path class="dos" d="M0 150 288 372 576 150V632H0z"/><path class="cote" d="M0 632 238 334 288 372 338 334 576 632z"/><path class="rabat" d="M0 0H576V150L288 388 0 150z"/><g class="sceau"><circle cx="288" cy="372" r="46"/><path d="M288 372c-4-26 4-30 0-34-14 10-14 24 0 34 0-22 24-22 32-12-6 14-20 16-32 12 18 8 18 24 6 30-12-6-12-20-6-30-14 12-30 6-32-6 10-12 26-6 32 6-18-8-32-22-24-32"/></g></svg>
+    </div>
+  </section>
+  <aside>
+    <div id="fermee">
+      <h2 id="pour" tabindex="-1"></h2>
+      <p id="parQui"></p>
+      <button id="ouvrirCarte" class="fort" type="button">Ouvrir la carte</button>
+    </div>
+    <div id="ouverte" hidden>
+      <p id="message"></p>
+      <p id="signe"></p>
+      <div class="actions">
+        <button id="encore" type="button">Revoir la carte</button>
+        <a id="repondre" class="fort" href="#">Répondre par une carte</a>
+        <a class="lien" href="#">Visiter la galerie</a>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<dialog id="ecrireCarte" aria-labelledby="titreCarte">
+  <form method="dialog">
+    <h2 id="titreCarte">Offrir une carte</h2>
+    <p id="choisie"></p>
+    <label class="champ" for="cartePour">Pour</label><input type="text" id="cartePour" maxlength="30" autocomplete="off" placeholder="Son prénom">
+    <label class="champ" for="carteMot">Ton message</label><textarea id="carteMot" maxlength="240" rows="4" placeholder="Joyeux anniversaire, celle-ci m’a fait penser à toi."></textarea>
+    <label class="champ" for="carteDe">De la part de</label><input type="text" id="carteDe" maxlength="30" autocomplete="off" placeholder="Ton prénom">
+    <div class="deux"><button id="copierCarte" class="fort" type="button">Copier le lien</button><button id="voirCarte" type="button">Voir la carte</button></div>
+    <button id="envoyerCarte" type="button" hidden>Envoyer avec une application</button>
+    <p class="note" id="noteCarte" role="status">Le message est écrit dans le lien : il n’est enregistré nulle part, et toute personne qui a le lien peut le lire.</p>
+    <button class="fermer" value="fermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
+  </form>
+</dialog>
+
 <footer id="pied">
   <div class="plan">
     <div class="apropos">
@@ -122,30 +170,30 @@
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=15"></script>
-<script src="js/creations/lys.js?v=15"></script>
-<script src="js/creations/terre.js?v=15"></script>
-<script src="js/creations/papillon.js?v=15"></script>
-<script src="js/creations/meduse.js?v=15"></script>
-<script src="js/creations/galaxie.js?v=15"></script>
-<script src="js/creations/koi.js?v=15"></script>
-<script src="js/creations/baleine.js?v=15"></script>
-<script src="js/creations/cerisier.js?v=15"></script>
-<script src="js/creations/aurore.js?v=15"></script>
-<script src="js/creations/artifice.js?v=15"></script>
-<script src="js/creations/dragon.js?v=15"></script>
-<script src="js/creations/renard.js?v=15"></script>
-<script src="js/flore.js?v=15"></script>
-<script src="js/faune.js?v=15"></script>
-<script src="js/creations/fleurs.js?v=15"></script>
-<script src="js/creations/arbres.js?v=15"></script>
-<script src="js/creations/nuits.js?v=15"></script>
-<script src="js/creations/animaux.js?v=15"></script>
-<script src="js/creations/eaux.js?v=15"></script>
-<script src="js/creations/ciels.js?v=15"></script>
-<script src="js/atelier.js?v=15"></script>
-<script src="js/titre.js?v=15"></script>
-<script src="js/sens.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/moteur.js?v=16"></script>
+<script src="js/creations/lys.js?v=16"></script>
+<script src="js/creations/terre.js?v=16"></script>
+<script src="js/creations/papillon.js?v=16"></script>
+<script src="js/creations/meduse.js?v=16"></script>
+<script src="js/creations/galaxie.js?v=16"></script>
+<script src="js/creations/koi.js?v=16"></script>
+<script src="js/creations/baleine.js?v=16"></script>
+<script src="js/creations/cerisier.js?v=16"></script>
+<script src="js/creations/aurore.js?v=16"></script>
+<script src="js/creations/artifice.js?v=16"></script>
+<script src="js/creations/dragon.js?v=16"></script>
+<script src="js/creations/renard.js?v=16"></script>
+<script src="js/flore.js?v=16"></script>
+<script src="js/faune.js?v=16"></script>
+<script src="js/creations/fleurs.js?v=16"></script>
+<script src="js/creations/arbres.js?v=16"></script>
+<script src="js/creations/nuits.js?v=16"></script>
+<script src="js/creations/animaux.js?v=16"></script>
+<script src="js/creations/eaux.js?v=16"></script>
+<script src="js/creations/ciels.js?v=16"></script>
+<script src="js/atelier.js?v=16"></script>
+<script src="js/titre.js?v=16"></script>
+<script src="js/sens.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>
