@@ -350,7 +350,7 @@ function preparer(gl, { programme, plein, vide, VS_PLEIN }) {
 }
 
 CREATIONS.push({
-  id: 'lys', nom: 'Les lys', envie: 'Je veux une fleur', autre: 'Générer une autre fleur', teinte: '#e58bb0', largeur: 576, hauteur: 632, palettes: PALETTES,
+  id: 'lys', nom: 'Les lys', envie: 'Je veux une fleur', autre: 'Générer une autre fleur', astuce: 'Glisse dessus pour tourner autour des fleurs.', teinte: '#e58bb0', largeur: 576, hauteur: 632, palettes: PALETTES,
   source: [VS_PETALE, FS_PETALE, FS_FUMEE].join('\n\n'), preparer,
 });
 }

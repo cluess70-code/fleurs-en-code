@@ -3,30 +3,42 @@
 <head>
 <meta charset="utf-8">
 <title>Fleurs en code</title>
-<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code. Un menu en mosaïque propose des lys, la Terre, des papillons, des méduses, des carpes koï, une baleine, une galaxie, un cerisier, une aurore boréale et un feu d'artifice. Chaque image est faite de petits caractères lumineux sur fond noir ; on change sa couleur, on en génère une autre et on joue avec à la souris.">
+<meta name="claude:search" content="Galerie d'illustrations animées dessinées entièrement en code, accrochées dans quatre salles : le jardin, l'eau, le ciel et la nuit. Lys, papillons, cerisier, méduses, carpes koï, baleine, Terre, galaxie, aurore boréale, dragon, renard et feu d'artifice. On change leurs couleurs, on en génère une autre et on joue avec à la souris.">
 <meta name="description" content="Choisis une image et regarde le code la dessiner.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<meta name="theme-color" content="#4f0d1a">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
+<header id="barre">
+  <a class="marque" href="#">Fleurs en code</a>
+  <nav id="salles" aria-label="Salles"></nav>
+  <button id="hasard">Surprends-moi</button>
+</header>
+
 <main id="accueil">
-  <header>
-    <h1>Que <span>veux-tu</span> voir&nbsp;?</h1>
-    <p>Choisis, et le code le dessine devant toi.</p>
-    <button id="hasard">Surprends-moi</button>
-  </header>
-  <nav id="mosaique" aria-label="Créations"></nav>
+  <section id="entree">
+    <a id="vedette" class="image" href="#dragon" aria-label="Ouvrir le dragon"></a>
+    <h1><canvas id="titre" aria-hidden="true"></canvas><span>Fleurs en code</span></h1>
+    <div class="accroche">
+      <p>Des images vivantes, dessinées caractère par caractère. Choisis-en une, change ses couleurs, touche-la&nbsp;: elle réagit.</p>
+      <a class="fort" href="#jardin">Visiter la galerie</a>
+    </div>
+  </section>
+  <div id="galerie"></div>
+  <footer>
+    <p>Aucune vidéo ici. Chaque image est calculée en direct par ton navigateur, et son code est public.</p>
+    <a href="https://github.com/cluess70-code/fleurs-en-code">Voir le code sur GitHub</a>
+  </footer>
 </main>
 
 <main id="piece" hidden>
   <section id="scene" aria-label="Illustration animée">
-    <div id="cadre"></div>
+    <div id="cadre" class="image"></div>
     <pre id="code" aria-hidden="true"></pre>
   </section>
   <aside>
-    <a id="retour" href="#">Toutes les créations</a>
+    <a id="retour" href="#">Retour à la salle</a>
     <div>
       <h2 id="nom" tabindex="-1"></h2>
       <p id="astuce"></p>
@@ -48,17 +60,20 @@
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=5"></script>
-<script src="js/creations/lys.js?v=5"></script>
-<script src="js/creations/terre.js?v=5"></script>
-<script src="js/creations/papillon.js?v=5"></script>
-<script src="js/creations/meduse.js?v=5"></script>
-<script src="js/creations/galaxie.js?v=5"></script>
-<script src="js/creations/koi.js?v=5"></script>
-<script src="js/creations/baleine.js?v=5"></script>
-<script src="js/creations/cerisier.js?v=5"></script>
-<script src="js/creations/aurore.js?v=5"></script>
-<script src="js/creations/artifice.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/moteur.js?v=6"></script>
+<script src="js/creations/lys.js?v=6"></script>
+<script src="js/creations/terre.js?v=6"></script>
+<script src="js/creations/papillon.js?v=6"></script>
+<script src="js/creations/meduse.js?v=6"></script>
+<script src="js/creations/galaxie.js?v=6"></script>
+<script src="js/creations/koi.js?v=6"></script>
+<script src="js/creations/baleine.js?v=6"></script>
+<script src="js/creations/cerisier.js?v=6"></script>
+<script src="js/creations/aurore.js?v=6"></script>
+<script src="js/creations/artifice.js?v=6"></script>
+<script src="js/creations/dragon.js?v=6"></script>
+<script src="js/creations/renard.js?v=6"></script>
+<script src="js/titre.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>
