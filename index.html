@@ -7,13 +7,13 @@
 <meta name="description" content="Choisis une image et regarde le code la dessiner.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <header id="barre">
   <a class="marque" href="#">Fleurs en code</a>
   <nav id="salles" aria-label="Salles"></nav>
-  <button id="hasard">Surprends-moi</button>
+  <button id="hasard" type="button">Surprends-moi</button>
 </header>
 
 <main id="accueil">
@@ -26,14 +26,28 @@
     </div>
   </section>
   <div id="galerie"></div>
+  <section id="etabli" class="salle" data-mur="#0b4a34" data-lien="atelier">
+    <div class="etabli">
+      <div>
+        <h2>L’atelier</h2>
+        <p>Écris un prénom ou choisis une photo. Le site en fait une image vivante, avec tes couleurs, ton décor et ton mouvement.</p>
+        <form id="essai">
+          <label for="essaiMot">Un prénom ou quelques mots</label>
+          <div><input id="essaiMot" maxlength="28" autocomplete="off" placeholder="Bonjour"><button class="fort">Dessiner</button></div>
+        </form>
+        <a class="lien" href="#atelier?photo">Partir plutôt d’une photo</a>
+      </div>
+      <a id="apercu" class="image" href="#atelier" aria-label="Ouvrir l’atelier"></a>
+    </div>
+  </section>
   <footer>
     <p>Aucune vidéo ici. Chaque image est calculée en direct par ton navigateur, et son code est public.</p>
     <a href="https://github.com/cluess70-code/fleurs-en-code">Voir le code sur GitHub</a>
   </footer>
 </main>
 
-<main id="piece" hidden>
-  <section id="scene" aria-label="Illustration animée">
+<main id="piece" class="piece" hidden>
+  <section id="scene" class="scene" aria-label="Illustration animée">
     <div id="cadre" class="image"></div>
     <pre id="code" aria-hidden="true"></pre>
   </section>
@@ -57,23 +71,52 @@
   </aside>
 </main>
 
+<main id="atelier" class="piece" hidden>
+  <section class="scene seul" aria-label="Ton image animée">
+    <div id="cadreAtelier" class="image"></div>
+  </section>
+  <aside>
+    <h2 id="titreAtelier" tabindex="-1">L’atelier</h2>
+    <div class="onglets" role="radiogroup" aria-label="Point de départ">
+      <label class="choix"><input type="radio" name="type" value="mot" checked><span>Un mot</span></label>
+      <label class="choix"><input type="radio" name="type" value="photo"><span>Une photo</span></label>
+    </div>
+    <div id="partMot"><label class="champ" for="mot">Ton texte, 28 caractères au plus</label><input id="mot" maxlength="28" autocomplete="off"></div>
+    <div id="partPhoto" hidden>
+      <div class="deux"><label class="choix fichier"><input type="file" id="fichier" accept="image/*"><span>Choisir une photo</span></label><button id="exemple">Photo d’exemple</button></div>
+      <label id="cadrage" class="curseur">Cadrage<input type="range" id="cadre0" min="0" max="1" step=".02" value=".5"></label>
+      <p class="note">Ta photo reste sur ton appareil, elle n’est envoyée nulle part.</p>
+      <p class="note" id="souci" role="alert" hidden></p>
+    </div>
+    <fieldset><legend>Couleur</legend><div id="tonsAtelier" class="puces"></div></fieldset>
+    <fieldset><legend>Décor</legend><div id="ambiances" class="puces"></div></fieldset>
+    <fieldset><legend>Mouvement</legend><div id="mouvements" class="puces"></div></fieldset>
+    <label id="reglage" class="curseur">Force du mouvement<input type="range" id="force" min="0" max="1" step=".05" value=".6"></label>
+    <div class="actions">
+      <button id="film" class="fort">Garder la vidéo</button>
+      <div class="deux"><button id="cliche">Garder l’image</button><button id="partage">Copier le lien</button></div>
+    </div>
+  </aside>
+</main>
+
 <canvas id="toile" role="img"></canvas>
 <p id="erreur" hidden>Ce navigateur ne peut pas lancer les animations (WebGL 2 est désactivé). Tu vois donc des images fixes. Essaie avec une version récente de Chrome, Edge, Firefox ou Safari.</p>
 
-<script src="js/moteur.js?v=6"></script>
-<script src="js/creations/lys.js?v=6"></script>
-<script src="js/creations/terre.js?v=6"></script>
-<script src="js/creations/papillon.js?v=6"></script>
-<script src="js/creations/meduse.js?v=6"></script>
-<script src="js/creations/galaxie.js?v=6"></script>
-<script src="js/creations/koi.js?v=6"></script>
-<script src="js/creations/baleine.js?v=6"></script>
-<script src="js/creations/cerisier.js?v=6"></script>
-<script src="js/creations/aurore.js?v=6"></script>
-<script src="js/creations/artifice.js?v=6"></script>
-<script src="js/creations/dragon.js?v=6"></script>
-<script src="js/creations/renard.js?v=6"></script>
-<script src="js/titre.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/moteur.js?v=7"></script>
+<script src="js/creations/lys.js?v=7"></script>
+<script src="js/creations/terre.js?v=7"></script>
+<script src="js/creations/papillon.js?v=7"></script>
+<script src="js/creations/meduse.js?v=7"></script>
+<script src="js/creations/galaxie.js?v=7"></script>
+<script src="js/creations/koi.js?v=7"></script>
+<script src="js/creations/baleine.js?v=7"></script>
+<script src="js/creations/cerisier.js?v=7"></script>
+<script src="js/creations/aurore.js?v=7"></script>
+<script src="js/creations/artifice.js?v=7"></script>
+<script src="js/creations/dragon.js?v=7"></script>
+<script src="js/creations/renard.js?v=7"></script>
+<script src="js/atelier.js?v=7"></script>
+<script src="js/titre.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

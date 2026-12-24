@@ -30,7 +30,7 @@ h2:focus{outline:none}
 /* Une image accrochée au mur : elle éclaire autour d'elle quand elle s'anime */
 .image{position:relative;display:block;aspect-ratio:576/632;background:#000;transition:box-shadow .9s}
 .image img,.image #toile{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.image.vive,#cadre{box-shadow:0 0 110px -14px color-mix(in srgb,var(--teinte) 62%,transparent)}
+.image.vive,#cadre,#cadreAtelier{box-shadow:0 0 110px -14px color-mix(in srgb,var(--teinte) 62%,transparent)}
 #toile{display:none;touch-action:pan-y}
 
 /* Entrée */
@@ -61,13 +61,36 @@ footer{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-
 footer p{max-width:520px;font-size:19px}
 footer a{font-weight:600;text-underline-offset:5px}
 
+/* L'atelier */
+#cadrage{margin-top:14px}
+.etabli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,110px);align-items:center}
+.etabli>div{max-width:520px;display:grid;gap:26px;justify-items:start}
+.etabli p{font-size:19px}
+#apercu{width:min(100%,560px);justify-self:end}
+form{width:100%}
+form label,.champ{display:block;margin-bottom:10px;color:var(--doux)}
+form div{display:flex}
+form .fort{flex:none}
+input:not([type]),input[type=text]{width:100%;min-height:54px;padding:8px 16px;font:inherit;font-size:20px;font-weight:600;color:var(--encre);background:color-mix(in srgb,#000 26%,var(--mur));border:1.5px solid var(--trait);border-radius:0}
+input::placeholder{color:var(--doux);font-weight:400}
+.lien{font-weight:600;text-underline-offset:5px}
+#atelier aside{gap:20px;align-self:start;padding-top:clamp(12px,4vh,40px)}
+.onglets,.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.onglets span,.fichier span{width:100%;justify-content:center}
+.deux button,.fichier span{padding-inline:8px;font-weight:600;line-height:1.2}
+.puces .choix span{min-height:44px;padding:6px 13px}
+.note{margin-top:10px;font-size:15px;color:var(--doux)}
+#souci{color:var(--encre);font-weight:600}
+.curseur{display:grid;gap:8px;color:var(--doux)}
+.curseur input{width:100%;accent-color:var(--encre)}
+
 /* Page d'une création */
-#piece{min-height:calc(100svh - var(--barre));display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:clamp(24px,5vw,84px);max-width:1320px;margin:auto;padding:0 var(--bord)}
-#scene{height:calc(100svh - var(--barre));position:sticky;top:var(--barre);display:flex;flex-direction:column;align-items:center;--l:min(100%,calc((100svh - var(--barre) - 170px)*576/632))}
-#cadre{width:var(--l);flex:none;background:#000 center/cover}
-#cadre #toile{cursor:grab}
-#cadre #toile:active{cursor:grabbing}
-#scene.seul{--l:min(100%,calc((100svh - var(--barre) - 40px)*576/632))}
+.piece{min-height:calc(100svh - var(--barre));display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:clamp(24px,5vw,84px);max-width:1320px;margin:auto;padding:0 var(--bord)}
+.scene{height:calc(100svh - var(--barre));position:sticky;top:var(--barre);display:flex;flex-direction:column;align-items:center;--l:min(100%,calc((100svh - var(--barre) - 170px)*576/632))}
+#cadre,#cadreAtelier{width:var(--l);flex:none;background:#000 center/cover}
+.scene #toile{cursor:grab}
+.scene #toile:active{cursor:grabbing}
+.scene.seul{--l:min(100%,calc((100svh - var(--barre) - 40px)*576/632))}
 #scene.seul #code{display:none}
 #code{flex:1;width:var(--l);margin:0;padding:12px 0 18px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font:13px/1.5 "JetBrains Mono",Consolas,Menlo,monospace;color:var(--doux);-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%)}
 #code div{white-space:pre-wrap;overflow-wrap:anywhere;padding-left:4.5ch;text-indent:-4.5ch}
@@ -83,7 +106,7 @@ aside h2{font-size:clamp(36px,3.9vw,54px);text-wrap:balance}
 fieldset{border:0;margin:0;padding:0}
 legend{padding:0;margin-bottom:10px;color:var(--doux)}
 .actions{display:grid;gap:10px}
-#couleurs{display:flex;gap:8px;flex-wrap:wrap}
+#couleurs,.puces{display:flex;gap:8px;flex-wrap:wrap}
 .choix{position:relative}
 .choix span{font-weight:500;padding:8px 15px}
 .choix input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -107,9 +130,12 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #vedette{height:auto;max-width:none;width:100%}
   #entree h1{position:relative;left:auto;top:auto;width:auto;margin:-21vw var(--bord) 0}
   .accroche{padding:22px var(--bord) 0;max-width:560px}
+  .etabli{grid-template-columns:minmax(0,1fr)}
+  #apercu{justify-self:start}
+  #salles a{font-size:15px;padding:10px 6px}
   .rang{grid-template-columns:minmax(0,1fr)}
-  #piece{grid-template-columns:minmax(0,1fr);gap:0}
-  #scene,#scene.seul{position:static;height:auto;--l:min(100%,520px)}
+  .piece{grid-template-columns:minmax(0,1fr);gap:0}
+  .scene,.scene.seul{position:static;height:auto;--l:min(100%,520px)}
   #code{flex:none;height:150px}
   aside{width:min(100%,520px);margin:auto;padding:16px 0 48px;gap:22px}
 }
