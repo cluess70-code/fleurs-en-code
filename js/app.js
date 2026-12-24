@@ -31,6 +31,7 @@ const SALLES = [
   { id: 'animaux', nom: 'Les animaux', mur: '#6b1019', phrase: 'Poils, plumes et écailles, posés un par un.', ids: ['dragon', 'lion', 'renard', 'paon', 'chouette', 'panda', 'elephant', 'ara', 'chat'] },
   { id: 'ciel', nom: 'Le ciel', mur: '#24288a', phrase: 'En levant les yeux, de plus en plus loin.', ids: ['montgolfieres', 'saturne', 'aurore', 'eclipse', 'trounoir', 'terre', 'orage', 'fusee', 'galaxie'] },
   { id: 'nuit', nom: 'La nuit', mur: '#1b1038', phrase: 'Ce qui ne se montre qu’après le coucher du soleil.', ids: ['lanternes', 'chateau', 'granderoue', 'ville', 'train', 'phare', 'campement', 'lucioles', 'artifice'] },
+  { id: 'tableaux', nom: 'Les tableaux', mur: '#3d2412', phrase: 'Neuf chefs-d’œuvre repeints coup par coup d’après l’original, puis ouverts en relief.', ids: ['nuit-etoilee', 'grande-vague', 'joconde', 'cri', 'perle', 'baiser', 'stanczyk', 'voyageur', 'soleil-levant'] },
 ];
 const ENTREE = '#4f0d1a', salleDe = c => SALLES.find(s => s.ids.includes(c.id)) || SALLES[0];
 CREATIONS.sort((a, b) => SALLES.flatMap(s => s.ids).indexOf(a.id) - SALLES.flatMap(s => s.ids).indexOf(b.id));
@@ -60,7 +61,7 @@ for (const s of SALLES) {
       b.addEventListener('click', () => { voulue[c.id] = id; for (const x of tons.children) x.setAttribute('aria-pressed', x === b); touche = performance.now(); if (vive !== k) animer(k); palette = id; if (calme) rendre(); });
       tons.append(b);
     }
-    cartel.append(h3, tons, el('p', '', c.astuce)); carte.append(a, cartel); rang.append(carte);
+    cartel.append(h3, tons, el('p', '', c.artiste ? `${c.artiste}, ${c.date}` : c.astuce)); carte.append(a, cartel); rang.append(carte);
   }
   // Une flèche de chaque côté fait glisser la rangée, trois images à la fois.
   if (s.ids.length > 3) {
@@ -155,7 +156,7 @@ const ouvrir = c => {
   enPage = true; if (!$('carte').hidden) { Son.taire(); cartes.arreter(); } montrer('piece'); if (vive) vive.boite.classList.remove('vive'); vive = null; peindre(salleDe(c).mur); $('retour').textContent = salleDe(c).nom; $('retour').href = '#' + salleDe(c).id;
   for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === $('retour').hash);
   document.documentElement.style.setProperty('--teinte', c.teinte);
-  $('nom').textContent = c.nom; $('astuce').textContent = c.astuce || ''; $('generer').textContent = c.autre; $('origine').hidden = true;
+  $('nom').textContent = c.nom; $('astuce').textContent = (c.artiste ? `${c.artiste}, ${c.date}. ` : '') + (c.astuce || ''); $('generer').textContent = c.autre; $('origine').hidden = true;
   const i = CREATIONS.indexOf(c), n = CREATIONS.length;
   for (const [id, v] of [['avant', CREATIONS[(i + n - 1) % n]], ['apres', CREATIONS[(i + 1) % n]]]) { $(id).textContent = v.nom; $(id).href = '#' + v.id; }
   const ok = charger(c, 0); if (voulue[c.id]) palette = voulue[c.id];
@@ -178,7 +179,7 @@ const codes = () => {
   for (const a of $('salles').children) a.toggleAttribute('aria-current', a.hash === '#codes');
   if (!$('listeCodes').children.length) for (const s of SALLES) {
     const sec = el('section'), h = el('h3'), lien = el('a', '', s.nom), ul = el('ul'); lien.href = '#' + s.id; h.append(lien); sec.append(h, ul);
-    for (const c of s.ids.map(trouver)) { const li = el('li'), a = el('a'), p = photo(c); a.href = '#' + c.id; a.append(p, el('b', '', c.nom)); const place = el('span', 'place', 'Code à venir'); place.id = 'code-' + c.id; li.append(a, place); ul.append(li); }
+    for (const c of s.ids.map(trouver)) { const li = el('li'), a = el('a'), p = photo(c); a.href = '#' + c.id; const titre = el('b', '', c.nom); a.append(p, titre); if (c.artiste) titre.append(el('small', '', `${c.artiste}, ${c.date}`)); const place = el('span', 'place', 'Code à venir'); place.id = 'code-' + c.id; li.append(a, place); ul.append(li); }
     $('listeCodes').append(sec);
   }
   $('salles').scrollLeft = 1e4;

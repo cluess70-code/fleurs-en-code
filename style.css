@@ -167,6 +167,7 @@ input::placeholder{color:var(--doux);font-weight:400}
 #listeCodes li a{display:flex;align-items:center;gap:16px;text-decoration:none;border-radius:18px;transition:background .2s}
 #listeCodes li a:hover{background:color-mix(in srgb,var(--encre) 12%,transparent)}
 #listeCodes img{width:72px;height:79px;object-fit:cover;border-radius:16px;flex:none}
+#listeCodes small{display:block;font-weight:400;font-size:14px;opacity:.76;margin-top:3px}
 .place{display:grid;place-items:center;border:1.5px dashed var(--trait);border-radius:16px;color:var(--doux);font-size:15px;text-align:center}
 
 /* L'envers du décor : le texte défile à gauche, l'image fabriquée en direct reste à droite */

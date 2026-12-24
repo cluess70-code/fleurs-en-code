@@ -1,6 +1,6 @@
 # Fleurs en code
 
-Des illustrations animées, dessinées entièrement par du code, dans six salles : le jardin, les arbres, l'eau, les animaux, le ciel et la nuit.
+Des illustrations animées, dessinées entièrement par du code, dans sept salles : le jardin, les arbres, l'eau, les animaux, le ciel, la nuit et les tableaux.
 
 Le site en ligne : https://cluess70-code.github.io/fleurs-en-code/
 
@@ -10,6 +10,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 - `js/creations/` : un fichier par création (formes, couleurs, mouvement).
 - `js/flore.js` : les outils communs aux fleurs, aux arbres et aux scènes de nuit (pétales en 3D, branches, feuilles, essaims de lumières). Leurs descriptions sont dans `fleurs.js`, `arbres.js` et `nuits.js`.
 - `js/faune.js` : les outils communs aux animaux (un squelette couvert de poils, de plumes ou d'écailles). Les animaux sont dans `animaux.js` et `eaux.js`, les scènes de ciel dans `ciels.js`.
+- `js/creations/tableaux.js` : neuf tableaux célèbres qui se peignent coup par coup, puis dont les plans s'écartent en 3D. Les coups de pinceau de chaque œuvre (place, taille, sens, couleur, plan) sont dans `js/tableaux/`. Ils sont calculés d'avance par `outils/peindre.py` et `outils/plans.py` à partir d'une reproduction de l'œuvre ; aucune photo n'est chargée par le site.
 - `js/app.js` : la galerie, les salles, les boutons, la souris. `js/titre.js` : le grand titre en caractères. `polices/` : Unbounded, Figtree, Mona Sans et JetBrains Mono (licence OFL). `style.css` : la mise en page.
 - `js/sens.js` : le souffle dans le micro et la main devant la caméra. Rien ne s'allume sans un clic, et rien ne quitte le navigateur.
 - `js/son.js` : les ambiances, fabriquées en code avec le son du navigateur, et la danse sur un morceau choisi par le visiteur (le fichier n'est jamais envoyé).
@@ -23,5 +24,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 Pour ajouter une création : copie un fichier de `js/creations/`, change son `id`, son `nom` et son `envie` (le texte du bouton), ajoute une image `img/<id>.jpg`, puis une ligne `<script>` dans `index.html`. Ajoute enfin son `id` à une salle dans `SALLES`, au début de `js/app.js`.
 
 Photo d'exemple de l'atelier : Stefan van der Walt (CC0).
+
+Tableaux : œuvres du domaine public (Van Gogh, Hokusai, Léonard de Vinci, Munch, Vermeer, Klimt, Matejko, Friedrich, Monet), d'après les reproductions de Wikimedia Commons.
 
 Contours des continents : Natural Earth (domaine public).
