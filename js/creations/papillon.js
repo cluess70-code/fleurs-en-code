@@ -59,7 +59,7 @@ void main(){
 const pal = (nom, a, b, c, d) => ({ nom, a, b, c, d });
 CREATIONS.push({
   id: 'papillon', nom: 'Les papillons', envie: 'Je veux des papillons', autre: 'Générer d’autres papillons', teinte: '#ffb46b',
-  astuce: 'Glisse dessus pour les faire pivoter.',
+  astuce: 'Bouge la main devant ta caméra : ils viennent à toi. Clique pour les faire s’envoler.',
   palettes: {
     monarque: pal('Monarque', [.72,.20,.04], [1,.52,.10], [1,.93,.80], [1,.78,.26]),
     morpho: pal('Morpho', [.04,.16,.62], [.12,.56,1], [.88,.97,1], [.42,.92,1]),
@@ -69,7 +69,7 @@ CREATIONS.push({
   source: VS_AILE + '\n' + FS_AILE,
   preparer(gl, { programme, plein, VS_PLEIN, ENTETE, communs, alpha, maille, rubans }) {
     const fond = programme(VS_PLEIN, ENTETE + FOND), aile = programme(VS_AILE, FS_AILE), m = maille(30, 72), corps = rubans();
-    let g0 = null, vol;
+    let g0 = null, vol, suivi = 0; const pres = [288, 316];
     return (t, o) => {
       const P = this.palettes[o.palette], angle = o.angle || [0, 0], souris = o.souris || [0, 0];
       if (g0 !== o.graine) {
@@ -78,12 +78,17 @@ CREATIONS.push({
           .map(([x, y, s, cap, p]) => ({ x: x + v(40), y: y + v(36), s: s * (1 + v(.22)), cap: cap + v(.35), p: p + v(3) }));
       }
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); fond.utiliser(communs(t, o, P)); plein();
+      // Une main devant la caméra attire les papillons, un clic ou un souffle les disperse.
+      const main = o.main || [288, 316, 0], clic = o.clic || [0, 0, 99], peur = clic[2] < 3.4 ? Math.sin(Math.min(1, clic[2] / .7) * 1.5708) * (1 - Math.min(1, Math.max(0, clic[2] - 1.2) / 2.2)) ** 2 : 0;
+      suivi += (main[2] - suivi) * .04; for (const k of [0, 1]) pres[k] += (main[k] - pres[k]) * .09;
       vol.forEach((b, i) => {
         const gros = b.s > .7, ne = Math.min(1, Math.max(0, (t - (gros ? .1 : .9 + i * .25)) / 1.5)); if (!ne) return;
         const e = 1 - (1 - ne) ** 3, vit = gros ? 2.3 : 7;
-        const onde = Math.sin(t * vit + b.p), bat = (gros ? .26 : .5) + (gros ? .46 : .75) * onde + (1 - e) * .9;
-        const x = b.x + (gros ? 16 : 46) * Math.sin(t * (gros ? .5 : .33) + b.p) + (1 - e) * (b.x < 288 ? -260 : 260) * (gros ? .4 : 1);
-        const y = b.y + (gros ? 14 : 34) * Math.sin(t * .47 + b.p * 2) - onde * (gros ? 7 : 5) + (1 - e) * 220;
+        const onde = Math.sin(t * vit + b.p + 9 * peur), bat = (gros ? .26 : .5) + (gros ? .46 : .75) * onde + (1 - e) * .9;
+        let x = b.x + (gros ? 16 : 46) * Math.sin(t * (gros ? .5 : .33) + b.p) + (1 - e) * (b.x < 288 ? -260 : 260) * (gros ? .4 : 1);
+        let y = b.y + (gros ? 14 : 34) * Math.sin(t * .47 + b.p * 2) - onde * (gros ? 7 : 5) + (1 - e) * 220;
+        const tour = t * (.7 + i * .13) + i * 1.6, loin = gros ? 0 : 118 + 16 * i; x += (pres[0] + Math.cos(tour) * loin - x) * suivi * .9; y += (pres[1] + Math.sin(tour) * loin * .8 - y) * suivi * .9;
+        if (peur) { const dx = x - clic[0] + (i - 2) * 9, dy = y - clic[1] - 40, d = Math.hypot(dx, dy) || 1, f = (gros ? 150 : 300) * peur; x += dx / d * f; y += dy / d * f - 40 * peur; }
         const cap = b.cap + .10 * Math.sin(t * .6 + b.p), lac = angle[0] + souris[0] * .35 + .15 * Math.sin(t * .4 + b.p), tang = -.30 + Math.max(-1, Math.min(1, angle[1])) - souris[1] * .25;
         const u = { uA: P.a, uB: P.b, uC: P.c, uD: P.d, uT: t, uGraine: g0 % 17, uTaille: b.s * (.4 + .6 * e), uCap: cap, uLac: lac, uTang: tang, uLieu: [x, y], uFondu: e * (gros ? 1 : .8), uBat: bat };
         alpha(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.depthFunc(gl.LEQUAL);

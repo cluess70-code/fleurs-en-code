@@ -139,7 +139,7 @@ fleur({
 });
 
 fleur({
-  id: 'pissenlit', nom: 'Le pissenlit', envie: 'Je veux un pissenlit', autre: 'Cueillir un autre pissenlit', teinte: '#bfe3ff', pastille: 'd', astuce: 'Clique pour souffler dessus et voir les graines s’envoler.',
+  id: 'pissenlit', nom: 'Le pissenlit', envie: 'Je veux un pissenlit', autre: 'Cueillir un autre pissenlit', repos: 9.2, teinte: '#bfe3ff', pastille: 'd', astuce: 'Souffle dans ton micro, ou clique : les graines s’envolent.',
   palettes: { matin: pal('Matin', [.05,.16,.30], [.62,.80,.95], [1,1,1], [.62,.86,1]), couchant: pal('Couchant', [.28,.08,.20], [1,.62,.42], [1,.94,.84], [1,.62,.42]), foret: pal('Forêt', [.02,.17,.14], [.56,.90,.62], [.96,1,.90], [.62,1,.66]), nuit: pal('Nuit', [.05,.04,.22], [.60,.52,1], [.96,.94,1], [.70,.60,1]) },
   composer(L) {
     const boule = (x, y, s, sol, n, ret, part) => {
