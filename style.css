@@ -242,7 +242,7 @@ textarea:focus-visible{outline:3px solid var(--encre);outline-offset:4px}
 .piece{min-height:calc(100svh - var(--barre));display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:clamp(24px,5vw,84px);max-width:1320px;margin:auto;padding:0 var(--bord)}
 .scene{height:calc(100svh - var(--barre));position:sticky;top:var(--barre);display:flex;flex-direction:column;align-items:center;--l:min(100%,calc((100svh - var(--barre) - 170px)*576/632))}
 #cadre,#cadreAtelier{width:var(--l);flex:none;background:#000 center/cover}
-.scene #toile{cursor:grab}
+.scene #toile{cursor:grab;touch-action:none}
 .scene #toile:active{cursor:grabbing}
 .scene.seul{--l:min(100%,calc((100svh - var(--barre) - 40px)*576/632))}
 #scene.seul #code{display:none}
@@ -402,12 +402,20 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 #commandes [aria-pressed=true]{background:var(--encre);color:var(--mur)}
 #commandes .rond{width:48px;padding:0;flex:none}
 #commandes svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#manche{display:none;position:absolute;left:16px;bottom:88px;width:112px;height:112px;border-radius:50%;background:rgb(255 243 234/.12);border:1.5px solid rgb(255 243 234/.34);touch-action:none}
-#manche i{position:absolute;inset:32px;border-radius:50%;background:rgb(255 243 234/.82)}
-.sans :is(#musee,#planVisite,#aideVisite,#commandes,#manche,.ou){display:none}
+#fleches{position:absolute;left:50%;bottom:96px;width:300px;height:150px;translate:-50% 0;perspective:420px;pointer-events:none;transition:opacity .35s,bottom .5s cubic-bezier(.2,.8,.2,1)}
+#fleches.partie{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s,bottom .5s}
+#fleches .disque{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:rotateX(60deg) rotateZ(var(--cap,0rad))}
+#fleches button{position:absolute;left:-44px;top:-36px;width:88px;height:72px;min-height:0;padding:0;border:0;border-radius:50%;background:none;transform:rotate(var(--a)) translateY(calc(-1*var(--r,84px)));pointer-events:auto;display:grid;place-items:center}
+#fleches svg{width:84px;height:58px;fill:none;stroke:#fff6ee;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 5px 3px rgb(0 0 0/.65));transition:stroke .2s,translate .25s}
+#fleches button:is(:hover,:focus-visible) svg{stroke:var(--teinte,#ffd9a8);translate:0 -8px}
+#fleches button:focus-visible{outline:3px solid #fff}
+#fleches p{position:absolute;left:50%;bottom:100%;translate:-50% 0;width:max-content;max-width:88vw;padding:7px 16px;border-radius:18px;background:var(--vitre);font-size:16px;font-weight:600}
+#fleches p:empty{display:none}
+.sans :is(#musee,#planVisite,#aideVisite,#commandes,#fleches,.ou){display:none}
 #sansVisite{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;padding:var(--bord);text-align:center}
 #sansVisite p{max-width:46ch;font-size:20px}
-@media(pointer:coarse){#manche{display:block}.devant #manche{opacity:.0;pointer-events:none}}
+.devant #fleches{bottom:calc(var(--fiche,212px) - 22px);--r:min(290px,38vw)}
+.devant #fleches button:last-child{--r:62px}
 @media(max-width:820px){
   #aideVisite{top:auto;bottom:216px;max-width:calc(100% - 40px);font-size:16px}
   #planVisite{width:104px;right:14px;top:calc(var(--barre) + 2px)}

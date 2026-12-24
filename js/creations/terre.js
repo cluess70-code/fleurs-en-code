@@ -32,7 +32,7 @@ void main(){
 
   if (r < 1.) {
     vec3 N = vec3(d, sqrt(1. - r*r));
-    float tang = .32 + clamp(uAngle.y, -1.2, 1.2), lac = 1.40 - uT*.16 - uAngle.x;
+    float tang = .32 - clamp(uAngle.y, -1.2, 1.2), lac = 1.40 - uT*.16 - uAngle.x;
     vec3 q = tourner(N, -lac, tang);
     float sol = terre(q), relief = fbm(q*6. + 2.), pole = smoothstep(.80, .93, abs(q.y) + .10*relief);
     float jour = dot(N, soleil), lum = smoothstep(-.12, .85, jour);

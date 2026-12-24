@@ -89,7 +89,7 @@ CREATIONS.push({
         let y = b.y + (gros ? 14 : 34) * Math.sin(t * .47 + b.p * 2) - onde * (gros ? 7 : 5) + (1 - e) * 220;
         const tour = t * (.7 + i * .13) + i * 1.6, loin = gros ? 0 : 118 + 16 * i; x += (pres[0] + Math.cos(tour) * loin - x) * suivi * .9; y += (pres[1] + Math.sin(tour) * loin * .8 - y) * suivi * .9;
         if (peur) { const dx = x - clic[0] + (i - 2) * 9, dy = y - clic[1] - 40, d = Math.hypot(dx, dy) || 1, f = (gros ? 150 : 300) * peur; x += dx / d * f; y += dy / d * f - 40 * peur; }
-        const cap = b.cap + .10 * Math.sin(t * .6 + b.p), lac = angle[0] + souris[0] * .35 + .15 * Math.sin(t * .4 + b.p), tang = -.30 + Math.max(-1, Math.min(1, angle[1])) - souris[1] * .25;
+        const cap = b.cap + .10 * Math.sin(t * .6 + b.p), lac = -angle[0] + souris[0] * .35 + .15 * Math.sin(t * .4 + b.p), tang = -.30 + Math.max(-1, Math.min(1, angle[1])) - souris[1] * .25;
         const u = { uA: P.a, uB: P.b, uC: P.c, uD: P.d, uT: t, uGraine: g0 % 17, uTaille: b.s * (.4 + .6 * e), uCap: cap, uLac: lac, uTang: tang, uLieu: [x, y], uFondu: e * (gros ? 1 : .8), uBat: bat };
         alpha(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.depthFunc(gl.LEQUAL);
         aile.utiliser(u);

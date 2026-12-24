@@ -63,7 +63,7 @@ vec3 poser(vec3 p, float tete, float queue, float n){
   float f = smoothstep(.93, 1., sin(uT*1.1 + sign(p.z)*1.2))*sin(uT*26.)*smoothstep(214., 250., p.y)*tete; p.z += 5.*f;
   vec3 q = p - c; q.xy = r2(uTete.y*tete + .03*sin(uT*.7))*q.xy; q.xz = r2(uTete.x*tete)*q.xz; q.yz = r2(.10*sin(uT*.43)*tete)*q.yz; return mix(p, c + q, step(.001, tete));
 }
-vec3 tourner(vec3 p){ p.xz = r2(2.02 + uAngle.x + uSouris.x*.10)*p.xz; p.yz = r2(-.16 + clamp(uAngle.y, -.25, .7))*p.yz; return p; }
+vec3 tourner(vec3 p){ p.xz = r2(2.02 - uAngle.x + uSouris.x*.10)*p.xz; p.yz = r2(-.16 + clamp(uAngle.y, -.25, .7))*p.yz; return p; }
 vec4 ecran(vec3 p){ float f = 900./(900. - p.z); return vec4((p.x*1.72*f - 8.)/288., (p.y*1.72*f - 256.)/316., -p.z/600., 1.); }
 `;
 const VS = `#version 300 es

@@ -31,7 +31,7 @@ vec3 surface(vec2 a){
   return colonne(.69) + vec3((v - .5)*46.*(1.-u) + 24.*u*u, 17. + 21.*u - 6.*v*(1.-u), 0.);
 }
 vec3 tourner(vec3 p){
-  float lac = .46 + .10*sin(uT*.21) + uAngle.x + uSouris.x*.16, tang = .40 + clamp(uAngle.y, -1., 1.) + uSouris.y*.12;
+  float lac = .46 + .10*sin(uT*.21) - uAngle.x + uSouris.x*.16, tang = .40 + clamp(uAngle.y, -1., 1.) + uSouris.y*.12;
   p.xy = mat2(cos(.13), -sin(.13), sin(.13), cos(.13))*p.xy;
   p.xz = mat2(cos(lac), sin(lac), -sin(lac), cos(lac))*p.xz; p.yz = mat2(cos(tang), sin(tang), -sin(tang), cos(tang))*p.yz; return p;
 }`;

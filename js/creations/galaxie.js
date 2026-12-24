@@ -17,7 +17,7 @@ void main(){
   float naissance = smoothstep(0., 1., uT*.62 - r*.9);
   r *= mix(1.9, 1., naissance);
   vec3 p = vec3(cos(th)*r, (h1(i*.0713) - .5)*(.06 + .24*exp(-r*7.)), sin(th)*r)*300.;
-  float tang = .98 + clamp(uAngle.y, -.9, .9) + uSouris.y*.12, lac = uAngle.x + uSouris.x*.15;
+  float tang = .98 + clamp(uAngle.y, -.9, .9) + uSouris.y*.12, lac = -uAngle.x + uSouris.x*.15;
   p.xz = rot(lac)*p.xz; p.yz = rot(tang)*p.yz; p.xy = rot(-.38)*p.xy;
   float prof = 900./(900. - p.z);
   vec2 q = vec2(288., 312.) + vec2(p.x, -p.y)*prof;

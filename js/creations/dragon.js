@@ -18,7 +18,7 @@ void repere(float s, out vec3 C, out vec3 T, out vec3 U, out vec3 S){          /
 float rayon(float s){ return mix(23., 47., smoothstep(0., .34, s))*pow(max(1. - s*.985, 0.), .62); }
 vec3 machoire(vec3 p){ float a = -uGueule; p -= vec3(30., -7., 0.); p.xy = mat2(cos(a), sin(a), -sin(a), cos(a))*p.xy; return p + vec3(30., -7., 0.); }
 vec3 tourner(vec3 p){
-  float l = uAngle.x + uSouris.x*.22 + .06*sin(uT*.3), g = clamp(uAngle.y, -1.1, 1.1) + uSouris.y*.14;
+  float l = -uAngle.x + uSouris.x*.22 + .06*sin(uT*.3), g = clamp(uAngle.y, -1.1, 1.1) + uSouris.y*.14;
   p.xz = mat2(cos(l), sin(l), -sin(l), cos(l))*p.xz; p.yz = mat2(cos(g), sin(g), -sin(g), cos(g))*p.yz; return p;
 }
 vec4 ecran(vec3 p){ float f = 1000./(1000. - p.z); return vec4(p.x*f/288., p.y*f/316., -p.z/900., 1.); }

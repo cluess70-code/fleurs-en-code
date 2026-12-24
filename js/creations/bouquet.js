@@ -189,7 +189,7 @@ precision highp float; in vec2 q; in float vA; out vec4 o; uniform vec3 uD; void
     return (t, o) => {
       if (!modeles) batir(); if (g0 !== o.graine) { g0 = o.graine; composer(g0 || 0); }
       const u = communs(t, o, this.palettes[o.palette]), age = u.uClic[2], f = teindre[o.palette] || teindre.hollande; if (teint.p !== o.palette) { teint = { p: o.palette }; for (const n in K) teint[n] = n === 'feuille' || n === 'papillon' ? K[n] : f(K[n]); if (o.palette === 'automne') teint.feuille = [[.42,.26,.06], [.26,.20,.05], [.72,.44,.12]]; }
-      lampe = mele(lampe, u.uSouris, t < .1 ? 1 : .08); const lacet = u.uAngle[0] * 1.1 + .20 * Math.sin(t * .22), tang = Math.max(-.12, Math.min(.75, .09 + u.uAngle[1] * .6 + .02 * Math.sin(t * .3))), D = 1330, vise = [0, 306, 0], oeil = plus(vise, [Math.sin(lacet) * Math.cos(tang) * D, Math.sin(tang) * D, Math.cos(lacet) * Math.cos(tang) * D]);
+      lampe = mele(lampe, u.uSouris, t < .1 ? 1 : .08); const lacet = -u.uAngle[0] * 1.1 + .20 * Math.sin(t * .22), tang = Math.max(-.12, Math.min(.75, .09 + u.uAngle[1] * .6 + .02 * Math.sin(t * .3))), D = 1330, vise = [0, 306, 0], oeil = plus(vise, [Math.sin(lacet) * Math.cos(tang) * D, Math.sin(tang) * D, Math.cos(lacet) * Math.cos(tang) * D]);
       // La lumière vient toujours de la gauche du spectateur, comme dans l'atelier du peintre ; la souris la déplace.
       const az = lacet - .95 + lampe[0] * 1.15, el = .72 - lampe[1] * .42, soleil = [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)], pose = [];
       Object.assign(u, { uCle: mele([1.95, 1.70, 1.38], u.uD.map(v => v * 1.85), .35), uCiel: mele([.44, .47, .56], u.uA, .25), uSol: fois(plus(u.uA, [.10, .07, .07]), 1.1), uLampe: [Math.sin(.95 - lampe[0] * 1.15), 0, 0], uOuvre: 1 });

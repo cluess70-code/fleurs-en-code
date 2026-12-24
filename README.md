@@ -17,7 +17,7 @@ Sur ton ordinateur, un double-clic sur `index.html` suffit. Il n'y a rien à ins
 - `js/son.js` : les ambiances, fabriquées en code avec le son du navigateur, et la danse sur un morceau choisi par le visiteur (le fichier n'est jamais envoyé).
 - `js/heure.js` : les murs, la lumière, la lune (dans sa vraie phase) et la neige, les pétales, les lucioles ou les feuilles, d'après l'horloge et le fuseau du visiteur.
 - `js/envers.js` : l'envers du décor sur l'accueil. Le défilement montre les étapes du moteur (dessin calculé, cases, caractères, lumière) sur le dragon, puis le cerisier et le trou noir.
-- `js/visite.js` : la visite. Un musée en 3D (un hall, sept salles) où l'on marche, avec chaque création accrochée au mur ; celle qu'on regarde est redessinée en direct par le moteur. `js/vignettes.js` (écrit par `outils/vignettes.py`) contient de petites copies des images, chargées seulement quand le site est ouvert par un double-clic.
+- `js/visite.js` : la visite. Un musée en 3D (un hall, sept salles) où l'on avance de halte en halte avec des flèches au sol, avec chaque création accrochée au mur ; celle qu'on regarde est redessinée en direct par le moteur. `js/vignettes.js` (écrit par `outils/vignettes.py`) contient de petites copies des images, chargées seulement quand le site est ouvert par un double-clic.
 - `js/textes.js` : la petite description de chaque création, et l'histoire vraie de chaque tableau.
 - `js/loupe.js` : le plein écran, le zoom jusqu'aux caractères et le déplacement, pour toutes les créations.
 - Les cartes à offrir (dans `app.js`) : le message tient dans l'adresse `#carte?...`, rien n'est enregistré.

@@ -100,13 +100,13 @@ const tableau = d => CREATIONS.push({
     // Les coups d'un plan se suivent dans les données : on dessine le plan i à partir de son premier coup.
     const tracer = (de, n) => { gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, tampon); const b = de * 14; gl.vertexAttribPointer(0, 2, gl.UNSIGNED_SHORT, false, 14, b); gl.vertexAttribPointer(1, 3, gl.UNSIGNED_BYTE, false, 14, b + 4); gl.vertexAttribPointer(2, 3, gl.UNSIGNED_BYTE, false, 14, b + 7); gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, false, 14, b + 10); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
     const plans = d.plans.flatMap((z, i) => [z, i / d.plans.length, 0, z - (d.plans[i - 1] || 0)]), vies = d.plans.flatMap((_, i) => d.vie[i] || [0, 0, 0, 0]), uP = {}; for (let i = 0; i < d.plans.length; i++) { uP[`uPlans[${i}]`] = plans.slice(i * 4, i * 4 + 4); uP[`uVie[${i}]`] = vies.slice(i * 4, i * 4 + 4); uP[`uBouge[${i}]`] = (d.bouge || {})[i] || [0, 0, 0, 0]; } for (let i = 0; i < 6; i++) uP[`uTourb[${i}]`] = (d.tourbillons || [])[i] || [0, 0, 0, 0];
-    let ouvert = 0, choisi = null, dernier = 99, avant = 0;
+    let ouvert = 0, choisi = null, dernier = 99, avant = 0, garde = 0, tenu = 0;
     return (t, o) => {
       const pal = this.palettes[o.palette], u = communs(t, o, pal), cl = u.uClic, dt = Math.min(.05, Math.max(0, t - avant)); if (t < avant - .5 || t - avant > 1) { choisi = null; ouvert = 0; dernier = 99; } avant = t;
       if (cl[2] < dernier - .001 && cl[2] < .5) choisi = !(choisi ?? (ouvert > .5)); dernier = cl[2];
       // Sans clic, le tableau s'ouvre et se referme tout seul de temps en temps.
-      const cycle = (t - 11) % 17, vise = choisi ?? (t > 11 && cycle < 8.5) ? 1 : 0; ouvert += (vise - ouvert) * (1 - Math.exp(-dt * 1.9)); if (o.eclate !== undefined) ouvert = o.eclate;
-      const e = ouvert * ouvert * (3 - 2 * ouvert), T = d.taille, tourne = [Math.max(-1.05, Math.min(1.05, u.uAngle[0] * .6 + u.uSouris[0] * (.10 + .34 * e) + e * .42 * Math.sin(t * .42))), Math.max(-.6, Math.min(.6, u.uAngle[1] * .5 + u.uSouris[1] * (.05 + .16 * e) + e * .10))];
+      const cycle = (t - 11) % 17, vise = o.tenu ? garde : choisi ?? (t > 11 && cycle < 8.5) ? 1 : 0; garde = vise; tenu += ((o.tenu ? 1 : 0) - tenu) * (1 - Math.exp(-dt * 6)); ouvert += (vise - ouvert) * (1 - Math.exp(-dt * 1.9)); if (o.eclate !== undefined) ouvert = o.eclate;
+      const e = ouvert * ouvert * (3 - 2 * ouvert), T = d.taille, seul = 1 - tenu, tourne = [Math.max(-1.12, Math.min(1.12, 1.12 * Math.tanh(u.uAngle[0] * .55) + seul * (u.uSouris[0] * (.10 + .34 * e) + e * .42 * Math.sin(t * .42)))), Math.max(-.68, Math.min(.68, -.68 * Math.tanh(u.uAngle[1] * .9) + seul * (u.uSouris[1] * (.05 + .16 * e) + e * .10)))];
       const c = { uT: t, uOuvert: e, uTourne: tourne, uTaille: T };
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); pMur.utiliser({ ...u, ...c, uMur: d.mur }); plein();
       gl.bindVertexArray(vide); pToile.utiliser(c); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); pCadre.utiliser(c); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 28);

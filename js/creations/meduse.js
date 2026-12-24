@@ -9,7 +9,7 @@ vec3 ombrelle(float a, float v){                                                
   return vec3(cos(a)*R, 76.*cos(v*1.62) + 15.*k*(1.-v) - 6.*v*v*v*sin(a*8.), sin(a)*R);
 }
 vec4 placer(vec3 p){
-  float lac = uAngle.x + uT*.12 + uPhase, tang = .34 + clamp(uAngle.y, -.8, .8) + uSouris.y*.12;
+  float lac = uT*.12 - uAngle.x + uPhase, tang = .34 + clamp(uAngle.y, -.8, .8) + uSouris.y*.12;
   p.xz = rot(lac)*p.xz; p.yz = rot(tang)*p.yz;
   p.xy = rot(.20*sin(uT*.31 + uPhase) + uSouris.x*.14)*p.xy;
   vec2 q = uLieu + vec2(14.*sin(uT*.27 + uPhase*2.), -13.*pouls(1.4) + 12.*sin(uT*.21 + uPhase)) + vec2(p.x, -p.y)*uTaille;
@@ -23,7 +23,7 @@ void main(){
   vec3 p = ombrelle(an, v), du = ombrelle(an+.02, max(v,.02)) - ombrelle(an-.02, max(v,.02)), dv = ombrelle(an, v+.02) - ombrelle(an, v-.02);
   vec4 c = placer(p); s = vec2(an, v);
   vec3 n = normalize(cross(du, dv)); float tang = .34 + clamp(uAngle.y,-.8,.8);
-  n.xz = rot(uAngle.x + uT*.12 + uPhase)*n.xz; n.yz = rot(tang)*n.yz; N = n; gl_Position = c;
+  n.xz = rot(uT*.12 - uAngle.x + uPhase)*n.xz; n.yz = rot(tang)*n.yz; N = n; gl_Position = c;
 }`;
 const FS_OMBRELLE = `#version 300 es
 precision highp float; in vec2 s; in vec3 N; out vec4 o; uniform vec3 uA, uB, uC, uD; uniform float uT, uPhase, uFondu;

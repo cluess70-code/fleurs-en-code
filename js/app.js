@@ -8,17 +8,32 @@ const trouver = id => CREATIONS.find(c => c.id === id);
 const image = c => `img/${c.id}.jpg`;
 
 let creation = null, palette = '', graine = 0, debut = performance.now(), force = null, fige = false, enPage = false, finesse = 1, enVisite = false;
-const souris = [0, 0], but = [0, 0], angle = [0, 0], elan = [0, 0]; let clic = [0, 0, -1e9], prise = null;
+const souris = [0, 0], but = [0, 0], angle = [0, 0], tire = [0, 0]; let clic = [0, 0, -1e9], prise = null;
 
 let guide = null;                                // la main vue par la caméra : [x, y, présence]
 let moteur = null;
 try { moteur = Moteur.creer(toile); } catch (e) { console.error(e); }
 if (!moteur) $('erreur').hidden = false;
 
+// Les images peintes à plat n'ont pas de dos : c'est le cadre entier qu'on incline, comme une toile tenue à la main.
+const PLATES = new Set(['cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin', 'vague', 'recif', 'koi', 'aurore', 'trounoir', 'saturne', 'montgolfieres', 'eclipse', 'orage', 'fusee', 'chateau', 'granderoue', 'lanternes', 'phare', 'train', 'ville', 'lucioles', 'campement', 'artifice', 'atelier']);
+let penche = null;
+const incliner = () => {
+  const plat = enPage && creation && PLATES.has(creation.id) && Math.hypot(...angle) > .002, c = plat ? loupe.plein || !toile.closest('.scene') ? toile : toile.parentNode : null; if (penche && penche !== c) penche.style.transform = ''; penche = c;
+  if (c) c.style.transform = `perspective(${Math.round(toile.clientWidth * 2.1)}px) rotateY(${(.72 * Math.tanh(angle[0] * .6)).toFixed(4)}rad) rotateX(${(-.55 * Math.tanh(angle[1] * .9)).toFixed(4)}rad) scale(${(1 - .07 * Math.min(1, Math.hypot(...angle))).toFixed(4)})`;
+};
+// On tient l'œuvre : elle suit le doigt, reste là tant qu'on ne lâche pas, puis revient d'elle-même.
+const TOURNE = { terre: .16 };                    // celles qui tournent seules s'arrêtent dans la main
+let suivi = 0;
+const suivre = () => {
+  const n = performance.now(), dt = Math.min(.05, (n - suivi) / 1000), k = calme ? 1 : 1 - Math.exp(-dt * (prise ? 16 : 4.2)); suivi = n; if (prise && prise.bouge) tire[0] -= (TOURNE[creation.id] || 0) * dt;
+  for (const i of [0, 1]) { angle[i] += ((prise ? tire[i] : 0) - angle[i]) * k; if (!prise && Math.abs(angle[i]) < 1e-4) angle[i] = 0; } incliner();
+};
+
 const loupe = Loupe.creer({ toile, calme, rendre: () => rendre() });
 const charger = (c, depart) => {
   loupe.remettre(); creation = c; palette = Object.keys(c.palettes)[0]; graine = 0; debut = performance.now() - depart * 1000;
-  angle.fill(0); elan.fill(0); but.fill(0); clic = [0, 0, -1e9];
+  angle.fill(0); tire.fill(0); incliner(); but.fill(0); clic = [0, 0, -1e9]; prise = null;
   if (!moteur) return false;
   try { moteur.charger(c); return true; } catch (e) { console.error(c.id, e); return false; }
 };
@@ -177,7 +192,7 @@ const fermer = salle => {
 // La visite : le musée en 3D partage la toile et le moteur des autres pages.
 const visite = (() => {
   let V = null, son = false, bouge = false, boucler = 0; const tactile = matchMedia('(pointer: coarse)').matches, scene = $('musee'), points = {};
-  const marges = (l, h) => l > 820 ? [96, 224] : [128, Math.min(330, h * .42)];
+  const marges = (l, h) => l > 820 ? [96, 262] : [128, Math.min(372, h * .47)];
   const ambiance = () => { if (son) Son.scene(V.devant ? V.devant.c.id : V.lieu ? V.lieu.ids[0] : 'aurore', V.lieu ? V.lieu.id : 'ciel'); };
   const changer = e => {
     if ('lieu' in e) {
@@ -185,7 +200,7 @@ const visite = (() => {
     }
     if ('devant' in e) {
       const x = e.devant; $('fiche').hidden = !x; $('visite').classList.toggle('devant', !!x);
-      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = TEXTES[x.c.id] || ''; $('versPage').href = '#' + x.c.id; $('fiche').firstElementChild.scrollTop = 0; ambiance(); }
+      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = TEXTES[x.c.id] || ''; $('versPage').href = '#' + x.c.id; $('fiche').firstElementChild.scrollTop = 0; $('visite').style.setProperty('--fiche', $('visite').clientHeight - $('fiche').offsetTop + 'px'); ambiance(); }
     }
     if (e.toucher) Son.clic(e.toucher.c.id);
   };
@@ -201,17 +216,13 @@ const visite = (() => {
   };
   const creer = () => {
     if (V || !moteur) return !!V;
-    try { V = Visite.creer({ toile, moteur, salles: SALLES, trouver, image, entree: ENTREE, calme, scene, finesse: () => finesse, change: changer, marges }); } catch (e) { console.error(e); return false; }
-    plan(); $('aideVisite').textContent = tactile ? 'Glisse pour regarder autour de toi, touche une image pour t’en approcher, et marche avec le rond en bas.' : 'Glisse avec la souris pour regarder, clique sur une image pour t’en approcher, et marche avec les flèches du clavier.';
+    try { V = Visite.creer({ toile, moteur, salles: SALLES, trouver, image, entree: ENTREE, calme, scene, fleches: $('fleches'), finesse: () => finesse, change: changer, marges }); } catch (e) { console.error(e); return false; }
+    plan(); $('aideVisite').textContent = tactile ? 'Touche une flèche au sol pour avancer, glisse pour regarder autour de toi, et touche une image pour t’en approcher.' : 'Clique sur une flèche au sol pour avancer, glisse pour regarder autour de toi, et clique sur une image pour t’en approcher.';
     for (const n of ['pointerdown', 'keydown', 'wheel']) $('visite').addEventListener(n, () => { if (!bouge) { bouge = true; setTimeout(() => $('visite').classList.add('compris'), 2500); } }, { passive: true });
     for (const n of ['pointerdown', 'keydown']) scene.addEventListener(n, () => setTimeout(guide, 0));
     $('oeuvreAvant').addEventListener('click', () => { V.precedente(); guide(); }); $('oeuvreApres').addEventListener('click', () => { V.suivante(); guide(); });
     $('guider').addEventListener('click', () => { V.guider(!V.guidee); guide(); }); $('redessiner').addEventListener('click', () => V.peindre());
     $('ambianceVisite').addEventListener('click', () => { son = !son; $('ambianceVisite').setAttribute('aria-pressed', son); if (son) ambiance(); else Son.taire(); });
-    // Le rond des écrans tactiles : pousser pour marcher, pencher pour tourner.
-    const m = $('manche'), pousser = e => { const b = m.getBoundingClientRect(), r = b.width / 2, x = (e.clientX - b.left - r) / r, y = (e.clientY - b.top - r) / r, n = Math.max(1, Math.hypot(x, y)); V.manche[0] = x / n * Math.abs(x / n); V.manche[1] = y / n; m.firstElementChild.style.translate = `${x / n * r * .55}px ${y / n * r * .55}px`; };
-    m.addEventListener('pointerdown', e => { m.setPointerCapture(e.pointerId); pousser(e); guide(); }); m.addEventListener('pointermove', e => { if (m.hasPointerCapture(e.pointerId)) pousser(e); });
-    for (const n of ['pointerup', 'pointercancel']) m.addEventListener(n, () => { V.manche.fill(0); m.firstElementChild.style.translate = ''; });
     return true;
   };
   const guide = () => { $('guider').setAttribute('aria-pressed', V.guidee); $('guider').textContent = V.guidee ? 'Arrêter la visite guidée' : 'Visite guidée'; };
@@ -383,18 +394,19 @@ const atelier = (() => {
 
 // ---------- Souris et doigt ----------
 addEventListener('pointermove', e => {
-  if (e.pointerType === 'mouse' && !guide) { but[0] = e.clientX / innerWidth * 2 - 1; but[1] = e.clientY / innerHeight * 2 - 1; }
-  if (!prise || loupe.occupe) return;
-  const l = toile.clientWidth || 1, dx = (e.clientX - prise[0]) / l * 3.2, dy = (e.clientY - prise[1]) / l * 2.4;
-  prise = [e.clientX, e.clientY]; angle[0] += dx; angle[1] = Math.max(-1.3, Math.min(1.3, angle[1] + dy)); elan[0] = Math.max(-.06, Math.min(.06, dx * .4)); elan[1] = 0;
+  if (e.pointerType === 'mouse' && !guide && !prise) { but[0] = e.clientX / innerWidth * 2 - 1; but[1] = e.clientY / innerHeight * 2 - 1; }
+  if (!prise || prise.id !== e.pointerId) return; if (Math.hypot(e.clientX - prise.x, e.clientY - prise.y) > 7) prise.bouge = true; if (loupe.occupe || !prise.bouge) return;
+  const l = Math.min(toile.clientWidth, toile.clientHeight) || 1; tire[0] = (e.clientX - prise.x) / l * 5.2; tire[1] = Math.max(-1.3, Math.min(1.3, (e.clientY - prise.y) / l * 3));
   if (calme) rendre();
 });
 toile.addEventListener('pointerdown', e => {
   if (enVisite) return; if (film.actif) { film.toucher(e); return; } if (!enPage) return;
-  prise = [e.clientX, e.clientY]; elan.fill(0); toile.setPointerCapture(e.pointerId);
-  clic = [...loupe.point(e.clientX, e.clientY), performance.now()]; Son.clic(creation.id);
+  if (prise) { prise.bouge = true; return; } prise = { id: e.pointerId, x: e.clientX, y: e.clientY, ou: loupe.point(e.clientX, e.clientY) }; tire.fill(0); toile.setPointerCapture(e.pointerId);
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { prise = null; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
+  if (!prise || prise.id !== e.pointerId) return; const p = prise; prise = null; tire.fill(0);
+  if (!p.bouge && n === 'pointerup') { clic = [...p.ou, performance.now()]; Son.clic(creation.id); } if (calme) rendre();      // sans glisser, c'est un clic
+});
 
 // ---------- Souffler dans le micro, bouger la main devant la caméra ----------
 const toucher = (x, y) => { const age = (performance.now() - clic[2]) / 1000; if (age < (creation.repos || 1.4)) return; clic = [x, y, performance.now()]; Son.clic(creation.id); if (calme) rendre(); };
@@ -464,10 +476,10 @@ function rendre() {
   const d = Math.min(devicePixelRatio || 1, 1.5) * finesse, large = toile.parentNode.clientWidth || 512, haut = toile.parentNode.clientHeight, r = loupe.plein ? Math.min(d, Math.sqrt(2.8e6 * finesse / (large * haut))) : d, l = Math.max(1, Math.round(enPage ? large * r : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(loupe.plein ? haut * r : l * 632 / 576);
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
-  if (!prise) { angle[0] += elan[0]; elan[0] *= .95; }
+  suivre();
   const son = Son.musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, graine, souris, angle, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enPage && !fige ? loupe.viser(l, h) : { cadre: ouverture(l, h) }) });
+  moteur.rendre(t, { palette, graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enPage && !fige ? loupe.viser(l, h) : { cadre: ouverture(l, h) }) });
 }
 addEventListener('peinture', () => { if (calme) rendre(); });          // sans boucle, un tableau dont les coups de pinceau arrivent tard doit être redessiné
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));
