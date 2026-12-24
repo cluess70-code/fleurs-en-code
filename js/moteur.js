@@ -232,12 +232,20 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       const cols = Math.round(s.grille[0] * x), rows = Math.round(s.grille[1] * y); if (!large || large.grille[0] !== cols || large.grille[1] !== rows) { if (large) jeter(large); large = planches(cols, rows); }
       return { ...large, dessiner: s.dessiner, ecran: [cols / s.grille[0], rows / s.grille[1]] };
     };
-    const pretes = new Map();
+    const pretes = new Map(), attentes = new Map(), chaudes = new Set(), parallele = gl.getExtension('KHR_parallel_shader_compile');
     let actuelle = null;
 
     return {
       gl, outils, glyphes, nbGlyphes: RAMPE.length,
       chauffer(creation) { if (!pretes.has(creation.id)) creation.preparer(gl, { ...outils, programme: lancer }); },
+      prete: creation => pretes.has(creation.id) || chaudes.has(creation.id),
+      // Prévient quand la carte graphique a fini de préparer une création. En attendant, la page montre une image et reste fluide.
+      attendre(creation) {
+        const id = creation.id; if (pretes.has(id)) return Promise.resolve(); if (attentes.has(id)) return attentes.get(id);
+        const l = [], suivre = (vs, fs) => { const x = lancer(vs, fs); l.push(x.p); return x; }; try { creation.preparer(gl, { ...outils, programme: suivre }); } catch { /* l'erreur ressortira à l'affichage */ }
+        const fini = new Promise(ok => { const t0 = performance.now(), voir = () => { const d = performance.now() - t0; if (gl.isContextLost() || d > 15000 || (parallele ? l.every(p => gl.getProgramParameter(p, parallele.COMPLETION_STATUS_KHR) !== false) : d > 1800)) { chaudes.add(id); ok(); } else setTimeout(voir, 50); }; setTimeout(voir, 30); });
+        attentes.set(id, fini); return fini;
+      },
       preparer(creation) { const avant = actuelle; try { this.charger(creation); } finally { actuelle = avant; } },
       charger(creation) {
         actuelle = pretes.get(creation.id); if (actuelle) return;

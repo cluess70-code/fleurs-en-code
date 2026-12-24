@@ -32,10 +32,10 @@ const suivre = () => {
 };
 
 const loupe = Loupe.creer({ toile, calme, rendre: () => rendre() });
-const charger = (c, depart) => {
+const charger = (c, depart, plusTard) => {
   loupe.remettre(); creation = c; palette = Object.keys(c.palettes)[0]; graine = 0; debut = performance.now() - depart * 1000;
   angle.fill(0); tire.fill(0); incliner(); but.fill(0); clic = [0, 0, -1e9]; prise = null;
-  if (!moteur) return false;
+  if (!moteur) return false; if (plusTard) return true;
   try { moteur.charger(c); return true; } catch (e) { console.error(c.id, e); return false; }
 };
 
@@ -64,8 +64,8 @@ const accrocher = (c, boite) => {
   boite.addEventListener('focus', () => { touche = performance.now(); animer(k); });
   return k;
 };
-// L'entrée montre une grande création à la fois, dans un ordre tiré au sort à chaque visite : comment la nommer dans la phrase, et l'endroit du gros plan.
-const VEDETTES = { dragon: ['dragon', Envers.OEIL], bouquet: ['bouquet', [215, 270]], millenaire: ['old tree', [282, 430]], barriere: ['coral reef', [300, 170]], savane: ['savanna', [395, 265]], systeme: ['solar system', [284, 295]], metropole: ['city', [288, 200]], 'nuit-etoilee': ['Starry Night', [400, 205]], 'grande-vague': ['Great Wave', [215, 265]], joconde: ['Mona Lisa', [285, 175]] };
+// L'entrée montre une création légère à la fois (les pièces maîtresses sont trop lourdes ici : elles figeaient la page), dans un ordre tiré au sort à chaque visite : comment la nommer dans la phrase, et l'endroit du gros plan.
+const VEDETTES = { cerisier: ['cherry tree', [185, 210]], papillon: ['butterfly', [270, 270]], montgolfieres: ['balloon ride', [195, 210]], saturne: ['planet', [260, 280]], meduse: ['jellyfish', [265, 165]], galaxie: ['galaxy', [285, 305]], lanternes: ['sky full of lanterns', [255, 240]], glycine: ['wisteria', [220, 230]], rose: ['rose', [285, 190]], lotus: ['lotus', [300, 330]] };
 const tirage = Object.keys(VEDETTES).map(id => [Math.random(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const affiche = accrocher(trouver(tirage[0]), $('vedette'));
 const annoncer = c => {
@@ -112,16 +112,19 @@ for (const [id, essai, titre, texte] of [['pissenlit', 'souffler', 'Blow on it',
 const barre = Barre.creer({ SALLES, photo, trouver });
 ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').src = 'img/atelier.jpg';
 let touche = -1e9, vive = null, film = { actif: false, situer: () => false };
-// À l'arrivée, la première création commence en gros plan (l'œil du dragon, le visage de la Joconde), puis la caméra recule une fois.
+// À l'arrivée, la première création commence en gros plan (le cœur de la rose, l'aile du papillon), puis la caméra recule une fois.
 let recul = calme ? 9 : 0, vu = 0;
 const ouverture = (l, h) => {
   if (recul > 5 || enPage || !vive || vive !== cadres[0]) return null;
-  if (!recul && affiche.c.id === 'dragon') debut = performance.now() - 13900; recul += Math.min(.05, (performance.now() - vu) / 1000); vu = performance.now();   // une page lente à charger ne mange pas le gros plan
+  recul += Math.min(.05, (performance.now() - vu) / 1000); vu = performance.now();   // une page lente à charger ne mange pas le gros plan
   const k = 1 - Envers.doux(1.5, 4.9, recul), [x, y] = VEDETTES[affiche.c.id][1], q = Math.min(1, k * 1.6); return Envers.cadrer(l, h, Math.pow(5.6, k), 288 + (x - 288) * q, 316 + (y - 316) * q);
 };
+let voulu = null;                                            // le cadre dont on attend la création
 // Le cadre survolé s'anime : la même toile passe d'un cadre à l'autre.
 const animer = k => {
   if (enPage || vive === k || film.actif) return;
+  if (moteur && !calme && !moteur.prete(k.c)) { if (voulu !== k) { voulu = k; const c = k.c; moteur.attendre(c).then(() => { if (voulu !== k) return; voulu = null; if (!document.hidden && visible(k)) animer(k); }); } return; }
+  voulu = null;
   if (vive) vive.boite.classList.remove('vive');
   vive = k; k.boite.classList.add('vive');
   toile.style.display = 'none';
@@ -130,10 +133,10 @@ const animer = k => {
   k.boite.querySelector('img').after(toile); rendre(); toile.style.display = 'block';
 };
 const visible = k => { const b = k.boite.getBoundingClientRect(), x = (b.left + b.right) / 2, h = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); return h > b.height * .4 && x > 0 && x < innerWidth; };
-// Sans survol, les images à l'écran s'animent à tour de rôle.
+// Sans survol, les images à l'écran s'animent à tour de rôle. Les pièces maîtresses, plus lourdes, attendent qu'on les survole.
 const tourDeRole = force => {
   if (enPage || calme || film.actif || document.hidden || (vive && visible(vive) && (force === true || performance.now() - touche < 6000))) return;
-  const vues = cadres.filter(visible); if (vues.length) animer(vues[(vues.indexOf(vive) + 1) % vues.length]);
+  const vues = cadres.filter(k => !k.c.maitresse && visible(k)); if (vues.length) animer(vues[(vues.indexOf(vive) + 1) % vues.length]);
 };
 setInterval(tourDeRole, 5000);
 
@@ -142,13 +145,17 @@ const SEJOUR = 11000, PAUSE = 45000; let numero = 0, passage = 0, prochain = per
 const voisine = sens => trouver(tirage[(numero + sens + tirage.length) % tirage.length]);
 const peinte = c => (c.artiste ? Promise.race([new Promise(ok => TABLEAUX.demander(c.id, ok)), new Promise(ok => setTimeout(ok, 4000))]) : null);
 const passer = async sens => {
-  const c = voisine(sens), moi = ++passage; numero = (numero + sens + tirage.length) % tirage.length; recul = 9; prochain = Math.max(prochain, performance.now() + SEJOUR); annoncer(c); if (fondu) fondu.finish();
+  const c = voisine(sens), moi = ++passage; voulu = null; numero = (numero + sens + tirage.length) % tirage.length; recul = 9; prochain = Math.max(prochain, performance.now() + SEJOUR); annoncer(c); if (fondu) fondu.finish();
   const im = photo(c), boite = affiche.boite; im.loading = 'eager'; try { await Promise.all([im.decode(), peinte(c)]); } catch { /* L'image arrivera pendant le fondu. */ }
   if (moi !== passage) return;
   boite.append(im); fondu = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme ? 1 : 800, easing: 'ease' }); try { await fondu.finished; } catch { /* Le fondu a été coupé. */ }
   const vivante = vive === affiche; for (const x of boite.querySelectorAll('img')) if (x !== im) x.remove(); boite.prepend(im); affiche.c = c;
   if (vivante) { vive = null; toile.style.display = 'none'; if (moi === passage) animer(affiche); }
+  avancer();
 };
+// La suivante se prépare pendant qu'on regarde celle-ci.
+const avancer = () => { if (moteur && !calme) setTimeout(() => { if (!enPage && visible(affiche)) moteur.attendre(voisine(1)); }, 2500); };
+avancer();
 for (const [id, sens] of [['avantVedette', -1], ['apresVedette', 1]]) $(id).addEventListener('click', () => { $('nomVedette').setAttribute('aria-live', 'polite'); prochain = performance.now() + PAUSE; passer(sens); });
 const survolee = () => affiche.boite.matches(':hover, :focus-visible') || $('tour').matches(':focus-within');
 if (!calme) setInterval(() => {
@@ -204,7 +211,9 @@ const ouvrir = c => {
   $('nom').textContent = c.nom; $('artiste').textContent = c.artiste ? `${c.artiste}, ${c.date}` : ''; $('texte').textContent = TEXTES[c.id] || ''; $('astuce').textContent = c.astuce || ''; $('generer').textContent = c.autre; $('origine').hidden = true;
   const i = CREATIONS.indexOf(c), n = CREATIONS.length;
   for (const [id, v] of [['avant', CREATIONS[(i + n - 1) % n]], ['apres', CREATIONS[(i + 1) % n]]]) { $(id).textContent = v.nom; $(id).href = '#' + v.id; }
-  const ok = charger(c, 0); if (voulue[c.id]) palette = voulue[c.id];
+  // Une création lourde montre d'abord son image : elle s'anime dès que la carte graphique est prête.
+  const attend = moteur && !calme && !moteur.prete(c), ok = charger(c, 0, attend) && !attend; if (voulue[c.id]) palette = voulue[c.id];
+  if (attend) moteur.attendre(c).then(() => { if (creation !== c || !enPage || $('piece').hidden) return; try { moteur.charger(c); } catch (e) { console.error(c.id, e); return; } debut = performance.now(); toile.style.display = 'block'; $('cadre').style.backgroundImage = ''; rendre(); });
   toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadre').append(toile); loupe.installer();
   toile.style.display = ok ? 'block' : 'none'; $('cadre').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
   jeux.suivre(); couleurs(); ecrire.depart(); rendre(); scrollTo(0, 0); document.title = c.nom + ' in code';
@@ -500,7 +509,7 @@ let horloge = 0;
 function enBoucle() { return Math.max(horloge, performance.now() - 40); }
 function rendre() {
   if (enVisite) { if (!calme) visite.image(enBoucle()); return; }
-  if (!moteur || !creation) return; if (film.actif) { for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07; film.rendre(finesse, souris); return; }
+  if (!moteur || !creation || (!film.actif && !calme && !moteur.prete(creation))) return; if (film.actif) { for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07; film.rendre(finesse, souris); return; }
   const d = Math.min(devicePixelRatio || 1, enPage ? 2 : 1.5) * finesse, large = toile.parentNode.clientWidth || 512, haut = toile.parentNode.clientHeight, r = loupe.plein ? Math.min(d, Math.sqrt(2.8e6 * finesse / (large * haut))) : d, l = Math.max(1, Math.round(enPage ? large * r : Math.min(960, large * Math.max(d, 1.25)))), h = Math.round(loupe.plein ? haut * r : l * 632 / 576);
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
@@ -523,17 +532,17 @@ const boucle = maintenant => {
 };
 film = Envers.creer({ moteur, toile, calme, trouver, colorer: ecrire.remplir, peindre: mur => { if (ici && ici.id === 'envers') peindre(mur); } });
 router(true);
-if (moteur && !calme) for (const [i, id] of ['cerisier', 'trounoir'].entries()) { setTimeout(() => moteur.chauffer(trouver(id)), 2500 + i * 900); setTimeout(() => { try { moteur.preparer(trouver(id)); } catch (e) { console.error(id, e); } }, 5200 + i * 900); }
+if (moteur && !calme) for (const [i, id] of ['dragon', 'cerisier', 'trounoir'].entries()) setTimeout(() => moteur.attendre(trouver(id)).then(() => { try { moteur.preparer(trouver(id)); } catch (e) { console.error(id, e); } }), 4500 + i * 1200);
 if (!calme) requestAnimationFrame(boucle);
 document.fonts.load('900 expanded 100px "Mona Sans"').then(() => { ATELIER.etat.version++; }, () => {});
 // Prépare en douceur les créations qui approchent de l'écran, pour que le survol réponde tout de suite.
 if (moteur && !calme) {
   const file = new Set(), oeil = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { file.add(cadres.find(k => k.boite === e.target).c); oeil.unobserve(e.target); } }, { rootMargin: '30%' });
   for (const k of cadres) oeil.observe(k.boite);
-  setInterval(() => {
-    const [c] = file; if (!c || document.hidden || enPage || performance.now() - defile < 500) return; file.delete(c);
+  let enCours = false; setInterval(() => {
+    const [c] = file; if (!c || enCours || document.hidden || enPage || performance.now() - defile < 500) return; file.delete(c); if (moteur.prete(c)) return; enCours = true;
     const calmer = f => { if (performance.now() - defile < 500) setTimeout(() => calmer(f), 600); else f(); }, essayer = f => { try { f(); } catch (e) { console.error(c.id, e); } };
-    essayer(() => moteur.chauffer(c)); setTimeout(() => calmer(() => essayer(() => moteur.preparer(c))), 2500);
+    moteur.attendre(c).then(() => calmer(() => { enCours = false; essayer(() => moteur.preparer(c)); }));
   }, 450);
 }
 

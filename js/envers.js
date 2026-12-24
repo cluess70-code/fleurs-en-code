@@ -44,7 +44,8 @@ window.Envers = (() => {
         const id = s < 3.5 ? 'dragon' : s < 5.5 ? 'cerisier' : 'trounoir';
         if (id !== chapitre) {
           chapitre = id; depart = maintenant; pleine = 0; clic = [0, 0, -1e9]; photo.src = `img/${id}.jpg`; section.dataset.mur = MURS[id]; peindre(MURS[id]); section.style.setProperty('--teinte', trouver(id).teinte);
-          if (moteur) try { moteur.charger(trouver(id)); toile.style.display = 'block'; } catch (e) { console.error(id, e); toile.style.display = 'none'; }
+          if (moteur && !calme && !moteur.prete(trouver(id))) { toile.style.display = 'none'; moteur.attendre(trouver(id)).then(() => { if (chapitre === id) { chapitre = ''; if (actif) film.rendre(); } }); }
+          else if (moteur) try { moteur.charger(trouver(id)); toile.style.display = 'block'; } catch (e) { console.error(id, e); toile.style.display = 'none'; }
         }
         photo.style.visibility = moteur && toile.style.display !== 'none' ? 'hidden' : '';
         ecrire(calme ? 1 : doux(3.55, 4.25, s)); if (!moteur || toile.style.display === 'none') return;
