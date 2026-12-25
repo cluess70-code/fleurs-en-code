@@ -19,7 +19,7 @@ const lire = ({ n, h, cote }, pas) => {
   return (x, z) => { x = (x / cote + .5) * (n - 1); z = (z / cote + .5) * (n - 1); const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, L = k => cr(en(i - 1, k), en(i, k), en(i + 1, k), en(i + 2, k), f); return cr(L(j - 1), L(j), L(j + 1), L(j + 2), g); };
 };
 // echelle : unités par mètre ; hausse : relief accentué ; base : altitude ramenée à zéro. Rend altitude(x, z) en mètres.
-const vrai = (id, echelle) => { const R = RELIEFS[id], A = lire(R.pres, R.pas), B = lire(R.loin, R.loin.pas), d = R.pres.cote / 2; return (x, z) => { x /= echelle; z /= echelle; const m = Math.max(Math.abs(x), Math.abs(z)), k = doux(d * .98, d * .80, m); return k >= 1 ? A(x, z) : k <= 0 ? B(x, z) : A(x, z) * k + B(x, z) * (1 - k); }; };
+const vrai = (id, echelle) => { let R, A, B, d; return (x, z) => { if (!R) { R = RELIEFS[id]; A = lire(R.pres, R.pas); B = lire(R.loin, R.loin.pas); d = R.pres.cote / 2; } x /= echelle; z /= echelle; const m = Math.max(Math.abs(x), Math.abs(z)), k = doux(d * .98, d * .80, m); return k >= 1 ? A(x, z) : k <= 0 ? B(x, z) : A(x, z) * k + B(x, z) * (1 - k); }; };
 
 // ---------- La maille : fine au milieu, large au loin. masque(x, z, y, pente) est gardé dans la seconde coordonnée, le creux dans la première ----------
 const maille = (h, { fin = 1100, loin = 6000, n = 110, m = 30, centre = [0, 0], masque = () => 0 }) => {

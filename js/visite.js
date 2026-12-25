@@ -453,7 +453,7 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
       trajet = { but, total, doux, cap: moi.cap, haut: moi.haut, droit: droit || (de === a && total < 12), t: 0, d: borne(.8 + total / 8, 1.1, 6) / musee.allure };
     };
     const voir = (e, tourne) => { if (e.statue) { if (!tourne) e.n = e.face; } else chauffer(e); affiner(e.salle); cible = null; aller(poste(e)); cible = e; ici = { e, x: poste(e).x, z: poste(e).z, s: e.salle }; };
-    let attendue = null; const chauffer = e => { if (chauffee === e || calme) return; chauffee = e; try { moteur.chauffer(e.c); } catch { /* la création se préparera à l'arrivée */ } };
+    let attendue = null; const chauffer = e => { if (chauffee === e || calme) return; chauffee = e; if (!e.c.preparer) { Paquets.creation(e.c).then(() => { if (chauffee === e) { chauffee = null; chauffer(e); } }, () => { chauffee = null; }); return; } try { moteur.chauffer(e.c); } catch { /* la création se préparera à l'arrivée */ } };
     // Vers une halte : on regarde où l'on va, sauf si l'on recule.
     const cheminer = (h, face) => {
       const a = Math.atan2(h.x - moi.x, moi.z - h.z), recule = Math.abs(tour(a - moi.cap)) > 1.75, voisine = ici.liens && ici.liens.includes(h); if (h.s) affiner(h.s);
@@ -558,7 +558,7 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
       if (guidee && !trajet && devant && maintenant - calmeDepuis > musee.pause) avancer(1);
       if (guidee && !trajet && !devant && maintenant - calmeDepuis > 1500) { calmeDepuis = maintenant; avancer(1); }
     };
-    const animer = (e, t) => { if (!calme && !moteur.prete(e.c)) { if (attendue !== e) { attendue = e; moteur.attendre(e.c).then(() => { if (attendue === e) attendue = null; }); } return; } try { moteur.charger(e.c); } catch (x) { console.error(e.c.id, x); calmeDepuis = Infinity; return; } vivante = e; palette = Object.keys(e.c.palettes)[0]; depuis = performance.now() - t * 1000; clic = [0, 0, -1e9]; };
+    const animer = (e, t) => { if (!e.c.preparer || !calme && !moteur.prete(e.c)) { if (attendue !== e) { attendue = e; moteur.attendre(e.c).then(() => { if (attendue === e) attendue = null; }, () => setTimeout(() => { if (attendue === e) attendue = null; }, 4000)); } return; } try { moteur.charger(e.c); } catch (x) { console.error(e.c.id, x); calmeDepuis = Infinity; return; } vivante = e; palette = Object.keys(e.c.palettes)[0]; depuis = performance.now() - t * 1000; clic = [0, 0, -1e9]; };
 
     // ---------- Dessin ----------
     const vecs = (nom, l, n, plein) => { const o = {}; for (let i = 0; i < n; i++) o[`${nom}[${i}]`] = l[i] || plein; return o; };

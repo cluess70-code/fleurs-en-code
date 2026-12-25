@@ -52,11 +52,8 @@ def ecrire(H, pas):
     return ''.join(s)
 
 
-out = ["// Le vrai relief de cinq grands paysages, d'après des données d'altitude publiques (Terrain Tiles, AWS Open Data). Fichier écrit par outils/reliefs.py.", 'window.RELIEFS = {']
 for id, (lat, lon, a, n, b, m, pas) in LIEUX.items():
     P, L = carre(lat, lon, a, n), carre(lat, lon, b, m)
     print(id, 'proche', P.min().round(), P.max().round(), 'loin', L.min().round(), L.max().round())
-    out.append(f"  {id}: {{ pas: {pas}, pres: {{ cote: {a}, n: {n}, h: `{ecrire(P, pas)}` }}, loin: {{ cote: {b}, n: {m}, h: `{ecrire(L, pas * 2)}`, pas: {pas * 2} }} }},")
+    (ici / f'js/reliefs/{id}.js').write_text(f"// Le vrai relief d'un grand paysage, d'après des données d'altitude publiques (Terrain Tiles, AWS Open Data). Fichier écrit par outils/reliefs.py.\n(window.RELIEFS = window.RELIEFS || {{}}).{id} = {{ pas: {pas}, pres: {{ cote: {a}, n: {n}, h: `{ecrire(P, pas)}` }}, loin: {{ cote: {b}, n: {m}, h: `{ecrire(L, pas * 2)}`, pas: {pas * 2} }} }};\n")
     v = (P - P.min()) / np.ptp(P); g = np.gradient(P, a / n); o = np.clip(.55 + .6 * (-g[1] - g[0]), 0, 1); Image.fromarray((o * (90 + 165 * v)).astype(np.uint8)).resize((480, 480)).save(f'/tmp/relief-{id}.png')
-out.append('};')
-(ici / 'js/reliefs.js').write_text('\n'.join(out) + '\n')

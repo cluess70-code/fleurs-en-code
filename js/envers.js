@@ -11,8 +11,8 @@ window.Envers = (() => {
   const creer = ({ moteur, toile, calme, trouver, colorer, peindre }) => {
     const section = document.getElementById('envers'), boite = document.getElementById('plateau'), pas = [...section.querySelectorAll('.pas')], photo = boite.querySelector('img'), pousse = document.getElementById('pousse'), saisons = [...section.querySelectorAll('#quatre button')];
     let s = 0, actif = false, chapitre = '', choisie = -1, saison = 0, teinte = 0, depart = 0, pleine = 0, avant = 0, clic = [0, 0, -1e9], cadre = null, tape = -1, courant = -1;
-    const cerisier = trouver('cerisier'), lignes = cerisier.source.split('\n').filter(l => l.trim()).slice(0, 15);
-    pousse.append(...lignes.map(() => document.createElement('div')));
+    const cerisier = trouver('cerisier'), LIGNES = 15; let lignes = [];
+    pousse.append(...Array.from({ length: LIGNES }, () => document.createElement('div')));
     for (const [i, b] of saisons.entries()) b.addEventListener('click', () => { choisie = saison = i; for (const x of saisons) x.setAttribute('aria-pressed', x === b); if (calme) film.rendre(); });
 
     // La palette glisse d'une saison à l'autre : ce sont les seuls nombres qui changent.
@@ -24,6 +24,7 @@ window.Envers = (() => {
     };
     // Le début du vrai code du cerisier s'écrit pendant que l'arbre pousse.
     const ecrire = k => {
+      if (!lignes.length) { if (!cerisier.source) return; lignes = cerisier.source.split('\n').filter(l => l.trim()).slice(0, LIGNES); }
       const total = lignes.join('').length, n = Math.round(total * k); if (n === tape) return; tape = n; let reste = n;
       lignes.forEach((l, i) => { const m = Math.max(0, Math.min(l.length, reste)); reste -= l.length; const d = pousse.children[i]; if (d.dataset.n === String(m)) return; d.dataset.n = m; colorer(d, i + 1, l.slice(0, m)); d.classList.toggle('curseur', m > 0 && m < l.length); });
     };
@@ -44,7 +45,7 @@ window.Envers = (() => {
         const id = s < 3.5 ? 'dragon' : s < 5.5 ? 'cerisier' : 'trounoir';
         if (id !== chapitre) {
           chapitre = id; depart = maintenant; pleine = 0; clic = [0, 0, -1e9]; photo.src = `img/${id}.jpg`; section.dataset.mur = MURS[id]; peindre(MURS[id]); section.style.setProperty('--teinte', trouver(id).teinte);
-          if (moteur && !calme && !moteur.prete(trouver(id))) { toile.style.display = 'none'; moteur.attendre(trouver(id)).then(() => { if (chapitre === id) { chapitre = ''; if (actif) film.rendre(); } }); }
+          if (moteur && (!trouver(id).preparer || !calme && !moteur.prete(trouver(id)))) { toile.style.display = 'none'; moteur.attendre(trouver(id)).then(() => { if (chapitre === id) { chapitre = ''; if (actif) film.rendre(); } }).catch(() => { /* l'image reste */ }); }
           else if (moteur) try { moteur.charger(trouver(id)); toile.style.display = 'block'; } catch (e) { console.error(id, e); toile.style.display = 'none'; }
         }
         photo.style.visibility = moteur && toile.style.display !== 'none' ? 'hidden' : '';
@@ -64,6 +65,7 @@ window.Envers = (() => {
       },
       rendreToile() { toile.style.opacity = ''; },
     };
+    if (!moteur) Paquets.creation(cerisier).then(() => film.rendre(), () => {});
     return film;
   };
   return { creer, cadrer, doux, OEIL };

@@ -1,0 +1,23 @@
+// Les fichiers du site arrivent quand on en a besoin : le code d'une création quand on la regarde, le musée, le Studio, la musique et le globe quand on les ouvre.
+// Des balises de script plutôt que des requêtes : le site marche aussi en ouvrant index.html d'un double clic.
+window.Paquets = (() => {
+  const VERSION = (document.currentScript.src.match(/\?.*$/) || [''])[0], fichiers = new Map(), { fichiers: SUITES, creations } = CATALOGUE;
+  // Chaque page et ce qu'elle demande, dans l'ordre.
+  const PAGES = {
+    musique: ['js/platine.js', 'js/musique.js'],
+    monde: ['js/terres.js', 'js/monde.js'],
+    visite: ['js/statues.js', 'js/parcours.js', 'js/visite.js', 'js/platine.js', 'js/musique.js'],
+    atelier: ['js/flore.js', 'js/relief.js', 'js/creations/bouquet.js', 'js/bouquetier.js', 'js/fleuriste.js', 'js/compositeur.js', 'js/trace.js'],
+  };
+  // La page connaît tout de suite toutes les créations ; chacune reçoit son code plus tard, dans le même objet.
+  for (const c of creations) CREATIONS.push(c);
+  const ranger = CREATIONS.push; CREATIONS.push = (...l) => { for (const c of l) { const d = CREATIONS.find(x => x.id === c.id); if (!d) ranger.call(CREATIONS, c); else for (const k in c) if (!(k in d)) d[k] = c[k]; } return CREATIONS.length; };
+  // async = false : téléchargés ensemble, exécutés dans l'ordre. Un fichier qui n'arrive pas pourra être redemandé.
+  const fichier = f => fichiers.get(f) || fichiers.set(f, new Promise((ok, non) => { const s = document.createElement('script'); s.async = false; s.src = f + VERSION; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); fichiers.delete(f); non(new Error('Missing file: ' + f)); }; document.head.append(s); })).get(f);
+  const tous = l => Promise.all(l.map(fichier)), prets = new Set();
+  return {
+    pret: page => prets.has(page), a: page => page in PAGES,
+    page: page => tous(PAGES[page]).then(() => { prets.add(page); }),
+    creation: c => c.preparer ? Promise.resolve() : tous([...(c.plus || []), ...SUITES[c.fichier]]).then(() => { if (!c.preparer) throw new Error(c.id); }),
+  };
+})();

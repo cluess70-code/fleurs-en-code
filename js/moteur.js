@@ -257,6 +257,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
       prete: creation => pretes.has(creation.id) || chaudes.has(creation.id),
       // Prévient quand la carte graphique a fini de préparer une création. En attendant, la page montre une image et reste fluide.
       attendre(creation) {
+        if (!creation.preparer) return Paquets.creation(creation).then(() => this.attendre(creation));      // son code arrive d'abord
         const id = creation.id; if (pretes.has(id)) return Promise.resolve(); if (attentes.has(id)) return attentes.get(id);
         const l = [], suivre = (vs, fs) => { const x = lancer(vs, fs); l.push(x.p); return x; }; try { creation.preparer(gl, { ...outils, programme: pour(creation, suivre) }); } catch { /* l'erreur ressortira à l'affichage */ }
         const fini = new Promise(ok => { const t0 = performance.now(), voir = () => { const d = performance.now() - t0; if (gl.isContextLost() || d > 15000 || (parallele ? l.every(p => gl.getProgramParameter(p, parallele.COMPLETION_STATUS_KHR) !== false) : d > 1800)) { chaudes.add(id); ok(); } else setTimeout(voir, 50); }; setTimeout(voir, 30); });

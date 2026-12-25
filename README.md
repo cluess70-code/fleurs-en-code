@@ -8,7 +8,9 @@ On your computer, double-click `index.html`. There is nothing to install.
 
 - `js/moteur.js`: turns any scene into glowing characters.
 - `js/creations/`: the creations (shapes, colors, motion). Shared tools are in `js/flore.js` (flowers, trees), `js/faune.js` (animals), `js/relief.js` and `js/chair.js` (3D masterpieces).
-- `js/paysage.js`: the landscape engine (land, sky, water, clouds, camera that circles the scene). `js/reliefs.js` holds the real shape of five places, prepared by `outils/reliefs.py` from public elevation data.
+- `js/catalogue.js`: what the pages show of every creation (name, colors, sentences) and which files draw it. Written by `node outils/catalogue.mjs`: run it again after adding or changing a creation.
+- `js/paquets.js`: loads code only when it is needed. A creation’s code arrives when you look at it; the museum, Studio, Music and World pages arrive when you open them, or as soon as you point at their link.
+- `js/paysage.js`: the landscape engine (land, sky, water, clouds, camera that circles the scene). `js/reliefs/` holds the real shape of five places, one file each, prepared by `outils/reliefs.py` from public elevation data.
 - `js/creations/tableaux.js` and `js/tableaux/`: nine famous paintings, repainted stroke by stroke. The strokes are computed in advance by `outils/peindre.py` and `outils/plans.py` from a reproduction; the site loads no photo of them.
 - `js/app.js`: gallery, rooms, buttons, cards. `js/barre.js`: top bar. `js/loupe.js`: full screen and zoom. `js/envers.js`: behind the scenes. `js/visite.js`: the 3D museum. `js/parcours.js`: its four themed tours (rooms, artworks, pace, music); to add one, copy a block and change it. `js/atelier.js`: the studio.
 - `js/sens.js` and `js/son.js`: microphone, camera and sound. Nothing starts without a click and nothing leaves the browser.
