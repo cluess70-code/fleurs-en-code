@@ -74,7 +74,7 @@ const accrocher = (c, boite) => {
   return k;
 };
 // L'entrée montre une création légère à la fois (les pièces maîtresses sont trop lourdes ici : elles figeaient la page), dans un ordre tiré au sort à chaque visite : comment la nommer dans la phrase, et l'endroit du gros plan.
-const VEDETTES = { cerisier: ['cherry tree', [185, 210]], papillon: ['butterfly', [270, 270]], montgolfieres: ['balloon ride', [195, 210]], saturne: ['planet', [260, 280]], meduse: ['jellyfish', [265, 165]], galaxie: ['galaxy', [285, 305]], lanternes: ['sky full of lanterns', [255, 240]], glycine: ['wisteria', [220, 230]], rose: ['rose', [285, 190]], lotus: ['lotus', [300, 330]] };
+const VEDETTES = { cerisier: ['cherry tree', [185, 210]], meduse: ['jellyfish', [265, 165]], baleine: ['whale', [125, 262]], dragon: ['dragon', [140, 252]], galaxie: ['galaxy', [285, 305]], lanternes: ['sky full of lanterns', [255, 240]], joconde: ['Mona Lisa', [258, 180]], lotus: ['lotus', [300, 330]] };
 const tirage = Object.keys(VEDETTES).map(id => [Math.random(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 const affiche = accrocher(trouver(tirage[0]), $('vedette'));
 const annoncer = c => {
@@ -117,7 +117,7 @@ const cadreDe = c => cadres.findLast(k => k.c === c);
 // Fait glisser la rangée jusqu'au groupe de trois où se trouve une image.
 const glisser = k => { const carte = k.boite.parentNode, rang = carte.parentNode; if (!rang.classList.contains('rang')) return; const l = [...rang.children], n = innerWidth > 580 ? 3 : 1, i = l.indexOf(carte); rang.scrollTo({ left: l[i - i % n].offsetLeft - l[0].offsetLeft, behavior: 'instant' }); };
 
-for (const [id, essai, titre, texte] of [['pissenlit', 'souffler', 'Blow on it', 'With your mic, the dandelion seeds really do fly away.'], ['papillon', 'main', 'Draw them in by hand', 'In front of your camera, the butterflies come and gather near your fingers.'], ['rose', 'offrir', 'Send it as a card', 'Write a note, send the link, and the image grows before their eyes.']]) {
+for (const [id, essai, titre, texte] of [['pissenlit', 'souffler', 'Blow on it', 'With your mic, the dandelion seeds really do fly away.'], ['lucioles', 'main', 'Draw them in by hand', 'In front of your camera, the fireflies come and gather near your fingers.'], ['lys', 'offrir', 'Send it as a card', 'Write a note, send the link, and the image grows before their eyes.']]) {
   const c = trouver(id), carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'); a.href = `#${id}?essai=${essai}`; a.setAttribute('aria-label', titre); cartel.append(el('h3', '', titre), el('p', '', texte)); carte.append(a, cartel); $('essais').append(carte); accrocher(c, a); cadres.splice(1, 0, cadres.pop());
 }
 const barre = Barre.creer({ SALLES, photo, trouver });
@@ -125,13 +125,24 @@ ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').
 $('essaiMot').addEventListener('input', e => { ATELIER.mot(e.target.value || 'Hello'); touche = performance.now(); animer(cadreDe(ATELIER)); if (calme) rendre(); });
 $('essai').addEventListener('submit', e => { e.preventDefault(); location.hash = '#atelier?mot=' + encodeURIComponent($('essaiMot').value.trim() || 'Hello'); });
 let touche = -1e9, vive = null, film = { actif: false, situer: () => false };
-// À l'arrivée, la première création commence en gros plan (le cœur de la rose, l'aile du papillon), puis la caméra recule une fois.
+// Chaque création de l'entrée commence en gros plan (le cœur de la méduse, l'œil du dragon), puis la caméra recule jusqu'à la montrer entière.
 let recul = calme ? 9 : 0, vu = 0;
+const GROS = 5.6, plan = (c = affiche.c, ou = recul) => { const k = 1 - Envers.doux(1.5, 4.9, ou), [x, y] = VEDETTES[c.id][1], q = Math.min(1, k * 1.6); return [Math.pow(GROS, k), 288 + (x - 288) * q, 316 + (y - 316) * q]; };
 const ouverture = (l, h) => {
   if (recul > 5 || enPage || !vive || vive !== cadres[0]) return null;
-  recul += Math.min(.05, (performance.now() - vu) / 1000); vu = performance.now();   // une page lente à charger ne mange pas le gros plan
-  const k = 1 - Envers.doux(1.5, 4.9, recul), [x, y] = VEDETTES[affiche.c.id][1], q = Math.min(1, k * 1.6); return Envers.cadrer(l, h, Math.pow(5.6, k), 288 + (x - 288) * q, 316 + (y - 316) * q);
+  const n = performance.now(); recul += Math.min(.1, (n - vu) / 1000); vu = n;   // une page lente à charger ne mange pas le gros plan
+  return Envers.cadrer(l, h, ...plan());
 };
+// Pendant que l'animation se prépare, la photo tient le même gros plan ; si la préparation traîne, c'est elle qui recule.
+const cadrerPhoto = (im, c, ou = recul) => { const b = affiche.boite, l = b.clientWidth, h = b.clientHeight, [z, x, y] = plan(c, ou), [X, Y, L] = Envers.cadrer(l, h, z, x, y), [X0, Y0, L0] = Envers.cadrer(l, h, 1, 288, 316), e = L / L0; im.style.transformOrigin = '0 0'; im.style.transform = ou > 4.9 ? '' : `translate(${X - X0 * e}px,${Y - Y0 * e}px) scale(${e})`; };
+const reculerPhoto = im => {
+  const depuis = performance.now(); let avant = depuis; const pas = () => {
+    if (!im.isConnected || recul > 5) { im.style.transform = ''; return; } const n = performance.now();
+    if (!enPage && !(vive === affiche && toile.style.display === 'block') && (!moteur || n - depuis > 5000)) recul += Math.min(.1, (n - avant) / 1000);
+    avant = n; cadrerPhoto(im); requestAnimationFrame(pas);
+  }; pas();
+};
+if (!calme) reculerPhoto(affiche.boite.querySelector('img'));
 let voulu = null;                                            // le cadre dont on attend la création
 // Le cadre survolé s'anime : la même toile passe d'un cadre à l'autre.
 const animer = k => {
@@ -154,15 +165,16 @@ const tourDeRole = force => {
 setInterval(tourDeRole, 5000);
 
 // L'entrée passe d'une création à l'autre : la suivante arrive en fondu sur une image, puis la toile animée prend sa place. Seule celle qu'on voit est calculée.
-const SEJOUR = 11000, PAUSE = 45000; let numero = 0, passage = 0, prochain = performance.now() + SEJOUR + 3000, fondu = null;
+const SEJOUR = 14000, PAUSE = 45000; let numero = 0, passage = 0, prochain = performance.now() + SEJOUR + 3000, fondu = null;
 const voisine = sens => trouver(tirage[(numero + sens + tirage.length) % tirage.length]);
 const peinte = c => (c.artiste ? Promise.race([Paquets.creation(c).then(() => new Promise(ok => TABLEAUX.demander(c.id, ok))), new Promise(ok => setTimeout(ok, 4000))]) : null);
 const passer = async sens => {
-  const c = voisine(sens), moi = ++passage; voulu = null; numero = (numero + sens + tirage.length) % tirage.length; recul = 9; prochain = Math.max(prochain, performance.now() + SEJOUR); annoncer(c); if (fondu) fondu.finish();
+  const c = voisine(sens), moi = ++passage; voulu = null; numero = (numero + sens + tirage.length) % tirage.length; prochain = Math.max(prochain, performance.now() + SEJOUR); annoncer(c); if (fondu) fondu.finish();
   const im = photo(c), boite = affiche.boite; im.loading = 'eager'; try { await Promise.all([im.decode(), peinte(c)]); } catch { /* L'image arrivera pendant le fondu. */ }
   if (moi !== passage) return;
+  if (!calme) cadrerPhoto(im, c, 0);                         // la nouvelle arrive déjà en gros plan, l'ancienne ne bouge pas pendant le fondu
   boite.append(im); fondu = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme ? 1 : 800, easing: 'ease' }); try { await fondu.finished; } catch { /* Le fondu a été coupé. */ }
-  const vivante = vive === affiche; for (const x of boite.querySelectorAll('img')) if (x !== im) x.remove(); boite.prepend(im); affiche.c = c;
+  const vivante = vive === affiche; for (const x of boite.querySelectorAll('img')) if (x !== im) x.remove(); boite.prepend(im); affiche.c = c; if (!calme) { recul = 0; reculerPhoto(im); }
   if (vivante) { vive = null; toile.style.display = 'none'; if (moi === passage) animer(affiche); }
   avancer();
 };
@@ -172,7 +184,7 @@ avancer();
 for (const [id, sens] of [['avantVedette', -1], ['apresVedette', 1]]) $(id).addEventListener('click', () => { $('nomVedette').setAttribute('aria-live', 'polite'); prochain = performance.now() + PAUSE; passer(sens); });
 const survolee = () => affiche.boite.matches(':hover, :focus-visible') || $('tour').matches(':focus-within');
 if (!calme) setInterval(() => {
-  if (enPage || film.actif || document.hidden || !visible(affiche) || survolee()) { prochain = Math.max(prochain, performance.now() + 5000); return; }
+  if (enPage || film.actif || document.hidden || !visible(affiche) || recul < 5 || survolee()) { prochain = Math.max(prochain, performance.now() + 5000); return; }
   if (performance.now() > prochain) { $('nomVedette').removeAttribute('aria-live'); passer(1); }
 }, 500);
 

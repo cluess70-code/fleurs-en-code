@@ -103,7 +103,7 @@ h2:focus{outline:none}
 
 /* Entrée */
 #entree{position:relative;margin-top:calc(-1*var(--barre));min-height:min(100svh,960px);display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0 0 clamp(20px,4vh,48px) var(--bord)}
-#vedette{border-radius:0 0 0 calc(var(--rond)*2)}
+#vedette{border-radius:0 0 0 calc(var(--rond)*2);overflow:hidden}
 #vedette{grid-column:2;grid-row:1;height:min(calc(100svh - 84px),900px);max-width:50vw;align-self:start}
 #vedette::after{content:"";position:absolute;z-index:1;inset:0 0 auto;height:150px;pointer-events:none;background:linear-gradient(rgb(0 0 0/.62),rgb(0 0 0/.34) 45%,transparent)}
 #tour{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px var(--bord) 0 0}
