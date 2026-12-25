@@ -1229,6 +1229,126 @@
     "Clair de lune",
     "Aube"
    ]
+  },
+  "bouquet-automne": {
+   "nom": "L’automne à la main",
+   "envie": "Je veux le bouquet d’automne",
+   "autre": "Lier un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Automne",
+    "Braise",
+    "Minuit",
+    "Blanc"
+   ]
+  },
+  "bouquet-lilas": {
+   "nom": "Lilas et amarante",
+   "envie": "Je veux le bouquet lilas",
+   "autre": "Lier un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Lilas",
+    "Poudre",
+    "Ciel du matin",
+    "Miel"
+   ]
+  },
+  "bouquet-corail": {
+   "nom": "Corail en papier blanc",
+   "envie": "Je veux le bouquet corail",
+   "autre": "Emballer un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Corail",
+    "Rubis",
+    "Verger",
+    "Lavande"
+   ]
+  },
+  "bouquet-soleil": {
+   "nom": "Le feu en papier kraft",
+   "envie": "Je veux le bouquet de feu",
+   "autre": "Emballer un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Feu",
+    "Lever du soleil",
+    "Oliveraie",
+    "Épices"
+   ]
+  },
+  "bouquet-prune": {
+   "nom": "Prune et abricot",
+   "envie": "Je veux le bouquet prune",
+   "autre": "Emballer un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Prune",
+    "Forêt",
+    "Framboise",
+    "Encre"
+   ]
+  },
+  "bouquet-baies": {
+   "nom": "Baies et hortensias",
+   "envie": "Je veux le bouquet de baies",
+   "autre": "Lier un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Sous-bois",
+    "Premier givre",
+    "Vendange",
+    "Noël"
+   ]
+  },
+  "bouquet-pivoines": {
+   "nom": "Tout en pivoines",
+   "envie": "Je veux les pivoines",
+   "autre": "Emballer un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Rose tendre",
+    "Mariée",
+    "Corail",
+    "Rubis"
+   ]
+  },
+  "bouquet-tulipes": {
+   "nom": "Une brassée de tulipes",
+   "envie": "Je veux les tulipes",
+   "autre": "Lier un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Perroquet",
+    "Sucre",
+    "Soleil",
+    "Reine de la nuit"
+   ]
+  },
+  "bouquet-roses": {
+   "nom": "Le bouquet de roses",
+   "envie": "Je veux les roses",
+   "autre": "Emballer un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Rouge",
+    "Rose thé",
+    "Crème",
+    "Rose"
+   ]
+  },
+  "bouquet-tournesols": {
+   "nom": "Droit du champ",
+   "envie": "Je veux les tournesols",
+   "autre": "Lier un autre bouquet",
+   "astuce": "Glisse pour tourner autour du bouquet, déplace la souris pour bouger la lumière, clique pour réveiller les fleurs.",
+   "pal": [
+    "Été",
+    "Soir",
+    "Citron",
+    "Velours"
+   ]
   }
  }
 }

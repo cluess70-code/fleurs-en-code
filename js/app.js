@@ -43,6 +43,7 @@ const charger = (c, depart, plusTard) => {
 VIVANT.pose(CREATIONS);
 const SALLES = [
   { id: 'jardin', nom: 'Garden', mur: '#5a1240', phrase: 'Things that grow, bloom and fly away.', ids: ['bouquet', 'lys', 'rose', 'tournesol', 'lotus', 'orchidee', 'coquelicot', 'dahlia', 'pissenlit', 'tulipe', 'papillon'] },
+  { id: 'bouquets', nom: 'Bouquets', mur: '#7a2338', phrase: 'Tied by hand like at the florist’s: four with a single flower, six with real pairings. Drag to turn them.', ids: ['bouquet-automne', 'bouquet-corail', 'bouquet-lilas', 'bouquet-pivoines', 'bouquet-soleil', 'bouquet-tulipes', 'bouquet-prune', 'bouquet-roses', 'bouquet-baies', 'bouquet-tournesols'] },
   { id: 'arbres', nom: 'Trees', mur: '#124226', phrase: 'From bonsai to baobab, through the seasons.', ids: ['millenaire', 'cerisier', 'saule', 'erable', 'glycine', 'baobab', 'bonsai', 'palmier', 'bouleau', 'sapin'] },
   { id: 'eau', nom: 'Water', mur: '#00474f', phrase: 'From the pond to the deep sea.', ids: ['barriere', 'baleine', 'tortue', 'vague', 'recif', 'dauphin', 'pieuvre', 'koi', 'hippocampe', 'meduse'] },
   { id: 'paysages', nom: 'Landscapes', mur: '#1d4a63', phrase: 'Ten great places on Earth. Drag to travel all the way around each one.', ids: ['montblanc', 'fuji', 'kilimandjaro', 'mer', 'amazonie', 'sahara', 'canyon', 'fjord', 'halong', 'iguazu'] },
@@ -51,6 +52,7 @@ const SALLES = [
   { id: 'nuit', nom: 'Night', mur: '#1b1038', phrase: 'Things that only come out after sunset.', ids: ['metropole', 'lanternes', 'chateau', 'granderoue', 'ville', 'train', 'phare', 'campement', 'lucioles', 'artifice'] },
   { id: 'tableaux', nom: 'Paintings', mur: '#3d2412', phrase: 'Nine masterpieces repainted stroke by stroke after the originals, then opened up in 3D.', ids: ['nuit-etoilee', 'grande-vague', 'joconde', 'cri', 'perle', 'baiser', 'stanczyk', 'voyageur', 'soleil-levant'] },
 ];
+// La visite a huit portes : la salle des bouquets n'y est pas encore.
 // Les villes n'ont pas de salle dans le musée : elles ne se rencontrent que sur le globe.
 const VILLES = { id: 'monde', nom: 'World', mur: '#0d2350', ids: Monde.VILLES.map(v => v.id).filter(trouver) };
 const ENTREE = '#4f0d1a', salleDe = c => [...SALLES, VILLES].find(s => s.ids.includes(c.id)) || SALLES[0];
@@ -280,7 +282,7 @@ const visite = (() => {
   };
   const creer = () => {
     if (V || !moteur) return !!V;
-    try { V = Visite.creer({ toile, moteur, salles: SALLES, trouver, image, entree: ENTREE, calme, scene, fleches: $('fleches'), finesse: () => finesse, change: changer, marges }); } catch (e) { console.error(e); return false; }
+    try { V = Visite.creer({ toile, moteur, salles: SALLES.filter(s => s.id !== 'bouquets'), trouver, image, entree: ENTREE, calme, scene, fleches: $('fleches'), finesse: () => finesse, change: changer, marges }); } catch (e) { console.error(e); return false; }
     plan(); $('aideVisite').textContent = tactile ? 'Tap an arrow on the floor to move, drag to look around, and tap an image to walk up to it.' : 'Click an arrow on the floor to move, drag to look around, and click an image to walk up to it.';
     for (const n of ['pointerdown', 'keydown', 'wheel']) $('visite').addEventListener(n, () => { if (!bouge) { bouge = true; setTimeout(() => $('visite').classList.add('compris'), 2500); } }, { passive: true });
     for (const n of ['pointerdown', 'keydown']) scene.addEventListener(n, () => setTimeout(guide, 0));

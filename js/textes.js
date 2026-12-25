@@ -3,6 +3,16 @@
 const TEXTES = {
   // Garden
   bouquet: 'Twenty species of flowers, nearly 6,500 petals and leaves, a blue and white vase, a nest and a few visitors. It’s a nod to the Dutch painters of the 17th century, who gathered flowers from different seasons in a single vase: a bouquet you could only ever see in a painting.',
+  'bouquet-automne': 'Black calla lilies, pink anthuriums, burgundy chrysanthemums, orchids and hydrangeas at the end of the season. Florists cross the stems in a spiral, all in the same direction. When it is well tied, the bouquet stands up on its own, like this one.',
+  'bouquet-lilas': 'Two giant chrysanthemums, pink calla lilies, orchids and strands of green amaranth. In a chrysanthemum, every petal is a small flower of its own. The name amaranth comes from a Greek word for a flower that never fades, and it does keep its color when dried.',
+  'bouquet-corail': 'Coral dahlias, white orchids, peach peonies and two pink anthuriums, wrapped in white paper. The shiny heart of an anthurium is not a petal but a leaf that changed color. The real flowers are tiny, and they cover the spike in the middle.',
+  'bouquet-soleil': 'Golden orchids, sunflowers, spider gerberas, flame lilies and a branch of physalis in brown paper. The flame lily is the national flower of Zimbabwe, and its petals curl backward like fire. The orange lanterns of the physalis each protect a small fruit.',
+  'bouquet-prune': 'Plum orchids, apricot garden roses, a fuchsia hydrangea and bare branches covered in orange berries. These orchids are cymbidiums, a name that comes from the Greek word for a boat, after the shape of the lower petal. Insects use it as a landing strip.',
+  'bouquet-baies': 'Green hydrangeas, red anthuriums, purple leaves and sprays of red berries that reach out on every side. Florists use branches like these to give a bouquet its outline. The colored parts of a hydrangea are not petals but sepals, which is why they last so long.',
+  'bouquet-pivoines': 'Only peonies, in three shades. They are in season for just a few weeks, in late spring. The plant itself is very patient: it can bloom in the same garden for a hundred years.',
+  'bouquet-tulipes': 'Only tulips, tied just as they are. A tulip keeps growing after it is cut and bends toward the light, so the bouquet changes shape in the vase. The red flames on the white ones were once caused by a virus, and people in 17th-century Holland paid fortunes for them.',
+  'bouquet-roses': 'Only roses, with a cloud of baby’s breath and brown paper. Every rose here has 48 petals, folded one by one around the heart. Try the red ones first, then the tea roses.',
+  'bouquet-tournesols': 'Sunflowers with a few daisies, some wheat and eucalyptus, like a bouquet picked on the way home. Young sunflowers follow the sun across the sky. Once they are fully open, they stop turning and face east.',
   lys: 'Three open lilies and a bud, wrapped in a veil of smoke. A real lily seems to have six petals, but three of them are sepals, which protected the flower while it was a bud.',
   rose: 'Forty-six petals spiral around the heart. Each one curls a little more than the last, and that is what gives a rose its shape.',
   tournesol: 'In the center of the big flower, 420 seeds are set at the same angle as in nature. That angle is what makes the spirals appear.',

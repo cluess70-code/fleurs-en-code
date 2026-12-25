@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fleurs en code</title>
-<meta name="claude:search" content="Gallery of animated illustrations drawn entirely in code, also open as a virtual 3D museum tour, in eight rooms: garden (grand bouquet, lilies, rose, sunflowers, lotus, orchid, poppies, dahlia, dandelion, tulips, butterflies), trees (thousand-year-old tree, cherry, willow, maple, wisteria, baobab, bonsai, palms, birches, Christmas tree), water (great reef, whale, sea turtle, big wave, coral reef, dolphins, octopus, koi, seahorse, jellyfish), landscapes you can circle in 3D (Mont Blanc, Mount Fuji, Kilimanjaro, the open sea, Amazon rainforest, Sahara, Grand Canyon, Norwegian fjord, Ha Long Bay, Iguazu Falls), animals (savanna, dragon, lion, fox, peacock, owl, panda, elephant, parrot, cat), sky (solar system, hot-air balloons, Saturn, northern lights, eclipse, black hole, Earth, thunderstorm, rocket, galaxy), night (city of lights, lanterns, haunted castle, funfair, city in the rain, night train, lighthouse, campfire, fireflies, fireworks) and paintings (The Starry Night, The Great Wave, Mona Lisa, The Scream, Girl with a Pearl Earring, The Kiss, Stańczyk, Wanderer above the Sea of Fog, Impression Sunrise), painted stroke by stroke and then opened up in 3D. Change their colors, generate new ones and play with them.">
+<meta name="claude:search" content="Gallery of animated illustrations drawn entirely in code, also open as a virtual 3D museum tour, in nine rooms: garden (grand bouquet, lilies, rose, sunflowers, lotus, orchid, poppies, dahlia, dandelion, tulips, butterflies), bouquets (peonies, tulips, roses, sunflowers and six florist combinations with calla lilies, anthuriums, orchids, chrysanthemums, hydrangeas), trees (thousand-year-old tree, cherry, willow, maple, wisteria, baobab, bonsai, palms, birches, Christmas tree), water (great reef, whale, sea turtle, big wave, coral reef, dolphins, octopus, koi, seahorse, jellyfish), landscapes you can circle in 3D (Mont Blanc, Mount Fuji, Kilimanjaro, the open sea, Amazon rainforest, Sahara, Grand Canyon, Norwegian fjord, Ha Long Bay, Iguazu Falls), animals (savanna, dragon, lion, fox, peacock, owl, panda, elephant, parrot, cat), sky (solar system, hot-air balloons, Saturn, northern lights, eclipse, black hole, Earth, thunderstorm, rocket, galaxy), night (city of lights, lanterns, haunted castle, funfair, city in the rain, night train, lighthouse, campfire, fireflies, fireworks) and paintings (The Starry Night, The Great Wave, Mona Lisa, The Scream, Girl with a Pearl Earring, The Kiss, Stańczyk, Wanderer above the Sea of Fog, Impression Sunrise), painted stroke by stroke and then opened up in 3D. Change their colors, generate new ones and play with them.">
 <meta name="description" content="Pick an image and watch code draw it.">
 <meta property="og:title" content="Fleurs en code">
 <meta property="og:description" content="Living images, drawn character by character. Blow on them, catch them, give them away.">
@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <header id="barre">
@@ -28,7 +28,7 @@
     <a href="#codes">Code</a>
   </nav>
   <div class="droite"><a id="maSalle" href="#favoris" aria-label="My room" title="My room"></a><button id="hasard" type="button"><span>Surprise me</span></button></div>
-  <div id="galeries" inert><div id="portes" role="group" aria-label="The eight rooms"></div><p>Curious how it’s all made? <a href="#envers">Go behind the scenes</a></p></div>
+  <div id="galeries" inert><div id="portes" role="group" aria-label="The nine rooms"></div><p>Curious how it’s all made? <a href="#envers">Go behind the scenes</a></p></div>
 </header>
 <div id="voile"></div>
 
@@ -58,13 +58,13 @@
         <div class="pas"><h3>The cherry tree grows in code</h3><p>Just one rule: every branch splits into smaller branches, all the way to the blossoms. Here is the start of the real code.</p><pre id="pousse" aria-hidden="true"></pre></div>
         <div class="pas"><h3>A few numbers, another season</h3><p>The tree stays the same. Only its colors change, and here a color is just three numbers.</p><div id="quatre" class="puces" role="group" aria-label="Season of the cherry tree"><button type="button" aria-pressed="true">Spring</button><button type="button" aria-pressed="false">Summer</button><button type="button" aria-pressed="false">Autumn</button><button type="button" aria-pressed="false">Winter</button></div></div>
         <div class="pas"><h3>The black hole bends light</h3><p>A formula bends the starry background around it, a simple version of what gravity does. Nothing is filmed: the image is redrawn dozens of times per second.</p><p class="note souris">Move the mouse to change the angle.</p></div>
-        <div class="pas"><h3>Your turn</h3><p>Eighty creations are waiting for you, all made this way. You can change their colors, play with them, or draw your own from a name.</p><div class="deux"><a class="fort" href="#jardin">Browse the gallery</a><a class="bouton" href="#atelier">Open the studio</a></div></div>
+        <div class="pas"><h3>Your turn</h3><p>Ninety creations are waiting for you, all made this way. You can change their colors, play with them, or draw your own from a name.</p><div class="deux"><a class="fort" href="#jardin">Browse the gallery</a><a class="bouton" href="#atelier">Open the studio</a></div></div>
       </div>
       <div class="colle"><div id="plateau"><img src="img/dragon.jpg" alt="" width="576" height="632"></div></div>
     </div>
   </section>
   <section id="invitation" class="salle" data-mur="#4f0d1a" data-lien="visite">
-    <a class="image" href="#visite"><img src="img/visite.jpg" alt="The 3D museum hall, with doors to the rooms around a flower of light" width="1600" height="800" loading="lazy"><span class="legende"><b>Step into the museum</b><span>Wander through the eight rooms in 3D, with every image hanging on the walls.</span><i>Start the tour</i></span></a>
+    <a class="image" href="#visite"><img src="img/visite.jpg" alt="The 3D museum hall, with doors to the rooms around a flower of light" width="1600" height="800" loading="lazy"><span class="legende"><b>Step into the museum</b><span>Wander through eight rooms in 3D, with eighty images hanging on the walls.</span><i>Start the tour</i></span></a>
   </section>
   <section id="jouer" class="salle" data-mur="#6d2410">
     <header><h2>They react to you</h2><p>Three ways to play with them, right now.</p></header>
@@ -343,66 +343,68 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=48"></script>
-<script src="js/moteur.js?v=48"></script>
-<script src="js/creations/tableaux.js?v=48"></script>
-<script src="js/creations/lys.js?v=48"></script>
-<script src="js/creations/terre.js?v=48"></script>
-<script src="js/creations/papillon.js?v=48"></script>
-<script src="js/creations/meduse.js?v=48"></script>
-<script src="js/creations/galaxie.js?v=48"></script>
-<script src="js/creations/koi.js?v=48"></script>
-<script src="js/creations/baleine.js?v=48"></script>
-<script src="js/creations/cerisier.js?v=48"></script>
-<script src="js/creations/aurore.js?v=48"></script>
-<script src="js/creations/artifice.js?v=48"></script>
-<script src="js/creations/dragon.js?v=48"></script>
-<script src="js/creations/renard.js?v=48"></script>
-<script src="js/flore.js?v=48"></script>
-<script src="js/faune.js?v=48"></script>
-<script src="js/relief.js?v=48"></script>
-<script src="js/chair.js?v=48"></script>
-<script src="js/creations/fleurs.js?v=48"></script>
-<script src="js/creations/bouquet.js?v=48"></script>
-<script src="js/creations/millenaire.js?v=48"></script>
-<script src="js/creations/barriere.js?v=48"></script>
-<script src="js/creations/systeme.js?v=48"></script>
-<script src="js/creations/metropole.js?v=48"></script>
-<script src="js/creations/savane.js?v=48"></script>
-<script src="js/reliefs.js?v=48"></script>
-<script src="js/paysage.js?v=48"></script>
-<script src="js/creations/montagnes.js?v=48"></script>
-<script src="js/creations/natures.js?v=48"></script>
-<script src="js/ville.js?v=48"></script>
-<script src="js/creations/villes1.js?v=48"></script>
-<script src="js/creations/villes2.js?v=48"></script>
-<script src="js/creations/villes3.js?v=48"></script>
-<script src="js/creations/villes4.js?v=48"></script>
-<script src="js/creations/arbres.js?v=48"></script>
-<script src="js/creations/nuits.js?v=48"></script>
-<script src="js/creations/animaux.js?v=48"></script>
-<script src="js/creations/eaux.js?v=48"></script>
-<script src="js/creations/ciels.js?v=48"></script>
-<script src="js/atelier.js?v=48"></script>
-<script src="js/fleuriste.js?v=48"></script>
-<script src="js/trace.js?v=48"></script>
-<script src="js/titre.js?v=48"></script>
-<script src="js/sens.js?v=48"></script>
-<script src="js/orchestre.js?v=48"></script>
-<script src="js/son.js?v=48"></script>
-<script src="js/heure.js?v=48"></script>
-<script src="js/envers.js?v=48"></script>
-<script src="js/loupe.js?v=48"></script>
-<script src="js/textes.js?v=48"></script>
-<script src="js/visite.js?v=48"></script>
-<script src="js/barre.js?v=48"></script>
-<script src="js/favoris.js?v=48"></script>
-<script src="js/fonds.js?v=48"></script>
-<script src="js/acceleration.js?v=48"></script>
-<script src="js/platine.js?v=48"></script>
-<script src="js/musique.js?v=48"></script>
-<script src="js/terres.js?v=48"></script>
-<script src="js/monde.js?v=48"></script>
-<script src="js/app.js?v=48"></script>
+<script src="js/vivant.js?v=49"></script>
+<script src="js/moteur.js?v=49"></script>
+<script src="js/creations/tableaux.js?v=49"></script>
+<script src="js/creations/lys.js?v=49"></script>
+<script src="js/creations/terre.js?v=49"></script>
+<script src="js/creations/papillon.js?v=49"></script>
+<script src="js/creations/meduse.js?v=49"></script>
+<script src="js/creations/galaxie.js?v=49"></script>
+<script src="js/creations/koi.js?v=49"></script>
+<script src="js/creations/baleine.js?v=49"></script>
+<script src="js/creations/cerisier.js?v=49"></script>
+<script src="js/creations/aurore.js?v=49"></script>
+<script src="js/creations/artifice.js?v=49"></script>
+<script src="js/creations/dragon.js?v=49"></script>
+<script src="js/creations/renard.js?v=49"></script>
+<script src="js/flore.js?v=49"></script>
+<script src="js/faune.js?v=49"></script>
+<script src="js/relief.js?v=49"></script>
+<script src="js/chair.js?v=49"></script>
+<script src="js/creations/fleurs.js?v=49"></script>
+<script src="js/creations/bouquet.js?v=49"></script>
+<script src="js/bouquetier.js?v=49"></script>
+<script src="js/creations/bouquets.js?v=49"></script>
+<script src="js/creations/millenaire.js?v=49"></script>
+<script src="js/creations/barriere.js?v=49"></script>
+<script src="js/creations/systeme.js?v=49"></script>
+<script src="js/creations/metropole.js?v=49"></script>
+<script src="js/creations/savane.js?v=49"></script>
+<script src="js/reliefs.js?v=49"></script>
+<script src="js/paysage.js?v=49"></script>
+<script src="js/creations/montagnes.js?v=49"></script>
+<script src="js/creations/natures.js?v=49"></script>
+<script src="js/ville.js?v=49"></script>
+<script src="js/creations/villes1.js?v=49"></script>
+<script src="js/creations/villes2.js?v=49"></script>
+<script src="js/creations/villes3.js?v=49"></script>
+<script src="js/creations/villes4.js?v=49"></script>
+<script src="js/creations/arbres.js?v=49"></script>
+<script src="js/creations/nuits.js?v=49"></script>
+<script src="js/creations/animaux.js?v=49"></script>
+<script src="js/creations/eaux.js?v=49"></script>
+<script src="js/creations/ciels.js?v=49"></script>
+<script src="js/atelier.js?v=49"></script>
+<script src="js/fleuriste.js?v=49"></script>
+<script src="js/trace.js?v=49"></script>
+<script src="js/titre.js?v=49"></script>
+<script src="js/sens.js?v=49"></script>
+<script src="js/orchestre.js?v=49"></script>
+<script src="js/son.js?v=49"></script>
+<script src="js/heure.js?v=49"></script>
+<script src="js/envers.js?v=49"></script>
+<script src="js/loupe.js?v=49"></script>
+<script src="js/textes.js?v=49"></script>
+<script src="js/visite.js?v=49"></script>
+<script src="js/barre.js?v=49"></script>
+<script src="js/favoris.js?v=49"></script>
+<script src="js/fonds.js?v=49"></script>
+<script src="js/acceleration.js?v=49"></script>
+<script src="js/platine.js?v=49"></script>
+<script src="js/musique.js?v=49"></script>
+<script src="js/terres.js?v=49"></script>
+<script src="js/monde.js?v=49"></script>
+<script src="js/app.js?v=49"></script>
 </body>
 </html>

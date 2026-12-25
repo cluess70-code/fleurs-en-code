@@ -143,6 +143,9 @@ const CREUX = 'float creux(vec3 p, vec3 n){ vec3 d = (p - vec3(0., 335., 0.))/ve
 
 const teindre = { hollande: k => k, blanc: k => k.map((c, i) => { const l = Math.max(...c) * .5 + (c[0] + c[1] + c[2]) / 6; return mele(mele([l * .80, l * .86, l * .62], c, .10), [1, .99, .95], .35 + .25 * i); }), bleus: k => k.map(c => { const l = (c[0] + c[1] + c[2]) / 3, r = c[0] - c[2]; return [l * (.62 + .30 * Math.max(0, r)), l * .72, Math.min(1, l * 1.0 + .34)]; }), automne: k => k.map(c => { const l = (c[0] + c[1] + c[2]) / 3, r = Math.max(0, c[2] - c[0]); return [Math.min(1, .30 + l * .95), l * (.62 - .25 * r) + c[1] * .15, l * .16]; }) };
 
+// Les autres bouquets (js/fleuriste3d.js) reprennent ces fleurs et ces matières.
+window.ESPECES = { ESPECES, FINESSE, K, MATIERE };
+
 CREATIONS.push({
   id: 'bouquet', nom: 'The grand bouquet', envie: 'I want the grand bouquet', autre: 'Arrange another bouquet', teinte: '#ff9d7a', pastille: 'c', maitresse: true, largeur: 744, hauteur: 816, repos: 5,
   astuce: 'Drag to walk around the bouquet, move the mouse to shift the light, click to wake the flowers.',
