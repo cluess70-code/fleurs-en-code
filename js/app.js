@@ -125,16 +125,16 @@ ATELIER.astuce = ''; accrocher(ATELIER, $('apercu')).boite.querySelector('img').
 $('essaiMot').addEventListener('input', e => { ATELIER.mot(e.target.value || 'Hello'); touche = performance.now(); animer(cadreDe(ATELIER)); if (calme) rendre(); });
 $('essai').addEventListener('submit', e => { e.preventDefault(); location.hash = '#atelier?mot=' + encodeURIComponent($('essaiMot').value.trim() || 'Hello'); });
 let touche = -1e9, vive = null, film = { actif: false, situer: () => false };
-// Chaque création de l'entrée commence en gros plan (le cœur de la méduse, l'œil du dragon), puis la caméra recule jusqu'à la montrer entière.
+// À l'arrivée, la première création commence en gros plan (le cœur de la méduse, l'œil du dragon), puis la caméra recule jusqu'à la montrer entière.
 let recul = calme ? 9 : 0, vu = 0;
-const GROS = 5.6, plan = (c = affiche.c, ou = recul) => { const k = 1 - Envers.doux(1.5, 4.9, ou), [x, y] = VEDETTES[c.id][1], q = Math.min(1, k * 1.6); return [Math.pow(GROS, k), 288 + (x - 288) * q, 316 + (y - 316) * q]; };
+const GROS = 5.6, plan = () => { const k = 1 - Envers.doux(1.5, 4.9, recul), [x, y] = VEDETTES[affiche.c.id][1], q = Math.min(1, k * 1.6); return [Math.pow(GROS, k), 288 + (x - 288) * q, 316 + (y - 316) * q]; };
 const ouverture = (l, h) => {
   if (recul > 5 || enPage || !vive || vive !== cadres[0]) return null;
   const n = performance.now(); recul += Math.min(.1, (n - vu) / 1000); vu = n;   // une page lente à charger ne mange pas le gros plan
   return Envers.cadrer(l, h, ...plan());
 };
 // Pendant que l'animation se prépare, la photo tient le même gros plan ; si la préparation traîne, c'est elle qui recule.
-const cadrerPhoto = (im, c, ou = recul) => { const b = affiche.boite, l = b.clientWidth, h = b.clientHeight, [z, x, y] = plan(c, ou), [X, Y, L] = Envers.cadrer(l, h, z, x, y), [X0, Y0, L0] = Envers.cadrer(l, h, 1, 288, 316), e = L / L0; im.style.transformOrigin = '0 0'; im.style.transform = ou > 4.9 ? '' : `translate(${X - X0 * e}px,${Y - Y0 * e}px) scale(${e})`; };
+const cadrerPhoto = im => { const b = affiche.boite, l = b.clientWidth, h = b.clientHeight, [z, x, y] = plan(), [X, Y, L] = Envers.cadrer(l, h, z, x, y), [X0, Y0, L0] = Envers.cadrer(l, h, 1, 288, 316), e = L / L0; im.style.transformOrigin = '0 0'; im.style.transform = recul > 4.9 ? '' : `translate(${X - X0 * e}px,${Y - Y0 * e}px) scale(${e})`; };
 const reculerPhoto = im => {
   const depuis = performance.now(); let avant = depuis; const pas = () => {
     if (!im.isConnected || recul > 5) { im.style.transform = ''; return; } const n = performance.now();
@@ -165,16 +165,15 @@ const tourDeRole = force => {
 setInterval(tourDeRole, 5000);
 
 // L'entrée passe d'une création à l'autre : la suivante arrive en fondu sur une image, puis la toile animée prend sa place. Seule celle qu'on voit est calculée.
-const SEJOUR = 14000, PAUSE = 45000; let numero = 0, passage = 0, prochain = performance.now() + SEJOUR + 3000, fondu = null;
+const SEJOUR = 11000, PAUSE = 45000; let numero = 0, passage = 0, prochain = performance.now() + SEJOUR + 3000, fondu = null;
 const voisine = sens => trouver(tirage[(numero + sens + tirage.length) % tirage.length]);
 const peinte = c => (c.artiste ? Promise.race([Paquets.creation(c).then(() => new Promise(ok => TABLEAUX.demander(c.id, ok))), new Promise(ok => setTimeout(ok, 4000))]) : null);
 const passer = async sens => {
   const c = voisine(sens), moi = ++passage; voulu = null; numero = (numero + sens + tirage.length) % tirage.length; prochain = Math.max(prochain, performance.now() + SEJOUR); annoncer(c); if (fondu) fondu.finish();
   const im = photo(c), boite = affiche.boite; im.loading = 'eager'; try { await Promise.all([im.decode(), peinte(c)]); } catch { /* L'image arrivera pendant le fondu. */ }
   if (moi !== passage) return;
-  if (!calme) cadrerPhoto(im, c, 0);                         // la nouvelle arrive déjà en gros plan, l'ancienne ne bouge pas pendant le fondu
   boite.append(im); fondu = im.animate([{ opacity: 0 }, { opacity: 1 }], { duration: calme ? 1 : 800, easing: 'ease' }); try { await fondu.finished; } catch { /* Le fondu a été coupé. */ }
-  const vivante = vive === affiche; for (const x of boite.querySelectorAll('img')) if (x !== im) x.remove(); boite.prepend(im); affiche.c = c; if (!calme) { recul = 0; reculerPhoto(im); }
+  const vivante = vive === affiche; for (const x of boite.querySelectorAll('img')) if (x !== im) x.remove(); boite.prepend(im); affiche.c = c; recul = 9;   // le gros plan n'est que pour la première image
   if (vivante) { vive = null; toile.style.display = 'none'; if (moi === passage) animer(affiche); }
   avancer();
 };
