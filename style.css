@@ -168,8 +168,7 @@ h3{font-size:clamp(17px,1.45vw,21px);line-height:1.15}
 .rampe{--reflet:86px;position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(16px,1.7vw,28px)}
 .rampe::before{content:"";position:absolute;inset:auto calc(var(--bord)*-1) 0;height:var(--reflet);background:linear-gradient(color-mix(in srgb,#000 66%,var(--mur)),color-mix(in srgb,#000 58%,var(--mur)));border-top:1px solid color-mix(in srgb,var(--encre) 26%,var(--mur))}
 .rampe button{position:relative;display:block;padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--doux);text-align:center;transition:color .3s}
-.plaque{position:relative;z-index:1;display:grid;justify-items:center;gap:8px;height:76px;align-content:end;padding-bottom:14px;font-size:16px;font-weight:600;line-height:1.1}
-.plaque .dessin{width:26px;height:26px;stroke-width:1.5}
+.plaque{position:relative;z-index:1;display:grid;height:44px;align-content:end;padding-bottom:16px;font-size:16px;font-weight:600;line-height:1.1}
 .arche{position:relative;display:block;aspect-ratio:.6;border-radius:99vw 99vw 0 0;overflow:hidden;clip-path:inset(-60px -60px 0);background:var(--salle);box-shadow:0 0 0 5px color-mix(in srgb,#000 30%,var(--mur)),0 0 0 6px color-mix(in srgb,var(--encre) 30%,var(--mur)),0 0 46px 2px color-mix(in srgb,var(--salle) 72%,#fff3ea 14%)}
 .rampe img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .8s cubic-bezier(.3,.8,.2,1)}
 .arche img[src*=nuit-etoilee]{transform:scale(1.62)}
@@ -549,7 +548,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #salles{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:0;max-width:520px}
   #salles :is(a,button){padding:0 clamp(5px,2.4vw,14px);gap:6px;font-size:clamp(15px,4.2vw,17px)}
   #salleIci svg{display:none}
-  .veillee{grid-template-columns:minmax(0,1fr)}.veillee h2{max-width:none}.rampe{--reflet:44px;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px}.arche{aspect-ratio:.72}.plaque{height:72px;font-size:16px}
+  .veillee{grid-template-columns:minmax(0,1fr)}.veillee h2{max-width:none}.rampe{--reflet:44px;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px}.arche{aspect-ratio:.72}.plaque{height:48px;font-size:16px}
   #ailleurs{display:grid;grid-template-columns:1fr 1fr}#ailleurs a{line-height:1.2}
   .volet ul{grid-template-columns:1fr 1fr;gap:0 16px}.volet a{font-size:16px}
   #faisceau::before{inset:0 -4px 2px}#faisceau::after{width:30px;left:calc(50% - 15px);height:4px}
@@ -702,7 +701,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 #planVisite .moi{fill:#fff;stroke:#16060b;stroke-width:.9;pointer-events:none;transition:none}
 #aideVisite{position:absolute;left:50%;top:calc(var(--barre) + 14px);translate:-50% 0;width:max-content;max-width:min(560px,46vw);padding:12px 22px;border-radius:24px;background:var(--vitre);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:17px;line-height:1.4;text-align:center;text-wrap:balance;pointer-events:none;transition:opacity .8s}
 .compris #aideVisite,.devant #aideVisite{opacity:0}
-#fiche,#commandes{position:absolute;left:50%;translate:-50% 0}
+#fiche{position:absolute;left:50%;translate:-50% 0}
 #fiche{bottom:84px;width:min(980px,100% - 2*var(--bord));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;align-items:center;padding:16px 18px 16px 26px;border-radius:28px;background:var(--vitre);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgb(255 243 234/.16);animation:monter .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes monter{from{opacity:0;transform:translateY(16px)}}
 #fiche p{font-size:16px;line-height:1.42;text-wrap:pretty}
@@ -711,12 +710,24 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 #ficheTexte{margin-top:6px}
 #fiche .deux{grid-template-columns:1fr}
 #fiche .deux>*{white-space:nowrap;padding-inline:20px;min-height:44px}
-#commandes{bottom:20px;display:flex;gap:8px;align-items:center}
+/* En bas : au milieu, passer d'une œuvre à l'autre ; de chaque côté, les réglages. */
+#commandes{position:absolute;inset:auto var(--bord) 20px;pointer-events:none}
+#commandes button{pointer-events:auto}
+#reglages{display:flex;gap:8px;align-items:center}
+#autresParcours{margin-right:auto}
+#pas{position:absolute;left:50%;bottom:0;translate:-50% 0;display:flex;gap:8px;align-items:stretch}
+#pas :is(#oeuvreAvant,#oeuvreApres){display:flex;align-items:center;gap:12px;padding:5px 16px;min-width:0}
+#pas.devantOeuvre :is(#oeuvreAvant,#oeuvreApres){width:184px;justify-content:space-between}
+#pas #oeuvreAvant{text-align:left;justify-content:flex-start!important}
+#pas #oeuvreApres{text-align:right;background:var(--encre);border-color:var(--encre);color:#2b0a12}
+#pas #oeuvreApres span{margin-left:auto}
+#pas span{display:grid;min-width:0;line-height:1.2}
+#pas small{font-size:13px;font-weight:500;opacity:.8}
+#pas b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:16px}
 #commandes button{min-height:48px;white-space:nowrap;background:var(--vitre);border:1px solid rgb(255 243 234/.24);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #commandes button:hover{border-color:var(--encre)}
 #commandes [aria-pressed=true]{background:var(--encre);color:var(--mur)}
-#commandes .rond{width:48px;padding:0;flex:none}
-#commandes svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#commandes svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #fleches{position:absolute;left:50%;bottom:96px;width:300px;height:150px;translate:-50% 0;perspective:420px;pointer-events:none;transition:opacity .35s,bottom .5s cubic-bezier(.2,.8,.2,1)}
 #fleches.partie{opacity:0;visibility:hidden;transition:opacity .15s,visibility 0s .15s,bottom .5s}
 #fleches .disque{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:rotateX(60deg) rotateZ(var(--cap,0rad))}
@@ -726,28 +737,32 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 #fleches button:focus-visible{outline:3px solid #fff}
 #fleches p{position:absolute;left:50%;bottom:100%;translate:-50% 0;width:max-content;max-width:88vw;padding:7px 16px;border-radius:18px;background:var(--vitre);font-size:16px;font-weight:600}
 #fleches p:empty{display:none}
+#visite:not(.compris) #fleches p{visibility:hidden}
+#fleches button:not(.visee,:hover,:focus-visible) svg{opacity:.72}
 .sans :is(#musee,#planVisite,#aideVisite,#commandes,#fleches,.ou){display:none}
 #sansVisite{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;padding:var(--bord);text-align:center}
 #sansVisite p{max-width:46ch;font-size:20px}
-.devant #fleches{bottom:calc(var(--fiche,212px) - 22px);--r:min(290px,38vw)}
-.devant #fleches button:last-child{--r:62px}
+@media(max-width:1299px){#pas{position:static;translate:none;justify-content:center;margin-bottom:10px}#fiche{bottom:142px}#fleches{bottom:146px}}
 @media(max-width:820px){
-  #aideVisite{top:auto;bottom:216px;max-width:calc(100% - 40px);font-size:16px}
+  #aideVisite{top:auto;bottom:300px;max-width:calc(100% - 40px);font-size:16px}
   #planVisite{width:104px;right:14px;top:calc(var(--barre) + 2px)}
   .ou{left:18px}
   .devant :is(.ou,#planVisite){opacity:0;pointer-events:none}
-  #fiche{bottom:76px;width:calc(100% - 20px);grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-radius:24px;max-height:calc(42svh - 84px);grid-template-rows:minmax(0,1fr) auto}
+  #fiche{bottom:130px;width:calc(100% - 20px);grid-template-columns:minmax(0,1fr);gap:12px;padding:16px;border-radius:24px;max-height:calc(42svh - 84px);grid-template-rows:minmax(0,1fr) auto}
   #fiche .texte{max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
   #fiche p{font-size:15.5px}
   #fiche h3,#fiche #ficheArtiste:not(:empty){display:block;margin:0}
   #fiche .deux{grid-template-columns:1fr 1fr}
   #fiche .deux>*{padding-inline:8px;font-size:15px;background:color-mix(in srgb,var(--mur) 70%,#000)}
   #fiche .deux .fort{background:var(--encre)}
-  #commandes{bottom:14px;width:calc(100% - 20px);justify-content:space-between;gap:6px}
-  #commandes button:not(.rond){flex:1;padding:6px 8px;font-size:15px;line-height:1.15;white-space:normal}
+  #commandes{inset:auto 10px 12px}
+  #pas{gap:6px;margin-bottom:8px}
+  #pas.devantOeuvre :is(#oeuvreAvant,#oeuvreApres){flex:1 1 0;width:auto;gap:8px;padding:5px 12px}
+  #pas b{font-size:15px}.devantOeuvre small{display:none}#pas.devantOeuvre b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}#reculer{padding:6px 12px;font-size:15px;flex:none}
+  #reglages{gap:6px}#reglages button{flex:1 1 auto;min-height:44px;padding:4px 10px;font-size:15px;margin:0}
   .legende i{grid-area:auto;justify-self:start;margin-top:8px}
 }
-@media(max-height:560px) and (min-width:821px){#fiche{bottom:70px;padding-block:10px}#commandes{bottom:10px}}
+@media(max-height:560px) and (min-width:821px){#fiche{bottom:70px;padding-block:10px}#commandes{bottom:10px}#fleches{bottom:80px}}
 @media(max-width:580px){
   #portes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .porte{height:clamp(112px,17svh,170px);padding-bottom:14px;gap:4px}
@@ -843,3 +858,4 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 @media(prefers-reduced-motion:reduce){.lieu i::after{animation:none;opacity:.6;scale:1.5}.lieu,.lieu *{transition:none}}
 @media(max-width:480px){#salles :is(a,button){padding:0 clamp(3px,1.3vw,7px);font-size:clamp(13.5px,3.85vw,16px);gap:4px}#salles #ouvrirGaleries svg{width:10px}}
 .noteMonde{padding:clamp(28px,5vh,52px) var(--bord) 0;max-width:calc(var(--bord) + 36em);color:var(--doux);font-size:17px}
+@media(max-width:374px){#reglages button,#fiche .deux>*{white-space:normal!important;font-size:14px;line-height:1.1;padding-inline:6px}#reglages button{flex:1 1 0}}

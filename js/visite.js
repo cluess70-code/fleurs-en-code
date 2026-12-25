@@ -491,17 +491,18 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
       const doux = s => { const r = Math.min(1.5, s, total - s); let x = 0, z = 0; for (let i = -3; i <= 3; i++) { const p = sur(s + r * i / 3); x += p[0]; z += p[1]; } return [x / 7, z / 7]; };
       trajet = { but, total, doux, cap: moi.cap, haut: moi.haut, droit: droit || (de === a && total < 12), t: 0, d: borne(.8 + total / 8, 1.1, 6) / musee.allure };
     };
-    const voir = (e, tourne) => { if (e.statue) { if (!tourne) e.n = e.face; } else chauffer(e); affiner(e.salle); cible = null; aller(poste(e)); cible = e; ici = { e, x: poste(e).x, z: poste(e).z, s: e.salle }; };
+    let quittee = null; const voir = (e, tourne) => { if (e.statue) { if (!tourne) e.n = e.face; } else chauffer(e); affiner(e.salle); cible = null; aller(poste(e)); cible = quittee = e; ici = { e, x: poste(e).x, z: poste(e).z, s: e.salle }; };
     let attendue = null; const chauffer = e => { if (chauffee === e || calme) return; chauffee = e; if (!e.c.preparer) { Paquets.creation(e.c).then(() => { if (chauffee === e) { chauffee = null; chauffer(e); } }, () => { chauffee = null; }); return; } try { moteur.chauffer(e.c); } catch { /* la création se préparera à l'arrivée */ } };
     // Vers une halte : on regarde où l'on va, sauf si l'on recule.
     const cheminer = (h, face) => {
       const a = Math.atan2(h.x - moi.x, moi.z - h.z), recule = Math.abs(tour(a - moi.cap)) > 1.75, voisine = ici.liens && ici.liens.includes(h); if (h.s) affiner(h.s);
-      cible = null; const cap = face !== undefined ? face : !voisine || (h.hall && ici.hall) ? h.cap : recule ? moi.cap : h.s && !ici.hall ? h.cap + (Math.abs(tour(a - h.cap)) > 1.6 ? Math.PI : 0) : a; ici = h; aller({ x: h.x, z: h.z, cap, haut: .02, s: h.s }, voisine && !h.passage && h.s === piece);
+      cible = null; const sort = musee.ensemble && ici.s && h.s === ici.s.parent, cap = face !== undefined ? face : sort ? ici.s.a + Math.PI : !voisine || (h.hall && ici.hall) ? h.cap : recule ? moi.cap : h.s && !ici.hall ? h.cap + (Math.abs(tour(a - h.cap)) > 1.6 ? Math.PI : 0) : a; ici = h; aller({ x: h.x, z: h.z, cap, haut: .02, s: h.s }, voisine && !h.passage && h.s === piece);
     };
     const entrer = s => s ? cheminer(s.haltes[0]) : cheminer(haltes.entree, 0);       // dans le hall, on arrive face à la fleur
+    const destination = h => h.passage ? 'The whole museum' : h.s === ici.s ? h.nom : h.s === musee.hall ? 'Back to the entrance hall' : h.s.parent === musee.hall ? h.s.tour.nom : h.s.parent === ici.s ? `Next room: ${h.s.nom}` : `Back to ${h.s.nom}`;
     // Les passages possibles depuis l'endroit où l'on est.
     const passages = () => {
-      const l = [], vers = (x, z, nom, f, a = Math.atan2(x - moi.x, moi.z - z)) => { if (l.every(q => Math.abs(tour(q.a - a)) > (musee.ensemble ? .85 : .5))) l.push({ a, nom, f }); }, halte = h => vers(h.x, h.z, h.nom, () => cheminer(h)), oeuvre = e => vers(e.x, e.z, `See: ${e.c.nom}`, () => voir(e));
+      const l = [], vers = (x, z, nom, f, a = Math.atan2(x - moi.x, moi.z - z), o) => { if (l.every(q => Math.abs(tour(q.a - a)) > (musee.ensemble ? .85 : .5))) l.push({ a, nom, f, oeuvre: !!o }); }, halte = h => vers(h.x, h.z, h.nom, () => cheminer(h)), oeuvre = e => vers(e.x, e.z, `See: ${e.c.nom}`, () => voir(e), undefined, true);
       if (ici.e && ici.e.statue) {
         // Devant une statue : on en fait le tour, ou l'on repart vers la salle.
         const e = ici.e, face = Math.atan2(-e.n[0], e.n[1]), l2 = [...e.salle.haltes].filter(h => !h.passage).sort((a, b) => Math.hypot(a.x - moi.x, a.z - moi.z) - Math.hypot(b.x - moi.x, b.z - moi.z))[0];
@@ -513,17 +514,20 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
         const o = ici.e.salle.oeuvres, i = o.indexOf(ici.e), face = Math.atan2(-ici.e.n[0], ici.e.n[1]), h = [...ici.e.salle.haltes].sort((a, b) => Math.hypot(a.x - ici.e.x, a.z - ici.e.z) - Math.hypot(b.x - ici.e.x, b.z - ici.e.z))[0];
         for (const k of [-1, 1]) if (o[i + k]) vers(0, 0, `See: ${o[i + k].c.nom}`, () => voir(o[i + k]), face + k * Math.PI / 2); vers(0, 0, 'Step back into the room', () => cheminer(h), face + Math.PI); return l;
       }
-      for (const h of ici.liens) halte(h); if (!ici.s) return l; const g = ici.s.oeuvres.find(e => !e.nl[0]); if (g && ici === ici.s.haltes.at(-1)) oeuvre(g);
+      // Une flèche qui mène à une porte la fait franchir d'un coup, et porte le nom de la salle d'après.
+      for (const h of ici.liens) { const k = musee.ensemble && h.s === ici.s ? h.liens.find(x => x.s !== h.s) || h : h; if (musee.ensemble) vers(h.x, h.z, destination(k), () => cheminer(k)); else halte(h); } if (!ici.s) return l; const g = ici.s.oeuvres.find(e => !e.nl[0]); if (g && ici === ici.s.haltes.at(-1)) oeuvre(g);
       for (const c of [-1, 1]) { const e = ici.s.oeuvres.filter(e => e.nl[0] === -c).sort((a, b) => Math.hypot(a.x - moi.x, a.z - moi.z) - Math.hypot(b.x - moi.x, b.z - moi.z))[0]; if (e) oeuvre(e); } for (const e of ici.s.statues || []) if (Math.hypot(e.x - moi.x, e.z - moi.z) < 7) oeuvre(e); return l;
     };
     // Les flèches au sol : de vrais boutons, couchés en perspective, qui tournent avec le regard.
-    const disque = fleches.querySelector('.disque'), legende = fleches.querySelector('p'); let posees = [], pourQui = null, capPose = 9;
+    const disque = fleches.querySelector('.disque'), legende = fleches.querySelector('p'); let posees = [], dites = [], lue = '', pourQui = null, capPose = 9;
+    // Au sol, seulement des lieux : les œuvres se touchent, ou se suivent avec la barre du bas. La flèche d'en face dit toujours où elle mène.
+    const nommer = () => { let m = null, e = .6; for (const p of dites) { const d = Math.abs(tour(p.a - moi.cap)); if (d < e) { e = d; m = p; } } for (const p of dites) p.b.classList.toggle('visee', p === m); const t = lue || (m ? m.nom : ''); if (legende.textContent !== t) legende.textContent = t; };
     const poserFleches = () => {
-      const libre = !trajet; fleches.classList.toggle('partie', !libre); if (libre && pourQui !== ici) {
-        pourQui = ici; posees = passages(); const avait = disque.contains(document.activeElement); legende.textContent = '';
-        disque.replaceChildren(...posees.map(p => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.nom); b.style.setProperty('--a', p.a + 'rad'); b.innerHTML = '<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M8 34 32 12 56 34"/></svg>'; b.addEventListener('click', () => { guidee = 0; p.f(); }); for (const [n, t] of [['pointerenter', p.nom], ['focus', p.nom], ['pointerleave', ''], ['blur', '']]) b.addEventListener(n, () => { legende.textContent = t; }); return b; })); if (avait) scene.focus({ preventScroll: true });
+      const libre = !trajet && !ici.e; fleches.classList.toggle('partie', !libre); if (libre && pourQui !== ici) {
+        pourQui = ici; posees = passages(); const avait = disque.contains(document.activeElement); lue = '';
+        capPose = 9; dites = posees.filter(p => !p.oeuvre); disque.replaceChildren(...dites.map(p => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.nom); b.style.setProperty('--a', p.a + 'rad'); b.innerHTML = '<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M8 34 32 12 56 34"/></svg>'; b.addEventListener('click', () => { guidee = 0; p.f(); }); for (const [n, t] of [['pointerenter', p.nom], ['focus', p.nom], ['pointerleave', ''], ['blur', '']]) b.addEventListener(n, () => { lue = t; nommer(); }); p.b = b; return b; })); if (avait) scene.focus({ preventScroll: true });
       }
-      if (Math.abs(moi.cap - capPose) > 1e-4) { capPose = moi.cap; disque.style.setProperty('--cap', -moi.cap + 'rad'); }
+      if (Math.abs(moi.cap - capPose) > 1e-4) { capPose = moi.cap; disque.style.setProperty('--cap', -moi.cap + 'rad'); nommer(); }
     };
     const vers = a => { let m = null, e = 1.15; for (const p of posees) { const d = Math.abs(tour(p.a - a)); if (d < e) { e = d; m = p; } } return m; };
 
@@ -553,8 +557,8 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
       const k = 2 / b.height / lens[1]; elan = -(e.clientX - prise.x) * k; moi.cap += elan; moi.haut = borne(moi.haut + (e.clientY - prise.y) * k, -.85, .95); prise.x = e.clientX; prise.y = e.clientY;
     });
     const finir = e => {
-      if (!prise || prise.id !== e.pointerId) return; const p = prise; prise = null; toile.style.cursor = 'grab'; if (p.tire || e.type === 'pointercancel') return; guidee = 0; survol = null; if (trajet) return;
-      const v = viser(e.clientX, e.clientY); if (!v || tenu) return;
+      if (!prise || prise.id !== e.pointerId) return; const p = prise; prise = null; toile.style.cursor = 'grab'; if (p.tire || e.type === 'pointercancel') return; guidee = 0; survol = null; if (Math.hypot(e.clientX - p.x0, e.clientY - p.y0) > 12) return;
+      const v = viser(e.clientX, e.clientY); if (!v || tenu || trajet && !v.e && !v.h) return;   // en marchant, on peut déjà choisir une autre destination
       if (v.e) { const q = poste(v.e); if (v.e === devant && Math.hypot(q.x - moi.x, q.z - moi.z) < 1.2) { if (v.e.statue) { const p = vers(moi.cap + Math.PI / 2); if (p) p.f(); return; } if (vivante === v.e) { clic = [v.x * 576, v.y * 632, performance.now()]; change({ toucher: v.e }); } return; } voir(v.e); }
       else if (v.h) cheminer(v.h); else v.p.f();
     };
@@ -563,12 +567,13 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
     scene.addEventListener('wheel', e => { if (e.target !== toile) return; e.preventDefault(); if (!trajet) zoomVise = borne(zoomVise * Math.exp(-borne(e.deltaY, -60, 60) * .004), 1, 2.6); }, { passive: false });
     addEventListener('keydown', e => {
       const k = TOUCHES[e.code]; if (!actif || tenu || !k || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; e.preventDefault(); if (trajet) return; guidee = 0;
+      if (devant && (k === 'g' || k === 'd')) { if (!e.repeat) avancer(k === 'g' ? -1 : 1); return; }
       if (k === 'g' || k === 'd') { virage = (virage ?? moi.cap) + (k === 'g' ? -1 : 1) * Math.PI / (e.repeat ? 24 : 6); if (calme) { moi.cap = virage; virage = null; } return; }
       if (e.repeat) return; const p = vers(moi.cap + (k === 'ar' ? Math.PI : 0)); if (p) p.f();
     });
 
     // La visite guidée passe d'une œuvre à l'autre, douze secondes devant chacune.
-    let guidee = 0, tenu = false; const voisine = n => { const l = musee.oeuvres, i = ici.e ? l.indexOf(ici.e) : -1; if (i >= 0) return musee.ensemble ? l[i + n] : l[(i + n + l.length) % l.length]; const s = reperer(musee, moi.x, moi.z, piece).s || musee.lieux[0]; if (musee.ensemble) { const p = s.suite[0] || l[0]; return n > 0 ? p : l[l.indexOf(p) - 1] || p; } return n > 0 ? s.oeuvres[0] : s.oeuvres.at(-1); };
+    let guidee = 0, tenu = false; const voisine = n => { const l = musee.oeuvres, s0 = piece || lieu, d = ici.e || (quittee && s0 && quittee.salle === s0 ? quittee : null), i = d ? l.indexOf(d) : -1; if (i >= 0) return musee.ensemble ? l[i + n] : l[(i + n + l.length) % l.length]; const s = reperer(musee, moi.x, moi.z, piece).s || musee.lieux[0]; if (musee.ensemble) { const p = s.suite[0] || l[0]; return n > 0 ? p : l[l.indexOf(p) - 1] || p; } return n > 0 ? s.oeuvres[0] : s.oeuvres.at(-1); };
     // Au bout d'un parcours il n'y a plus de voisine : la page propose la suite.
     const avancer = n => { const e = voisine(n); if (e) voir(e); else if (n > 0) { guidee = 0; change({ fini: musee.parcours }); } };
     const marcher = dt => {
@@ -584,11 +589,12 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
     };
 
     // ---------- Ce qu'on regarde ----------
-    let lieu = null;
+    let lieu = null, pasDe = null;
     const observer = maintenant => {
       const s = reperer(musee, moi.x, moi.z, piece).s; if (s !== lieu) {
         lieu = piece = s; affiner(s); if (musee.ensemble) { sculpter(s); if (s !== musee.hall) s.enfants.forEach(affiner); if (s.tour !== musee.parcours) { musee.installer(s.tour); if (copies) demander(); change({ musee, lieu }); } else change({ lieu }); } else change({ lieu });
       }
+      if (pasDe !== ici) { pasDe = ici; change({ pas: true }); }
       if (!trajet && ici.passage) { ici = haltes.entree; change({ passage: true }); return; }
       const mieux = !trajet && ici.e && Math.abs(tour(poste(ici.e).cap - moi.cap)) < .8 ? ici.e : null;
       if (mieux !== devant) { devant = mieux; calmeDepuis = maintenant; change({ devant }); }
@@ -684,13 +690,16 @@ const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + 
     let ensemble = null; const charger = p => {
       if (p && !ensemble) { ensemble = batirEnsemble(parcours, trouver); ensemble.haltes = jalonner(ensemble); preparer(ensemble); ecrire(ensemble); }
       musee = p ? ensemble : libre; haltes = musee.haltes; if (p) musee.installer(p.hall ? null : p); const s = p ? musee.salles[0] : null;
-      if (copies) demander(); if (devant) change({ devant: null }); devant = vivante = trajet = virage = survol = cible = lieu = null; guidee = 0; zoom = zoomVise = 1; elan = 0; fondu = 0; pourQui = null; ici = s ? s.haltes[0] : haltes.entree; piece = s; Object.assign(moi, { x: ici.x, z: ici.z, cap: ici.cap, haut: .02 });
+      if (copies) demander(); if (devant) change({ devant: null }); devant = quittee = vivante = trajet = virage = survol = cible = lieu = null; guidee = 0; zoom = zoomVise = 1; elan = 0; fondu = 0; pourQui = null; ici = s ? s.haltes[0] : haltes.entree; piece = s; Object.assign(moi, { x: ici.x, z: ici.z, cap: ici.cap, haut: .02 });
       if (!p) { moi.z = 7.2; moi.x = 0; moi.cap = 0; } else { sculpter(s); affiner(s); if (s !== musee.hall) s.enfants.forEach(affiner); } lieu = p ? s : reperer(musee, moi.x, moi.z).s; change({ musee, lieu });
     };
     return {
       get musee() { return musee; }, get haltes() { return haltes; }, charger, moi, image: image1, voir, entrer, poste, tenir(oui) { tenu = oui; if (oui) guidee = 0; },
       ouvrir() { actif = true; vivante = null; chauffee = null; calmeDepuis = performance.now(); fondu = 0; toile.style.cursor = 'grab'; lens = objectif(scene.clientWidth || 1, scene.clientHeight || 1); },
       fermer() { actif = tenu = false; vivante = null; trajet = null; guidee = 0; prise = null; virage = survol = null; zoom = zoomVise = 1; elan = 0; toile.style.cursor = ''; },
+      // Ce que propose la barre du bas : l'œuvre d'avant, un pas en arrière, l'œuvre d'après. Dans un hall, on choisit d'abord une porte.
+      get pas() { const a = !!ici.e, s = ici.e ? ici.e.salle : ici.s, hall = !s || s === musee.hall; return { oeuvre: ici.e || null, avant: a ? voisine(-1) : null, apres: a || !hall ? voisine(1) : null, fin: !hall && !voisine(1) }; },
+      reculer() { guidee = 0; if (ici.e) passages().at(-1).f(); }, contourner() { guidee = 0; if (ici.e && ici.e.statue) passages()[0].f(); },
       suivante() { guidee = 0; avancer(1); }, precedente() { guidee = 0; avancer(-1); },
       guider(oui, enMarchant) { guidee = oui ? 1 : 0; if (oui && enMarchant) return; if (oui && !devant) avancer(1); else calmeDepuis = performance.now() - musee.pause * .75; }, get guidee() { return !!guidee; },
       peindre() { if (devant) animer(devant, 0); }, get devant() { return devant; }, get lieu() { return lieu; }, get actif() { return actif; }, placer(x, z, cap, haut = 0, chez) { Object.assign(moi, { x, z, cap, haut }); trajet = null; const s = piece = chez || reperer(musee, x, z).s; ici = haltes.toutes.filter(h => (h.s || null) === s).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; pourQui = null; }, get ici() { return ici; }, get enRoute() { return !!trajet; },

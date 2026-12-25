@@ -208,7 +208,7 @@ Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
   const lien = (nom, adresse) => { const a = el('a', '', nom); a.href = adresse; if (adresse.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
   for (const s of SALLES) {
     const b = el('button'), arche = el('span', 'arche'), reflet = el('span', 'reflet'), plaque = el('span', 'plaque'), volet = el('div', 'volet'), ul = el('ul', 'salleDuPlan');
-    b.type = 'button'; b.style.setProperty('--salle', s.mur); arche.append(photo(trouver(s.ids[0]))); reflet.append(photo(trouver(s.ids[0]))); plaque.innerHTML = Barre.dessin(s.id); plaque.append(el('span', '', s.nom)); b.append(plaque, arche, reflet);
+    b.type = 'button'; b.style.setProperty('--salle', s.mur); arche.append(photo(trouver(s.ids[0]))); reflet.append(photo(trouver(s.ids[0]))); plaque.textContent = s.nom; b.append(plaque, arche, reflet);
     volet.id = 'plan-' + s.id; volet.inert = true; volet.style.setProperty('--salle', s.mur); b.setAttribute('aria-expanded', false); b.setAttribute('aria-controls', volet.id);
     for (const a of [lien('Visit this room', '#' + s.id), ...s.ids.map(i => lien(trouver(i).nom, '#' + i))]) { const li = el('li'); li.append(a); ul.append(li); }
     volet.append(ul); rampe.append(b); $('plan').append(volet); volets.push([b, volet]);
@@ -278,7 +278,7 @@ const fermer = salle => {
 // La visite : le musée en 3D partage la toile et le moteur des autres pages.
 const visite = (() => {
   let V = null, son = false, joueur = null, joueurSon = '', etape = null, voulu = null, bouge = false, boucler = 0; const tactile = matchMedia('(pointer: coarse)').matches, scene = $('musee'), points = {};
-  const marges = (l, h) => l > 820 ? [96, 262] : [128, Math.min(372, h * .47)];
+  const marges = (l, h) => l > 820 ? [96, l < 1300 ? 318 : 262] : [128, Math.min(424, h * .52)];
   // Dans un parcours, une seule musique du début à la fin ; dans la visite libre, l'ambiance de l'œuvre qu'on regarde.
   const taire = () => { if (joueur) joueur.arreter(); joueur = null; joueurSon = ''; Son.taire(); };
   const ambiance = () => {
@@ -302,9 +302,15 @@ const visite = (() => {
     }
     if ('devant' in e) {
       const x = e.devant; progres(); $('fiche').hidden = !x; $('visite').classList.toggle('devant', !!x);
-      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = x.c.texte || TEXTES[x.c.id] || ''; $('versPage').hidden = $('redessiner').hidden = !!x.statue; $('versPage').href = '#' + x.c.id; $('fiche').firstElementChild.scrollTop = 0; $('visite').style.setProperty('--fiche', $('visite').clientHeight - $('fiche').offsetTop + 'px'); ambiance(); }
+      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = x.c.texte || TEXTES[x.c.id] || ''; $('versPage').hidden = $('redessiner').hidden = !!x.statue; $('contourner').hidden = !x.statue; $('versPage').href = '#' + x.c.id; $('fiche').firstElementChild.scrollTop = 0; ambiance(); }
     }
+    if (e.pas || 'lieu' in e || 'devant' in e) enchainer();
     if (e.toucher) Son.clic(e.toucher.c.id);
+  };
+  // Les deux boutons du bas portent le nom de l'œuvre où ils mènent.
+  const enchainer = () => {
+    const { oeuvre, avant, apres, fin } = V.pas, dire = (id, e, mot, sinon) => { const b = $(id), s = b.querySelector('span'); b.hidden = !e && !sinon; s.replaceChildren(el('small', '', mot), el('b', '', e ? e.c.nom : sinon || '')); };
+    dire('oeuvreAvant', avant, 'Previous'); dire('oeuvreApres', apres, oeuvre ? 'Next' : 'Walk up to', fin ? 'Other tours' : ''); $('reculer').hidden = !oeuvre; $('pas').classList.toggle('devantOeuvre', !!oeuvre); $('pas').hidden = !oeuvre && !apres && !fin;
   };
   const cle = s => s.tour.id + s.rang;
   const progres = () => { const m = V.musee; if (!m.parcours || m.parcours.hall) { $('etape').textContent = m.parcours ? 'Four doors, four tours. Walk into the one you like.' : ''; return; } if (V.devant) etape = m.oeuvres.indexOf(V.devant) + 1; $('etape').textContent = m.titre + (V.devant ? `, piece ${etape} of ${m.oeuvres.length}` : ''); };
@@ -344,9 +350,10 @@ const visite = (() => {
   const creer = () => {
     if (V || !moteur) return !!V;
     try { V = Visite.creer({ toile, moteur, salles: SALLES.filter(s => s.id !== 'bouquets'), parcours: PARCOURS, trouver, image, entree: ENTREE, calme, scene, fleches: $('fleches'), finesse: () => finesse, change: changer, marges, battement }); } catch (e) { console.error(e); return false; }
-    plan(); $('aideVisite').textContent = tactile ? 'Tap an arrow on the floor to move, drag to look around, and tap an image or a statue to walk up to it.' : 'Click an arrow on the floor to move, drag to look around, and click an image or a statue to walk up to it.';
+    plan(); $('aideVisite').textContent = tactile ? 'Tap a floor arrow to change rooms, tap an image to walk up to it, drag to look around.' : 'Click a floor arrow to change rooms, click an image to walk up to it, drag to look around.';
     for (const n of ['pointerdown', 'keydown', 'wheel']) $('visite').addEventListener(n, () => { if (!bouge) { bouge = true; setTimeout(() => $('visite').classList.add('compris'), 2500); } }, { passive: true });
     for (const n of ['pointerdown', 'keydown']) scene.addEventListener(n, () => setTimeout(guide, 0));
+    $('reculer').addEventListener('click', () => { V.reculer(); guide(); scene.focus({ preventScroll: true, focusVisible: false }); }); $('contourner').addEventListener('click', () => { V.contourner(); guide(); });
     $('oeuvreAvant').addEventListener('click', () => { V.precedente(); guide(); }); $('oeuvreApres').addEventListener('click', () => { V.suivante(); guide(); });
     $('guider').addEventListener('click', () => { V.guider(!V.guidee); guide(); }); $('redessiner').addEventListener('click', () => V.peindre());
     $('ambianceVisite').addEventListener('click', () => sonner(!son)); $('autresParcours').addEventListener('click', () => { if (V.musee.parcours && V.musee.parcours.hall) choisir(); else aller('#visite'); }); $('libre').addEventListener('click', () => { voulu = { musique: false }; aller('#visite?salle=hall'); });
