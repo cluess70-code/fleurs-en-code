@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 <header id="barre">
@@ -75,12 +75,12 @@
     <div class="etabli">
       <div>
         <h2>The studio</h2>
-        <p>Compose your own flower, draw with brushes that come alive, or turn a name or a photo into a living image.</p>
+        <p>Tie your own bouquet, compose a flower, draw with brushes that come alive, or turn a name or a photo into a living image.</p>
         <form id="essai">
           <label for="essaiMot">A name or a few words</label>
           <div><input id="essaiMot" maxlength="28" autocomplete="off" placeholder="Hello"><button class="fort">Draw it</button></div>
         </form>
-        <div class="portesAtelier"><a class="bouton" href="#atelier?fleur">Compose a flower</a><a class="bouton" href="#atelier?dessin">Draw by hand</a><a class="bouton" href="#atelier?photo">Use a photo</a></div>
+        <div class="portesAtelier"><a class="bouton" href="#atelier?bouquet">Compose a bouquet</a><a class="bouton" href="#atelier?fleur">Compose a flower</a><a class="bouton" href="#atelier?dessin">Draw by hand</a><a class="bouton" href="#atelier?photo">Use a photo</a></div>
       </div>
       <a id="apercu" class="image" href="#atelier" aria-label="Open the studio"></a>
     </div>
@@ -229,12 +229,12 @@
 
 <main id="atelier" class="piece" hidden>
   <section class="scene seul" aria-label="Your animated image">
-    <div id="cadreAtelier" class="image"><p id="invite" aria-hidden="true">Draw here</p></div>
-    <div class="pupitre seul"><div class="reglette"><div class="commandes"><button id="ouvrirFond2" type="button" aria-label="Get the wallpaper" title="Get the wallpaper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/></svg></button><button id="revoir" type="button" title="Replay" aria-label="Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4v4.500h4.500"/></svg></button></div><p id="consigne"></p></div></div>
+    <div id="cadreAtelier" class="image"><p id="invite" aria-hidden="true">Draw here</p><div id="tigeChoisie" hidden><b></b><button type="button" data-tige="petite" aria-label="Make this flower smaller" title="Smaller"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-tige="grande" aria-label="Make this flower bigger" title="Bigger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button><button type="button" data-tige="oter" aria-label="Remove this flower" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.400L17 7M10.5 10.5v6M13.5 10.5v6"/></svg></button></div></div>
+    <div class="pupitre seul"><div class="reglette"><div class="commandes"><button id="deplacer" type="button" aria-pressed="false" aria-label="Move the flowers by hand" title="Move the flowers by hand" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 12.5V6a1.5 1.5 0 0 1 3 0v5M11.5 10.5V4.5a1.5 1.5 0 0 1 3 0V11M14.5 11V6.5a1.5 1.5 0 0 1 3 0V15c0 3.5-2.5 6-6 6-2.700 0-4-1-5.300-3.200L3.900 13.700a1.5 1.5 0 0 1 2.5-1.600l2.100 2.400"/></svg></button><button id="ouvrirFond2" type="button" aria-label="Get the wallpaper" title="Get the wallpaper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/></svg></button><button id="revoir" type="button" title="Replay" aria-label="Replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.5M4 4v4.5h4.5"/></svg></button></div><p id="consigne"></p></div></div>
   </section>
   <aside>
     <h2 id="titreAtelier" tabindex="-1">The studio</h2>
-    <div id="modes" class="tuiles quatre" role="radiogroup" aria-label="What to make"></div>
+    <div id="modes" class="tuiles cinq" role="radiogroup" aria-label="What to make"></div>
     <div id="partFleur" class="partie" hidden>
       <fieldset><legend>Petal shape</legend><div id="formes" class="tuiles trois"></div></fieldset>
       <fieldset><legend>Colors</legend><div class="puitsDeCouleur">
@@ -245,6 +245,17 @@
       <fieldset><legend>Heart</legend><div id="coeurs" class="puces"></div></fieldset>
       <fieldset><legend>Setting</legend><div id="decorsFleur" class="puces"></div></fieldset>
       <button id="fleurHasard" type="button"><span>Grow a random flower</span></button>
+    </div>
+    <div id="partBouquet" class="partie" hidden>
+      <fieldset><legend>Start from an idea</legend><div id="ideesBouquet" class="puces"></div></fieldset>
+      <fieldset><legend>Pick your flowers</legend><div id="famillesBouquet" class="puces"></div><div id="etal" class="etal"></div><p id="direBouquet" class="note" role="status"></p></fieldset>
+      <fieldset><legend>In your bouquet</legend><p id="nombreTiges" class="note"></p><ul id="tigesBouquet"></ul></fieldset>
+      <fieldset><legend>Arrangement</legend><div id="stylesBouquet" class="puces"></div><div class="deux"><button id="autrement" type="button">Arrange it differently</button><button id="viderBouquet" type="button">Start over</button></div></fieldset>
+      <fieldset><legend>Paper</legend><div id="papiersBouquet" class="puces"></div></fieldset>
+      <fieldset><legend>Ribbon</legend><div id="rubansBouquet" class="encres"></div></fieldset>
+      <fieldset><legend>Greenery</legend><div id="feuillesBouquet" class="puces"></div></fieldset>
+      <fieldset><legend>Setting</legend><div id="fondsBouquet" class="puces"></div></fieldset>
+      <fieldset id="pourFleuriste"><legend>For your florist</legend><ul id="conseilsBouquet"></ul><details><summary>A tip for each flower</summary><ul id="astucesBouquet"></ul></details><div class="deux"><button id="copierListe" type="button">Copy the list</button><button id="ficheFleuriste" type="button">Save the florist card</button></div></fieldset>
     </div>
     <div id="partDessin" class="partie" hidden>
       <fieldset><legend>Living brush</legend><div id="pinceaux" class="tuiles quatre"></div></fieldset>
@@ -348,70 +359,71 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=51"></script>
-<script src="js/moteur.js?v=51"></script>
-<script src="js/creations/tableaux.js?v=51"></script>
-<script src="js/creations/lys.js?v=51"></script>
-<script src="js/creations/terre.js?v=51"></script>
-<script src="js/creations/papillon.js?v=51"></script>
-<script src="js/creations/meduse.js?v=51"></script>
-<script src="js/creations/galaxie.js?v=51"></script>
-<script src="js/creations/koi.js?v=51"></script>
-<script src="js/creations/baleine.js?v=51"></script>
-<script src="js/creations/cerisier.js?v=51"></script>
-<script src="js/creations/aurore.js?v=51"></script>
-<script src="js/creations/artifice.js?v=51"></script>
-<script src="js/creations/dragon.js?v=51"></script>
-<script src="js/creations/renard.js?v=51"></script>
-<script src="js/flore.js?v=51"></script>
-<script src="js/faune.js?v=51"></script>
-<script src="js/relief.js?v=51"></script>
-<script src="js/chair.js?v=51"></script>
-<script src="js/creations/fleurs.js?v=51"></script>
-<script src="js/creations/bouquet.js?v=51"></script>
-<script src="js/bouquetier.js?v=51"></script>
-<script src="js/creations/bouquets.js?v=51"></script>
-<script src="js/creations/millenaire.js?v=51"></script>
-<script src="js/creations/barriere.js?v=51"></script>
-<script src="js/creations/systeme.js?v=51"></script>
-<script src="js/creations/metropole.js?v=51"></script>
-<script src="js/creations/savane.js?v=51"></script>
-<script src="js/reliefs.js?v=51"></script>
-<script src="js/paysage.js?v=51"></script>
-<script src="js/creations/montagnes.js?v=51"></script>
-<script src="js/creations/natures.js?v=51"></script>
-<script src="js/ville.js?v=51"></script>
-<script src="js/creations/villes1.js?v=51"></script>
-<script src="js/creations/villes2.js?v=51"></script>
-<script src="js/creations/villes3.js?v=51"></script>
-<script src="js/creations/villes4.js?v=51"></script>
-<script src="js/creations/arbres.js?v=51"></script>
-<script src="js/creations/nuits.js?v=51"></script>
-<script src="js/creations/animaux.js?v=51"></script>
-<script src="js/creations/eaux.js?v=51"></script>
-<script src="js/creations/ciels.js?v=51"></script>
-<script src="js/atelier.js?v=51"></script>
-<script src="js/fleuriste.js?v=51"></script>
-<script src="js/trace.js?v=51"></script>
-<script src="js/titre.js?v=51"></script>
-<script src="js/sens.js?v=51"></script>
-<script src="js/orchestre.js?v=51"></script>
-<script src="js/son.js?v=51"></script>
-<script src="js/heure.js?v=51"></script>
-<script src="js/envers.js?v=51"></script>
-<script src="js/loupe.js?v=51"></script>
-<script src="js/textes.js?v=51"></script>
-<script src="js/statues.js?v=51"></script>
-<script src="js/parcours.js?v=51"></script>
-<script src="js/visite.js?v=51"></script>
-<script src="js/barre.js?v=51"></script>
-<script src="js/favoris.js?v=51"></script>
-<script src="js/fonds.js?v=51"></script>
-<script src="js/acceleration.js?v=51"></script>
-<script src="js/platine.js?v=51"></script>
-<script src="js/musique.js?v=51"></script>
-<script src="js/terres.js?v=51"></script>
-<script src="js/monde.js?v=51"></script>
-<script src="js/app.js?v=51"></script>
+<script src="js/vivant.js?v=52"></script>
+<script src="js/moteur.js?v=52"></script>
+<script src="js/creations/tableaux.js?v=52"></script>
+<script src="js/creations/lys.js?v=52"></script>
+<script src="js/creations/terre.js?v=52"></script>
+<script src="js/creations/papillon.js?v=52"></script>
+<script src="js/creations/meduse.js?v=52"></script>
+<script src="js/creations/galaxie.js?v=52"></script>
+<script src="js/creations/koi.js?v=52"></script>
+<script src="js/creations/baleine.js?v=52"></script>
+<script src="js/creations/cerisier.js?v=52"></script>
+<script src="js/creations/aurore.js?v=52"></script>
+<script src="js/creations/artifice.js?v=52"></script>
+<script src="js/creations/dragon.js?v=52"></script>
+<script src="js/creations/renard.js?v=52"></script>
+<script src="js/flore.js?v=52"></script>
+<script src="js/faune.js?v=52"></script>
+<script src="js/relief.js?v=52"></script>
+<script src="js/chair.js?v=52"></script>
+<script src="js/creations/fleurs.js?v=52"></script>
+<script src="js/creations/bouquet.js?v=52"></script>
+<script src="js/bouquetier.js?v=52"></script>
+<script src="js/creations/bouquets.js?v=52"></script>
+<script src="js/creations/millenaire.js?v=52"></script>
+<script src="js/creations/barriere.js?v=52"></script>
+<script src="js/creations/systeme.js?v=52"></script>
+<script src="js/creations/metropole.js?v=52"></script>
+<script src="js/creations/savane.js?v=52"></script>
+<script src="js/reliefs.js?v=52"></script>
+<script src="js/paysage.js?v=52"></script>
+<script src="js/creations/montagnes.js?v=52"></script>
+<script src="js/creations/natures.js?v=52"></script>
+<script src="js/ville.js?v=52"></script>
+<script src="js/creations/villes1.js?v=52"></script>
+<script src="js/creations/villes2.js?v=52"></script>
+<script src="js/creations/villes3.js?v=52"></script>
+<script src="js/creations/villes4.js?v=52"></script>
+<script src="js/creations/arbres.js?v=52"></script>
+<script src="js/creations/nuits.js?v=52"></script>
+<script src="js/creations/animaux.js?v=52"></script>
+<script src="js/creations/eaux.js?v=52"></script>
+<script src="js/creations/ciels.js?v=52"></script>
+<script src="js/atelier.js?v=52"></script>
+<script src="js/fleuriste.js?v=52"></script>
+<script src="js/compositeur.js?v=52"></script>
+<script src="js/trace.js?v=52"></script>
+<script src="js/titre.js?v=52"></script>
+<script src="js/sens.js?v=52"></script>
+<script src="js/orchestre.js?v=52"></script>
+<script src="js/son.js?v=52"></script>
+<script src="js/heure.js?v=52"></script>
+<script src="js/envers.js?v=52"></script>
+<script src="js/loupe.js?v=52"></script>
+<script src="js/textes.js?v=52"></script>
+<script src="js/statues.js?v=52"></script>
+<script src="js/parcours.js?v=52"></script>
+<script src="js/visite.js?v=52"></script>
+<script src="js/barre.js?v=52"></script>
+<script src="js/favoris.js?v=52"></script>
+<script src="js/fonds.js?v=52"></script>
+<script src="js/acceleration.js?v=52"></script>
+<script src="js/platine.js?v=52"></script>
+<script src="js/musique.js?v=52"></script>
+<script src="js/terres.js?v=52"></script>
+<script src="js/monde.js?v=52"></script>
+<script src="js/app.js?v=52"></script>
 </body>
 </html>

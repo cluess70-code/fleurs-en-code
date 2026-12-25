@@ -474,24 +474,24 @@ $('rejouer').addEventListener('click', rejouer);
 $('voirCode').addEventListener('click', () => { const oui = $('scene').classList.toggle('seul'); $('voirCode').setAttribute('aria-pressed', !oui); if (calme) rendre(); });
 
 // ---------- L'atelier ----------
-const OUVRAGES = [FLEURISTE, TRACE, ATELIER], enAtelier = () => enPage && OUVRAGES.includes(creation), lettrage = { texte: '', gros: 1 };
+const OUVRAGES = [FLEURISTE, COMPOSITEUR, TRACE, ATELIER], enAtelier = () => enPage && OUVRAGES.includes(creation), lettrage = { texte: '', gros: 1 };
 const atelier = (() => {
-  const E = ATELIER.etat, F = FLEURISTE.etat, D = TRACE.etat, tons = { ...Object.fromEntries(Object.entries(ATELIER.palettes).map(([k, p]) => [k, p.nom])) };
+  const E = ATELIER.etat, F = FLEURISTE.etat, D = TRACE.etat, B = COMPOSITEUR, G = B.etat, tons = { ...Object.fromEntries(Object.entries(ATELIER.palettes).map(([k, p]) => [k, p.nom])) };
   let ton = 'or', photoPrete = false, enregistre = false, mode = 'fleur';
-  const MODES = { fleur: 'Flower', dessin: 'Drawing', mot: 'Word', photo: 'Photo' }, ouvrage = () => mode === 'fleur' ? FLEURISTE : mode === 'dessin' ? TRACE : ATELIER;
-  const CONSIGNES = { fleur: 'Drag to turn around it. Click to make it close, then bloom again.', dessin: 'Draw right on the image: every line comes alive.', mot: 'Click to send a ripple through your words.', photo: 'Move the mouse to give it depth. Click to send a ripple through it.' };
+  const MODES = { bouquet: 'Bouquet', fleur: 'Flower', dessin: 'Drawing', mot: 'Word', photo: 'Photo' }, ouvrage = () => mode === 'bouquet' ? B : mode === 'fleur' ? FLEURISTE : mode === 'dessin' ? TRACE : ATELIER;
+  const CONSIGNES = { bouquet: 'Drag to turn it, tap a flower to choose it. The hand lets you move the flowers one by one.', fleur: 'Drag to turn around it. Click to make it close, then bloom again.', dessin: 'Draw right on the image: every line comes alive.', mot: 'Click to send a ripple through your words.', photo: 'Move the mouse to give it depth. Click to send a ripple through it.' };
   // Les petits dessins des boutons, au trait comme dans la barre du haut.
   const trait = d => `<svg class="dessin" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, chemin = d => trait(`<path d="${d}"/>`);
   const IMAGES = {
-    fleur: Barre.dessin('jardin'), dessin: chemin('M4 20c1-4 2-5 3.5-6.5L17 4l3 3-9.5 9.5C9 18 8 19 4 20zM14.5 6.5l3 3'), mot: chemin('M5 7V5h14v2M12 5v14M9 19h6'), photo: Barre.dessin('tableaux'),
+    bouquet: Barre.dessin('bouquets'), fleur: Barre.dessin('jardin'), dessin: chemin('M4 20c1-4 2-5 3.5-6.5L17 4l3 3-9.5 9.5C9 18 8 19 4 20zM14.5 6.5l3 3'), mot: chemin('M5 7V5h14v2M12 5v14M9 19h6'), photo: Barre.dessin('tableaux'),
     ronde: chemin('M12 21C6 17 4.5 12.5 5.5 8.5a6.7 6.7 0 0 1 13 0C19.5 12.5 18 17 12 21z'), pointue: chemin('M12 21C6 15.5 6.5 9 12 3c5.5 6 6 12.5 0 18z'), coeur: chemin('M12 21C5 16 3.5 11 5 7.5 6.5 4 10.5 4 12 7.5 13.5 4 17.5 4 19 7.5 20.5 11 19 16 12 21z'), ondulee: chemin('M12 21c-3-2-4-4-4.5-6-2-1-2.5-3-1.5-4.5C5 8.5 6 6.5 8 6.5 8.5 4.5 10.5 3.5 12 4.5c1.5-1 3.5 0 4 2 2 0 3 2 2 4 1 1.5.5 3.5-1.5 4.5-.5 2-1.5 4-4.5 6z'), fine: chemin('M12 21c-2.3-5-2.3-13 0-18 2.3 5 2.3 13 0 18z'), frangee: chemin('M12 21C8 17.5 6 13 5.5 7l2 1.5L9 5l1.7 2.7L12 4l1.3 3.7L15 5l1.5 3.5 2-1.5C18 13 16 17.5 12 21z'),
     lierre: chemin('M4 20c7-1 3-9 9-10 4-.7 4-4 7-6M9.5 14c-3 .5-5-1-5-3.5 3-.5 5 1 5 3.5zM13 10c-.5-3 1-5 3-5.5 1 3-.5 5-3 5.5zM12 15.5c2.5-1.5 5-.5 6 1.5-2 1.7-4.7 1-6-1.5z'), lumiere: chemin('M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4'), feu: chemin('M12 3c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 2 2.5C10 9 10.5 6 12 3z'), eau: Barre.dessin('eau'),
     etoiles: chemin('M10 4l1.7 4.8L16.5 10.5l-4.8 1.7L10 17l-1.7-4.8L3.5 10.5l4.8-1.7zM18 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z'), papillons: chemin('M12 8v10M12 10C10 5 4.5 4 3.5 6.5S6 13 12 12.5M12 10c2-5 7.5-6 8.5-3.5S18 13 12 12.5M12 13c-3.5 0-6 2-5 4.5S11 19 12 15.5M12 13c3.5 0 6 2 5 4.5S13 19 12 15.5'), poissons: chemin('M3 12c3-5 9-6 13-1.5L21 7v10l-5-3.5C12 18 6 17 3 12zM7.5 11h.01'),
   };
   const appliquer = () => {
     const c = ouvrage(), p = c === ATELIER ? ATELIER.palettes[ton === 'origine' ? 'or' : ton] : null; if (creation === c) palette = p ? (ton === 'origine' ? 'or' : ton) : 'perso'; E.teinter = ton !== 'origine';
-    $('cadreAtelier').style.setProperty('--teinte', p ? pastille(ATELIER, p) : mode === 'fleur' ? F.petale : D.couleur);
-    if (enAtelier()) history.replaceState(null, '', mode === 'photo' ? '#atelier?photo' : mode === 'dessin' ? '#atelier?dessin' : '#atelier?' + new URLSearchParams({ ...(mode === 'fleur' ? { fleur: FLEURISTE.lien() } : { mot: E.mot, couleur: ton, decor: E.ambiance, mouvement: E.mouvement, force: E.force }), ...signesDuLien() }));
+    $('cadreAtelier').style.setProperty('--teinte', p ? pastille(ATELIER, p) : mode === 'fleur' ? F.petale : mode === 'bouquet' ? couleurDe(G.tiges[0]?.c || G.ruban) : D.couleur);
+    if (enAtelier()) history.replaceState(null, '', mode === 'photo' ? '#atelier?photo' : mode === 'dessin' ? '#atelier?dessin' : '#atelier?' + new URLSearchParams({ ...(mode === 'bouquet' ? { bouquet: B.lien() } : mode === 'fleur' ? { fleur: FLEURISTE.lien() } : { mot: E.mot, couleur: ton, decor: E.ambiance, mouvement: E.mouvement, force: E.force }), ...signesDuLien() }));
     $('partage').hidden = mode === 'photo'; $('reglage').hidden = E.mouvement === 'aucun'; if (calme) rendre();
   };
   const signesDuLien = () => ({ ...(lettrage.texte ? { signes: lettrage.texte } : {}), ...(lettrage.gros > 1 ? { gros: lettrage.gros } : {}) });
@@ -513,14 +513,57 @@ const atelier = (() => {
     if (mode === 'fleur') {
       for (const [boite, liste, k] of [['formes', 'FORMES', 'forme'], ['motifs', 'MOTIFS', 'motif'], ['coeurs', 'COEURS', 'coeur'], ['decorsFleur', 'DECORS', 'decor']]) puces(boite, FLEURISTE[liste], () => F[k], v => FLEURISTE.changer(k, v));
       for (const i of document.querySelectorAll('[data-fleur]')) i.value = F[i.dataset.fleur];
-    } else if (mode === 'dessin') { puces('pinceaux', TRACE.PINCEAUX, () => D.pinceau, v => { D.pinceau = v; }); puces('symetries', TRACE.SYMETRIES, () => D.symetrie, v => { D.symetrie = v; }); puces('decorsDessin', TRACE.DECORS, () => D.decor, v => { D.decor = v; }); $('epaisseur').value = D.taille; encres(); } else {
+    } else if (mode === 'bouquet') comptoir(); else if (mode === 'dessin') { puces('pinceaux', TRACE.PINCEAUX, () => D.pinceau, v => { D.pinceau = v; }); puces('symetries', TRACE.SYMETRIES, () => D.symetrie, v => { D.symetrie = v; }); puces('decorsDessin', TRACE.DECORS, () => D.decor, v => { D.decor = v; }); $('epaisseur').value = D.taille; encres(); } else {
       puces('tonsAtelier', mode === 'photo' ? { origine: 'Original', ...tons } : tons, () => ton, v => { ton = v; });
       puces('ambiances', ATELIER.AMBIANCES, () => E.ambiance, v => { E.ambiance = v; }); puces('mouvements', ATELIER.MOUVEMENTS, () => E.mouvement, v => { E.mouvement = v; }); $('force').value = E.force; $('mot').value = E.mot;
     }
-    for (const [id, oui] of [['partFleur', mode === 'fleur'], ['partDessin', mode === 'dessin'], ['partMot', mode === 'mot'], ['partPhoto', mode === 'photo'], ['partEffets', ouvrage() === ATELIER], ['partSignes', !!lettrage.texte]]) $(id).hidden = !oui;
+    for (const [id, oui] of [['partFleur', mode === 'fleur'], ['partBouquet', mode === 'bouquet'], ['deplacer', mode === 'bouquet'], ['partDessin', mode === 'dessin'], ['partMot', mode === 'mot'], ['partPhoto', mode === 'photo'], ['partEffets', ouvrage() === ATELIER], ['partSignes', !!lettrage.texte]]) $(id).hidden = !oui;
     for (const i of document.getElementsByName('signes')) i.checked = !!i.value === !!lettrage.texte; $('gros').value = lettrage.gros; if (lettrage.texte) $('signes').value = lettrage.texte;
-    $('consigne').textContent = CONSIGNES[mode]; $('ouvrirFond2').hidden = mode === 'photo'; $('invite').hidden = mode !== 'dessin' || !D.exemple; $('cadreAtelier').classList.toggle('feuille', mode === 'dessin'); chiffres(); appliquer();
+    if (mode !== 'bouquet') tenir(false); suivreTige(); $('consigne').textContent = CONSIGNES[mode]; $('ouvrirFond2').hidden = mode === 'photo'; $('invite').hidden = mode !== 'dessin' || !D.exemple; $('cadreAtelier').classList.toggle('feuille', mode === 'dessin'); chiffres(); appliquer();
   };
+  // ----- Le comptoir du fleuriste : l'étal, les tiges choisies, l'emballage, puis la liste à emporter -----
+  let famille = 'toutes', tenu = false; const rgb = v => `rgb(${v.map(x => Math.min(255, Math.round(Math.pow(x, .85) * 255))).join()})`, couleurDe = t => rgb(B.TONS[t][1]);
+  const rond = f => { const i = el('img'); i.src = `img/tiges/${f.id}.webp`; i.alt = ''; i.width = i.height = 88; i.loading = 'lazy'; return i; };
+  const parler = t => { $('direBouquet').textContent = t; };
+  const tenir = oui => { tenu = oui; B.deFace(oui); $('deplacer').setAttribute('aria-pressed', oui); $('cadreAtelier').classList.toggle('mains', oui); };
+  const suivreTige = () => { const t = mode === 'bouquet' && B.tige(); $('tigeChoisie').hidden = !t; if (t) $('tigeChoisie').firstElementChild.textContent = B.FICHES[t.f].nom + ', ' + B.NOMS[t.c].toLowerCase(); };
+  const pastilles = (noms, lire, ecrire, titre, groupe) => noms.map(k => { const l = el('label'), i = el('input'), b = el('b'); i.type = 'radio'; i.name = groupe; i.checked = lire() === k; i.setAttribute('aria-label', `${titre}, ${B.NOMS[k].toLowerCase()}`); l.title = B.NOMS[k]; b.style.background = `linear-gradient(135deg, ${rgb(B.TONS[k][1])} 55%, ${rgb(B.TONS[k][2])})`; l.append(i, b); i.addEventListener('change', () => { ecrire(k); const n = i.getAttribute('aria-label'); suite(); [...document.querySelectorAll('#partBouquet input[type=radio]')].find(x => x.getAttribute('aria-label') === n)?.focus({ preventScroll: true }); }); return l; });
+  const etal = () => $('etal').replaceChildren(...Object.values(B.FICHES).filter(f => famille === 'toutes' || (famille === 'saison' ? B.enSaison(f) : f.famille === famille)).map(f => {
+    const b = el('button'), n = el('i'); b.type = 'button'; b.dataset.f = f.id; b.title = `${f.nom}, ${B.saison(f)}`; b.append(rond(f), el('span', '', f.nom), n);
+    b.addEventListener('click', () => { const deja = B.compte().find(l => l.f === f.id); if (!B.ajouter(f.id, deja?.c)) parler(`A bouquet holds ${B.MAX} stems at most. Take one out to make room.`); else parler(`${f.nom} added.`); suite(); }); return b;
+  }));
+  // Tout ce qui dépend du contenu du bouquet.
+  const suite = () => {
+    const l = B.liste(), n = G.tiges.length; for (const b of $('etal').children) { const q = G.tiges.filter(t => t.f === b.dataset.f).length; b.lastElementChild.textContent = q || ''; b.setAttribute('aria-label', `Add one: ${b.title}` + (q ? `, ${q} in the bouquet` : '')); }
+    $('nombreTiges').textContent = n ? `${n} stem${n > 1 ? 's' : ''}, ${B.MAX} at most.` : 'Your bouquet is empty. Tap a flower above to put in the first stem.';
+    $('tigesBouquet').replaceChildren(...l.map((x, i) => {
+      const f = B.FICHES[x.f], li = el('li'), t = el('div'), c = el('div', 'encres'), q = el('div', 'compteur'), moins = el('button', '', '−'), plus = el('button', '', '+'); t.append(el('b', '', x.nom), el('span', '', `${x.couleur}, ${x.saison}`)); c.append(...pastilles(f.tons, () => x.c, k => B.teindre(x.f, x.c, k), x.nom, 'ton' + i)); if (f.tons.length > 1) t.append(c);
+      moins.type = plus.type = 'button'; moins.dataset.cle = x.f + x.c + '-'; plus.dataset.cle = x.f + x.c + '+'; moins.setAttribute('aria-label', `Remove one ${x.nom}, ${x.couleur}`); plus.setAttribute('aria-label', `Add one ${x.nom}, ${x.couleur}`); plus.disabled = n >= B.MAX; moins.addEventListener('click', () => { B.oter(x.f, x.c); suite(); }); plus.addEventListener('click', () => { B.ajouter(x.f, x.c); suite(); }); q.append(moins, el('output', '', String(x.n)), plus); li.append(rond(f), t, q); return li;
+    }));
+    $('conseilsBouquet').replaceChildren(...B.conseils().map(([genre, t]) => el('li', genre, t))); $('astucesBouquet').replaceChildren(...[...new Set(l.map(x => x.f))].map(f => { const li = el('li'); li.append(el('b', '', B.FICHES[f].nom + ': '), B.FICHES[f].conseil); return li; })); $('pourFleuriste').hidden = !n; $('autrement').disabled = $('viderBouquet').disabled = !n;
+    for (const i of document.getElementsByName('stylesBouquet')) i.checked = i.value === G.style; suivreTige(); if (enPage) appliquer();
+  };
+  $('tigesBouquet').addEventListener('click', e => { const k = e.target.dataset?.cle; if (k) setTimeout(() => $('tigesBouquet').querySelector(`[data-cle="${k}"]`)?.focus({ preventScroll: true }), 0); });
+  const boutons = (boite, choix, faire) => $(boite).replaceChildren(...Object.entries(choix).map(([id, nom]) => { const b = el('button', '', nom); b.type = 'button'; b.addEventListener('click', () => faire(id)); return b; }));
+  const comptoir = () => {
+    boutons('ideesBouquet', { ...Object.fromEntries(Object.entries(B.IDEES).map(([k, i]) => [k, i[0]])), hasard: 'Surprise me' }, id => { tenir(false); id === 'hasard' ? B.hasard() : B.idee(id); parler(''); reglages(); rejouer(); }); $('ideesBouquet').lastElementChild.insertAdjacentHTML('afterbegin', Barre.dessin('de'));
+    puces('famillesBouquet', B.FAMILLES, () => famille, v => { famille = v; etal(); suite(); });
+    puces('stylesBouquet', B.STYLES, () => G.style, v => { B.regler('style', v); tenir(v === 'main'); }); puces('papiersBouquet', B.PAPIERS, () => G.papier, v => { B.regler('papier', v); B.regler('style', G.style); }); puces('feuillesBouquet', B.FEUILLES, () => G.vert, v => B.regler('vert', v)); puces('fondsBouquet', B.FONDS, () => G.fond, v => B.regler('fond', v));
+    $('rubansBouquet').replaceChildren(...pastilles(B.RUBANS, () => G.ruban, k => B.regler('ruban', k), 'Ribbon', 'ruban')); etal(); suite();
+  };
+  $('autrement').addEventListener('click', () => { B.autrement(); tenir(false); suite(); }); $('viderBouquet').addEventListener('click', () => { B.vider(); tenir(false); parler(''); suite(); });
+  $('deplacer').addEventListener('click', () => { tenir(!tenu); suivreTige(); });
+  $('tigeChoisie').addEventListener('click', e => { const q = e.target.closest('button')?.dataset.tige; if (!q) return; B.retoucher(q === 'oter' ? { oter: true } : { taille: q === 'grande' ? 1.09 : 1 / 1.09 }); suite(); });
+  $('copierListe').addEventListener('click', async () => { try { await navigator.clipboard.writeText(B.texte()); dire($('copierListe'), 'List copied'); } catch { dire($('copierListe'), 'Your browser won’t copy it'); } });
+  // La fiche : l'image du bouquet, et dessous ce qu'il faut demander.
+  $('ficheFleuriste').addEventListener('click', () => {
+    const [l, h] = [toile.width, toile.height]; toile.width = 1152; toile.height = 1264; fige = true; B.choisir(null); suivreTige(); rendre(); const c = el('canvas'), x = c.getContext('2d'), L = 1200, m = 72, W = L - 2 * m; c.width = L; c.height = 3000;
+    const ligne = (t, y, police, encre, pas) => { x.font = police; x.fillStyle = encre; let l = ''; for (const mot of t.split(' ')) { if (l && x.measureText(l + ' ' + mot).width > W) { x.fillText(l, m, y); y += pas; l = mot; } else l = l ? l + ' ' + mot : mot; } x.fillText(l, m, y); return y + pas; };
+    x.fillStyle = '#14101c'; x.fillRect(0, 0, L, 3000); x.save(); x.beginPath(); x.roundRect(m, m, W, 1010, 56); x.clip(); x.drawImage(toile, 0, 60, 1152, 1102, m, m, W, 1010); x.restore(); fige = false; toile.width = l; toile.height = h; rendre();
+    let y = ligne('My bouquet', 1190, '600 58px Unbounded, sans-serif', '#fff3ea', 80); y += 6; for (const f of B.liste()) { x.fillStyle = couleurDe(f.c); x.beginPath(); x.arc(m + 14, y - 12, 14, 0, 7); x.fill(); x.font = '600 36px Figtree, sans-serif'; x.fillStyle = '#fff3ea'; x.fillText(`${f.n} × ${f.nom}, ${f.couleur.toLowerCase()}`, m + 48, y); x.font = '400 29px Figtree, sans-serif'; x.fillStyle = '#c9bccb'; x.textAlign = 'right'; x.fillText(f.saison, L - m, y); x.textAlign = 'left'; y += 56; }
+    y = ligne([G.papier !== 'rien' && B.PAPIERS[G.papier] + ' paper', B.NOMS[G.ruban].toLowerCase() + ' ribbon', G.vert !== 'rien' && B.FEUILLES[G.vert].toLowerCase() + ' leaves'].filter(Boolean).join(', ').replace(/^./, a => a.toUpperCase()) + '.', y + 14, '400 32px Figtree, sans-serif', '#fff3ea', 44); for (const [, t] of B.conseils()) y = ligne(t, y + 8, '400 29px Figtree, sans-serif', '#c9bccb', 40); y = ligne('Fleurs en code', y + 34, '500 26px Figtree, sans-serif', '#8f8296', 40);
+    const f = el('canvas'); f.width = L; f.height = Math.round(y + 24); f.getContext('2d').drawImage(c, 0, 0); f.toBlob(b => telecharger(b, 'my-bouquet-florist-card.png'), 'image/png');
+  });
   // Passe d'un ouvrage à l'autre sans quitter la page.
   const installer = () => { const c = ouvrage(); if (creation !== c || !toile.parentNode.isSameNode($('cadreAtelier'))) { const ok = charger(c, 0); $('cadreAtelier').prepend(toile); loupe.installer(); toile.style.display = ok ? 'block' : 'none'; } };
   const changer = m => {
@@ -549,7 +592,7 @@ const atelier = (() => {
   $('essaiMot').addEventListener('input', e => { ATELIER.mot(e.target.value || 'Hello'); touche = performance.now(); animer(cadreDe(ATELIER)); if (calme) rendre(); });
   $('essai').addEventListener('submit', e => { e.preventDefault(); versMot($('essaiMot').value.trim()); location.hash = '#atelier?mot=' + encodeURIComponent(E.mot); });
 
-  const nomFichier = ext => (mode === 'fleur' ? 'my-flower' : mode === 'dessin' ? 'my-drawing' : mode === 'photo' ? 'my-photo' : E.mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio') + '-in-code.' + ext;
+  const nomFichier = ext => (mode === 'bouquet' ? 'my-bouquet' : mode === 'fleur' ? 'my-flower' : mode === 'dessin' ? 'my-drawing' : mode === 'photo' ? 'my-photo' : E.mot.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio') + '-in-code.' + ext;
   const telecharger = (blob, nom) => { const a = el('a'); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); };
   const dire = (b, texte) => { const avant = b.dataset.nom ||= b.textContent; b.textContent = texte; clearTimeout(b.minuteur); b.minuteur = setTimeout(() => { b.textContent = avant; }, 2600); };
   $('cliche').addEventListener('click', () => {
@@ -573,18 +616,24 @@ const atelier = (() => {
       barre.situer('#atelier');
       ton = choix('couleur', tons, ton); E.ambiance = choix('decor', ATELIER.AMBIANCES, E.ambiance); E.mouvement = choix('mouvement', ATELIER.MOUVEMENTS, E.mouvement); if (q.has('force')) E.force = Math.max(0, Math.min(1, +q.get('force') || 0));
       if (q.has('signes')) lettrage.texte = [...q.get('signes')].slice(0, 24).join(''); if (q.has('gros')) lettrage.gros = Math.max(1, Math.min(4, +q.get('gros') || 1));
-      if (q.has('mot')) { mode = 'mot'; versMot(q.get('mot')); } else if (q.has('fleur')) { mode = 'fleur'; FLEURISTE.lire(q.get('fleur')); } else if (q.has('dessin')) { mode = 'dessin'; if (q.get('dessin')) TRACE.lire(q.get('dessin')); } else if (q.has('photo') && photoPrete) { mode = 'photo'; E.type = 'photo'; E.version++; ton = 'origine'; }
+      if (q.has('mot')) { mode = 'mot'; versMot(q.get('mot')); } else if (q.has('bouquet')) { mode = 'bouquet'; B.lire(q.get('bouquet')); } else if (q.has('fleur')) { mode = 'fleur'; FLEURISTE.lire(q.get('fleur')); } else if (q.has('dessin')) { mode = 'dessin'; if (q.get('dessin')) TRACE.lire(q.get('dessin')); } else if (q.has('photo') && photoPrete) { mode = 'photo'; E.type = 'photo'; E.version++; ton = 'origine'; }
       toile.setAttribute('aria-label', 'Your animated image'); creation = null; installer(); reglages(); if (q.has('photo') && !photoPrete) versPhoto('img/exemple-chat.jpg');
       rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = 'The studio, Fleurs en code';
     },
+    // La main dans le bouquet : saisir une fleur, la déplacer, la lâcher ; ou la choisir d'un simple clic.
+    saisir(x, y) { if (!tenu) return false; const id = B.viser(x, y); if (!id) return false; B.choisir(id); suivreTige(); return true; }, glisser: (dx, dy) => { B.deplacer(dx, dy); if (calme) rendre(); }, lacher: () => suite(),
+    toucher(x, y) { const id = B.viser(x, y); B.choisir(id === G.choisie ? null : id); suivreTige(); },
     ton: () => ton === 'origine' ? 'or' : ton,
   };
 })();
 
 // ---------- Souris et doigt ----------
+let bouture = null;                                         // la fleur qu'on déplace dans le bouquet : [doigt, x, y]
 let plume = null;                                            // le doigt ou la souris qui dessine dans l'atelier
 addEventListener('pointermove', e => { if (e.pointerId !== plume) return; for (const x of e.getCoalescedEvents?.() || [e]) TRACE.suite(loupe.point(x.clientX, x.clientY)); if (calme) rendre(); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId === plume) { TRACE.fin(n === 'pointerup'); plume = null; if (calme) rendre(); } });
+addEventListener('pointermove', e => { if (bouture?.[0] !== e.pointerId) return; const p = loupe.point(e.clientX, e.clientY); atelier.glisser(p[0] - bouture[1], p[1] - bouture[2]); bouture[1] = p[0]; bouture[2] = p[1]; });
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (bouture?.[0] === e.pointerId) { bouture = null; atelier.lacher(); } });
 addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !guide && !prise) { but[0] = e.clientX / innerWidth * 2 - 1; but[1] = e.clientY / innerHeight * 2 - 1; }
   if (!prise || prise.id !== e.pointerId) return; if (Math.hypot(e.clientX - prise.x, e.clientY - prise.y) > 7) prise.bouge = true; if (loupe.occupe || !prise.bouge) return;
@@ -594,11 +643,12 @@ addEventListener('pointermove', e => {
 toile.addEventListener('pointerdown', e => {
   if (enVisite) return; if (film.actif) { film.toucher(e); return; } if (!enPage) return;
   if (creation === TRACE && !loupe.occupe) { if (plume !== null) { TRACE.fin(false); plume = null; return; } if (e.button) return; $('invite').hidden = true; plume = e.pointerId; toile.setPointerCapture(plume); TRACE.debut(loupe.point(e.clientX, e.clientY)); if (calme) rendre(); return; }
+  if (creation === COMPOSITEUR && !loupe.occupe && !e.button) { if (bouture) return; const p = loupe.point(e.clientX, e.clientY); if (atelier.saisir(...p)) { bouture = [e.pointerId, ...p]; toile.setPointerCapture(e.pointerId); return; } }
   if (prise) { prise.bouge = true; return; } prise = { id: e.pointerId, x: e.clientX, y: e.clientY, ou: loupe.point(e.clientX, e.clientY) }; tire.fill(0); toile.setPointerCapture(e.pointerId);
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
   if (!prise || prise.id !== e.pointerId) return; const p = prise; prise = null; tire.fill(0);
-  if (!p.bouge && n === 'pointerup') { clic = [...p.ou, performance.now()]; Son.clic(creation.id); } if (calme) rendre();      // sans glisser, c'est un clic
+  if (!p.bouge && n === 'pointerup') { clic = [...p.ou, performance.now()]; Son.clic(creation.id); if (creation === COMPOSITEUR) atelier.toucher(...p.ou); } if (calme) rendre();      // sans glisser, c'est un clic
 });
 
 // ---------- Souffler dans le micro, bouger la main devant la caméra ----------

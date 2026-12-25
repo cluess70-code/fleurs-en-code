@@ -13,6 +13,7 @@ On your computer, double-click `index.html`. There is nothing to install.
 - `js/app.js`: gallery, rooms, buttons, cards. `js/barre.js`: top bar. `js/loupe.js`: full screen and zoom. `js/envers.js`: behind the scenes. `js/visite.js`: the 3D museum. `js/parcours.js`: its four themed tours (rooms, artworks, pace, music); to add one, copy a block and change it. `js/atelier.js`: the studio.
 - `js/sens.js` and `js/son.js`: microphone, camera and sound. Nothing starts without a click and nothing leaves the browser.
 - `js/heure.js`: walls, light, moon and seasons follow the visitor's clock.
+- `js/compositeur.js`: the studio's bouquet maker: every flower of the site (color, season, care), how the stems arrange themselves, moving them by hand, the florist's list. Pictures of the stems are in `img/tiges/`.
 - `js/fleuriste.js` and `js/trace.js`: the studio's flower composer and its living brushes. Everything fits in the link.
 - `js/bouquetier.js`: the florist's bench (flowers, paper, ribbon, spiral of stems). Each bouquet in `js/creations/bouquets.js` is a list of flowers. The 3D museum has eight doors, so this room is not in the tour.
 - `js/favoris.js`: hearts and the visitor's own room, kept in the browser. `js/fonds.js`: wallpapers at the exact size of a phone, tablet or computer.
