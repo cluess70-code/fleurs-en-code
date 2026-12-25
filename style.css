@@ -55,8 +55,8 @@ h2:focus{outline:none}
 #faisceau::before{content:"";position:absolute;inset:0 -14px 4px;background:linear-gradient(rgb(255 240 214/.62),rgb(255 232 200/.2) 55%,rgb(255 226 190/.1));clip-path:polygon(calc(50% - 15px) 0,calc(50% + 15px) 0,100% 86%,92% 95%,75% 100%,25% 100%,8% 95%,0 86%)}
 #faisceau::after{content:"";position:absolute;left:calc(50% - 21px);top:0;width:42px;height:6px;border-radius:0 0 8px 8px;background:#fff6e4;box-shadow:0 0 18px 3px rgb(255 226 180/.75)}
 /* Le verre du site : le même pour Surprise me, le bas de page et les boutons d'à côté */
-#hasard,#pied .bouton,#haut,.rampe button{gap:10px;border:1px solid color-mix(in srgb,var(--encre) 15%,transparent);background:color-mix(in srgb,var(--encre) 9%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);transition:background .25s,border-color .25s,color .25s}
-@media(hover:hover){:is(#hasard,#pied .bouton,#haut,.rampe button):hover{background:color-mix(in srgb,var(--encre) 20%,transparent);border-color:color-mix(in srgb,var(--encre) 34%,transparent)}}
+#hasard,#pied .bouton,#haut{gap:10px;border:1px solid color-mix(in srgb,var(--encre) 15%,transparent);background:color-mix(in srgb,var(--encre) 9%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);transition:background .25s,border-color .25s,color .25s}
+@media(hover:hover){:is(#hasard,#pied .bouton:not(.plein),#haut):hover{background:color-mix(in srgb,var(--encre) 20%,transparent);border-color:color-mix(in srgb,var(--encre) 34%,transparent)}}
 #hasard{min-height:46px;padding:0 20px 0 15px;white-space:nowrap}
 #pied .bouton{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;font-weight:600;text-decoration:none}
 .descendu #hasard{-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -155,29 +155,48 @@ h3{font-size:clamp(17px,1.45vw,21px);line-height:1.15}
 .tons button:hover::before{scale:1.25}
 .tons button[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--mur),0 0 0 5px var(--encre)}
 
-/* Bas de page */
-#pied{margin-top:clamp(80px,14vh,150px);padding:clamp(40px,6vw,72px) var(--bord) 28px;background:color-mix(in srgb,#000 30%,var(--mur));border-radius:calc(var(--rond)*1.6) calc(var(--rond)*1.6) 0 0}
-.plan{display:grid;gap:clamp(40px,5vw,64px)}
-.apropos p{max-width:62ch}
-.apropos{display:grid;gap:22px;justify-items:start;align-content:start;font-size:18px}
-.rampe{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}
-.rampe button{position:relative;flex-direction:column;gap:12px;min-height:104px;padding:16px 6px 14px;border-radius:26px;color:var(--doux);font-size:16px;font-weight:600;overflow:hidden}
-.rampe .dessin{width:30px;height:30px;stroke-width:1.5}
-.rampe button:hover,.rampe [aria-expanded=true]{color:var(--encre)}
-.rampe [aria-expanded=true]{background:color-mix(in srgb,var(--encre) 18%,transparent);border-color:color-mix(in srgb,var(--encre) 45%,transparent)}
-/* La salle ouverte est éclairée par le bas, en écho au projecteur de la barre du haut */
-.rampe button::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 75% at 50% 108%,rgb(255 236 206/.42),transparent);opacity:0;transition:opacity .35s;pointer-events:none}
-.rampe [aria-expanded=true]::after{opacity:1}
-.volet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,.9,.25,1)}
+/* Bas de page : la dernière galerie, la nuit. Des portes éclairées posées sur un sol ciré qui les reflète. */
+#pied{position:relative;margin-top:clamp(80px,14vh,150px);padding-top:clamp(48px,6vw,88px);background:linear-gradient(color-mix(in srgb,#000 12%,var(--mur)),color-mix(in srgb,#000 46%,var(--mur)) 420px);border-radius:calc(var(--rond)*1.6) calc(var(--rond)*1.6) 0 0;overflow:hidden}
+.veillee{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px clamp(32px,6vw,110px);align-items:end;padding:0 var(--bord)}
+.veillee h2{font-size:clamp(34px,4.6vw,68px);max-width:11ch}
+.apropos{display:grid;gap:24px;justify-items:start}
+.apropos p{max-width:54ch;margin:0;text-wrap:pretty}
+.appels{display:flex;flex-wrap:wrap;gap:10px}
+#pied .bouton.plein{background:var(--encre);border-color:var(--encre);color:var(--mur)}
+#plan{padding:0 var(--bord);margin-top:clamp(36px,4.5vw,64px)}
+/* Le reflet déborde sur le sol, qui commence juste au pied des portes. */
+.rampe{--reflet:86px;position:relative;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(16px,1.7vw,28px)}
+.rampe::before{content:"";position:absolute;inset:auto calc(var(--bord)*-1) 0;height:var(--reflet);background:linear-gradient(color-mix(in srgb,#000 66%,var(--mur)),color-mix(in srgb,#000 58%,var(--mur)));border-top:1px solid color-mix(in srgb,var(--encre) 26%,var(--mur))}
+.rampe button{position:relative;display:block;padding:0;border:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--doux);text-align:center;transition:color .3s}
+.plaque{position:relative;z-index:1;display:grid;justify-items:center;gap:8px;height:76px;align-content:end;padding-bottom:14px;font-size:16px;font-weight:600;line-height:1.1}
+.plaque .dessin{width:26px;height:26px;stroke-width:1.5}
+.arche{position:relative;display:block;aspect-ratio:.6;border-radius:99vw 99vw 0 0;overflow:hidden;clip-path:inset(-60px -60px 0);background:var(--salle);box-shadow:0 0 0 5px color-mix(in srgb,#000 30%,var(--mur)),0 0 0 6px color-mix(in srgb,var(--encre) 30%,var(--mur)),0 0 46px 2px color-mix(in srgb,var(--salle) 72%,#fff3ea 14%)}
+.rampe img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .8s cubic-bezier(.3,.8,.2,1)}
+.arche img[src*=nuit-etoilee]{transform:scale(1.62)}
+.arche::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(8 2 6/.24),transparent 60%,rgb(8 2 6/.26));transition:opacity .35s}
+.reflet{position:relative;display:block;height:var(--reflet);overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(rgb(0 0 0/.62),transparent 92%);mask:linear-gradient(rgb(0 0 0/.62),transparent 92%)}
+.reflet img{position:absolute;inset:0 0 auto;height:auto;aspect-ratio:.6;transform:scaleY(-1);filter:blur(2.5px) brightness(.72);transition:filter .35s}
+/* Le projecteur de la barre du haut s'allume aussi au-dessus de la porte visée ou ouverte. */
+.rampe button::before{content:"";position:absolute;z-index:2;left:-6%;right:-6%;top:-26px;bottom:var(--reflet);background:linear-gradient(rgb(255 240 214/.5),rgb(255 232 200/.13) 55%,rgb(255 226 190/.04));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:0;transition:opacity .35s;pointer-events:none}
+.rampe button:is(:focus-visible,[aria-expanded=true]),.rampe button:is(:focus-visible,[aria-expanded=true]) .plaque{color:var(--encre)}
+.rampe button:is(:focus-visible,[aria-expanded=true])::before{opacity:1}
+.rampe button:is(:focus-visible,[aria-expanded=true]) .arche::after{opacity:0}
+.rampe button:is(:focus-visible,[aria-expanded=true]) .reflet img{filter:blur(2.5px) brightness(1.1)}
+@media(hover:hover){.rampe button:hover{color:var(--encre)}#pied .rampe button:hover{background:none}.rampe button:hover::before{opacity:1}.rampe button:hover .arche::after{opacity:0}.rampe button:hover .arche img{scale:1.06}.rampe button:hover .reflet img{filter:blur(2.5px) brightness(1.1)}}
+.volet{position:relative;display:grid;grid-template-rows:0fr;margin:0 calc(var(--bord)*-1);padding:0 var(--bord);background:color-mix(in srgb,#000 58%,var(--mur));transition:grid-template-rows .4s cubic-bezier(.3,.9,.25,1)}
 .volet.ouvert{grid-template-rows:1fr}
-.volet ul{overflow:hidden;visibility:hidden;list-style:none;margin:0;padding:0 6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px;transition:visibility .4s}
+.volet ul{overflow:hidden;visibility:hidden;list-style:none;margin:0;padding:0 clamp(18px,2vw,30px);border-radius:var(--rond);background:color-mix(in srgb,var(--salle) 78%,#fff3ea 6%);display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 28px;transition:visibility .4s}
 .volet.ouvert ul{visibility:visible}
-.volet ul::before{content:"";grid-column:1/-1;height:18px}
-.salleDuPlan li:first-child a{color:var(--encre);font-weight:600}
-#pied nav a{display:flex;align-items:center;min-height:42px;font-size:17px;color:var(--doux);text-decoration:none}
-#pied nav a:hover{color:var(--encre);text-decoration:underline;text-underline-offset:5px}
-#signature{display:block;width:100%;aspect-ratio:1/.125;margin:clamp(36px,6vw,76px) 0 20px;color:var(--encre)}
-.bas{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--trait);font-size:16px;color:var(--doux)}
+.volet ul::before,.volet ul::after{content:"";grid-column:1/-1;height:16px}
+.volet a{display:flex;align-items:center;min-height:44px;font-size:17px;line-height:1.2;text-decoration:none}
+.volet li:first-child a{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.volet a:hover{text-decoration:underline;text-underline-offset:5px}
+.sol{padding:clamp(20px,2.6vw,36px) var(--bord) 28px;background:linear-gradient(color-mix(in srgb,#000 58%,var(--mur)),color-mix(in srgb,#000 74%,var(--mur)))}
+#ailleurs{display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.3vw,36px)}
+#ailleurs a{display:flex;align-items:center;min-height:44px;font-size:17px;color:var(--doux);text-decoration:none}
+#ailleurs a:hover{color:var(--encre);text-decoration:underline;text-underline-offset:5px}
+#signature{display:block;width:100%;aspect-ratio:1/.125;margin:clamp(24px,3.6vw,52px) 0 14px;color:var(--encre)}
+.bas{display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;font-size:16px;color:var(--doux)}
 .bas details{flex:1;max-width:640px}
 .bas p a{color:var(--encre);font-weight:600;text-underline-offset:4px}
 summary{width:max-content;cursor:pointer;padding:8px 0;color:var(--encre)}
@@ -517,7 +536,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 [popover]:popover-open{display:grid;gap:18px}
 
 @media(max-width:900px) and (min-width:821px){#salles{gap:0}#salles :is(a,button){padding:0 10px;font-size:17px}#hasard{padding:0 15px 0 11px;font-size:16px}}
-@media(max-width:1260px) and (min-width:821px){#hasard{width:46px;padding:0;justify-content:center;font-size:0}#hasard span{font-size:0}.rampe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1260px) and (min-width:821px){#hasard{width:46px;padding:0;justify-content:center;font-size:0}#hasard span{font-size:0}}
 @media(max-width:1000px){
   #portes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto}
   .porte{height:clamp(150px,27svh,230px)}
@@ -530,8 +549,9 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #salles{grid-row:2;grid-column:1/-1;justify-content:space-between;gap:0;max-width:520px}
   #salles :is(a,button){padding:0 clamp(5px,2.4vw,14px);gap:6px;font-size:clamp(15px,4.2vw,17px)}
   #salleIci svg{display:none}
-  .rampe{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rampe button{min-height:92px;font-size:15px;border-radius:22px}
-  .volet ul{grid-template-columns:1fr 1fr;gap:0 16px}#pied nav a{font-size:16px;line-height:1.2}
+  .veillee{grid-template-columns:minmax(0,1fr)}.veillee h2{max-width:none}.rampe{--reflet:44px;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px}.arche{aspect-ratio:.72}.plaque{height:72px;font-size:16px}
+  #ailleurs{display:grid;grid-template-columns:1fr 1fr}#ailleurs a{line-height:1.2}
+  .volet ul{grid-template-columns:1fr 1fr;gap:0 16px}.volet a{font-size:16px}
   #faisceau::before{inset:0 -4px 2px}#faisceau::after{width:30px;left:calc(50% - 15px);height:4px}
   #galeries{max-height:100svh;overflow:auto;overscroll-behavior:contain;padding-left:14px;padding-right:14px}
   #acceleration{right:14px;bottom:14px}
@@ -544,7 +564,6 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #entree h1{position:relative;left:auto;top:auto;width:auto;margin:-21vw var(--bord) 0}
   .accroche{padding:22px var(--bord) 0;max-width:560px}
   .bas details{order:3;flex:1 1 100%}
-  .plan{grid-template-columns:minmax(0,1fr)}
   #plan{grid-template-columns:repeat(2,minmax(0,1fr))}
   #vedette{border-radius:0 0 calc(var(--rond)*1.6) calc(var(--rond)*1.6)}
   .film{display:flex;flex-direction:column-reverse;gap:0}

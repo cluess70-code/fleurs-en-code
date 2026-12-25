@@ -202,17 +202,22 @@ addEventListener('resize', () => { ici = undefined; situer(); });
 $('hasard').addEventListener('click', () => { const de = $('hasard').querySelector('.dessin'); if (!calme) de.animate([{ transform: 'none' }, { transform: 'rotate(200deg) scale(1.2)' }, { transform: 'rotate(360deg)' }], { duration: 620, easing: 'cubic-bezier(.3,.8,.3,1)' }); const l = CREATIONS.filter(c => c !== creation && !VILLES.ids.includes(c.id)); location.hash = l[Math.floor(Math.random() * l.length)].id; });
 Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
 
-// Le bas de page : une rangée de salles, translucide comme la barre du haut ; en toucher une ouvre sa liste en dessous.
+// Le bas de page : la dernière galerie du musée, la nuit. Une porte éclairée par salle, qui se reflète sur le sol ; en toucher une ouvre sa liste en dessous.
 {
   const rampe = $('plan').firstElementChild, volets = [];
-  for (const [id, titre, liens] of [...SALLES.map(s => [s.id, s.nom, s.ids.map(i => [trouver(i).nom, '#' + i])]),
-    ['site', 'The site', [['Home', '#'], ['3D museum tour', '#visite'], ['World', '#monde'], ['Behind the scenes', '#envers'], ['Studio', '#atelier'], ['Music', '#musique'], ['Code', '#codes'], ['My room', '#favoris'], ['About', '#apropos'], ['TikTok', 'https://www.tiktok.com/@fleursencode'], ['Source on GitHub', 'https://github.com/cluess70-code/fleurs-en-code']]]]) {
-    const b = el('button'), volet = el('div', 'volet'), ul = el('ul'); b.type = 'button'; b.innerHTML = Barre.dessin(id); b.append(el('span', '', titre)); volet.id = 'plan-' + id; volet.inert = true; b.setAttribute('aria-expanded', false); b.setAttribute('aria-controls', volet.id);
-    if (id !== 'site') liens.unshift(['Visit this room', '#' + id]);
-    for (const [nom, lien] of liens) { const li = el('li'), a = el('a', '', nom); a.href = lien; li.append(a); ul.append(li); }
-    if (id !== 'site') ul.className = 'salleDuPlan'; volet.append(ul); rampe.append(b); $('plan').append(volet); volets.push([b, volet]);
-    b.addEventListener('click', () => { const oui = b.getAttribute('aria-expanded') !== 'true'; for (const [x, v] of volets) { const la = oui && x === b; x.setAttribute('aria-expanded', la); v.inert = !la; v.classList.toggle('ouvert', la); } });
+  const lien = (nom, adresse) => { const a = el('a', '', nom); a.href = adresse; if (adresse.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+  for (const s of SALLES) {
+    const b = el('button'), arche = el('span', 'arche'), reflet = el('span', 'reflet'), plaque = el('span', 'plaque'), volet = el('div', 'volet'), ul = el('ul', 'salleDuPlan');
+    b.type = 'button'; b.style.setProperty('--salle', s.mur); arche.append(photo(trouver(s.ids[0]))); reflet.append(photo(trouver(s.ids[0]))); plaque.innerHTML = Barre.dessin(s.id); plaque.append(el('span', '', s.nom)); b.append(plaque, arche, reflet);
+    volet.id = 'plan-' + s.id; volet.inert = true; volet.style.setProperty('--salle', s.mur); b.setAttribute('aria-expanded', false); b.setAttribute('aria-controls', volet.id);
+    for (const a of [lien('Visit this room', '#' + s.id), ...s.ids.map(i => lien(trouver(i).nom, '#' + i))]) { const li = el('li'); li.append(a); ul.append(li); }
+    volet.append(ul); rampe.append(b); $('plan').append(volet); volets.push([b, volet]);
+    b.addEventListener('click', () => {
+      const oui = b.getAttribute('aria-expanded') !== 'true'; for (const [x, v] of volets) { const la = oui && x === b; x.setAttribute('aria-expanded', la); v.inert = !la; v.classList.toggle('ouvert', la); }
+      if (oui) setTimeout(() => volet.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' }), calme ? 0 : 420);
+    });
   }
+  $('ailleurs').append(...[['Museum tour', '#visite'], ['World', '#monde'], ['Studio', '#atelier'], ['Music', '#musique'], ['Code', '#codes'], ['Behind the scenes', '#envers'], ['My room', '#favoris'], ['About', '#apropos'], ['TikTok', 'https://www.tiktok.com/@fleursencode'], ['GitHub', 'https://github.com/cluess70-code/fleurs-en-code']].map(x => lien(...x)));
 }
 $('haut').addEventListener('click', () => scrollTo({ top: 0 }));
 Titre.dessiner($('signature'), ['Fleurs en code'], calme);
