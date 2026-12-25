@@ -709,7 +709,7 @@ const sons = (() => {
 })();
 const jeux = (() => {
   // Sur téléphone et en plein écran, les boutons sont loin de l'image : la consigne s'affiche dessus, puis se replie.
-  let replier = 0; const dire = t => { $('dire').textContent = t; const c = $('consigne'); c.firstChild.textContent = t; c.hidden = !partie || !t; c.classList.remove('court'); clearTimeout(replier); replier = setTimeout(() => c.classList.add('court'), 6500); };
+  let replier = 0; const dire = t => { $('dire').textContent = t; const c = $('consigneJeu'); c.firstChild.textContent = t; c.hidden = !partie || !t; c.classList.remove('court'); clearTimeout(replier); replier = setTimeout(() => c.classList.add('court'), 6500); };
   const liste = $('listeJeux'), ENTEND = ['souffle', 'voix', 'claque'];
   let partie = null, essai = null, tour = 0, doigt = null, hier = 0;
   const poids = { poids: 0, valeurs: {} }, joue = () => !!partie && !partie.fini;
@@ -742,7 +742,7 @@ const jeux = (() => {
     const c = creation, L = window.Jouer && moteur ? Jouer.pour(c) : []; $('jeux').hidden = !L.length;
     liste.replaceChildren(...L.map(d => { const b = document.createElement('button'); b.type = 'button'; b.dataset.jeu = d.cle; b.setAttribute('aria-pressed', 'false'); b.innerHTML = Jouer.dessin(d.ic); b.append(d.nom); b.classList.toggle('appel', d.cle === essai); b.addEventListener('click', () => jouer(d, b)); return b; }));
   };
-  $('consigne').lastChild.addEventListener('click', quitter);
+  $('consigneJeu').lastChild.addEventListener('click', quitter);
   // Pendant un jeu, le doigt posé sur l'image joue au lieu de la faire tourner.
   const geste = () => partie && enPage && !enAtelier() && !loupe.occupe ? partie.m.geste : null, ici = e => loupe.point(e.clientX, e.clientY);
   addEventListener('pointermove', e => { const g = geste(); if (!g) return; if (e.pointerId === doigt) g.glisser?.(...ici(e)); else if (doigt === null && g.survol && e.pointerType === 'mouse' && e.target === toile) g.survol(...ici(e)); });
