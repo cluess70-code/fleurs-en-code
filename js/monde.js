@@ -8,6 +8,8 @@ const Monde = (() => {
     ['paris', 48.86, 2.35, 'France', 'Europe/Paris', 'g'], ['londres', 51.51, -.13, 'United Kingdom', 'Europe/London', 'h'], ['rome', 41.9, 12.5, 'Italy', 'Europe/Rome', 'b'],
     ['istanbul', 41.01, 28.98, 'Turkey', 'Europe/Istanbul', 'd'], ['lecaire', 30.04, 31.24, 'Egypt', 'Africa/Cairo', 'd'], ['pekin', 39.9, 116.4, 'China', 'Asia/Shanghai', 'g'],
     ['tokyo', 35.68, 139.69, 'Japan', 'Asia/Tokyo', 'd'], ['sydney', -33.87, 151.21, 'Australia', 'Australia/Sydney', 'd'], ['rio', -22.91, -43.17, 'Brazil', 'America/Sao_Paulo', 'd'], ['newyork', 40.71, -74.01, 'United States', 'America/New_York', 'd'],
+    ['moscou', 55.75, 37.62, 'Russia', 'Europe/Moscow', 'd'], ['barcelone', 41.39, 2.17, 'Spain', 'Europe/Madrid', 'g'], ['dubai', 25.2, 55.27, 'United Arab Emirates', 'Asia/Dubai', 'd'], ['singapour', 1.35, 103.82, 'Singapore', 'Asia/Singapore', 'g'], ['sanfrancisco', 37.77, -122.42, 'United States', 'America/Los_Angeles', 'g'],
+    ['athenes', 37.98, 23.73, 'Greece', 'Europe/Athens', 'b'], ['venise', 45.44, 12.34, 'Italy', 'Europe/Rome', 'h'], ['agra', 27.18, 78.01, 'India', 'Asia/Kolkata', 'd'], ['bangkok', 13.76, 100.5, 'Thailand', 'Asia/Bangkok', 'h'], ['lecap', -33.92, 18.42, 'South Africa', 'Africa/Johannesburg', 'd'],
   ].map(([id, lat, lon, pays, fuseau, cote]) => ({ id, lat, lon, pays, fuseau, cote }));
   const surSphere = (lat, lon) => { const a = lat * RAD, o = lon * RAD; return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)]; };
   // Le soleil : sa hauteur suit la saison, sa longitude suit l'heure.

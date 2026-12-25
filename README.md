@@ -15,7 +15,7 @@ On your computer, double-click `index.html`. There is nothing to install.
 - `js/heure.js`: walls, light, moon and seasons follow the visitor's clock.
 - `js/fleuriste.js` and `js/trace.js`: the studio's flower composer and its living brushes. Everything fits in the link.
 - `js/favoris.js`: hearts and the visitor's own room, kept in the browser. `js/fonds.js`: wallpapers at the exact size of a phone, tablet or computer.
-- `js/monde.js`: the World page. A globe made of characters, lit by the real position of the sun, with one light per city. `js/terres.js` is the map of the land, prepared by `outils/terres.py`. `js/ville.js` builds the cities (blocks, roofs, domes, bridges, traffic), described in `js/creations/villes1.js` and `villes2.js`.
+- `js/monde.js`: the World page. A globe made of characters, lit by the real position of the sun, with one light per city. `js/terres.js` is the map of the land, prepared by `outils/terres.py`. `js/ville.js` builds the cities (blocks, roofs, domes, bridges, traffic), described in `js/creations/villes1.js` to `villes4.js`.
 - `js/platine.js` and `js/musique.js`: the Music page. A tiny music language (drum patterns, notes, chords, settings) played live with the Web Audio API, no recording, and nine original tracks written in it.
 - `js/vivant.js`: real-life changes added to the colors (seasons, weather, time of day, age of a flower), chosen in the right column of a creation.
 - `js/textes.js`: the short text of each creation.

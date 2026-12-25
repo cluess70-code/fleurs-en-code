@@ -1109,6 +1109,126 @@
     "Aube",
     "Plein jour"
    ]
+  },
+  "moscou": {
+   "nom": "Moscou",
+   "envie": "Je veux aller à Moscou",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour faire le tour de la cathédrale.",
+   "pal": [
+    "Aube",
+    "Clair de lune",
+    "Plein jour",
+    "Soir"
+   ]
+  },
+  "barcelone": {
+   "nom": "Barcelone",
+   "envie": "Je veux aller à Barcelone",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour voler autour de la basilique.",
+   "pal": [
+    "Plein jour",
+    "Soir",
+    "Clair de lune",
+    "Aube"
+   ]
+  },
+  "dubai": {
+   "nom": "Dubaï",
+   "envie": "Je veux aller à Dubaï",
+   "autre": "Reconstruire les tours",
+   "astuce": "Glisse pour voler autour de la tour.",
+   "pal": [
+    "Clair de lune",
+    "Soir",
+    "Aube",
+    "Plein jour"
+   ]
+  },
+  "singapour": {
+   "nom": "Singapour",
+   "envie": "Je veux aller à Singapour",
+   "autre": "Reconstruire les tours",
+   "astuce": "Glisse pour voler autour de la baie.",
+   "pal": [
+    "Clair de lune",
+    "Soir",
+    "Aube",
+    "Plein jour"
+   ]
+  },
+  "sanfrancisco": {
+   "nom": "San Francisco",
+   "envie": "Je veux aller à San Francisco",
+   "autre": "Redessiner les collines",
+   "astuce": "Glisse pour voler autour du pont.",
+   "pal": [
+    "Aube",
+    "Soir",
+    "Plein jour",
+    "Clair de lune"
+   ]
+  },
+  "athenes": {
+   "nom": "Athènes",
+   "envie": "Je veux aller à Athènes",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour faire le tour de l’Acropole.",
+   "pal": [
+    "Soir",
+    "Clair de lune",
+    "Plein jour",
+    "Aube"
+   ]
+  },
+  "venise": {
+   "nom": "Venise",
+   "envie": "Je veux aller à Venise",
+   "autre": "Redessiner les canaux",
+   "astuce": "Glisse pour dériver sur la lagune.",
+   "pal": [
+    "Soir",
+    "Aube",
+    "Plein jour",
+    "Clair de lune"
+   ]
+  },
+  "agra": {
+   "nom": "Agra",
+   "envie": "Je veux aller à Agra",
+   "autre": "Replanter le jardin",
+   "astuce": "Glisse pour faire le tour du Taj Mahal.",
+   "pal": [
+    "Aube",
+    "Plein jour",
+    "Soir",
+    "Clair de lune"
+   ]
+  },
+  "bangkok": {
+   "nom": "Bangkok",
+   "envie": "Je veux aller à Bangkok",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour naviguer autour du temple.",
+   "pal": [
+    "Soir",
+    "Clair de lune",
+    "Aube",
+    "Plein jour"
+   ]
+  },
+  "lecap": {
+   "nom": "Le Cap",
+   "envie": "Je veux aller au Cap",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour naviguer dans la baie.",
+   "pal": [
+    "Plein jour",
+    "Soir",
+    "Clair de lune",
+    "Aube"
+   ]
   }
  }
 }
