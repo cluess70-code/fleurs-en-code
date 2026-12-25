@@ -25,24 +25,72 @@ uniform float uStyle, uBat, uT; uniform vec3 uCiel, uCiel2;                     
 float onde(vec2 p){ float s = 0.; for (int i = 0; i < 3; i++) { p += vec2(sin(p.y*1.7 + uT*.55), cos(p.x*1.5 - uT*.42))*.46; s += abs(sin(p.x*1.5 + p.y*.9 + float(i))); } return pow(max(0., 1. - s/3.), 2.6)*3.2; }
 vec3 teintes(float h){ return clamp(abs(fract(h + vec3(0., .667, .333))*6. - 3.) - 1., 0., 1.); }
 `;
+  // La voûte : un berceau posé sur les murs. p garde la place vue d'en bas, w la vraie position.
+  const VS_VOUTE = `${VUE}
+uniform vec3 uO, uU, uV; uniform vec2 uTaille; uniform float uVoute; out vec2 p; out vec3 w;
+void main(){ float a = 3.14159*float(gl_VertexID>>1)/32.; p = vec2(.5 - .5*cos(a), gl_VertexID&1)*uTaille; w = uO + uU*p.x + uV*p.y + vec3(0., uVoute*sin(a), 0.); gl_Position = voir(w); }`;
+  // L'architecture classique : la pierre, les moulures, les fenêtres et ce qu'on voit dehors. uFenT : demi-largeur, appui, début de l'arche, sommet.
+  const ARCHI = `
+uniform vec4 uFenT; uniform vec3 uJ1, uJ2, uJ3, uSoleil; uniform float uVue, uPierre;
+vec3 pierre(vec3 mur){ return mix(mur, vec3(.72, .61, .46), .30*(1. - uPierre)); }
+float bande(float y, float a, float b){ float t = (y - a)/(b - a); return t < 0. || t > 1. ? 0. : t - .5; }                       // une moulure ronde, claire en haut, sombre en bas
+float fenetre(vec2 q){ return max(arche(q, vec3(uFenT.x, uFenT.z, uFenT.w)), uFenT.y - q.y); }
+float bois(vec2 q, float d, float e){ float v = abs(q.x), k = min(min(v - .032, abs(v - uFenT.x*.5) - .015), min(abs(q.y - uFenT.z) - .035, abs(fract((q.y - uFenT.y)/.62 + .5) - .5)*.62 - .015)); return smoothstep(e, -e, min(k, -d - .055)); }
+vec3 vitrail(vec2 q){ return teintes(h2(vec2(floor(q.x/uFenT.x*2.), floor((q.y - uFenT.y)/.62)) + 11.) + uT*.015)*(.52 + .30*h2(vec2(floor((q.y - uFenT.y)/.62), floor(q.x/uFenT.x*2.)))) + vec3(.20, .14, .12); }
+// Le dehors, à travers la vitre : q sur le mur en mètres, d le regard. Les plans lointains glissent moins vite que les proches.
+vec3 dehors(vec2 q, vec2 d){
+  if (uVue > 4.5) return vitrail(q)*(.75 + .35*bruit(q*3. + d*1.5));
+  if (uVue > 3.5) { vec3 c = mix(uJ2, uJ1, smoothstep(.9, -.5, d.y)); float r = bruit(vec2(d.x*2.6 - d.y*.9 + uT*.05, 3.)); return c*(.55 + 1.1*r*smoothstep(-.6, .8, d.y)) + uJ2*onde(d*2.4 + q*.2)*.35; }
+  float n = bruit(vec2(d.x*1.3 + uT*.012, d.y*2.6))*.65 + bruit(vec2(d.x*3.4 + uT*.02, d.y*6.5))*.35; vec3 c = mix(uJ2, uJ1, smoothstep(-.05, 1.15, d.y)); c = mix(c, mix(uJ2, vec3(1.), .35)*1.08, smoothstep(.46, .80, n)*.75);
+  if (uVue > 2.5) { float h = -d.y; if (h > 0.) { vec2 g = vec2(d.x/(h + .04), 1./(h + .04))*1.5; c = mix(uJ2, uJ3, smoothstep(0., .22, h)) + uJ2*smoothstep(.62, .95, bruit(g + vec2(uT*.25, uT*.4)))*.5*smoothstep(.5, .03, h); } return c; }
+  vec2 a = q + d*30., b = q + d*13.;
+  if (uVue > 1.5) { float k = floor(a.x/5.5), h = 4. + 13.*h2(vec2(k, 2.)), e = fwidth(a.y) + .02; vec2 f = fract(a/vec2(1.1, 1.5)); float l = step(.45, h2(floor(a/vec2(1.1, 1.5)) + 4.))*step(.28, f.x)*step(f.x, .74)*step(.3, f.y)*step(f.y, .78); return mix(c, uJ3 + vec3(1., .70, .34)*l*.85, smoothstep(e, -e, a.y - h)); }
+  if (uVue > .5) {                                                                                                               // la cour d'un palais : une façade de pierre, ses fenêtres et son toit d'ardoise
+    float e = fwidth(a.y) + .02; vec2 f = vec2(abs(fract(a.x/3.6) - .5)*3.6, a.y); float etage = step(5.6, a.y), y = a.y - 1.1 - etage*5.4, o1 = max(f.x - .62, max(-y, y - 2.6 - etage*.2 + f.x*f.x*.8));
+    vec3 m = uJ3*(.92 + .12*bruit(a*1.3)); m *= 1. - .22*smoothstep(e, 0., abs(a.y - 5.7) - .12) + .16*smoothstep(e, 0., abs(a.y - 11.) - .18); m *= .90 + .16*smoothstep(1.2, 1.5, f.x); m = mix(m, mix(uJ1*.32, uJ2*.75, bruit(a*.25)), smoothstep(.05, -.05, o1)); m = mix(m, vec3(.27, .31, .38) + uJ1*.08, smoothstep(-e, e, a.y - 11.3)); c = mix(c, m, smoothstep(e, -e, a.y - 14.2 - .7*step(.82, abs(sin(a.x*.11)))*3.));
+  } else { float e = fwidth(a.y) + .05, h = 2.6 + 5.5*bruit(vec2(a.x*.13, 1.)) + 1.5*bruit(vec2(a.x*.8, 5.)); c = mix(c, mix(uJ3, uJ2, .42)*(.75 + .5*bruit(a*.9)), smoothstep(e, -e, a.y - h)); }
+  { float e = fwidth(b.y) + .03, k = fract(b.x/4.4) - .5, h = max(.95 + .06*bruit(vec2(b.x*9., 1.)), 3.5 - abs(k)*4.4*3.1 + .15*bruit(b*6.)); vec3 v = uVue > .5 ? vec3(.10, .17, .08) + uJ2*.05 : uJ3; c = mix(c, v*(.62 + .50*bruit(b*4. + 1.8*bruit(b.yx*9.)))*(1.1 - .9*k), smoothstep(e, -e, b.y - h)); }
+  if (d.y < 0.) { float loin = q.y/max(-d.y, .01); c = mix(c, mix(uVue > .5 ? vec3(.50, .42, .31) : uJ3*1.15, uJ2, .30)*(.85 + .2*bruit(vec2(q.x + d.x*loin, loin)*2.)), step(loin, 11.5)); }
+  return c;
+}
+`;
   // Les murs : chaque œuvre reçoit son projecteur, porte une ombre et colore la peinture autour d'elle.
-  const FS_MUR = `${TETE}
-in vec2 p; uniform vec2 uTaille; uniform vec3 uMur, uFilet, uPorte; uniform vec4 uO5[5]; uniform vec3 uT5[5]; uniform float uNb, uAmb, uMilieu, uPuls;
+  const FS_MUR = `${TETE}${ARCHI}
+in vec2 p; in vec3 w; uniform vec2 uTaille, uCoin; uniform vec3 uMur, uFilet, uPorte, uOeil, uU; uniform vec4 uO5[5], uFen, uPil[2], uPlaque; uniform vec3 uT5[5]; uniform float uNb, uAmb, uMilieu, uPuls, uH, uVoute, uMiroir;
 void main(){
-  vec3 c = uMur*uAmb*(.72 + .28*smoothstep(uTaille.y, 1., p.y)), lu = vec3(0.), halo = vec3(0.); float ombre = 1.;
+  float H = uH, y = p.y, al = 1., coin = min(p.x + uCoin.x, uTaille.x - p.x + uCoin.y); vec3 st = pierre(uMur)*uAmb, or = mix(vec3(.95, .68, .30), uFilet, .30);
+  if (y > H) { float x = (p.x/uTaille.x - .5)*2., a = y - H - uVoute*sqrt(max(0., 1. - x*x)); al = clamp(.5 - a/max(fwidth(a), 1e-4), 0., 1.); if (al < .02) discard; }
+  vec3 v = w - vec3(uOeil.x, uOeil.y*uMiroir, uOeil.z); vec2 dir = vec2(dot(v, uU), v.y)/max(abs(dot(v, vec3(-uU.z, 0., uU.x))), .02); float e = fwidth(p.y) + fwidth(p.x);
+  vec3 c = uMur*uAmb*(.72 + .28*smoothstep(H, 1., y)), lu = vec3(0.), halo = vec3(0.); float ombre = 1.;
+  if (uPierre > .5 && y > .6 && y < H - .64) { vec2 g = vec2(p.x/1.24 + .5*mod(floor(y/.56), 2.), y/.56), f = abs(fract(g) - .5); c *= .93 + .13*h2(floor(g) + 5.); c *= 1. - .20*smoothstep(.010/1.24 + e*.4, 0., .5 - f.x) - .20*smoothstep(.010/.56 + e*.9, 0., .5 - f.y); }
   for (int i = 0; i < 5; i++) { if (float(i) >= uNb) break;
-    vec4 e = uO5[i]; vec2 d = p - e.xy; float haut = max(uTaille.y + .1 - p.y, .05), large = e.z*(.42 + .30*haut); lu += vec3(1.30, 1.16, .98)*exp(-d.x*d.x/(large*large))*smoothstep(0., .8, haut)*exp(-haut*.16);
-    vec2 q = abs(d) - e.zw + .16; float s = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .16; halo += uT5[i]*(exp(-max(s, 0.)*2.1)*.42 + exp(-max(s, 0.)*9.)*.35);
-    q = abs(d + vec2(0., .10)) - e.zw + .16; s = length(max(q, 0.)) - .16; ombre *= 1. - .55*smoothstep(.20, -.04, s); }
-  c += uMur*lu*2.1*ombre + (uMur*.9 + .05)*halo;
-  float grain = .95 + .07*bruit(p*42.) + .05*bruit(p*2.3); c *= grain;
-  c *= (1. - .45*exp(-p.y*2.6))*(1. - .38*exp(-(uTaille.y - p.y)*2.2))*(1. - .42*exp(-min(p.x, uTaille.x - p.x)*1.7));                     // le creux des angles
-  c = mix(c, uMur*.30, step(p.y, .14)); c += uFilet*.10*smoothstep(.02, .0, abs(p.y - .15));
-  if (uStyle == 1.) c += uFilet*.11*exp(-p.y*1.3);
-  else if (uStyle == 2.) c += uFilet*onde(p*.8)*(.035 + .11*exp(-p.y*.55));
-  else if (uStyle == 3.) { float z = fract(p.x*.22 + p.y*.16); c *= .90 + .24*smoothstep(.0, .012, z - .5)*smoothstep(1., .988, z); c += uFilet*smoothstep(.045, .02, abs(p.y - .26))*(.45 + .8*uBat); }
-  else if (uStyle == 4.) { float h = uTaille.y - p.y, g = .22 + .62*bruit(vec2(p.x*.8, 3.)) + .30*bruit(vec2(p.x*3.1, 7.)); vec2 k = p*7. + bruit(p*2.)*2.; float f = bruit(k), al2 = smoothstep(.10, -.02, h - g*(.55 + .75*f)); c = mix(c, mix(uCiel, uCiel2, bruit(k*.6 + 9.))*(.30 + .75*f)*(.55 + .45*smoothstep(0., .5, h)), al2); }   // la guirlande de feuillage
-  float al = 1.; if (uPorte.x > 0.) { float a = arche(vec2(p.x - uMilieu, p.y), uPorte); al = clamp(a/max(fwidth(a), 1e-4) + .5, 0., 1.); c = mix(c, uFilet*(1.25 + .25*uPuls), smoothstep(.075, .045, abs(a - .06))); c += uFilet*(exp(-max(a, 0.)*3.4)*.36 + exp(-max(a, 0.)*14.)*.5); }
+    vec4 e = uO5[i]; vec2 d = p - e.xy; float haut = max(H + .1 - y, .05), large = e.z*(.42 + .30*haut); lu += vec3(1.30, 1.16, .98)*exp(-d.x*d.x/(large*large))*smoothstep(0., .8, haut)*exp(-haut*.16);
+    vec2 q = abs(d) - e.zw + .06; float s = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .16; halo += uT5[i]*(exp(-max(s, 0.)*2.1)*.36 + exp(-max(s, 0.)*9.)*.24);
+    q = abs(d + vec2(0., .12)) - e.zw - .02; s = length(max(q, 0.)) - .10; ombre *= 1. - .60*smoothstep(.22, -.04, s); }
+  // Le soubassement, les pilastres cannelés et l'entablement.
+  float bas = smoothstep(e, -e, y - .60), haut = smoothstep(-e, e, y - H + .64);
+  c = mix(c, st*(.60 + .9*bande(y, .50, .60) + .5*bande(y, .10, .20) - .22*step(y, .10)), bas);
+  for (int i = 0; i < 8; i++) { float x = i < 4 ? uPil[0][i] : uPil[1][i - 4]; if (x < -50.) break; float d = p.x - x, k = abs(d); if (k > .50 || y > H - .6) continue; float base = smoothstep(.80, .76, y), chap = smoothstep(H - 1.04, H - 1.0, y), l = .19 + .035*base + .055*chap*smoothstep(H - 1., H - .64, y), m = smoothstep(e, -e, k - l)*step(.02, y);
+    vec3 t = st*(1.02 + .30*sin(d*3.14159/.19*5.)*smoothstep(.17, .14, k)*(1. - base)*(1. - chap)*smoothstep(.09, .02, e) - d*.7); t = mix(t, st*(1.05 + bande(y, .60, .70) + bande(y, .70, .80)), base*step(.6, y)); t = mix(t, mix(st, or, .55)*(.85 + .5*abs(sin(k*26. + y*9.))*smoothstep(.08, .02, e) + .8*bande(y, H - 1.04, H - .97)), chap); if (y < .6) t = st*(.72 + .9*bande(y, .50, .60) - .18*step(y, .12));
+    c *= 1. - .30*smoothstep(.16, 0., abs(k - l))*(1. - m)*(1. - bas); c = mix(c, t, m); }
+  c = mix(c, c*(1. - .45*exp(-(H - .64 - y)*4.5)), step(y, H - .64));
+  { float t = H - y, x = fract(p.x/.17); vec3 k = st*(1. + .9*bande(t, .64, .54) + 1.1*bande(t, .16, 0.)); k *= 1. - .42*step(.20, t)*step(t, .34)*mix(step(.6, x), .4, smoothstep(.03, .10, e)); k *= 1. - .25*step(.16, t)*step(t, .20); k = mix(k, or*(.75 + .25*uPuls*0.), smoothstep(e + .008, 0., abs(t - .46) - .012)); c = mix(c, k, haut*step(y, H)); }
+  if (y > H) { c = st*(.80 - .10*(y - H)); }
+  c += uMur*lu*1.9*ombre + (uMur*.9 + .05)*halo; c *= mix(1., ombre, .4);
+  if (uMiroir > 0.) c *= .95 + .07*bruit(p*42.) + .05*bruit(p*2.3);
+  c *= (1. - .35*exp(-y*2.6))*(1. - .42*exp(-coin*1.7));                                                                        // le creux des angles
+  if (uStyle == 1.) c += uFilet*.11*exp(-y*1.3);
+  else if (uStyle == 2.) c += uFilet*onde(p*.8)*(.035 + .11*exp(-y*.55));
+  else if (uStyle == 3.) { float z = fract(p.x*.22 + y*.16); c *= .90 + .24*smoothstep(.0, .012, z - .5)*smoothstep(1., .988, z); c += uFilet*smoothstep(.040, .015, abs(y - .64))*(.40 + .8*uBat); }
+  // Les baies : un encadrement de pierre, une embrasure profonde, des petits bois, et le dehors derrière la vitre.
+  for (int i = 0; i < 4; i++) { if (uFen[i] < -50.) break; vec2 q = vec2(p.x - uFen[i], y); if (abs(q.x) > 4.) continue; float d = fenetre(q); c += (st*.8 + .05)*uJ2*exp(-max(d, 0.)*1.3)*.34*(1. - .5*smoothstep(H, H + .5, y));
+    if (d < .30) { float clef = step(abs(q.x) - .10 - .05*(y - uFenT.w), 0.)*step(uFenT.z, y), m = smoothstep(e, -e, d - .20 - .08*clef); if (y < uFenT.y) m = smoothstep(e, -e, max(abs(q.x) - uFenT.x - .30, uFenT.y - .16 - y)); c = mix(c, st*(1.12 + 1.0*bande(d, .20, .11) - .7*bande(d, .11, .03) + .15*clef + (y < uFenT.y ? .5*bande(y, uFenT.y - .16, uFenT.y) : 0.)), m); }
+    if (d < e) { vec2 q2 = q + dir*.36; float d2 = fenetre(q2), g = smoothstep(e, -e, d2); vec3 f = st*.55 + st*uJ2*.75; if (g > 0.) { vec3 vue = uMiroir < 0. ? (uVue > 4.5 ? vitrail(q2) : mix(mix(uJ3, uJ2, .4), mix(uJ2, uJ1, .4), smoothstep(-.1, .35, dir.y))) : dehors(q2, dir); float b = bois(q2, d2, e*.8 + .003); f = mix(f, mix(vue, st*.55 + uJ2*.10, b), g); } c = mix(c, f, smoothstep(e*.5, -e*.5, d)); } }
+  if (uVoute > 1.6 && y > H - .2) { vec2 q = vec2(p.x - uTaille.x*.5, y - H - .14); float l = length(q), R = uVoute*.72, d = max(l - R, -q.y), a = abs(fract(atan(q.y, q.x)/3.14159*6. + .5) - .5)/6.*3.14159*l; c += st*uJ2*exp(-max(d, 0.)*1.4)*.30; c = mix(c, st*(1.1 + bande(d, .20, .02)), smoothstep(e, -e, d - .20)); float b = min(min(a, abs(l - R*.5)) - .025, -d - .05); c = mix(c, mix(dehors(vec2(q.x, y), dir), st*.5, smoothstep(e, -e, b)), smoothstep(e, -e, d)); }   // la lunette, au bout de la voûte
+  if (uPorte.x > 0.) { float a = arche(vec2(p.x - uMilieu, y), uPorte), clef = step(abs(p.x - uMilieu) - .13 - .07*(y - uPorte.z), 0.)*step(uPorte.y, y), m = smoothstep(e, -e, a - .30 - .10*clef); al *= clamp(a/max(fwidth(a), 1e-4) + .5, 0., 1.);
+    c = mix(c, st*(1.05 + .9*bande(a, .30, .20) + .5*bande(a, .20, .06) + .22*clef), m); c = mix(c, or*(.85 + .12*uPuls), smoothstep(e*.6 + .012, 0., abs(a - .045) - .014)); c += uFilet*exp(-max(a, 0.)*2.6)*.16; }
+  if (uPlaque.z > 0.) { vec2 q = abs(p - uPlaque.xy) - uPlaque.zw + .10; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .10; c *= 1. - .35*smoothstep(.12, 0., d)*step(0., d); c = mix(c, uFilet*.07 + vec3(.045, .030, .040), smoothstep(e, -e, d)); c = mix(c, or, smoothstep(e*.6 + .010, 0., abs(d + .045) - .008)); }
+  if (uStyle == 4. && y < H) { float h = H - .10 - y, g = .22 + .62*bruit(vec2(p.x*.8, 3.)) + .30*bruit(vec2(p.x*3.1, 7.)); vec2 k = p*7. + bruit(p*2.)*2.; float f = bruit(k), al2 = smoothstep(.10, -.02, h - g*(.55 + .75*f))*step(0., h); c = mix(c, mix(uCiel, uCiel2, bruit(k*.6 + 9.))*(.30 + .75*f)*(.55 + .45*smoothstep(0., .5, h)), al2); }   // la guirlande de feuillage
   if (al < .02) discard; o = vec4(c, al);
 }`;
   // L'épaisseur du mur dans le passage.
@@ -52,10 +100,12 @@ void main(){ int i = gl_VertexID>>1; float t = float(i)/30., k = float(gl_Vertex
   p = vec2(k, q.y); gl_Position = voir(uO + uU*q.x + vec3(0., q.y, 0.) + uV*k); }`;
   const FS_ARCHE = `${TETE}
 in vec2 p; uniform vec3 uMur, uFilet;
-void main(){ o = vec4(mix(uMur, uFilet, .35)*(.34 + .16*p.y/4.) + uFilet*.22*(exp(-p.x*6.) + exp(-(1. - p.x)*6.)), 1.); }`;
+void main(){ vec3 c = mix(uMur, vec3(.72, .61, .46), .30)*(.50 + .14*p.y/4.); vec2 g = abs(fract(vec2(p.x, p.y/.62)) - .5); c *= 1. - .30*step(.36, max(g.x, g.y)) + .25*smoothstep(.05, .0, abs(max(g.x, g.y) - .34)); o = vec4(c + uFilet*.13*(exp(-p.x*6.) + exp(-(1. - p.x)*6.)), 1.); }`;
   // Le sol : une pierre polie qui laisse voir le reflet de la salle.
-  const FS_SOL = `${TETE}
-in vec2 p; in vec3 w; uniform vec3 uOeil, uMur, uFilet; uniform vec2 uTaille; uniform float uHall, uNb; uniform vec4 uS[10]; uniform vec3 uTs[10], uPortes[8], uMarque;
+  const FS_SOL = `${TETE}${ARCHI}
+in vec2 p; in vec3 w; uniform vec3 uOeil, uMur, uFilet; uniform vec2 uTaille; uniform float uHall, uNb; uniform vec4 uS[10]; uniform vec3 uTs[10], uPortes[8], uMarque; uniform vec4 uFenS; uniform vec3 uRayon;
+// Le point de Hongrie : des lames de chêne en chevrons. Rend le ton de la lame et son bord.
+vec2 parquet(vec2 q){ q = vec2(q.x + q.y, q.y - q.x)*.7071/.15; vec2 i = floor(q), f = fract(q); float m = mod(i.x - i.y, 12.), l; vec2 id, b; if (m < 6.) { l = m + f.x; id = vec2(i.x - m, i.y); b = vec2(l, f.y); } else { l = 11. - m + f.y; id = vec2(i.x, i.y - 11. + m) + 77.; b = vec2(l, f.x); } float e = fwidth(q.x) + fwidth(q.y); return vec2(h2(id)*.75 + .25*bruit(vec2(l*.8, b.y*5.) + id), smoothstep(.04 + e*.5, 0., min(min(b.y, 1. - b.y), min(b.x, 6. - b.x)))*smoothstep(1.2, .3, e)); }
 void main(){
   vec3 v = w - uOeil; float d = length(v), rase = pow(1. - clamp(-v.y/d, 0., 1.), 4.); vec3 c = uMur*.16 + .012, l = vec3(0.);
   if (uHall > .5) {
@@ -65,16 +115,22 @@ void main(){
     float pet = smoothstep(.06, -.04, r - 3.3*(.52 + .48*abs(cos(a*4.)))); c = mix(c, c*1.7 + vec3(.05, .012, .02), pet); l += vec3(1., .42, .50)*exp(-r*r*.07)*.34;
   } else {
     for (int i = 0; i < 10; i++) { if (float(i) >= uNb) break; vec2 q = (p - uS[i].xy)*uS[i].zw; l += (uTs[i]*.75 + .30)*exp(-dot(q, q)); }
-    vec2 g = abs(fract(p/vec2(1.72, 1.7)) - .5); float e = fwidth(p.y); c *= .92 + .14*bruit(floor(p/vec2(1.72, 1.7))*7.3); c *= 1. - .35*smoothstep(.012 + e*.5, 0., .5 - max(g.x, g.y)); 
+    float bord = min(min(p.x, uTaille.x - p.x), min(p.y, uTaille.y - p.y)), e = fwidth(p.x) + fwidth(p.y);
+    if (uPierre > .5 || uStyle == 2. || uStyle == 3.) { vec2 k = (p - uTaille*.5)/1.15, g = abs(fract(k) - .5); vec3 st = pierre(uMur); c = st*(.44 + .10*h2(floor(k) + 3.) + .06*bruit(p*5.)); c *= 1. - .30*smoothstep(.008 + e*.4, 0., .5 - max(g.x, g.y)); c = mix(c, st*vec3(.09, .06, .07), smoothstep(e, -e, 1. - g.x - g.y - .155)); }   // des dalles claires à cabochons sombres
+    else { vec2 k = parquet(p - uTaille*.5); c = mix(vec3(.40, .235, .125), uMur*.8 + .02, .34)*(.40 + .42*k.x)*(1. - .55*k.y); }
+    c = mix(c, uMur*.16 + .015, smoothstep(e, -e, bord - .62)); c = mix(c, uFilet*.30, smoothstep(e*.6 + .02, 0., abs(bord - .66)));
   }
   if (uStyle == 2.) c += uFilet*onde(w.xz*.7)*.16;
   else if (uStyle == 3.) { vec2 k = p/1.36, g = abs(fract(k) - .5); float n = h2(floor(k) + 3.), a = pow(.5 + .5*sin(n*40. + uT*1.1), 3.); c = mix(c, teintes(n*.35 + uT*.02 + uMur.r)*.5 + uFilet*.3, .10 + (.16 + .5*uBat)*a); c *= 1. - .75*smoothstep(.455, .475, max(g.x, g.y)); }
   else if (uStyle == 4.) { float q = length(p - vec2(uTaille.x*.5, uTaille.y*.5 + .2)), e = fwidth(q); vec3 h = uCiel*(.13 + .26*bruit(p*21.)*bruit(p*4. + 2.) + .05*bruit(p*70.)); c = mix(c, h*(.7 + .5*bruit(p*.9)), smoothstep(e, -e, q - 2.9)); c += uFilet*.30*smoothstep(.06 + e, .03, abs(q - 3.02)); }
+  // Le soleil passe par les baies : la forme de chaque fenêtre se pose au sol, avec l'ombre des petits bois et des feuilles qui bougent.
+  if (uRayon.x != 0. && uHall < .5) { float a = uRayon.x > 0. ? p.x : uTaille.x - p.x, y = a*uRayon.y, x = p.y + a*uRayon.z, e = .02 + .012*a; vec3 s = vec3(0.); for (int i = 0; i < 4; i++) { vec2 q = vec2(x - uFenS[i], y); if (abs(q.x) > uFenT.x + .4 || y > uFenT.w + .4) continue; float d = fenetre(q), m = smoothstep(e, -e, d)*(1. - .85*bois(q, d, e)); s += m*(uVue > 4.5 ? vitrail(q)*1.3 : vec3(1.)); s += .10*exp(-max(d, 0.)*2.2); }
+    c += uSoleil*s*(c*2.6 + .05)*(.80 + .20*sin(uT*.21))*(uVue > 4.5 ? 1. : .52 + .75*bruit(vec2(x*1.7 + uT*.16, y*1.9 - uT*.07))); }
   c += (uMur*.55 + .05)*l; c *= .94 + .10*bruit(w.xz*3.1);
   float mq = length(w.xz - uMarque.xy), em = fwidth(mq) + .01; c += vec3(1., .93, .86)*uMarque.z*(smoothstep(.07 + em, .07, abs(mq - .62))*.75 + smoothstep(.62, .2, mq)*.16);      // où mène le clic
   o = vec4(c, mix(.86, .42, rase));
 }`;
-  const FS_PLAFOND = `${TETE}
+  const FS_PLAFOND = `${TETE}${ARCHI}
 in vec2 p; in vec3 w; uniform vec3 uMur, uFilet; uniform vec2 uTaille; uniform float uHall, uNb; uniform vec4 uS[10];
 void main(){
   vec3 c = uMur*.20;
@@ -84,11 +140,20 @@ void main(){
     vec2 s = floor(w.xz*7.), f = fract(w.xz*7.) - .5; float n = h2(s); nuit += vec3(1., .95, .85)*step(.90, n)*smoothstep(.28*fract(n*57.), 0., length(f))*(.6 + .4*sin(uT*1.5 + n*90.));
     float bord = m - 6.6, e = fwidth(m); c = mix(nuit*1.5, c, smoothstep(-e, e, bord)); c += vec3(1., .80, .52)*(exp(-abs(bord)*2.2)*.26 + smoothstep(.07, .03, abs(bord))*.9); float et = abs(mod(a + .3927, .785398) - .3927)*r; c = mix(c, uMur*.10, smoothstep(.07, .04, et)*step(bord, 0.));   // la verrière
   } else {
+    // La voûte : des arcs doubleaux dorés, des caissons à rosace, et une verrière au milieu.
+    vec3 st = pierre(uMur), or = mix(vec3(.95, .68, .30), uFilet, .30); float x = p.x/uTaille.x*2. - 1., a = acos(clamp(-x, -1., 1.))/3.14159, larg = 1.57*uTaille.x*.5, e = fwidth(p.y) + fwidth(p.x), pas = uTaille.y/max(1., floor(uTaille.y/2.9 + .5)), z = abs(fract(p.y/pas + .5) - .5)*pas; vec3 lum = st*(.62 + .25*sin(a*3.14159)) + st*uJ2*.18;
+    if (uStyle != 1. && abs(a - .5)*larg*2. > (uStyle == 0. || uPierre > .5 ? uTaille.x*.23 : 0.)) { vec2 k = vec2(a*12., p.y/pas*4.), f = abs(fract(k) - .5), t = vec2(larg*2./12., pas/4.); float d = min((.5 - f.x)*t.x, (.5 - f.y)*t.y), r = length((fract(k) - .5)*t); c = lum*(1. - .42*smoothstep(.07, .09 + e, d)); c = mix(c, or*.7, smoothstep(e + .012, 0., abs(d - .085) - .004)*.7); if (r < .08 + e) c = mix(c, or*.75, smoothstep(.075 + e, .06, r)*(.6 + .4*cos(atan(f.y*t.y, f.x*t.x)*8.))*smoothstep(.12, .03, e)); }
+    float ver = uStyle == 0. || uPierre > .5 ? smoothstep(e, -e, abs(a - .5)*larg*2. - uTaille.x*.24) : 0.; if (ver > 0.) { float n = bruit(w.xz*.42 + uT*.03)*.6 + bruit(w.xz*1.1 + uT*.05)*.4; vec3 ciel = mix(mix(uJ2, uJ1, .72), mix(uJ2, vec3(1.), .35), smoothstep(.42, .80, n)*.85); vec2 g = vec2(abs(fract((a - .5)*larg*2./.92 + .5) - .5)*.92, abs(fract(p.y/pas*4.) - .5)*pas/4.); c = mix(c, mix(ciel, st*.34, smoothstep(e + .03, .012, min(g.x, pas/8. - g.y))), ver); }
+    if (uPierre > .5 || uStyle == 0.) c = mix(c, or*.8, smoothstep(e + .05, .03, abs(abs(a - .5)*larg*2. - uTaille.x*.24)));
     float rail = smoothstep(.05, .03, abs(abs(p.x - uTaille.x*.5) - uTaille.x*.5 + 1.95));
-    if (uStyle == 1.) { vec2 k = floor(w.xz*6.), f = fract(w.xz*6.) - .5; float n = h2(k); c = mix(uCiel, uCiel2, bruit(w.xz*.4 + 3.))*.5 + uCiel2*pow(bruit(w.xz*.7 + 9.), 3.) + vec3(1., .95, .86)*step(.86, n)*smoothstep(.30*fract(n*57.), 0., length(f))*(.55 + .45*sin(uT*1.4 + n*90.)); }
-    else if (uStyle == 2.) c += uFilet*onde(w.xz*.55)*.20;
-    else if (uStyle == 3.) { float z = abs(fract(p.y/2.4) - .5)*2.4; c += teintes(floor(p.y/2.4)*.13 + uT*.03)*(smoothstep(.06, .03, z)*(.7 + .8*uBat) + exp(-z*4.)*(.05 + .16*uBat)); }
-    else if (uStyle == 4.) { vec2 b = min(p, uTaille - p); float m = min(b.x, b.y) - 1.25, e = fwidth(m); vec2 g = abs(fract((p - uTaille*.5)/2.1 + .5) - .5)*2.1; vec3 ciel = mix(uFilet*.55, vec3(.30, .55, 1.), .45)*(.70 + .95*pow(bruit(w.xz*.35 + uT*.05), 1.5)); c = mix(ciel, c, max(smoothstep(-e, e, m*-1.), smoothstep(.06, .035, min(g.x, g.y)))); }
+    if (uPierre > .5) rail = 0.;
+    if (uStyle == 1. && uPierre < .5) { vec2 k = floor(w.xz*6.), f = fract(w.xz*6.) - .5; float n = h2(k); c = mix(uCiel, uCiel2, bruit(w.xz*.4 + 3.))*.5 + uCiel2*pow(bruit(w.xz*.7 + 9.), 3.) + vec3(1., .95, .86)*step(.86, n)*smoothstep(.30*fract(n*57.), 0., length(f))*(.55 + .45*sin(uT*1.4 + n*90.)); }
+    else if (uStyle == 2.) c = c*.75 + uFilet*onde(w.xz*.55)*.24;
+    else if (uStyle == 3.) { float z = abs(fract(p.y/2.4) - .5)*2.4; c = c*.62 + teintes(floor(p.y/2.4)*.13 + uT*.03)*(smoothstep(.06, .03, z)*(.7 + .8*uBat) + exp(-z*4.)*(.05 + .16*uBat)); }
+    else if (uStyle == 4.) { vec2 b = min(p, uTaille - p); float m = min(b.x, b.y) - 1.25, e = fwidth(m); vec2 g = abs(fract((p - uTaille*.5)/2.1 + .5) - .5)*2.1; vec3 ciel = mix(mix(uJ2, uJ1, .6), vec3(1.), .8*smoothstep(.45, .85, bruit(w.xz*.45 + uT*.05)))*.9; c = mix(ciel, c, max(smoothstep(-e, e, m*-1.), smoothstep(.06, .035, min(g.x, g.y)))); }
+    vec2 b4 = min(p, uTaille - p); if (uStyle == 4.) c = mix(c, or*.8, smoothstep(e + .05, .03, abs(min(b4.x, b4.y) - 1.25)));
+    if (uPierre < .5 && uStyle != 0.) { float d = z - .10; if (uStyle != 4. || min(b4.x, b4.y) < 1.25) { c = mix(c, lum*(1.05 - 3.*z), smoothstep(e, -e, d)); c = mix(c, or*.8, smoothstep(e*.6 + .014, 0., abs(d + .012) - .004)); } }
+    else { float d = z - .17; c = mix(c, lum*(1.15 - .5*step(.10, z)), smoothstep(e, -e, d)*(1. - ver*.0)); c = mix(c, or*.8, smoothstep(e*.6 + .014, 0., abs(d + .015) - .006)); }
     c = mix(c, vec3(.015), rail);
     for (int i = 0; i < 10; i++) { if (float(i) >= uNb) break; float d = length(p - uS[i].xy); c += vec3(1.4, 1.18, .90)*(smoothstep(.13, .09, d)*1.6 + exp(-d*2.4)*.16); }
   }
@@ -100,15 +165,29 @@ void main(){
   vec2 uv = p/uTaille; uv.y = 1. - uv.y; vec4 t = texture(uImg, uBout.xy + uv*uBout.zw, uFlou);
   if (uTexte > .5) { o = vec4(uFilet, t.a*uClair); return; }
   vec2 q = abs(p - uTaille*.5) - uTaille*.5 + uRond; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRond, al = clamp(.5 - d/max(fwidth(d), 1e-4), 0., 1.); if (al < .02) discard;
+  if (uPlein > 1.5) { vec2 b = min(p, uTaille - p); float m = min(b.x, b.y), t2 = b.x < b.y ? p.y : p.x, e = fwidth(m); if (m > .125) discard; float cote = b.x < b.y ? .92 + .10*sign(p.x - uTaille.x*.5) : 1. + .22*sign(p.y - uTaille.y*.5), pr = .82 + .34*sin(m*62. + .4)*smoothstep(.03, .006, e) + .16*sin(t2*70.)*smoothstep(.016, .008, abs(m - .062))*smoothstep(.012, .003, e); o = vec4(uFilet*max(pr, .18)*cote, al); return; }   // le cadre doré, sa moulure et ses perles
   o = vec4(uPlein > .5 ? uFilet : t.rgb*uClair, al);
 }`;
   // Les poufs et le socle : des cylindres faits sans maillage.
   const VS_ROND = `${VUE}
-uniform vec3 uLieu; uniform vec2 uGalbe; uniform float uDessus; out vec3 n; out vec2 p;
-void main(){ int i = gl_VertexID>>1; float a = float(i)/40.*6.28319, k = float(gl_VertexID&1); vec2 d = vec2(cos(a), sin(a)); vec3 q; if (uDessus > .5) { q = vec3(d.x*k, 1., d.y*k); n = vec3(0., 1., 0.); } else { float b = .94 + .06*sin(3.14159*k); q = vec3(d.x, k, d.y); n = vec3(d.x, 0., d.y); } p = vec2(k, a); gl_Position = voir(uLieu + q*vec3(uGalbe.x, uGalbe.y, uGalbe.x)); }`;
+uniform vec3 uLieu; uniform vec2 uGalbe; uniform float uDessus, uGenre; out vec3 n; out vec2 p;
+void main(){ int i = gl_VertexID>>1; float a = float(i)/40.*6.28319, k = float(gl_VertexID&1); vec2 d = vec2(cos(a), sin(a)); vec3 q; if (uDessus > .5) { q = vec3(d.x*k, 1., d.y*k); n = vec3(0., 1., 0.); } else { float b = uGenre == 3. ? mix(1.32, .94, k) : uGenre == 4. ? mix(.86, 1.30, k) : 1.; q = vec3(d.x*b, k, d.y*b); n = vec3(d.x, 0., d.y); } p = vec2(k, a); gl_Position = voir(uLieu + q*vec3(uGalbe.x, uGalbe.y, uGalbe.x)); }`;
   const FS_ROND = `${TETE}
-in vec3 n; in vec2 p; uniform vec3 uMur, uFilet; uniform float uDessus;
-void main(){ vec3 c = uMur*(uDessus > .5 ? 1.55 - .5*pow(p.x, 6.) : (.35 + .75*p.x)*(.75 + .25*n.x)); c += uFilet*(uDessus > .5 ? smoothstep(.90, .97, p.x)*.35 : smoothstep(.86, 1., p.x)*.30); o = vec4(c, 1.); }`;
+in vec3 n; in vec2 p; uniform vec3 uMur, uFilet; uniform float uDessus, uGenre;
+void main(){
+  float l = .62 + .38*dot(n.xz, vec2(-.55, .83)), y = p.x, a = p.y; vec3 c;
+  if (uGenre < .5) { c = uMur*(uDessus > .5 ? 1.30 - .45*pow(p.x, 6.) : (.35 + .75*y)*(.6 + .4*l)*(.86 + .14*abs(sin(a*20.)))); if (uDessus < .5) c = mix(c, vec3(.62, .42, .18)*l, smoothstep(.10, .07, abs(y - .10))); }                      // un pouf de velours
+  else { float v = bruit(vec2(a*2.2, y*5.*(uGenre == 2. ? 2.5 : 1.)) + 4.), veine = smoothstep(.055, 0., abs(bruit(vec2(a*3., y*(uGenre == 2. ? 11. : 3.)) + v*3.) - .5)); c = uMur*(.82 + .34*v) + uMur*.35*veine;                               // du marbre
+    if (uDessus > .5) c *= 1.05 - .25*pow(p.x, 8.); else if (uGenre == 1.) c *= l*(1. - .42*smoothstep(.035, 0., abs(y - .13)) - .42*smoothstep(.035, 0., abs(y - .86)) + .22*smoothstep(.05, 0., abs(y - .94)) + .15*smoothstep(.05, 0., abs(y - .06)));
+    else if (uGenre == 2.) c *= l*(.86 + .20*cos(a*22.)*smoothstep(.0, .015, y)*smoothstep(1., .985, y))*(.86 + .14*y);
+    else if (uGenre == 3.) c *= l*(.70 + .45*abs(sin(y*9.4)));
+    else { float f = abs(sin(a*6. + 1.57))*(1. - y*.5); c = mix(c, vec3(.98, .68, .28), .62)*l*(.62 + .30*y + .40*smoothstep(.25, .0, abs(f - y*.9)) + .3*step(.88, y)); } }
+  o = vec4(c, 1.);
+}`;
+  // Un rai de lumière : une tranche d'air éclairée, de la fenêtre jusqu'au sol, où passe un peu de poussière.
+  const FS_RAI = `${TETE}
+in vec2 p; uniform vec2 uTaille; uniform vec3 uFilet; uniform float uForce;
+void main(){ vec2 q = p/uTaille; float d = bruit(vec2(p.x*1.1 - uT*.10, p.y*1.7 + uT*.05))*.6 + .55; o = vec4(uFilet, uForce*pow(1. - q.x, 1.3)*smoothstep(0., .12, q.y)*smoothstep(1., .82, q.y)*smoothstep(0., .05, q.x)*d); }`;
   // Au centre du hall, un lotus de lumière : cinq rangs de huit pétales gravés de caractères, qui s'ouvre et se referme.
   const VS_LOTUS = `${VUE}
 uniform float uT; out vec2 q; out vec3 n; out float vR;
@@ -176,6 +255,28 @@ void main(){
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uImg; uniform float uFondu;
 void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot(q, q); c = c*(1.06 + .10*c)/(1. + .16*c); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453) - .5)/160.; o = vec4(c*uFondu, 1.); }`;
 
+  // ---------- Le jour : ce qu'on voit par les baies de chaque salle ----------
+  // [zénith, horizon, feuillage ou façade, soleil, force du soleil, vue : 0 jardin, 1 cour de palais, 2 ville, 3 mer, 4 sous l'eau, 5 vitrail]
+  const jour = l => { const [a, b, c, d, f, v] = l || ['#6fa4dc', '#ffe2b8', '#3f5a34', '#ffe0ac', .9, 0]; return { uJ1: rgb(a), uJ2: rgb(b), uJ3: rgb(c), uSoleil: rgb(d).map(x => x * f), uVue: v }; }, PENTE = [.82, .34];
+  // Les baies se placent seules, là où un mur est libre ; les pilastres habillent ce qui reste.
+  const percer = s => {
+    const { demi, haut } = s, bout = s.v1 - s.v0, dec = s.v0 < 0 ? 0 : s.v0; s.murs = {};
+    for (const m of ['g', 'd', 'f', 'e']) {
+      const large = m === 'f' || m === 'e', a0 = large ? -demi : dec, a1 = large ? demi : s.v1, pris = s.oeuvres.filter(e => (m === 'g' ? e.nl[0] > 0 : m === 'd' ? e.nl[0] < 0 : m === 'f' && e.nl[1] < 0)).map(e => [(large ? e.u : e.v) - e.l / 2 - .30, (large ? e.u : e.v) + e.l / 2 + .30]);
+      for (const [mur, place, q] of s.sorties || []) if (mur === m) { const l = Math.max(q.porte[0] + .42, s.hall ? 2.1 : 1.5); pris.push([place - l, place + l]); }
+      if (m === 'f' && s.portail) pris.push([-s.portail[0] - .5, s.portail[0] + .5]); if (m === 'e' && (s.porte || s.hall)) { const l = s.porte ? s.porte[0] + .42 : 2.9; pris.push([-l, l]); }
+      s.murs[m] = { a0, a1, pris: pris.sort((a, b) => a[0] - b[0]), fen: [] };
+    }
+    const trous = m => { const { a0, a1, pris } = s.murs[m], l = []; let k = a0 + .15; for (const [a, b] of [...pris, [a1 - .15, a1]]) { if (a > k) l.push([k, a]); k = Math.max(k, b); } return l; };
+    const grand = Math.max(0, ...['g', 'd', 'f'].flatMap(m => trous(m).map(([a, b]) => b - a))), hw = s.hall ? 1.05 : grand > 2.9 ? .92 : .64, haute = Math.min(haut - .95, s.hall ? 5.6 : 4.5); s.fenT = [hw, .84, haute - hw, haute];
+    for (const m of ['g', 'd', 'f', 'e']) for (const [a, b] of trous(m)) { const n = Math.floor((b - a - .1) / (2 * hw + .72)); for (let i = 0; i < n; i++) if (s.murs[m].fen.length < 4) s.murs[m].fen.push(a + (b - a) * (i + .5) / n); }
+    for (const m of ['g', 'd', 'f', 'e']) { const M = s.murs[m], l = [...M.pris.map(([a, b]) => [a + .1, b - .1]), ...M.fen.map(x => [x - hw - .22, x + hw + .22])].sort((a, b) => a[0] - b[0]); let k = M.a0; M.pil = []; for (const [a, b] of [...l, [M.a1, M.a1]]) { const d = a - k; if (d >= .56) { if (d < 1.7) M.pil.push((a + k) / 2); else M.pil.push(k + .34, a - .34); } k = Math.max(k, b); } }
+    const c = s.murs.g.fen.length ? 1 : s.murs.d.fen.length ? -1 : 0; s.jour = { ...jour(s.jourDe), uFenT: s.fenT, uPierre: s.hall ? 1 : 0, uVoute: s.voute }; s.rayon = { uRayon: [c, ...PENTE], uFenS: quatre(s.murs[c < 0 ? 'd' : 'g'].fen.map(x => x - s.v0)) }; s.soleil = c;
+  };
+  const quatre = (l, k = 0) => [0, 1, 2, 3].map(i => l[i + k] ?? -99);
+  // Ce qu'un pan montre de son mur. f : de la place sur le mur à la place sur le pan.
+  const garnir = (p, m, f, l) => { const M = p.s.murs[m], dans = x => x > -1.6 && x < l + 1.6, fen = M.fen.map(f).filter(dans), pil = M.pil.map(f).filter(dans), c = [f(M.a0), f(M.a1)]; p.archi = { uH: p.s.haut, uVoute: m === 'f' || m === 'e' ? p.s.voute : 0, uFen: quatre(fen), 'uPil[0]': quatre(p.s.hall ? [] : pil), 'uPil[1]': quatre(p.s.hall ? [] : pil, 4), uCoin: [-Math.min(...c), Math.max(...c) - l] }; };
+
   // ---------- Le plan du musée ----------
   const batir = (salles, trouver, entree) => {
     const lieux = salles.map((s, i) => {
@@ -184,12 +285,14 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
       const place = (k, n) => V0 + (n > 4 ? 1.9 + k * 3.3 : 2.35 + k * 4.1);
       g.forEach((id, k) => poser(id, -DEMI, place(k, g.length), [1, 0], 2.2)); poser(VEDETTES[s.id], 0, V1, [0, -1], 3.95); [...dr].reverse().forEach((id, k) => poser(id, DEMI, place(dr.length - 1 - k, dr.length), [-1, 0], 2.2));
       const o = { ...s, i, a, d, r, monde, oeuvres, demi: DEMI, haut: HAUT, v0: A, v1: V1, porte: PORTE, dehors: A - 1.3, dedans: V0 + 1, seuil: A, poufs: POUFS, amb: .62, couleur: rgb(s.mur).map(x => x * .92 + .02), filet: rgb({ jardin: '#ff8fc0', arbres: '#8be08f', eau: '#5fe0e6', animaux: '#ff9a5c', paysages: '#a8e6ff', ciel: '#9aa4ff', nuit: '#c79bff', tableaux: '#ffcf6e' }[s.id] || '#ffd9a8') };
-      for (const e of oeuvres) e.salle = o; return o;
+      o.voute = DEMI * .30; percer(o); for (const e of oeuvres) e.salle = o; return o;
     });
     const plat = ([x, z], y = 0) => [x, y, z], pans = [];
     for (const s of lieux) {
       const { monde, d, r } = s, pd = plat(d), pr = plat(r), neg = v => v.map(x => -x), sur = (n, f) => s.oeuvres.filter(e => e.nl[0] === n[0] && e.nl[1] === n[1]).map(e => ({ x: f(e), e }));
-      pans.push({ s, o: plat(monde(-DEMI, V1)), u: neg(pd), n: r, t: [LONG, HAUT], sur: sur([1, 0], e => V1 - e.v) }, { s, o: plat(monde(DEMI, V0)), u: pd, n: neg(r), t: [LONG, HAUT], sur: sur([-1, 0], e => e.v - V0) }, { s, o: plat(monde(-DEMI, V1)), u: pr, n: neg(d), t: [DEMI * 2, HAUT], sur: sur([0, -1], e => e.u + DEMI) }, { s, o: plat(monde(DEMI, V0)), u: neg(pr), n: d, t: [DEMI * 2, HAUT], sur: [], porte: DEMI, trou: PORTE }, { s, hall: true, o: plat(monde(-COTE / 2, A)), u: pr, n: neg(d), t: [COTE, HALL], sur: [], porte: COTE / 2, trou: PORTE, nom: s.i, grand: 5.6, dessus: 5.25 });
+const T = [DEMI * 2, HAUT + s.voute], n0 = pans.length; pans.push({ s, o: plat(monde(-DEMI, V1)), u: neg(pd), n: r, t: [LONG, HAUT], sur: sur([1, 0], e => V1 - e.v) }, { s, o: plat(monde(DEMI, V0)), u: pd, n: neg(r), t: [LONG, HAUT], sur: sur([-1, 0], e => e.v - V0) }, { s, o: plat(monde(-DEMI, V1)), u: pr, n: neg(d), t: T, sur: sur([0, -1], e => e.u + DEMI) }, { s, o: plat(monde(DEMI, V0)), u: neg(pr), n: d, t: T, sur: [], porte: DEMI, trou: PORTE });
+      garnir(pans[n0], 'g', v => V1 - v, LONG); garnir(pans[n0 + 1], 'd', v => v - V0, LONG); garnir(pans[n0 + 2], 'f', u => u + DEMI, DEMI * 2); garnir(pans[n0 + 3], 'e', u => DEMI - u, DEMI * 2);
+      pans.push({ s, hall: true, o: plat(monde(-COTE / 2, A)), u: pr, n: neg(d), t: [COTE, HALL], sur: [], porte: COTE / 2, trou: PORTE, nom: s.i, grand: 5, dessus: 5.42, archi: { uH: HALL, uVoute: 0, uFen: quatre([]), 'uPil[0]': [.42, 1.5, COTE - 1.5, COTE - .42], 'uPil[1]': quatre([]), uCoin: [0, 0] } });
     }
     // Le mur de gauche se lit de l'entrée vers le fond, puis l'œuvre géante, puis le mur de droite en revenant.
     return { lieux, pans, oeuvres: lieux.flatMap(s => s.oeuvres), entree: rgb(entree), style: 0, allure: 1, pause: 12000, roulis: 0 };
@@ -197,8 +300,8 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
   // ---------- Le grand bâtiment : un hall d'entrée, et derrière ses portes les salles des parcours, à la suite ----------
   // salle : { demi, long, haut, mur, filet, porte (celle par où l'on entre), oeuvres: [[création, mur 'g' 'd' ou 'f', place, largeur]], statues: [[statue, u, v, cap en degrés, rang dans la visite]], sortie: ['g' | 'd' | 'f', place] }
   const HALL_ENTREE = {
-    id: 'hall', hall: true, nom: 'Entrance hall', allure: 1, pause: 14000, style: 1, taille: 2.2, amb: 1.15, ton: '#ffd9a8',
-    salle: { nom: 'Entrance hall', mur: '#4a1a35', filet: '#ffcf9a', son: 'parcours-aube', demi: 7.4, long: 23.5, haut: 7.2, ciel: ['#0d1040', '#4a1f62'], grain: [1, '#ffd9a8', '#e6a4ff', 70], poufs: [[-6.3, 15.4], [6.3, 15.4], [-6.3, 4.6], [6.3, 4.6]], oeuvres: [], statues: [['eve', -2.9, 7, 28, 0], ['hermes', 3, 7, -28, 1], ['athena', 3.2, 15.4, -28, 2], ['theodoric', -3.2, 15.4, 28, 3]] },
+    id: 'hall', hall: true, nom: 'Entrance hall', allure: 1, pause: 14000, style: 1, taille: 2.2, amb: .92, ton: '#ffd9a8',
+    salle: { nom: 'Entrance hall', mur: '#b08e6c', filet: '#ffcf9a', son: 'parcours-aube', demi: 7.4, long: 23.5, haut: 7, voute: 2.7, jour: ['#4f8fd6', '#ffe3bd', '#c9ab7c', '#ffd79a', 1.25, 1], ciel: ['#0d1040', '#4a1f62'], grain: [1, '#ffd9a8', '#e6a4ff', 70], poufs: [[-6.3, 15.4], [6.3, 15.4], [-6.3, 4.6], [6.3, 4.6]], oeuvres: [], statues: [['eve', -2.9, 7, 28, 0], ['hermes', 3, 7, -28, 1], ['athena', 3.2, 15.4, -28, 2], ['theodoric', -3.2, 15.4, 28, 3]] },
     portes: { couleurs: ['g', 11.5, [1.7, 2.4, 3.9]], eau: ['d', 11.5, [1.7, 2.4, 3.9]], nuit: ['g', 19.5, [1.5, 2.2, 3.5]], jardin: ['d', 19.5, [1.7, 2.4, 3.9]] }, portail: [2.3, 2.9, 5.2],
   };
   const plat = ([x, z]) => [x, 0, z], neg = v => v.map(x => -x), autre = { g: 'd', d: 'g', f: 'f' };
@@ -206,7 +309,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
   const retourner = s => ({ ...s, oeuvres: s.oeuvres.map(([id, m, k, l]) => [id, autre[m], m === 'f' ? -k : k, l]), statues: (s.statues || []).map(([id, u, v, c, k]) => [id, -u, v, -c, k]), poufs: (s.poufs || []).map(([u, v]) => [-u, v]), sortie: s.sortie && [autre[s.sortie[0]], s.sortie[0] === 'f' ? -s.sortie[1] : s.sortie[1]] });
   const poserSalle = (s, [x0, z0], a, tour, trouver) => {
     const d = [Math.sin(a), -Math.cos(a)], r = [Math.cos(a), Math.sin(a)], monde = (u, v) => [x0 + r[0] * u + d[0] * v, z0 + r[1] * u + d[1] * v], { demi, long } = s, sens = n => [r[0] * n[0] + d[0] * n[1], r[1] * n[0] + d[1] * n[1]];
-    const o = { poufs: [], ...s, a, d, r, monde, tour, enfants: [], sorties: [], couleur: rgb(s.mur).map(x => x * .92 + .02), filet: rgb(s.filet), ciel: (s.ciel || ['#0b1030', '#2a1748']).map(rgb), v0: -MUR, v1: long, dehors: -MUR - 1.2, dedans: 1, seuil: -MUR, amb: s.amb || tour.amb || .62 };
+    const o = { poufs: [], ...s, a, d, r, monde, tour, enfants: [], sorties: [], couleur: rgb(s.mur).map(x => x * .92 + .02), filet: rgb(s.filet), ciel: (s.ciel || ['#0b1030', '#2a1748']).map(rgb), v0: -MUR, v1: long, dehors: -MUR - 1.2, dedans: 1, seuil: -MUR, amb: s.amb || tour.amb || .62, voute: s.voute || Math.min(1.7, s.demi * .30), jourDe: s.jour }; if (tour.portail) o.portail = tour.portail, o.hall = true;
     o.oeuvres = s.oeuvres.map(([id, mur, place, l = tour.taille || 2.2]) => { const [u, v, n] = mur === 'g' ? [-demi, place, [1, 0]] : mur === 'd' ? [demi, place, [-1, 0]] : [place, long, [0, -1]], [x, z] = monde(u, v), c = trouver(id), h = l * 632 / 576; return { c, x, z, y: l > 3 ? 2.62 : .745 + h / 2, l, h, u, v, n: sens(n), nl: n, teinte: rgb(c.teinte), geant: l > 3, large: mur === 'f' ? long - 1.6 : demi * 2 - .75, salle: o }; });
     // Une statue se tient sur son socle. n : le côté d'où on la regarde, qui change quand on tourne autour.
     o.statues = (window.Statues ? s.statues || [] : []).map(([id, u, v, cap]) => { const c = Statues.LISTE[id], [x, z] = monde(u, v), g = cap * Math.PI / 180, face = sens([Math.sin(g), -Math.cos(g)]), pied = c.socle[1] - (c.assise || 0), h = c.h + Math.min(pied, .5); return { c, statue: true, x, z, u, v, y: pied + c.h - h / 2, pied, l: c.l + .5, h, face, n: face, large: s.libre || 4.2, salle: o, r: c.socle[0] }; });
@@ -224,7 +327,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     for (const p of parcours) {
       const [m, e, porte] = H.portes[p.id], l = suivre({ ...p, salles: [{ ...p.salles[0], porte }, ...p.salles.slice(1)] }, hall.monde((hall.demi + MUR) * (m === 'd' ? 1 : -1), e), m === 'd' ? Math.PI / 2 : -Math.PI / 2, trouver); for (const s of l) s.tour = p; ouvrir(hall, l[0], m, e); for (let i = 1; i < l.length; i++) ouvrir(l[i - 1], l[i], ...l[i - 1].sortie); lieux.push(...l); suites.set(p.id, l);
     }
-    lieux.forEach((s, i) => { s.i = i; }); const enseignes = lieux.map(s => s.parent === hall ? s.tour.nom : s.nom); enseignes[0] = 'Fleurs en code'; const portail = enseignes.push('The whole museum') - 1;
+    lieux.forEach((s, i) => { s.i = i; percer(s); }); const enseignes = lieux.map(s => s.parent === hall ? s.tour.nom : s.nom); enseignes[0] = 'Fleurs en code'; const portail = enseignes.push('The whole museum') - 1;
     for (const s of lieux) {
       const { monde, demi, long, haut } = s, d = plat(s.d), r = plat(s.r);
       // Un mur percé de deux portes est fait de deux pans.
@@ -232,12 +335,13 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
         const portes = s.sorties.filter(x => x[0] === m).sort((a, b) => a[1] - b[1]), coupes = [m === 'f' ? -demi : 0, ...portes.slice(1).map((x, i) => (x[1] + portes[i][1]) / 2), m === 'f' ? demi : l];
         for (let i = 1; i < coupes.length; i++) {
           const [a, b] = [coupes[i - 1], coupes[i]], f = m === 'g' ? v => b - v : v => v - a, k = e => m === 'f' ? e.u : e.v, sur = s.oeuvres.filter(e => (m === 'g' ? e.nl[0] > 0 : m === 'd' ? e.nl[0] < 0 : e.nl[1]) && k(e) >= a && k(e) <= b).map(e => ({ x: f(k(e)), e })), x = portes[i - 1];
-          const q = { s, o: plat(monde(m === 'g' ? -demi : m === 'd' ? demi : a, m === 'g' ? b : m === 'd' ? a : long)), u, n, t: [b - a, haut], sur }, nommer = (porte, trou, lueur, nom) => Object.assign(q, { porte, trou, lueur, nom, grand: Math.min(s === hall ? 5.6 : 4.6, 2 * Math.min(porte, b - a - porte) - .2), dessus: trou[2] + (s === hall ? .3 : .16) });
+          const q = { s, o: plat(monde(m === 'g' ? -demi : m === 'd' ? demi : a, m === 'g' ? b : m === 'd' ? a : long)), u, n, t: [b - a, m === 'f' ? haut + s.voute : haut], sur }, nommer = (porte, trou, lueur, nom) => Object.assign(q, { porte, trou, lueur, nom, grand: Math.min(s === hall ? 3.9 : 3.4, 2 * Math.min(porte, b - a - porte) - .3), dessus: trou[2] + (s === hall ? .52 : .40) }); garnir(q, m, f, b - a);
           if (x) nommer(f(x[1]), x[2].porte, s === hall ? rgb(x[2].tour.ton) : x[2].filet, x[2].i); else if (s === hall && m === 'f') nommer(demi, H.portail, rgb('#ffcf9a'), portail); pans.push(q);
         }
       }
-      pans.push({ s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut], sur: [], ...(s.parent ? { porte: demi, trou: s.porte } : { nom: 0, grand: 9, dessus: 3.1 }) });
+const q = { s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut + s.voute], sur: [], ...(s.parent ? { porte: demi, trou: s.porte } : { nom: 0, grand: 5.4, dessus: 3.1 }) }; garnir(q, 'e', u => demi - u, demi * 2); pans.push(q);
     }
+    hall.colonnes = [...hall.murs.g.pil.map(v => [-hall.demi + .12, v]), ...hall.murs.d.pil.map(v => [hall.demi - .12, v])];
     const ens = { ensemble: true, lieux, pans, hall, enseignesDe: enseignes, toutes: lieux.flatMap(s => s.oeuvres), portail: H.portail };
     // Le musée prend l'allure, la musique et la liste d'œuvres de la partie où l'on se trouve.
     ens.installer = tour => { const p = tour || H, salles = suites.get(p.id); Object.assign(ens, { id: p.id, parcours: p, titre: p.nom, salles, oeuvres: salles.flatMap(s => s.suite), style: p.style, allure: p.allure, pause: p.pause, roulis: p.roulis || 0 }); }; ens.installer(H); return ens;
@@ -273,7 +377,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
 
   const creer = ({ toile, moteur, salles, parcours, trouver, image, entree, calme, scene, finesse, change, fleches, marges = () => [0, 0], battement = () => 0 }) => {
     const { gl, outils, glyphes, nbGlyphes } = moteur, { programme, plein, vide, lier, VS_PLEIN } = outils, libre = batir(salles, trouver, entree); let musee = libre, haltes = jalonner(musee); musee.haltes = haltes;
-    const P = { mur: programme(VS_PAN, FS_MUR), arche: programme(VS_ARCHE, FS_ARCHE), sol: programme(VS_PAN, FS_SOL), plafond: programme(VS_PAN, FS_PLAFOND), image: programme(VS_PAN, FS_IMAGE), rond: programme(VS_ROND, FS_ROND), fleur: programme(VS_FLEUR, FS_FLEUR), grain: programme(VS_GRAIN, FS_FLEUR), lotus: programme(VS_LOTUS, FS_LOTUS), statue: programme(VS_STATUE, FS_STATUE), voile: programme(VS_PAN, FS_VOILE), fin: programme(VS_PLEIN, FS_FIN) };
+    const P = { mur: programme(VS_PAN, FS_MUR), arche: programme(VS_ARCHE, FS_ARCHE), sol: programme(VS_PAN, FS_SOL), plafond: programme(VS_VOUTE, FS_PLAFOND), rai: programme(VS_PAN, FS_RAI), image: programme(VS_PAN, FS_IMAGE), rond: programme(VS_ROND, FS_ROND), fleur: programme(VS_FLEUR, FS_FLEUR), grain: programme(VS_GRAIN, FS_FLEUR), lotus: programme(VS_LOTUS, FS_LOTUS), statue: programme(VS_STATUE, FS_STATUE), voile: programme(VS_PAN, FS_VOILE), fin: programme(VS_PLEIN, FS_FIN) };
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), reglerTex = () => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
     const texture = src => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); reglerTex(); return t; };
 
@@ -471,7 +575,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
       return !(g === 4 || d === 4 || b === 4 || t === 4 || der === 4);
     };
     let oeilY = YEUX;
-    let bat = 0; const decor = s => musee.ensemble ? { uCiel: s.ciel[0], uCiel2: s.ciel[1], uStyle: s.tour.style } : {};
+    let bat = 0; const decor = s => musee.ensemble ? { ...s.jour, uCiel: s.ciel[0], uCiel2: s.ciel[1], uStyle: s.tour.style === 1 && s.hall ? 0 : s.tour.style } : { ...s.jour, uStyle: 0 }, arc = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 66);
     // Les salles à dessiner : celles qu'on aperçoit vraiment par les portes ouvertes, de proche en proche.
     let visibles = new Map(); const chercher = () => {
       visibles = new Map(); const voirDepuis = (s, d, w) => {
@@ -484,32 +588,36 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     const peindre = (t, my) => {
       const vue = { uOeil: [moi.x, oeilY, moi.z], uLens: lens, uRegard: [moi.cap, moi.haut], uMiroir: my, uT: t, uStyle: musee.style, uBat: bat }, haut = [0, 1, 0]; gl.bindVertexArray(vide); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.disable(gl.BLEND);
       P.mur.utiliser({ ...vue, uPuls: Math.sin(t * 1.3) }); const vus = [];
-      for (const p of musee.pans) { if (musee.ensemble && !visibles.has(p.s)) continue; if ((moi.x - p.o[0]) * p.n[0] + (moi.z - p.o[2]) * p.n[1] < 0 || !paraitre(p.o, p.u, haut, p.t[0], p.t[1], my)) continue; vus.push(p); const c = p.hall ? musee.entree : p.s.couleur; P.mur.mettre({ uO: p.o, uU: p.u, uV: haut, uTaille: p.t, uMur: c, uFilet: p.lueur || p.s.filet, uPorte: p.trou || [0, 0, 0], uMilieu: p.porte || 0, uNb: p.sur.length, uAmb: p.hall ? 1.05 : p.s.amb, ...decor(p.s), ...p.o5, ...p.t5 }); carre(); }
+      for (const p of musee.pans) { if (musee.ensemble && !visibles.has(p.s)) continue; if ((moi.x - p.o[0]) * p.n[0] + (moi.z - p.o[2]) * p.n[1] < 0 || !paraitre(p.o, p.u, haut, p.t[0], p.t[1], my)) continue; vus.push(p); const c = p.hall ? musee.entree : p.s.couleur; P.mur.mettre({ uO: p.o, uU: p.u, uV: haut, uTaille: p.t, uMur: c, uFilet: p.lueur || p.s.filet, uPorte: p.trou || [0, 0, 0], uMilieu: p.porte || 0, uNb: p.sur.length, uAmb: p.hall ? 1.05 : p.s.amb, ...decor(p.s), ...p.archi, uPlaque: p.nom === undefined || p.grand < .8 ? [0, 0, 0, 0] : [p.porte || p.t[0] / 2, p.dessus + p.grand / 16, p.grand / 2 + .06, p.grand / 16 + .09], ...p.o5, ...p.t5 }); carre(); }
       P.arche.utiliser({ ...vue }); for (const s of musee.lieux) { if (musee.ensemble && (!s.parent || !visibles.has(s) && !visibles.has(s.parent))) continue; const p = s.porte, [x, z] = s.monde(0, s.seuil), g = s.monde(-p[0], s.seuil); if (!paraitre([g[0], 0, g[1]], [s.r[0], 0, s.r[1]], haut, p[0] * 2, p[2], my) && lieu !== s) continue; P.arche.mettre({ uPorte: p, uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0] * MUR, 0, s.d[1] * MUR], uMur: s.couleur, uFilet: s.filet }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 64); }
-      P.plafond.utiliser({ ...vue }); if (!musee.ensemble) { P.plafond.mettre({ uO: [-A, HALL, -A], uU: [1, 0, 0], uV: [0, 0, 1], uTaille: [2 * A, 2 * A], uHall: 1, uMur: musee.entree }); carre(); }
-      const salles = musee.lieux.filter(s => vus.some(p => p.s === s && !p.hall)); P.plafond.mettre({ uHall: 0 }); for (const s of salles) { const [x, z] = s.monde(-s.demi, s.v0); P.plafond.mettre({ ...decor(s), uFilet: s.filet, uTaille: [s.demi * 2, s.v1 - s.v0], uO: [x, s.haut, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uMur: s.couleur, uNb: s.oeuvres.length, ...s.lampes }); carre(); }
+      P.plafond.utiliser({ ...vue }); if (!musee.ensemble) { P.plafond.mettre({ uO: [-A, HALL, -A], uU: [1, 0, 0], uV: [0, 0, 1], uTaille: [2 * A, 2 * A], uHall: 1, uVoute: 0, uMur: musee.entree }); arc(); }
+      const salles = musee.lieux.filter(s => vus.some(p => p.s === s && !p.hall)); P.plafond.mettre({ uHall: 0 }); for (const s of salles) { const [x, z] = s.monde(-s.demi, s.v0); P.plafond.mettre({ ...decor(s), uFilet: s.filet, uTaille: [s.demi * 2, s.v1 - s.v0], uO: [x, s.haut, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uMur: s.couleur, uNb: s.oeuvres.length, ...s.lampes }); arc(); }
       P.image.utiliser({ ...vue, uImg: 0, uV: haut, uRond: .13, uTexte: 0, uBout: [0, 0, 1, 1] });
       for (const s of salles) for (const e of s.oeuvres) {
         if ((moi.x - e.x) * e.n[0] + (moi.z - e.z) * e.n[1] < 0) continue; const u = [e.n[1] * -1, 0, e.n[0]].map(x => -x), pose = k => [e.x + e.n[0] * k - u[0] * e.l / 2, e.y - e.h / 2, e.z + e.n[1] * k - u[2] * e.l / 2]; if (!paraitre(pose(.1), u, haut, e.l, e.h, my)) continue;
-        const pres = Math.hypot(e.x - moi.x, e.z - moi.z) < 14; P.image.mettre({ uU: u, uTaille: [e.l, e.h], uPlein: 1, uFilet: [.025, .018, .022], uRond: e.geant ? .22 : .13 }); if (pres) for (const k of [.02, .04, .06, .08]) { P.image.mettre({ uO: pose(k) }); carre(); }
-        lier(0, e === vivante ? vif.tex : imageDe(e.c).tex || noir); P.image.mettre({ uO: pose(.095), uPlein: 0, uClair: e === devant ? 1.08 : .96, uFlou: e === vivante ? borne(.95 - (e.h / Math.max(.5, Math.hypot(moi.x - e.x, moi.z - e.z)) * lens[1] * ecran.h / 2 / 198 / fin[0] - 1.8) * .45, 0, .95) : 0, uBout: e === vivante ? [0, 1, 1, -1] : [0, 0, 1, 1] }); carre();
+        const pres = Math.hypot(e.x - moi.x, e.z - moi.z) < 14; const B = .12, cadre = k => [e.x + e.n[0] * k - u[0] * (e.l / 2 + B), e.y - e.h / 2 - B, e.z + e.n[1] * k - u[2] * (e.l / 2 + B)], or = [.80, .56, .24].map((x, i) => x * .78 + e.salle.filet[i] * .16); P.image.mettre({ uU: u, uTaille: [e.l + 2 * B, e.h + 2 * B], uPlein: 1, uFilet: or.map(x => x * .28), uRond: .05 }); if (pres) for (const k of [.02, .04, .06]) { P.image.mettre({ uO: cadre(k) }); carre(); } P.image.mettre({ uO: cadre(.085), uPlein: 2, uFilet: or }); carre();
+        lier(0, e === vivante ? vif.tex : imageDe(e.c).tex || noir); P.image.mettre({ uO: pose(.075), uTaille: [e.l, e.h], uRond: .01, uPlein: 0, uClair: e === devant ? 1.08 : .96, uFlou: e === vivante ? borne(.95 - (e.h / Math.max(.5, Math.hypot(moi.x - e.x, moi.z - e.z)) * lens[1] * ecran.h / 2 / 198 / fin[0] - 1.8) * .45, 0, .95) : 0, uBout: e === vivante ? [0, 1, 1, -1] : [0, 0, 1, 1] }); carre();
       }
-      P.rond.utiliser({ ...vue }); const cyl = (lieuP, g, c, f) => { P.rond.mettre({ uLieu: lieuP, uGalbe: g, uMur: c, uFilet: f, uDessus: 0 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82); P.rond.mettre({ uDessus: 1 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82); };
+      P.rond.utiliser({ ...vue }); const cyl = (lieuP, g, c, f, k = 0) => { P.rond.mettre({ uGenre: k, uLieu: lieuP, uGalbe: g, uMur: c, uFilet: f, uDessus: 0 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82); P.rond.mettre({ uDessus: 1 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82); };
       if (musee.ensemble) {
-        const statues = salles.flatMap(s => s.statues); for (const e of statues) { const [r, , dx = 0, dz = 0] = e.c.socle, c = Math.cos(capDe(e)), s = Math.sin(capDe(e)); cyl([e.x + dx * c - dz * s, 0, e.z + dx * s + dz * c], [r, e.c.socle[1]], e.salle.couleur.map(x => x * .8 + .05), e.salle.filet); }
+        const statues = salles.flatMap(s => s.statues); for (const e of statues) { const [r, , dx = 0, dz = 0] = e.c.socle, c = Math.cos(capDe(e)), s = Math.sin(capDe(e)); cyl([e.x + dx * c - dz * s, 0, e.z + dx * s + dz * c], [r, e.c.socle[1]], e.salle.couleur.map((x, i) => x * .40 + [.34, .28, .23][i] * (.55 + .45 * e.salle.amb)), e.salle.filet, 1); }
+        const H = musee.hall; if (visibles.has(H)) for (const [u, v] of H.colonnes) { const [x, z] = H.monde(u, v), marbre = [.52, .30, .27], clair = [.62, .52, .40], y = H.haut - .64; if (!paraitre([x - .5 * Math.cos(moi.cap), 0, z - .5 * Math.sin(moi.cap)], [Math.cos(moi.cap), 0, Math.sin(moi.cap)], haut, 1, y, my)) continue; cyl([x, 0, z], [.44, .34], clair, H.filet, 1); cyl([x, .34, z], [.31, .20], clair, H.filet, 3); cyl([x, .54, z], [.29, y - 1.14], marbre, H.filet, 2); cyl([x, y - .6, z], [.34, .6], clair, H.filet, 4); }
         lier(0, glyphes); P.statue.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes }); for (const e of statues) { const f = formes.get(e.c.id); if (!f || !paraitre([e.x - .9 * Math.cos(moi.cap) * e.l, 0, e.z - .9 * Math.sin(moi.cap) * e.l], [Math.cos(moi.cap), 0, Math.sin(moi.cap)], haut, 1.8 * e.l, e.pied + e.c.h, my)) continue; const m = e.c.matiere; P.statue.mettre({ uBas: f.bas, uHaut: f.haut, uLieu: [e.x, e.pied, e.z], uCap: capDe(e), uOmbre: m[0], uClarte: m[1], uBrille: m[2], uFilet: e.salle.filet, uMur: e.salle.couleur, uH: e.c.h }); gl.bindVertexArray(f.vao); gl.drawElements(gl.TRIANGLES, f.m, gl.UNSIGNED_SHORT, 0); }
         gl.bindVertexArray(vide); if (visibles.has(musee.hall)) { const [a, , b] = musee.portail, s = musee.hall; P.voile.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uFilet: s.filet }); const [x, z] = s.monde(-a - .3, s.long + .25); P.voile.mettre({ uO: [x, 0, z], uU: [1, 0, 0], uV: haut, uTaille: [2 * a + .6, b + .3] }); carre(); }
       }
-      P.rond.utiliser({ ...vue }); if (!musee.ensemble) { cyl([0, 0, 0], [1.35, .5], musee.entree.map(x => x * .9 + .02), [1, .72, .45]); cyl([0, .5, 0], [.95, .22], musee.entree.map(x => x * 1.1 + .03), [1, .72, .45]); } for (const s of salles) for (const [u, v] of s.poufs) { const [x, z] = s.monde(u, v); cyl([x, 0, z], [.62, .44], s.couleur.map(x => x * 1.15 + .03), s.filet); }
+      P.rond.utiliser({ ...vue }); if (!musee.ensemble) { cyl([0, 0, 0], [1.35, .5], musee.entree.map(x => x * .9 + .08), [1, .72, .45], 1); cyl([0, .5, 0], [.95, .22], musee.entree.map(x => x * 1.1 + .10), [1, .72, .45], 1); } for (const s of salles) for (const [u, v] of s.poufs) { const [x, z] = s.monde(u, v); cyl([x, 0, z], [.62, .44], s.hall ? [.46, .13, .15] : s.couleur.map(x => x * 1.15 + .03), s.filet); }
       if (!musee.ensemble) lier(0, glyphes), P.lotus.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes }), gl.drawArraysInstanced(gl.TRIANGLES, 0, 504, 40);
       gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); return { salles, vue, vus, haut };
     };
     const capDe = e => Math.atan2(-e.face[0], e.face[1]);
     const textes = ({ salles, vue, vus, haut }, my) => {
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); P.image.utiliser({ ...vue, uImg: 0, uV: haut, uTexte: 1, uPlein: 0, uFlou: 0 });
-      if (musee.cartels) { lier(0, musee.cartels); for (const s of salles) for (const e of s.oeuvres) { const d = Math.hypot(e.x - moi.x, e.z - moi.z); if (d > 13 || (moi.x - e.x) * e.n[0] + (moi.z - e.z) * e.n[1] < 0) continue; const u = [e.n[1], 0, -e.n[0]], l = 1.72, k = e.geant ? 3.12 : 0, y = e.geant ? 1.25 : .19; P.image.mettre({ uO: [e.x + e.n[0] * .02 + u[0] * (k - l / 2), y, e.z + e.n[1] * .02 + u[2] * (k - l / 2)], uU: u, uTaille: [l, .43], uBout: e.cartel, uFilet: [1, .95, .91], uClair: borne((13 - d) / 3, 0, 1) * .95 }); carre(); } }
+      if (musee.cartels) { lier(0, musee.cartels); for (const s of salles) for (const e of s.oeuvres) { const d = Math.hypot(e.x - moi.x, e.z - moi.z); if (d > 13 || (moi.x - e.x) * e.n[0] + (moi.z - e.z) * e.n[1] < 0) continue; const u = [e.n[1], 0, -e.n[0]], l = e.geant ? 1.32 : 1.72, k = 0, y = e.geant ? 0 : .19; P.image.mettre({ uO: [e.x + e.n[0] * .02 + u[0] * (k - l / 2), y, e.z + e.n[1] * .02 + u[2] * (k - l / 2)], uU: u, uTaille: [l, l / 4], uBout: e.cartel, uFilet: [1, .95, .91], uClair: borne((13 - d) / 3, 0, 1) * .95 }); carre(); } }
       if (musee.enseignes) { lier(0, musee.enseignes); for (const p of vus) if (p.nom !== undefined) { const i = p.nom, l = p.grand, h = l / 8, k = p.porte || p.t[0] / 2, v = [p.n[1], 0, -p.n[0]], f = p.lueur || p.s.filet; P.image.mettre({ uO: [p.o[0] + p.u[0] * k - v[0] * l / 2 + p.n[0] * .03, p.dessus, p.o[2] + p.u[2] * k - v[2] * l / 2 + p.n[1] * .03], uU: v, uTaille: [l, h], uBout: [0, i / musee.nbNoms, 1, 1 / musee.nbNoms], uFilet: f.map(x => x * .55 + .45), uClair: .96 }); carre(); } }
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE); lier(0, glyphes);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      // Les rais de lumière, de chaque baie ensoleillée jusqu'au sol.
+      if (my > 0) { P.rai.utiliser({ ...vue, uV: haut }); for (const s of salles) if (s.soleil) { const c = s.soleil, [hw, bas, arc0, top] = s.fenT, [K, S] = PENTE, d = [s.r[0] * c - s.d[0] * S, -K, s.r[1] * c - s.d[1] * S], n = 4, f = s.jour.uSoleil; for (const v of s.murs[c < 0 ? 'd' : 'g'].fen) for (let i = 0; i < n; i++) { const k = ((i + .5) / n * 2 - 1) * hw, h = arc0 + (top - arc0) * Math.sqrt(1 - k * k / hw / hw), [x, z] = s.monde(-s.demi * c, v + k), w = s.jour.uVue === 5 ? [0, 1, 2].map(j => .35 + .65 * Math.max(0, Math.cos((i / n + j / 3) * 6.283))) : [1, 1, 1]; P.rai.mettre({ uO: [x, bas, z], uU: d, uTaille: [Math.min(top / K, s.demi * 2), h - bas], uFilet: f.map((x, j) => x * w[j]), uForce: .13 }); carre(); } } }
+      lier(0, glyphes);
       if (!musee.ensemble) { P.fleur.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uTailleP: ecran.h * .05 * lens[1] }); gl.drawArrays(gl.POINTS, 0, 160); }
       else { P.grain.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uTailleP: ecran.h * .042 * lens[1] }); for (const s of salles) { const g = s.grain || s.tour.grain, [x, z] = s.monde(0, 0); P.grain.mettre({ uGenre: g[0], uC1: rgb(g[1]), uC2: rgb(g[2]), uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uVol: [s.demi, s.haut, s.long] }); gl.drawArrays(gl.POINTS, 0, g[3]); } }
       gl.depthMask(true); gl.disable(gl.BLEND);
@@ -526,7 +634,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
       const m = peindre(t, -1); textes(m, -1); gl.clear(gl.DEPTH_BUFFER_BIT);                                    // d'abord le reflet, puis le sol par-dessus
       gl.bindVertexArray(vide); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (survol) { marque[0] = survol.x; marque[1] = survol.z; } marque[2] += ((survol && !trajet ? 1 : 0) - marque[2]) * (calme ? 1 : .2);
       P.sol.utiliser({ ...m.vue, uMarque: marque, uMiroir: 1, ...portes }); if (!musee.ensemble) { P.sol.mettre({ uO: [-A, 0, -A], uU: [1, 0, 0], uV: [0, 0, 1], uTaille: [2 * A, 2 * A], uHall: 1, uMur: musee.entree }); carre(); }
-      P.sol.mettre({ uHall: 0 }); for (const s of musee.ensemble ? m.salles : musee.lieux) { const [x, z] = s.monde(-s.demi, s.v0); if (!paraitre([x, 0, z], [s.r[0], 0, s.r[1]], [s.d[0], 0, s.d[1]], s.demi * 2, s.v1 - s.v0, 1)) continue; P.sol.mettre({ ...decor(s), uFilet: s.filet, uTaille: [s.demi * 2, s.v1 - s.v0], uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uMur: s.couleur, uNb: s.oeuvres.length, ...s.sol }); carre(); }
+      P.sol.mettre({ uHall: 0 }); for (const s of musee.ensemble ? m.salles : musee.lieux) { const [x, z] = s.monde(-s.demi, s.v0); if (!paraitre([x, 0, z], [s.r[0], 0, s.r[1]], [s.d[0], 0, s.d[1]], s.demi * 2, s.v1 - s.v0, 1)) continue; P.sol.mettre({ ...decor(s), ...s.rayon, uFilet: s.filet, uTaille: [s.demi * 2, s.v1 - s.v0], uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uMur: s.couleur, uNb: s.oeuvres.length, ...s.sol }); carre(); }
       textes(peindre(t, 1), 1);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ecran.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, ecran.fin); gl.blitFramebuffer(0, 0, l, h, 0, 0, l, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, l, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthFunc(gl.LESS); gl.clearColor(0, 0, 0, 0); lier(0, ecran.tex); P.fin.utiliser({ uImg: 0, uFondu: fondu * Math.max(0, voile) }); plein();
