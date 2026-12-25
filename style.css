@@ -4,6 +4,7 @@
 @font-face{font-family:"Mona Titre";src:url(polices/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:125%;font-display:swap}
 @font-face{font-family:"Unbounded";src:url(polices/unbounded.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:"Figtree";src:url(polices/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Cinzel";src:url(polices/cinzel.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"JetBrains Mono";src:url(polices/jetbrains-mono.woff2) format("woff2");font-display:swap}
 @property --mur{syntax:"<color>";inherits:true;initial-value:#4f0d1a}
 :root{color-scheme:dark;--police:"Figtree";--rond:clamp(20px,2.1vw,32px);--verre:color-mix(in srgb,color-mix(in srgb,var(--encre) 20%,var(--mur)) 62%,transparent);--mur:#4f0d1a;--encre:#fff3ea;--doux:color-mix(in srgb,var(--encre) 76%,var(--mur));--trait:color-mix(in srgb,var(--encre) 34%,var(--mur));--teinte:#ff9a5c;
@@ -279,8 +280,18 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 .feuille #toile{cursor:crosshair!important}
 #invite{position:absolute;z-index:2;left:50%;top:22px;translate:-50% 0;margin:0;padding:8px 18px;border-radius:99px;font-size:16px;font-weight:600;color:#fff3ea;background:rgb(20 12 18/.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none}
 
+/* Ce qu'on veut créer : le bouquet et la fleur en grand, puis le dessin, le mot et la photo. Dessous, les étapes. */
+.genres{grid-template-columns:repeat(6,minmax(0,1fr))}.genres .choix{grid-column:span 2}.genres .choix:nth-child(-n+2){grid-column:span 3}
+.genres .choix:nth-child(-n+2) span{flex-direction:row;justify-content:flex-start;gap:14px;padding:8px 14px 8px 8px;min-height:82px;font-size:18px;font-weight:600;text-align:left}
+.genres img{width:66px;height:66px;border-radius:16px;object-fit:cover;object-position:50% 30%}
+.genres .choix:nth-child(n+3) span{flex-direction:row;gap:8px;min-height:52px;padding:6px 8px}.genres .choix:nth-child(n+3) .dessin{width:22px;height:22px}
+#etapes{display:flex;border-bottom:1px solid color-mix(in srgb,var(--encre) 22%,transparent)}
+#etapes button{flex:1 1 auto;min-height:48px;padding:0 6px;border:0;border-radius:0;background:none;color:var(--doux);font-size:17px;font-weight:500;box-shadow:inset 0 0 0 var(--encre);transition:box-shadow .2s,color .2s}
+#etapes button[aria-current]{color:var(--encre);font-weight:600;box-shadow:inset 0 -3px 0 var(--encre)}
+#suivant{min-height:52px}.ailleurs{display:none!important}
+
 /* Le comptoir du fleuriste : l'étal, puis les tiges choisies */
-.cinq{grid-template-columns:repeat(5,minmax(0,1fr))}#partBouquet{gap:26px}#partBouquet .note{margin:0}#direBouquet:empty{display:none}
+#partBouquet{gap:26px}#partBouquet .note{margin:0}#direBouquet:empty{display:none}
 .etal{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:384px;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 4px 4px;margin:0 -6px 0 -4px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--encre) 35%,transparent) transparent}
 .etal button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:118px;padding:9px 5px 10px;border-radius:24px;font-size:14.500px;font-weight:500;line-height:1.15;text-align:center;border:1px solid color-mix(in srgb,var(--encre) 13%,transparent);background:color-mix(in srgb,var(--encre) 7%,transparent);transition:background .2s}
 .etal button:active img{scale:.93}.etal img{width:68px;height:68px;transition:scale .2s}:is(.etal,#tigesBouquet) img{border-radius:50%;object-fit:cover;display:block}
@@ -296,7 +307,7 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 #tigeChoisie{position:absolute;z-index:2;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:center;gap:4px;max-width:calc(100% - 24px);padding:5px 6px 5px 18px;border-radius:99px;color:#fff3ea;background:rgb(20 12 18/.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#tigeChoisie[hidden]{display:none}
 #tigeChoisie b{font-size:16px;font-weight:600;line-height:1.15;margin-right:6px}#tigeChoisie button{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:0;color:inherit;background:rgb(255 243 234/.12)}#tigeChoisie svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mains #toile{cursor:grab!important;touch-action:none}.mains #toile:active{cursor:grabbing!important}
-@media(max-width:760px){.etal{grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:96px;max-height:none;overflow:auto hidden;padding:4px;scroll-snap-type:x proximity}.etal button{scroll-snap-align:start}#deplacer:not([hidden])~#revoir{display:none}#deplacer:not([hidden])~* .texte{width:104px;padding-inline:8px;font-size:14px;line-height:1.1;white-space:normal}.cinq .choix span{font-size:13.500px;padding-inline:1px}#famillesBouquet{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--marge,18px)*-1);padding-inline:var(--marge,18px);scrollbar-width:none}#famillesBouquet .choix{flex:none}}
+@media(max-width:760px){.etal{grid-template-columns:none;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:96px;max-height:none;overflow:auto hidden;padding:4px;scroll-snap-type:x proximity}.etal button{scroll-snap-align:start}#deplacer:not([hidden])~#revoir{display:none}#deplacer:not([hidden])~* .texte{width:104px;padding-inline:8px;font-size:14px;line-height:1.1;white-space:normal}#famillesBouquet{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--marge,18px)*-1);padding-inline:var(--marge,18px);scrollbar-width:none}#famillesBouquet .choix{flex:none}}
 
 /* Jouer avec le micro, la caméra ou le son */
 .puces button{min-height:46px;padding:8px 17px;font-weight:500}
@@ -704,6 +715,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   .porte{height:clamp(112px,17svh,170px);padding-bottom:14px;gap:4px}
   .porte b{font-size:15px}
 }
+#essai button{white-space:nowrap;flex:none}
 .portesAtelier{display:flex;flex-wrap:wrap;gap:10px}
 
 /* ---------- La musique : un pupitre de code qui s'éclaire quand il joue ---------- */

@@ -505,13 +505,22 @@ const OUVRAGES = [ATELIER], enAtelier = () => enPage && OUVRAGES.includes(creati
 let atelier = { ton: () => 'or', saisir: () => false, glisser() {}, lacher() {}, toucher() {} };
 const creerAtelier = () => {
   const E = ATELIER.etat, F = FLEURISTE.etat, D = TRACE.etat, B = COMPOSITEUR, G = B.etat, tons = { ...Object.fromEntries(Object.entries(ATELIER.palettes).map(([k, p]) => [k, p.nom])) };
-  let ton = 'or', photoPrete = false, enregistre = false, mode = 'fleur';
+  let ton = 'or', photoPrete = false, enregistre = false, mode = 'bouquet';
   const MODES = { bouquet: 'Bouquet', fleur: 'Flower', dessin: 'Drawing', mot: 'Word', photo: 'Photo' }, ouvrage = () => mode === 'bouquet' ? B : mode === 'fleur' ? FLEURISTE : mode === 'dessin' ? TRACE : ATELIER;
+  // Chaque ouvrage se fait en quelques étapes : on ne montre que les réglages de celle où l'on est. La dernière sert à garder et à partager.
+  const ETAPES = { bouquet: ['Flowers', 'Arrange', 'Wrap', 'Finish'], fleur: ['Shape', 'Colors', 'Finish'], dessin: ['Brush', 'Page', 'Finish'], mot: ['Text', 'Look', 'Finish'], photo: ['Photo', 'Look', 'Finish'] }, etapes = {};
+  const etaper = n => {
+    const l = ETAPES[mode]; if (n !== undefined) etapes[mode] = n; const k = Math.min(etapes[mode] || 0, l.length - 1), fin = k === l.length - 1;
+    $('etapes').replaceChildren(...l.map((nom, i) => { const b = el('button', '', nom); b.type = 'button'; if (i === k) b.setAttribute('aria-current', 'step'); b.addEventListener('click', () => { etaper(i); $('etapes').children[i].focus({ preventScroll: true }); }); return b; }));
+    for (const x of $('atelier').querySelectorAll('[data-e]')) x.classList.toggle('ailleurs', x.dataset.e === 'fin' ? !fin : +x.dataset.e !== k);
+    $('suivant').hidden = fin; if (!fin) $('suivant').textContent = 'Next: ' + l[k + 1].toLowerCase();
+  };
+  $('suivant').addEventListener('click', () => { etaper((etapes[mode] || 0) + 1); $('etapes').querySelector('[aria-current]').focus({ preventScroll: true }); const y = $('etapes').getBoundingClientRect().top, haut = innerWidth > 820 ? 100 : $('cadreAtelier').closest('.scene').getBoundingClientRect().bottom + 10; if (y < haut) scrollBy({ top: y - haut, behavior: calme ? 'instant' : 'smooth' }); });
   const CONSIGNES = { bouquet: 'Drag to turn it, tap a flower to choose it. The hand lets you move the flowers one by one.', fleur: 'Drag to turn around it. Click to make it close, then bloom again.', dessin: 'Draw right on the image: every line comes alive.', mot: 'Click to send a ripple through your words.', photo: 'Move the mouse to give it depth. Click to send a ripple through it.' };
   // Les petits dessins des boutons, au trait comme dans la barre du haut.
   const trait = d => `<svg class="dessin" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, chemin = d => trait(`<path d="${d}"/>`);
   const IMAGES = {
-    bouquet: Barre.dessin('bouquets'), fleur: Barre.dessin('jardin'), dessin: chemin('M4 20c1-4 2-5 3.5-6.5L17 4l3 3-9.5 9.5C9 18 8 19 4 20zM14.5 6.5l3 3'), mot: chemin('M5 7V5h14v2M12 5v14M9 19h6'), photo: Barre.dessin('tableaux'),
+    bouquet: '<img src="img/bouquet-vignette.jpg" alt="">', fleur: '<img src="img/fleur-studio.jpg" alt="">', dessin: chemin('M4 20c1-4 2-5 3.5-6.5L17 4l3 3-9.5 9.5C9 18 8 19 4 20zM14.5 6.5l3 3'), mot: chemin('M5 7V5h14v2M12 5v14M9 19h6'), photo: Barre.dessin('tableaux'),
     ronde: chemin('M12 21C6 17 4.5 12.5 5.5 8.5a6.7 6.7 0 0 1 13 0C19.5 12.5 18 17 12 21z'), pointue: chemin('M12 21C6 15.5 6.5 9 12 3c5.5 6 6 12.5 0 18z'), coeur: chemin('M12 21C5 16 3.5 11 5 7.5 6.5 4 10.5 4 12 7.5 13.5 4 17.5 4 19 7.5 20.5 11 19 16 12 21z'), ondulee: chemin('M12 21c-3-2-4-4-4.5-6-2-1-2.5-3-1.5-4.5C5 8.5 6 6.5 8 6.5 8.5 4.5 10.5 3.5 12 4.5c1.5-1 3.5 0 4 2 2 0 3 2 2 4 1 1.5.5 3.5-1.5 4.5-.5 2-1.5 4-4.5 6z'), fine: chemin('M12 21c-2.3-5-2.3-13 0-18 2.3 5 2.3 13 0 18z'), frangee: chemin('M12 21C8 17.5 6 13 5.5 7l2 1.5L9 5l1.7 2.7L12 4l1.3 3.7L15 5l1.5 3.5 2-1.5C18 13 16 17.5 12 21z'),
     lierre: chemin('M4 20c7-1 3-9 9-10 4-.7 4-4 7-6M9.5 14c-3 .5-5-1-5-3.5 3-.5 5 1 5 3.5zM13 10c-.5-3 1-5 3-5.5 1 3-.5 5-3 5.5zM12 15.5c2.5-1.5 5-.5 6 1.5-2 1.7-4.7 1-6-1.5z'), lumiere: chemin('M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4'), feu: chemin('M12 3c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 2 2.5C10 9 10.5 6 12 3z'), eau: Barre.dessin('eau'),
     etoiles: chemin('M10 4l1.7 4.8L16.5 10.5l-4.8 1.7L10 17l-1.7-4.8L3.5 10.5l4.8-1.7zM18 14.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z'), papillons: chemin('M12 8v10M12 10C10 5 4.5 4 3.5 6.5S6 13 12 12.5M12 10c2-5 7.5-6 8.5-3.5S18 13 12 12.5M12 13c-3.5 0-6 2-5 4.5S11 19 12 15.5M12 13c3.5 0 6 2 5 4.5S13 19 12 15.5'), poissons: chemin('M3 12c3-5 9-6 13-1.5L21 7v10l-5-3.5C12 18 6 17 3 12zM7.5 11h.01'),
@@ -537,7 +546,7 @@ const creerAtelier = () => {
     const l = el('label', 'libre'), i = el('input'); i.type = 'color'; i.value = D.couleur; i.setAttribute('aria-label', 'Any other color'); i.title = 'Any other color'; i.addEventListener('input', () => { D.couleur = i.value; for (const r of document.getElementsByName('encre')) r.checked = false; appliquer(); }); l.append(i); $('encres').append(l);
   };
   const reglages = () => {
-    puces('modes', MODES, () => mode, changer);
+    puces('modes', MODES, () => mode, changer); etaper();
     if (mode === 'fleur') {
       for (const [boite, liste, k] of [['formes', 'FORMES', 'forme'], ['motifs', 'MOTIFS', 'motif'], ['coeurs', 'COEURS', 'coeur'], ['decorsFleur', 'DECORS', 'decor']]) puces(boite, FLEURISTE[liste], () => F[k], v => FLEURISTE.changer(k, v));
       for (const i of document.querySelectorAll('[data-fleur]')) i.value = F[i.dataset.fleur];

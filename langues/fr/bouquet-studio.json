@@ -98,5 +98,57 @@
  {
   "fr": "Glisse pour le tourner, touche une fleur pour la choisir. La main permet de déplacer les fleurs une par une.",
   "en": "Drag to turn it, tap a flower to choose it. The hand lets you move the flowers one by one."
+ },
+ {
+  "fr": "Fleurs",
+  "en": "Flowers"
+ },
+ {
+  "fr": "Composer",
+  "en": "Arrange"
+ },
+ {
+  "fr": "Emballer",
+  "en": "Wrap"
+ },
+ {
+  "fr": "Terminer",
+  "en": "Finish"
+ },
+ {
+  "fr": "Forme",
+  "en": "Shape"
+ },
+ {
+  "fr": "Couleurs",
+  "en": "Colors"
+ },
+ {
+  "fr": "Pinceau",
+  "en": "Brush"
+ },
+ {
+  "fr": "Page",
+  "en": "Page"
+ },
+ {
+  "fr": "Texte",
+  "en": "Text"
+ },
+ {
+  "fr": "Style",
+  "en": "Look"
+ },
+ {
+  "fr": "Photo",
+  "en": "Photo"
+ },
+ {
+  "fr": "Suite : composer",
+  "en": "Next: arrange"
+ },
+ {
+  "fr": "Ou donne vie à un nom",
+  "en": "Or bring a name to life"
  }
 ]

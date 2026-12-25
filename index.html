@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
 <header id="barre">
@@ -53,7 +53,7 @@
       <a class="image grande" href="#visite"><img src="img/visite.jpg" alt="The museum’s entrance hall: statues, a glass roof and doors to four tours" width="1600" height="860" loading="lazy"><span class="legende"><b>The museum</b><span>Walk through it in 3D, on your own or along four themed tours.</span></span></a>
       <a class="image" href="#bouquets"><img src="img/bouquet-corail.jpg" alt="" width="576" height="632" loading="lazy"><span class="legende"><b>Bouquets</b><span>Ten arrangements to turn around by hand.</span></span></a>
       <a class="image" href="#monde"><img src="img/porte-monde.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>The world</b><span>Spin the globe and land in one of twenty cities.</span></span></a>
-      <a class="image" href="#atelier?bouquet"><img src="img/bouquet-studio.jpg" alt="" width="576" height="632" loading="lazy"><span class="legende"><b>The studio</b><span>Tie your own bouquet, shape a flower, draw.</span></span></a>
+      <a class="image" href="#atelier"><img src="img/porte-studio.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>The studio</b><span>Tie your own bouquet, shape a flower, draw.</span></span></a>
       <a class="image" href="#musique"><img src="img/porte-musique.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>Music</b><span>Nine electronic tracks that write themselves in code.</span></span></a>
     </div>
   </section>
@@ -83,11 +83,11 @@
       <div>
         <h2>The studio</h2>
         <p>Tie your own bouquet, compose a flower, draw with brushes that come alive, or turn a name or a photo into a living image.</p>
+        <div class="portesAtelier"><a class="fort" href="#atelier?bouquet">Compose a bouquet</a><a class="bouton" href="#atelier?fleur">Compose a flower</a><a class="bouton" href="#atelier?dessin">Draw by hand</a><a class="bouton" href="#atelier?photo">Use a photo</a></div>
         <form id="essai">
-          <label for="essaiMot">A name or a few words</label>
-          <div><input id="essaiMot" maxlength="28" autocomplete="off" placeholder="Hello"><button class="fort">Draw it</button></div>
+          <label for="essaiMot">Or bring a name to life</label>
+          <div><input id="essaiMot" maxlength="28" autocomplete="off" placeholder="Hello"><button>Draw it</button></div>
         </form>
-        <div class="portesAtelier"><a class="bouton" href="#atelier?bouquet">Compose a bouquet</a><a class="bouton" href="#atelier?fleur">Compose a flower</a><a class="bouton" href="#atelier?dessin">Draw by hand</a><a class="bouton" href="#atelier?photo">Use a photo</a></div>
       </div>
       <a id="apercu" class="image" href="#atelier" aria-label="Open the studio"></a>
     </div>
@@ -241,59 +241,61 @@
   </section>
   <aside>
     <h2 id="titreAtelier" tabindex="-1">The studio</h2>
-    <div id="modes" class="tuiles cinq" role="radiogroup" aria-label="What to make"></div>
+    <div id="modes" class="tuiles genres" role="radiogroup" aria-label="What to make"></div>
+    <div id="etapes" role="group" aria-label="Steps"></div>
+    <div class="actions" data-e="fin">
+      <button id="film" class="fort">Save the video</button>
+      <div class="deux"><button id="cliche">Save the image</button><button id="partage">Copy the link</button></div>
+    </div>
     <div id="partFleur" class="partie" hidden>
-      <fieldset><legend>Petal shape</legend><div id="formes" class="tuiles trois"></div></fieldset>
-      <fieldset><legend>Colors</legend><div class="puitsDeCouleur">
+      <fieldset data-e="0"><legend>Petal shape</legend><div id="formes" class="tuiles trois"></div></fieldset>
+      <fieldset data-e="1"><legend>Colors</legend><div class="puitsDeCouleur">
         <label><input type="color" data-fleur="petale"><span>Petals</span></label><label><input type="color" data-fleur="bout"><span>Tips</span></label><label><input type="color" data-fleur="centre"><span>Heart</span></label>
       </div></fieldset>
-      <div class="curseurs"><label class="curseur"><span>Petals in a ring<output></output></span><input type="range" data-fleur="petales" min="3" max="24" step="1" value="9"></label><label class="curseur"><span>Rings<output></output></span><input type="range" data-fleur="rangs" min="1" max="6" step="1" value="3"></label><label class="curseur"><span>Opening<output></output></span><input type="range" data-fleur="ouverture" min="0" max="100" step="1" value="62"></label><label class="curseur"><span>Flowers<output></output></span><input type="range" data-fleur="fleurs" min="1" max="5" step="1" value="1"></label></div>
-      <fieldset><legend>Pattern</legend><div id="motifs" class="puces"></div></fieldset>
-      <fieldset><legend>Heart</legend><div id="coeurs" class="puces"></div></fieldset>
-      <fieldset><legend>Setting</legend><div id="decorsFleur" class="puces"></div></fieldset>
-      <button id="fleurHasard" type="button"><span>Grow a random flower</span></button>
+      <div class="curseurs" data-e="0"><label class="curseur"><span>Petals in a ring<output></output></span><input type="range" data-fleur="petales" min="3" max="24" step="1" value="9"></label><label class="curseur"><span>Rings<output></output></span><input type="range" data-fleur="rangs" min="1" max="6" step="1" value="3"></label><label class="curseur"><span>Opening<output></output></span><input type="range" data-fleur="ouverture" min="0" max="100" step="1" value="62"></label><label class="curseur"><span>Flowers<output></output></span><input type="range" data-fleur="fleurs" min="1" max="5" step="1" value="1"></label></div>
+      <fieldset data-e="1"><legend>Pattern</legend><div id="motifs" class="puces"></div></fieldset>
+      <fieldset data-e="1"><legend>Heart</legend><div id="coeurs" class="puces"></div></fieldset>
+      <fieldset data-e="1"><legend>Setting</legend><div id="decorsFleur" class="puces"></div></fieldset>
+      <button id="fleurHasard" data-e="0" type="button"><span>Grow a random flower</span></button>
     </div>
     <div id="partBouquet" class="partie" hidden>
-      <fieldset><legend>Start from an idea</legend><div id="ideesBouquet" class="puces"></div></fieldset>
-      <fieldset><legend>Pick your flowers</legend><div id="famillesBouquet" class="puces"></div><div id="etal" class="etal"></div><p id="direBouquet" class="note" role="status"></p></fieldset>
-      <fieldset><legend>In your bouquet</legend><p id="nombreTiges" class="note"></p><ul id="tigesBouquet"></ul></fieldset>
-      <fieldset><legend>Arrangement</legend><div id="stylesBouquet" class="puces"></div><div class="deux"><button id="autrement" type="button">Arrange it differently</button><button id="viderBouquet" type="button">Start over</button></div></fieldset>
-      <fieldset><legend>Paper</legend><div id="papiersBouquet" class="puces"></div></fieldset>
-      <fieldset><legend>Ribbon</legend><div id="rubansBouquet" class="encres"></div></fieldset>
-      <fieldset><legend>Greenery</legend><div id="feuillesBouquet" class="puces"></div></fieldset>
-      <fieldset><legend>Setting</legend><div id="fondsBouquet" class="puces"></div></fieldset>
-      <fieldset id="pourFleuriste"><legend>For your florist</legend><ul id="conseilsBouquet"></ul><details><summary>A tip for each flower</summary><ul id="astucesBouquet"></ul></details><div class="deux"><button id="copierListe" type="button">Copy the list</button><button id="ficheFleuriste" type="button">Save the florist card</button></div></fieldset>
+      <fieldset data-e="0"><legend>Start from an idea</legend><div id="ideesBouquet" class="puces"></div></fieldset>
+      <fieldset data-e="0"><legend>Pick your flowers</legend><div id="famillesBouquet" class="puces"></div><div id="etal" class="etal"></div><p id="direBouquet" class="note" role="status"></p></fieldset>
+      <fieldset data-e="1"><legend>In your bouquet</legend><p id="nombreTiges" class="note"></p><ul id="tigesBouquet"></ul></fieldset>
+      <fieldset data-e="1"><legend>Arrangement</legend><div id="stylesBouquet" class="puces"></div><div class="deux"><button id="autrement" type="button">Arrange it differently</button><button id="viderBouquet" type="button">Start over</button></div></fieldset>
+      <fieldset data-e="2"><legend>Paper</legend><div id="papiersBouquet" class="puces"></div></fieldset>
+      <fieldset data-e="2"><legend>Ribbon</legend><div id="rubansBouquet" class="encres"></div></fieldset>
+      <fieldset data-e="2"><legend>Greenery</legend><div id="feuillesBouquet" class="puces"></div></fieldset>
+      <fieldset data-e="2"><legend>Setting</legend><div id="fondsBouquet" class="puces"></div></fieldset>
+      <fieldset id="pourFleuriste" data-e="fin"><legend>For your florist</legend><ul id="conseilsBouquet"></ul><details><summary>A tip for each flower</summary><ul id="astucesBouquet"></ul></details><div class="deux"><button id="copierListe" type="button">Copy the list</button><button id="ficheFleuriste" type="button">Save the florist card</button></div></fieldset>
     </div>
     <div id="partDessin" class="partie" hidden>
-      <fieldset><legend>Living brush</legend><div id="pinceaux" class="tuiles quatre"></div></fieldset>
-      <fieldset><legend>Color</legend><div id="encres" class="encres"></div></fieldset>
-      <label class="curseur"><span>Brush size<output></output></span><input type="range" id="epaisseur" min="4" max="22" step="1" value="9"></label>
-      <fieldset><legend>Symmetry</legend><div id="symetries" class="puces"></div></fieldset>
-      <fieldset><legend>Setting</legend><div id="decorsDessin" class="puces"></div></fieldset>
+      <fieldset data-e="0"><legend>Living brush</legend><div id="pinceaux" class="tuiles quatre"></div></fieldset>
+      <fieldset data-e="0"><legend>Color</legend><div id="encres" class="encres"></div></fieldset>
+      <label class="curseur" data-e="0"><span>Brush size<output></output></span><input type="range" id="epaisseur" min="4" max="22" step="1" value="9"></label>
+      <fieldset data-e="1"><legend>Symmetry</legend><div id="symetries" class="puces"></div></fieldset>
+      <fieldset data-e="1"><legend>Setting</legend><div id="decorsDessin" class="puces"></div></fieldset>
       <div class="deux"><button id="defaire" type="button">Undo</button><button id="vider" type="button">Start over</button></div>
     </div>
-    <div id="partMot" hidden><label class="champ" for="mot">Your text, up to 28 characters</label><input id="mot" maxlength="28" autocomplete="off"></div>
-    <div id="partPhoto" hidden>
+    <div id="partMot" data-e="0" hidden><label class="champ" for="mot">Your text, up to 28 characters</label><input id="mot" maxlength="28" autocomplete="off"></div>
+    <div id="partPhoto" data-e="0" hidden>
       <div class="deux"><label class="choix fichier"><input type="file" id="fichier" accept="image/*"><span>Choose a photo</span></label><button id="exemple">Sample photo</button></div>
       <label id="cadrage" class="curseur">Framing<input type="range" id="cadre0" min="0" max="1" step=".02" value=".5"></label>
       <p class="note">Your photo stays on your device. It is never sent anywhere.</p>
       <p class="note" id="souci" role="alert" hidden></p>
     </div>
-    <div id="partEffets" class="partie" hidden>
+    <div id="partEffets" class="partie" data-e="1" hidden>
       <fieldset><legend>Color</legend><div id="tonsAtelier" class="puces"></div></fieldset>
       <fieldset><legend>Setting</legend><div id="ambiances" class="puces"></div></fieldset>
       <fieldset><legend>Motion</legend><div id="mouvements" class="puces"></div></fieldset>
       <label id="reglage" class="curseur">Motion strength<input type="range" id="force" min="0" max="1" step=".05" value=".6"></label>
     </div>
-    <fieldset><legend>Written with</legend>
+    <fieldset data-e="fin"><legend>Written with</legend>
       <div class="deux"><label class="choix"><input type="radio" name="signes" value="" checked><span>Light characters</span></label><label class="choix"><input type="radio" name="signes" value="mots"><span>Your own words</span></label></div>
       <div id="partSignes" class="partie" hidden><label class="champ" for="signes">The whole image is written with this, over and over</label><input id="signes" maxlength="24" autocomplete="off" value="I love you "></div>
       <label class="curseur"><span>Character size<output></output></span><input type="range" id="gros" min="1" max="4" step=".25" value="1"></label>
     </fieldset>
-    <div class="actions">
-      <button id="film" class="fort">Save the video</button>
-      <div class="deux"><button id="cliche">Save the image</button><button id="partage">Copy the link</button></div>
-    </div>
+    <button id="suivant" class="fort" type="button"></button>
   </aside>
 </main>
 
@@ -358,7 +360,7 @@
   <div class="bas">
     <p>© 2026 Fleurs en code, by <a href="https://github.com/cluess70-code">cluess70-code</a></p>
     <a href="https://www.tiktok.com/@fleursencode" target="_blank" rel="noopener">TikTok</a>
-    <details><summary>Credits</summary><p>Continent outlines: Natural Earth. Museum statues: free scans by the Three D Scans project. Cat photo: Stefan van der Walt. Open fonts: Unbounded, Figtree, Mona Sans and JetBrains Mono.</p></details>
+    <details><summary>Credits</summary><p>Continent outlines: Natural Earth. Museum statues: free scans by the Three D Scans project. Cat photo: Stefan van der Walt. Open fonts: Unbounded, Figtree, Mona Sans, JetBrains Mono and Cinzel (The Cinzel Project Authors).</p></details>
     <button id="haut" type="button">Back to top</button>
   </div>
 </footer>
@@ -367,23 +369,23 @@
 <div id="patience" role="status" hidden><span></span><button type="button" class="bouton">Try again</button></div>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=55"></script>
-<script src="js/moteur.js?v=55"></script>
-<script src="js/catalogue.js?v=55"></script>
-<script src="js/paquets.js?v=55"></script>
-<script src="js/atelier.js?v=55"></script>
-<script src="js/titre.js?v=55"></script>
-<script src="js/sens.js?v=55"></script>
-<script src="js/orchestre.js?v=55"></script>
-<script src="js/son.js?v=55"></script>
-<script src="js/heure.js?v=55"></script>
-<script src="js/envers.js?v=55"></script>
-<script src="js/loupe.js?v=55"></script>
-<script src="js/textes.js?v=55"></script>
-<script src="js/barre.js?v=55"></script>
-<script src="js/favoris.js?v=55"></script>
-<script src="js/fonds.js?v=55"></script>
-<script src="js/acceleration.js?v=55"></script>
-<script src="js/app.js?v=55"></script>
+<script src="js/vivant.js?v=56"></script>
+<script src="js/moteur.js?v=56"></script>
+<script src="js/catalogue.js?v=56"></script>
+<script src="js/paquets.js?v=56"></script>
+<script src="js/atelier.js?v=56"></script>
+<script src="js/titre.js?v=56"></script>
+<script src="js/sens.js?v=56"></script>
+<script src="js/orchestre.js?v=56"></script>
+<script src="js/son.js?v=56"></script>
+<script src="js/heure.js?v=56"></script>
+<script src="js/envers.js?v=56"></script>
+<script src="js/loupe.js?v=56"></script>
+<script src="js/textes.js?v=56"></script>
+<script src="js/barre.js?v=56"></script>
+<script src="js/favoris.js?v=56"></script>
+<script src="js/fonds.js?v=56"></script>
+<script src="js/acceleration.js?v=56"></script>
+<script src="js/app.js?v=56"></script>
 </body>
 </html>
