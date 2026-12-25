@@ -149,6 +149,29 @@ void main(){
   vA = (uGenre == 1. ? pow(.5 + .5*sin(uT*(.8 + h1(i*17.)) + i*3.), 2.) : sin(e*3.14159)); vC = mix(uC1, uC2, h1(i*9.)); vK = floor(uNbG*(.38 + .55*h1(i*19.)));
   gl_Position = voir(q); vA *= smoothstep(.8, 2.6, gl_Position.w)*.9; gl_PointSize = clamp(uTailleP/max(gl_Position.w, .1)*(.5 + .8*h1(i*2.)), 1., 40.);
 }`;
+  // Les statues : la lumière d'un projecteur, celle du ciel gardée dans chaque point, et des caractères qui passent dessus en remontant.
+  const VS_STATUE = `${VUE}
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in float aO; uniform vec3 uBas, uHaut, uLieu; uniform float uCap; out vec3 vP, vN, vW, vL; out float vO;
+void main(){ vec3 q = mix(uBas, uHaut, aP); float c = cos(uCap), s = sin(uCap); vP = q; vL = aN; vO = aO; vN = vec3(aN.x*c - aN.z*s, aN.y, aN.x*s + aN.z*c); vW = uLieu + vec3(q.x*c - q.z*s, q.y, q.x*s + q.z*c); gl_Position = voir(vW); }`;
+  const FS_STATUE = `${TETE}
+in vec3 vP, vN, vW, vL; in float vO; uniform vec3 uOeil, uOmbre, uClarte, uFilet, uMur, uLieu; uniform float uBrille, uNbG, uH, uCap; uniform sampler2D uGlyphes;
+void main(){
+  vec3 N = normalize(vN), V = normalize(uOeil - vW); float c = cos(uCap), s = sin(uCap); vec3 L = normalize(vec3(-.55*c - .75*s, .95, -.55*s + .75*c)), L2 = normalize(vec3(.9*c + .35*s, .25, .9*s - .35*c));
+  float ao = vO*vO*.55 + vO*.45, d = max(0., dot(N, L)*.80 + .20), d2 = max(0., dot(N, L2)), bord = pow(1. - max(0., dot(N, V)), 3.), sp = pow(max(0., dot(N, normalize(L + V))), mix(18., 42., uBrille));
+  vec3 k = mix(uOmbre, uClarte, d*(.35 + .65*ao)); vec3 col = k*(ao*(.30 + .95*d)) + uFilet*uClarte*d2*ao*.26 + uMur*uClarte*(.5 - .5*N.y)*.35*ao;
+  col += mix(vec3(1., .96, .9), uClarte*1.4, uBrille)*sp*(.10 + .60*uBrille)*ao + mix(uFilet, vec3(1.), .25)*bord*(.16 + .22*uBrille)*ao;
+  vec2 g = vec2((abs(vL.x) > abs(vL.z) ? vP.z : vP.x)*22., vP.y*16.), cel = floor(g), e = fract(g); float h = h2(cel + 3.), y = fract(uT*.045)*2.6 - .6, bande = exp(-pow((vP.y/uH - y)*5.5, 2.)), l = clamp(dot(col, vec3(.33))*1.25, 0., 1.), num = min(1. + floor(l*8. + h*2.5), uNbG - 1.);
+  float gl = texture(uGlyphes, vec2((num + e.x)/uNbG, 1. - e.y)).r; col = col/(1. + col*.22); col = mix(col, col*.34, bande*.8) + mix(uFilet, uClarte, .35)*gl*(bande*(.45 + 1.1*l) + .05);
+  o = vec4(col, 1.);
+}`;
+  // La porte du grand musée : un voile de caractères qui tombent, qu'on traverse.
+  const FS_VOILE = `${TETE}
+in vec2 p; uniform vec2 uTaille; uniform vec3 uFilet; uniform float uNbG; uniform sampler2D uGlyphes;
+void main(){
+  vec2 q = p/uTaille; vec3 c = mix(vec3(.16, .05, .20), vec3(.03, .04, .16), q.y) + vec3(1., .62, .34)*exp(-pow((q.x - .5)*3.2, 2.) - q.y*2.6)*.75;
+  for (int k = 0; k < 3; k++) { float f = float(k), t = 7. + 5.*f; vec2 g = vec2(p.x*t, p.y*t*.8), i = floor(g); float v = .5 + h2(vec2(i.x, f))*1.1, a = fract(p.y*.16 + uT*.10*v + h2(vec2(i.x + 5., f))), tr = pow(a, 5.); float n = 1. + floor(h2(i + floor(uT*1.5*v) + f)*9.); vec2 e = fract(g); c += mix(vec3(1., .74, .42), vec3(.86, .52, 1.), h2(vec2(i.x, f + 9.)))*texture(uGlyphes, vec2((min(n, uNbG - 1.) + e.x)/uNbG, 1. - e.y)).r*(tr*1.25 + .05)/(1. + f*.5); }
+  o = vec4(c, 1.);
+}`;
   const FS_FIN = `#version 300 es
 precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uImg; uniform float uFondu;
 void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot(q, q); c = c*(1.06 + .10*c)/(1. + .16*c); c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233)))*43758.5453) - .5)/160.; o = vec4(c*uFondu, 1.); }`;
@@ -171,37 +194,73 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     // Le mur de gauche se lit de l'entrée vers le fond, puis l'œuvre géante, puis le mur de droite en revenant.
     return { lieux, pans, oeuvres: lieux.flatMap(s => s.oeuvres), entree: rgb(entree), style: 0, allure: 1, pause: 12000, roulis: 0 };
   };
-  // ---------- Le plan d'un parcours : des salles à la suite, chacune posée devant la porte de sortie de la précédente ----------
-  // salle : { demi, long, haut, mur, filet, porte (celle par où l'on entre), oeuvres: [[création, mur 'g' 'd' ou 'f', place, largeur]], sortie: ['g' | 'd' | 'f', place] }
-  const batirParcours = (p, trouver) => {
-    let ou = [0, 0], a = 0; const plat = ([x, z]) => [x, 0, z];
-    const lieux = p.salles.map((s, i) => {
-      const [x0, z0] = ou, cap = a, d = [Math.sin(a), -Math.cos(a)], r = [Math.cos(a), Math.sin(a)], monde = (u, v) => [x0 + r[0] * u + d[0] * v, z0 + r[1] * u + d[1] * v], { demi, long } = s;
-      const oeuvres = s.oeuvres.map(([id, mur, place, l = p.taille || 2.2]) => { const [u, v, n] = mur === 'g' ? [-demi, place, [1, 0]] : mur === 'd' ? [demi, place, [-1, 0]] : [place, long, [0, -1]], [x, z] = monde(u, v), c = trouver(id), h = l * 632 / 576; return { c, x, z, y: l > 3 ? 2.62 : .745 + h / 2, l, h, u, v, n: [r[0] * n[0] + d[0] * n[1], r[1] * n[0] + d[1] * n[1]], nl: n, teinte: rgb(c.teinte), geant: l > 3, large: mur === 'f' ? long - 1.6 : demi * 2 - .75 }; });
-      if (s.sortie) { const [m, e] = s.sortie; ou = m === 'f' ? monde(e, long + MUR) : monde((demi + MUR) * (m === 'd' ? 1 : -1), e); a += m === 'f' ? 0 : m === 'd' ? Math.PI / 2 : -Math.PI / 2; }
-      const o = { poufs: [], ...s, i, a: cap, d, r, monde, oeuvres, couleur: rgb(s.mur).map(x => x * .92 + .02), filet: rgb(s.filet), ciel: (s.ciel || ['#0b1030', '#2a1748']).map(rgb), v0: -MUR, v1: long, dehors: -MUR - 1.2, dedans: 1, seuil: -MUR, amb: s.amb || p.amb || .62 }; for (const e of oeuvres) e.salle = o; return o;
-    });
-    const pans = [], neg = v => v.map(x => -x);
-    lieux.forEach((s, i) => {
-      const { monde, demi, long, haut } = s, d = plat(s.d), r = plat(s.r), apres = lieux[i + 1], sur = (m, f) => s.oeuvres.filter(e => m === 'g' ? e.nl[0] > 0 : m === 'd' ? e.nl[0] < 0 : e.nl[1]).map(e => ({ x: f(e.u, e.v), e }));
-      for (const [m, coin, u, n, l, f] of [['g', [-demi, long], neg(d), s.r, long, (u, v) => long - v], ['d', [demi, 0], d, neg(s.r), long, (u, v) => v], ['f', [-demi, long], r, neg(s.d), demi * 2, u => u + demi]]) {
-        const q = { s, o: plat(monde(...coin)), u, n, t: [l, haut], sur: sur(m, f) }; if (apres && s.sortie[0] === m) { const k = f(s.sortie[1], s.sortie[1]), t = apres.porte; Object.assign(q, { porte: k, trou: t, lueur: apres.filet, nom: apres.i, grand: Math.min(4.6, 2 * Math.min(k, l - k) - .2), dessus: t[2] + .16 }); } pans.push(q);
-      }
-      pans.push({ s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut], sur: [], ...(i ? { porte: demi, trou: s.porte } : { nom: lieux.length, grand: Math.min(4.6, demi * 2 - .3), dessus: haut * .42, titre: true }) });
-    });
-    return { id: p.id, parcours: p, titre: p.nom, lieux, pans, oeuvres: lieux.flatMap(s => s.oeuvres), entree: [0, 0, 0], style: p.style, allure: p.allure, pause: p.pause, roulis: p.roulis || 0 };
+  // ---------- Le grand bâtiment : un hall d'entrée, et derrière ses portes les salles des parcours, à la suite ----------
+  // salle : { demi, long, haut, mur, filet, porte (celle par où l'on entre), oeuvres: [[création, mur 'g' 'd' ou 'f', place, largeur]], statues: [[statue, u, v, cap en degrés, rang dans la visite]], sortie: ['g' | 'd' | 'f', place] }
+  const HALL_ENTREE = {
+    id: 'hall', hall: true, nom: 'Entrance hall', allure: 1, pause: 14000, style: 1, taille: 2.2, amb: 1.15, ton: '#ffd9a8',
+    salle: { nom: 'Entrance hall', mur: '#4a1a35', filet: '#ffcf9a', son: 'parcours-aube', demi: 7.4, long: 23.5, haut: 7.2, ciel: ['#0d1040', '#4a1f62'], grain: [1, '#ffd9a8', '#e6a4ff', 70], poufs: [[-6.3, 15.4], [6.3, 15.4], [-6.3, 4.6], [6.3, 4.6]], oeuvres: [], statues: [['eve', -2.9, 7, 28, 0], ['hermes', 3, 7, -28, 1], ['athena', 3.2, 15.4, -28, 2], ['theodoric', -3.2, 15.4, 28, 3]] },
+    portes: { couleurs: ['g', 11.5, [1.7, 2.4, 3.9]], eau: ['d', 11.5, [1.7, 2.4, 3.9]], nuit: ['g', 19.5, [1.5, 2.2, 3.5]], jardin: ['d', 19.5, [1.7, 2.4, 3.9]] }, portail: [2.3, 2.9, 5.2],
   };
-  const reperer = (musee, x, z) => {
-    if (musee.parcours) { let m = null, loin = 1e9; for (const s of musee.lieux) { const [x0, z0] = s.monde(0, 0), v = (x - x0) * s.d[0] + (z - z0) * s.d[1], u = (x - x0) * s.r[0] + (z - z0) * s.r[1], e = Math.max(Math.abs(u) - s.demi, s.v0 - v, v - s.v1); if (e < loin - 1e-6) { loin = e; m = { s, u, v }; } } return m; }
+  const plat = ([x, z]) => [x, 0, z], neg = v => v.map(x => -x), autre = { g: 'd', d: 'g', f: 'f' };
+  // Un parcours posé en miroir tourne de l'autre côté, pour ne pas revenir dans le hall.
+  const retourner = s => ({ ...s, oeuvres: s.oeuvres.map(([id, m, k, l]) => [id, autre[m], m === 'f' ? -k : k, l]), statues: (s.statues || []).map(([id, u, v, c, k]) => [id, -u, v, -c, k]), poufs: (s.poufs || []).map(([u, v]) => [-u, v]), sortie: s.sortie && [autre[s.sortie[0]], s.sortie[0] === 'f' ? -s.sortie[1] : s.sortie[1]] });
+  const poserSalle = (s, [x0, z0], a, tour, trouver) => {
+    const d = [Math.sin(a), -Math.cos(a)], r = [Math.cos(a), Math.sin(a)], monde = (u, v) => [x0 + r[0] * u + d[0] * v, z0 + r[1] * u + d[1] * v], { demi, long } = s, sens = n => [r[0] * n[0] + d[0] * n[1], r[1] * n[0] + d[1] * n[1]];
+    const o = { poufs: [], ...s, a, d, r, monde, tour, enfants: [], sorties: [], couleur: rgb(s.mur).map(x => x * .92 + .02), filet: rgb(s.filet), ciel: (s.ciel || ['#0b1030', '#2a1748']).map(rgb), v0: -MUR, v1: long, dehors: -MUR - 1.2, dedans: 1, seuil: -MUR, amb: s.amb || tour.amb || .62 };
+    o.oeuvres = s.oeuvres.map(([id, mur, place, l = tour.taille || 2.2]) => { const [u, v, n] = mur === 'g' ? [-demi, place, [1, 0]] : mur === 'd' ? [demi, place, [-1, 0]] : [place, long, [0, -1]], [x, z] = monde(u, v), c = trouver(id), h = l * 632 / 576; return { c, x, z, y: l > 3 ? 2.62 : .745 + h / 2, l, h, u, v, n: sens(n), nl: n, teinte: rgb(c.teinte), geant: l > 3, large: mur === 'f' ? long - 1.6 : demi * 2 - .75, salle: o }; });
+    // Une statue se tient sur son socle. n : le côté d'où on la regarde, qui change quand on tourne autour.
+    o.statues = (window.Statues ? s.statues || [] : []).map(([id, u, v, cap]) => { const c = Statues.LISTE[id], [x, z] = monde(u, v), g = cap * Math.PI / 180, face = sens([Math.sin(g), -Math.cos(g)]), pied = c.socle[1] - (c.assise || 0), h = c.h + Math.min(pied, .5); return { c, statue: true, x, z, u, v, y: pied + c.h - h / 2, pied, l: c.l + .5, h, face, n: face, large: s.libre || 4.2, salle: o, r: c.socle[0] }; });
+    o.suite = [...o.oeuvres]; (s.statues || []).forEach(([, , , , k], i) => { if (o.statues[i]) o.suite.splice(k, 0, o.statues[i]); }); return o;
+  };
+  const suivre = (p, ou, a, trouver) => p.salles.map((s, rang) => {
+    if (p.miroir) s = retourner(s); const o = Object.assign(poserSalle(s, ou, a, p, trouver), { rang });
+    if (s.sortie) { const [m, e] = s.sortie; ou = m === 'f' ? o.monde(e, s.long + MUR) : o.monde((s.demi + MUR) * (m === 'd' ? 1 : -1), e); a += m === 'f' ? 0 : m === 'd' ? Math.PI / 2 : -Math.PI / 2; } return o;
+  });
+  // Un parcours tout seul : de quoi dessiner son plan et compter ses œuvres.
+  const batirParcours = (p, trouver) => { const salles = suivre(p, [0, 0], 0, trouver); return { salles, oeuvres: salles.flatMap(s => s.suite) }; };
+  const batirEnsemble = (parcours, trouver) => {
+    const H = HALL_ENTREE, hall = Object.assign(poserSalle(H.salle, [0, 0], 0, H, trouver), { rang: 0 }), lieux = [hall], pans = [], suites = new Map([['hall', [hall]]]);
+    const ouvrir = (s, q, mur, place) => { q.parent = s; s.enfants.push(q); s.sorties.push([mur, place, q]); };
+    for (const p of parcours) {
+      const [m, e, porte] = H.portes[p.id], l = suivre({ ...p, salles: [{ ...p.salles[0], porte }, ...p.salles.slice(1)] }, hall.monde((hall.demi + MUR) * (m === 'd' ? 1 : -1), e), m === 'd' ? Math.PI / 2 : -Math.PI / 2, trouver); for (const s of l) s.tour = p; ouvrir(hall, l[0], m, e); for (let i = 1; i < l.length; i++) ouvrir(l[i - 1], l[i], ...l[i - 1].sortie); lieux.push(...l); suites.set(p.id, l);
+    }
+    lieux.forEach((s, i) => { s.i = i; }); const enseignes = lieux.map(s => s.parent === hall ? s.tour.nom : s.nom); enseignes[0] = 'Fleurs en code'; const portail = enseignes.push('The whole museum') - 1;
+    for (const s of lieux) {
+      const { monde, demi, long, haut } = s, d = plat(s.d), r = plat(s.r);
+      // Un mur percé de deux portes est fait de deux pans.
+      for (const [m, u, n, l] of [['g', neg(d), s.r, long], ['d', d, neg(s.r), long], ['f', r, neg(s.d), demi * 2]]) {
+        const portes = s.sorties.filter(x => x[0] === m).sort((a, b) => a[1] - b[1]), coupes = [m === 'f' ? -demi : 0, ...portes.slice(1).map((x, i) => (x[1] + portes[i][1]) / 2), m === 'f' ? demi : l];
+        for (let i = 1; i < coupes.length; i++) {
+          const [a, b] = [coupes[i - 1], coupes[i]], f = m === 'g' ? v => b - v : v => v - a, k = e => m === 'f' ? e.u : e.v, sur = s.oeuvres.filter(e => (m === 'g' ? e.nl[0] > 0 : m === 'd' ? e.nl[0] < 0 : e.nl[1]) && k(e) >= a && k(e) <= b).map(e => ({ x: f(k(e)), e })), x = portes[i - 1];
+          const q = { s, o: plat(monde(m === 'g' ? -demi : m === 'd' ? demi : a, m === 'g' ? b : m === 'd' ? a : long)), u, n, t: [b - a, haut], sur }, nommer = (porte, trou, lueur, nom) => Object.assign(q, { porte, trou, lueur, nom, grand: Math.min(s === hall ? 5.6 : 4.6, 2 * Math.min(porte, b - a - porte) - .2), dessus: trou[2] + (s === hall ? .3 : .16) });
+          if (x) nommer(f(x[1]), x[2].porte, s === hall ? rgb(x[2].tour.ton) : x[2].filet, x[2].i); else if (s === hall && m === 'f') nommer(demi, H.portail, rgb('#ffcf9a'), portail); pans.push(q);
+        }
+      }
+      pans.push({ s, o: plat(monde(demi, 0)), u: neg(r), n: s.d, t: [demi * 2, haut], sur: [], ...(s.parent ? { porte: demi, trou: s.porte } : { nom: 0, grand: 9, dessus: 3.1 }) });
+    }
+    const ens = { ensemble: true, lieux, pans, hall, enseignesDe: enseignes, toutes: lieux.flatMap(s => s.oeuvres), portail: H.portail };
+    // Le musée prend l'allure, la musique et la liste d'œuvres de la partie où l'on se trouve.
+    ens.installer = tour => { const p = tour || H, salles = suites.get(p.id); Object.assign(ens, { id: p.id, parcours: p, titre: p.nom, salles, oeuvres: salles.flatMap(s => s.suite), style: p.style, allure: p.allure, pause: p.pause, roulis: p.roulis || 0 }); }; ens.installer(H); return ens;
+  };
+  // pres : la salle d'où l'on vient. Les couloirs peuvent se croiser sur le plan, on ne cherche donc qu'à côté.
+  const reperer = (musee, x, z, pres) => {
+    if (musee.ensemble) { let m = null, loin = 1e9; for (const s of pres ? [pres, ...(pres.parent ? [pres.parent] : []), ...pres.enfants] : musee.lieux) { const [x0, z0] = s.monde(0, 0), v = (x - x0) * s.d[0] + (z - z0) * s.d[1], u = (x - x0) * s.r[0] + (z - z0) * s.r[1], e = Math.max(Math.abs(u) - s.demi, s.v0 - v, v - s.v1); if (e < loin - 1e-6) { loin = e; m = { s, u, v }; } } return m; }
     for (const s of musee.lieux) { const v = x * s.d[0] + z * s.d[1], u = x * s.r[0] + z * s.r[1]; if (v > A - .02 && Math.abs(u) < DEMI + .1) return { s, u, v }; } return { s: null }; };
   // Les haltes : huit autour de la fleur du hall, une devant chaque porte, et trois au milieu de chaque salle.
   const jalonner = musee => {
-    if (musee.parcours) {
-      const toutes = []; for (const s of musee.lieux) {
-        const l = [[0, 1.6, s.i ? `Enter: ${s.nom}` : 'The start of the tour', s.a]], t = s.sortie; if (s.long > 11.5) l.push([0, s.long / 2, 'The middle of the room', s.a]); if (t) l.push(t[0] === 'f' ? [t[1], s.long - 1.6, 'The way out', s.a] : [(s.demi - 1.5) * (t[0] === 'd' ? 1 : -1), t[1], 'The way out', s.a + (t[0] === 'd' ? 1 : -1) * Math.PI / 2]); else l.push([0, s.long * .55, 'The middle of the room', s.a]);
-        s.haltes = l.map(([u, v, nom, cap]) => { const [x, z] = s.monde(u, v); return { x, z, cap, s, nom, liens: [] }; }); toutes.push(...s.haltes);
+    if (musee.ensemble) {
+      const toutes = [], lier2 = (a, b) => { a.liens.push(b); b.liens.push(a); }, poser = (s, u, v, nom, cap) => { const [x, z] = s.monde(u, v), h = { x, z, cap, s, nom, liens: [] }; toutes.push(h); return h; }, cote = m => m === 'd' ? Math.PI / 2 : m === 'g' ? -Math.PI / 2 : 0, devant = new Map();
+      for (const s of musee.lieux) {
+        if (s === musee.hall) {
+          const debut = poser(s, 0, 2, 'The entrance', 0), milieu = poser(s, 0, 11.5, 'The middle of the hall', 0), fond = poser(s, 0, 19.5, 'The door to the whole museum', 0); s.haltes = [debut, milieu, fond]; lier2(debut, milieu); lier2(milieu, fond);
+          for (const [m, e, q] of s.sorties) { const h = poser(s, (s.demi - 1.9) * (m === 'd' ? 1 : -1), e, `Go to the door: ${q.tour.nom}`, cote(m)); s.haltes.push(h); devant.set(q, h); lier2(h, e < 15 ? milieu : fond); }
+          const seuil = poser(s, 0, s.long + .5, 'Enter the whole museum', 0); seuil.passage = true; lier2(fond, seuil); continue;
+        }
+        const t = s.sorties[0], l = [poser(s, 0, 1.6, s.rang ? `Enter: ${s.nom}` : `Enter: ${s.tour.nom}`, s.a)]; if (s.long > 11.5) l.push(poser(s, 0, s.long / 2, 'The middle of the room', s.a));
+        l.push(t ? t[0] === 'f' ? poser(s, t[1], s.long - 1.6, 'The way out', s.a) : poser(s, (s.demi - 1.5) * (t[0] === 'd' ? 1 : -1), t[1], 'The way out', s.a + cote(t[0])) : poser(s, 0, s.long * .55, 'The middle of the room', s.a));
+        for (let i = 1; i < l.length; i++) lier2(l[i - 1], l[i]); lier2(devant.get(s), l[0]); if (t) devant.set(t[2], l.at(-1)); s.haltes = l;
       }
-      for (let i = 1; i < toutes.length; i++) { toutes[i].liens.push(toutes[i - 1]); toutes[i - 1].liens.push(toutes[i]); } return { entree: toutes[0], toutes };
+      return { entree: musee.hall.haltes[0], toutes };
     }
     const hall = Array.from({ length: 8 }, (_, i) => { const a = (i - 3) * Math.PI / 4, s = musee.lieux[i], R = 7.2; return { x: Math.sin(a) * R, z: -Math.cos(a) * R, cap: a, hall: true, nom: `Go to the door: ${s.nom}`, liens: [] }; });
     hall.forEach((h, i) => h.liens.push(hall[(i + 7) % 8], hall[(i + 1) % 8]));
@@ -212,9 +271,9 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     return { hall, entree: hall[7], toutes: [...hall, ...musee.lieux.flatMap(s => s.haltes)] };
   };
 
-  const creer = ({ toile, moteur, salles, trouver, image, entree, calme, scene, finesse, change, fleches, marges = () => [0, 0], battement = () => 0 }) => {
+  const creer = ({ toile, moteur, salles, parcours, trouver, image, entree, calme, scene, finesse, change, fleches, marges = () => [0, 0], battement = () => 0 }) => {
     const { gl, outils, glyphes, nbGlyphes } = moteur, { programme, plein, vide, lier, VS_PLEIN } = outils, libre = batir(salles, trouver, entree); let musee = libre, haltes = jalonner(musee); musee.haltes = haltes;
-    const P = { mur: programme(VS_PAN, FS_MUR), arche: programme(VS_ARCHE, FS_ARCHE), sol: programme(VS_PAN, FS_SOL), plafond: programme(VS_PAN, FS_PLAFOND), image: programme(VS_PAN, FS_IMAGE), rond: programme(VS_ROND, FS_ROND), fleur: programme(VS_FLEUR, FS_FLEUR), grain: programme(VS_GRAIN, FS_FLEUR), lotus: programme(VS_LOTUS, FS_LOTUS), fin: programme(VS_PLEIN, FS_FIN) };
+    const P = { mur: programme(VS_PAN, FS_MUR), arche: programme(VS_ARCHE, FS_ARCHE), sol: programme(VS_PAN, FS_SOL), plafond: programme(VS_PAN, FS_PLAFOND), image: programme(VS_PAN, FS_IMAGE), rond: programme(VS_ROND, FS_ROND), fleur: programme(VS_FLEUR, FS_FLEUR), grain: programme(VS_GRAIN, FS_FLEUR), lotus: programme(VS_LOTUS, FS_LOTUS), statue: programme(VS_STATUE, FS_STATUE), voile: programme(VS_PAN, FS_VOILE), fin: programme(VS_PLEIN, FS_FIN) };
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic'), reglerTex = () => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); };
     const texture = src => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); reglerTex(); return t; };
 
@@ -223,19 +282,28 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     const noir = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; return texture(c); })();
     const images = new Map(), imageDe = c => { if (!images.has(c.id)) images.set(c.id, { c }); return images.get(c.id); };
     const lire = e => new Promise((ok, non) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), () => ok(i)); i.onerror = non; i.src = window.VIGNETTES ? VIGNETTES[e.c.id] : image(e.c); });
-    const demander = () => { for (const e of musee.oeuvres.slice().sort((a, b) => musee.parcours ? 0 : b.geant - a.geant).map(e => imageDe(e.c)).filter(e => !e.demandee)) { e.demandee = true; lire(e).then(i => file.push(() => { if (e.tex) return; pc.drawImage(i, 0, 0, 288, 316); e.tex = texture(petite); }), () => {}); } };
+    const aVoir = () => musee.ensemble ? (musee.parcours.hall ? musee.hall.enfants.flatMap(s => s.oeuvres) : musee.oeuvres.filter(e => !e.statue)) : musee.oeuvres.slice().sort((a, b) => b.geant - a.geant);
+    const demander = () => { for (const e of aVoir().map(e => imageDe(e.c)).filter(e => !e.demandee)) { e.demandee = true; lire(e).then(i => file.push(() => { if (e.tex) return; pc.drawImage(i, 0, 0, 288, 316); e.tex = texture(petite); }), () => {}); } };
     const affiner = s => { if (!s || s.fine || location.protocol === 'file:') return; s.fine = true; for (const e of s.oeuvres.map(e => imageDe(e.c)).filter(e => !e.fine)) { e.fine = true; lire(e).then(i => file.push(() => { const t = e.tex; e.tex = texture(i); if (t) gl.deleteTexture(t); }), () => {}); } };
     // Ouvert depuis un fichier, le navigateur interdit de lire les images : de petites copies les remplacent.
     let copies = location.protocol !== 'file:'; if (!copies) { const s = document.createElement('script'); s.src = 'js/vignettes.js'; s.onload = () => { copies = true; demander(); }; document.head.append(s); } else demander();
 
+    // Les formes des statues arrivent quand on entre dans une salle voisine.
+    const formes = new Map(), sculpter = s => { for (const e of s ? [s, ...(s.parent ? [s.parent] : []), ...s.enfants].flatMap(q => q.statues || []) : []) { const { id } = e.c; if (formes.has(id)) continue; formes.set(id, null); Statues.demander(id).then(f => file.unshift(() => {
+      const vao = gl.createVertexArray(), tampon = (cible, o) => { const b = gl.createBuffer(); gl.bindBuffer(cible, b); gl.bufferData(cible, o, gl.STATIC_DRAW); }, n = f.points, m = f.faces * 3, o = f.octets; gl.bindVertexArray(vao);
+      tampon(gl.ARRAY_BUFFER, o.subarray(0, n * 6)); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.UNSIGNED_SHORT, true, 6, 0); tampon(gl.ELEMENT_ARRAY_BUFFER, o.subarray(n * 6, n * 6 + m * 2));
+      let k = n * 6 + m * 2; tampon(gl.ARRAY_BUFFER, o.subarray(k, k + n * 3)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 3, 0); k += n * 3; tampon(gl.ARRAY_BUFFER, o.subarray(k, k + n)); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.UNSIGNED_BYTE, true, 1, 0);
+      gl.bindVertexArray(vide); gl.bindBuffer(gl.ARRAY_BUFFER, null); formes.set(id, { vao, m, bas: f.bas, haut: f.haut });
+    }), () => { formes.delete(id); }); } };
+
     // ---------- Les textes : cartels et noms des salles, dessinés dans deux planches ----------
     const ecrire = async musee => {
       try { await Promise.all([document.fonts.load('700 60px Unbounded'), document.fonts.load('500 40px Figtree')]); } catch { /* la police de secours suffit */ }
-      const c = document.createElement('canvas'); rangs = musee.parcours ? 4 : 16; c.width = 2048; c.height = rangs * 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center';
+      const c = document.createElement('canvas'), liste = musee.toutes || musee.oeuvres; const rangs = musee.rangs = Math.ceil(liste.length / 4); c.width = 2048; c.height = rangs * 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center';
       const couper = (t, l) => { const lignes = ['']; for (const m of t.split(' ')) { const k = lignes.length - 1, e = (lignes[k] + ' ' + m).trim(); if (x.measureText(e).width > l && lignes[k]) lignes.push(m); else lignes[k] = e; } return lignes; };
-      musee.oeuvres.forEach((e, i) => { e.cartel = [(i % 4) / 4, Math.floor(i / 4) / rangs, .25, 1 / rangs]; const cx = (i % 4) * 512 + 256, cy = Math.floor(i / 4) * 128; x.font = '700 31px Unbounded, sans-serif'; const l = couper(e.c.nom, 480); let y = cy + 34; for (const t of l) { x.fillText(t, cx, y, 490); y += 36; } if (e.c.artiste) { x.font = '500 27px Figtree, sans-serif'; x.globalAlpha = .8; x.fillText(`${e.c.artiste}, ${e.c.date}`, cx, y + 2, 490); x.globalAlpha = 1; } });
-      musee.cartels = texture(c); const d = document.createElement('canvas'); d.width = 1024; d.height = 1024; const z = d.getContext('2d'); z.fillStyle = '#fff'; z.textAlign = 'center'; z.textBaseline = 'middle'; z.font = '700 92px Unbounded, sans-serif'; z.letterSpacing = '-3px';
-      [...musee.lieux.map(s => s.nom), ...(musee.titre ? [musee.titre] : [])].forEach((t, i) => z.fillText(t, 512, i * 128 + 64, 1000)); musee.enseignes = texture(d);
+      liste.forEach((e, i) => { e.cartel = [(i % 4) / 4, Math.floor(i / 4) / rangs, .25, 1 / rangs]; const cx = (i % 4) * 512 + 256, cy = Math.floor(i / 4) * 128; x.font = '700 31px Unbounded, sans-serif'; const l = couper(e.c.nom, 480); let y = cy + 34; for (const t of l) { x.fillText(t, cx, y, 490); y += 36; } if (e.c.artiste) { x.font = '500 27px Figtree, sans-serif'; x.globalAlpha = .8; x.fillText(`${e.c.artiste}, ${e.c.date}`, cx, y + 2, 490); x.globalAlpha = 1; } });
+      musee.cartels = texture(c); const d = document.createElement('canvas'), noms = musee.enseignesDe || musee.lieux.map(s => s.nom); d.width = 1024; d.height = noms.length * 128; const z = d.getContext('2d'); z.fillStyle = '#fff'; z.textAlign = 'center'; z.textBaseline = 'middle'; z.font = '700 92px Unbounded, sans-serif'; z.letterSpacing = '-3px';
+      musee.nbNoms = noms.length; noms.forEach((t, i) => z.fillText(t, 512, i * 128 + 64, 1000)); musee.enseignes = texture(d);
     }; ecrire(libre);
 
     // ---------- L'œuvre vivante : celle qu'on regarde est redessinée par le moteur, en direct ----------
@@ -253,47 +321,57 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     };
 
     // ---------- Le visiteur ----------
-    const moi = { x: 0, z: 7.2, cap: 0, haut: .03 }; let elan = 0, trajet = null, ici = haltes.entree, zoom = 1, zoomVise = 1, virage = null, lens = [1, 1, 0, 0], decalage = 0, cible = null, margeH = 0, margeB = 0, hauteur = 1;
+    const moi = { x: 0, z: 7.2, cap: 0, haut: .03 }; let piece = null, elan = 0, trajet = null, ici = haltes.entree, zoom = 1, zoomVise = 1, virage = null, lens = [1, 1, 0, 0], decalage = 0, cible = null, margeH = 0, margeB = 0, hauteur = 1;
     const avant = c => [Math.sin(c), -Math.cos(c)];
     const objectif = (l, h) => { [margeH, margeB] = marges(l, h); let fy = Math.tan(31 * Math.PI / 180); if (fy * l / h < .53) fy = Math.min(1.02, .53 * h / l); hauteur = h; return [h / l / fy * zoom, zoom / fy, 0, decalage]; };
     // L'endroit d'où l'on voit bien une œuvre, au-dessus du bandeau du bas.
     const recul = e => { const d = Math.max(e.h / 2 / (Math.max(.25, .95 * (1 - (margeH + margeB) / hauteur)) / lens[1]), e.l / 2 / (.86 / lens[0])); return Math.min(d, e.large); };
-    const poste = e => { const d = recul(e); return { x: e.x + e.n[0] * d, z: e.z + e.n[1] * d, cap: Math.atan2(-e.n[0], e.n[1]), haut: 0 }; };
+    const poste = e => { const d = recul(e); return { x: e.x + e.n[0] * d, z: e.z + e.n[1] * d, cap: Math.atan2(-e.n[0], e.n[1]), haut: 0, s: e.salle }; };
     const viseeVerticale = () => { if (!cible) return 0; const d = (moi.x - cible.x) * cible.n[0] + (moi.z - cible.z) * cible.n[1], loin = Math.hypot(moi.x - cible.x - cible.n[0] * d, moi.z - cible.z - cible.n[1] * d), pres = borne(2.2 - Math.max(loin, (d - recul(cible)) * .55) / 1.3, 0, 1); if (!trajet && pres <= 0) cible = null; return cible ? ((margeB - margeH) / hauteur - (cible.y - YEUX) / Math.max(d, 1) * lens[1]) * pres : 0; };
     // Les portes à franchir pour aller d'une salle à une autre, et dans quel sens.
-    const portesEntre = (de, a) => { if (de === a) return []; if (!musee.parcours) return [de && [de, false], a && [a, true]].filter(Boolean); const l = []; if (de.i < a.i) for (let i = de.i + 1; i <= a.i; i++) l.push([musee.lieux[i], true]); else for (let i = de.i; i > a.i; i--) l.push([musee.lieux[i], false]); return l; };
+    const portesEntre = (de, a) => {
+      if (de === a) return []; if (!musee.ensemble) return [de && [de, false], a && [a, true]].filter(Boolean);
+      const monte = s => { const l = [s]; while (l[0].parent) l.unshift(l[0].parent); return l; }, p = monte(de), q = monte(a); let k = 0; while (p[k] && p[k] === q[k]) k++; return [...p.slice(k).reverse().map(s => [s, false]), ...q.slice(k).map(s => [s, true])];
+    };
     const aller = (but, droit) => {
       virage = null; zoomVise = 1; elan = 0;
-      const de = reperer(musee, moi.x, moi.z).s, a = reperer(musee, but.x, but.z).s, pts = [[moi.x, moi.z]];
-      for (const [q, entre] of portesEntre(de, a)) pts.push(...(entre ? [q.monde(0, q.dehors), q.monde(0, q.dedans)] : [q.monde(0, q.dedans), q.monde(0, q.dehors)]));
+      const de = reperer(musee, moi.x, moi.z, piece).s, a = musee.ensemble ? but.s : reperer(musee, but.x, but.z).s, pts = [[moi.x, moi.z]], franchies = portesEntre(de, a);
+      for (const [q, entre] of franchies) pts.push(...(entre ? [q.monde(0, q.dehors), q.monde(0, q.dedans)] : [q.monde(0, q.dedans), q.monde(0, q.dehors)]));
       pts.push([but.x, but.z]);
-      // On contourne la fleur au centre du hall.
-      if (!musee.parcours) for (let i = 0; i < pts.length - 1; i++) { const [p, q] = [pts[i], pts[i + 1]], dx = q[0] - p[0], dz = q[1] - p[1], n = Math.hypot(dx, dz); if (n < .5) continue; const k = borne(-(p[0] * dx + p[1] * dz) / n / n, 0, 1), m = [p[0] + dx * k, p[1] + dz * k], r = Math.hypot(...m); if (r < 3.2 && k > .02 && k < .98) { const s = r > .05 ? [m[0] / r, m[1] / r] : [-dz / n, dx / n]; pts.splice(i + 1, 0, [s[0] * 4.3, s[1] * 4.3]); i++; } }
+      // On contourne la fleur au centre du hall, et les statues.
+      const obstacles = musee.ensemble ? [...new Set([de, a, ...franchies.flatMap(([q]) => [q, q.parent])])].flatMap(s => s.statues.map(e => [e.x, e.z, e.r + .35, e.r + .8])) : [[0, 0, 3.2, 4.3]];
+      for (let i = 0; i < pts.length - 1 && pts.length < 60; i++) { const [p, q] = [pts[i], pts[i + 1]], dx = q[0] - p[0], dz = q[1] - p[1], n = Math.hypot(dx, dz); if (n < .5) continue; for (const [ox, oz, r0, r1] of obstacles) { const k = borne(((ox - p[0]) * dx + (oz - p[1]) * dz) / n / n, 0, 1), m = [p[0] + dx * k - ox, p[1] + dz * k - oz], r = Math.hypot(...m); if (r < r0 && k > .02 && k < .98) { const s = r > .05 ? [m[0] / r, m[1] / r] : [-dz / n, dx / n]; pts.splice(i + 1, 0, [ox + s[0] * r1, oz + s[1] * r1]); i++; break; } } }
       const long = [0]; for (let i = 1; i < pts.length; i++) long.push(long[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-      const total = long.at(-1); if (calme || total < .05) { Object.assign(moi, but); trajet = null; return; }
+      const total = long.at(-1); if (calme || total < .05) { Object.assign(moi, { x: but.x, z: but.z, cap: but.cap, haut: but.haut }); trajet = null; piece = a; return; }
       const sur = s => { s = borne(s, 0, total); let i = 1; while (i < pts.length - 1 && long[i] < s) i++; const k = (s - long[i - 1]) / Math.max(.001, long[i] - long[i - 1]); return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; };
       // Un chemin adouci : la moyenne de quelques points voisins arrondit les virages.
       const doux = s => { const r = Math.min(1.5, s, total - s); let x = 0, z = 0; for (let i = -3; i <= 3; i++) { const p = sur(s + r * i / 3); x += p[0]; z += p[1]; } return [x / 7, z / 7]; };
       trajet = { but, total, doux, cap: moi.cap, haut: moi.haut, droit: droit || (de === a && total < 12), t: 0, d: borne(.8 + total / 8, 1.1, 6) / musee.allure };
     };
-    const voir = e => { chauffer(e); affiner(e.salle); cible = null; aller(poste(e)); cible = e; ici = { e, x: poste(e).x, z: poste(e).z, s: e.salle }; };
+    const voir = (e, tourne) => { if (e.statue) { if (!tourne) e.n = e.face; } else chauffer(e); affiner(e.salle); cible = null; aller(poste(e)); cible = e; ici = { e, x: poste(e).x, z: poste(e).z, s: e.salle }; };
     let attendue = null; const chauffer = e => { if (chauffee === e || calme) return; chauffee = e; try { moteur.chauffer(e.c); } catch { /* la création se préparera à l'arrivée */ } };
     // Vers une halte : on regarde où l'on va, sauf si l'on recule.
     const cheminer = (h, face) => {
       const a = Math.atan2(h.x - moi.x, moi.z - h.z), recule = Math.abs(tour(a - moi.cap)) > 1.75, voisine = ici.liens && ici.liens.includes(h); if (h.s) affiner(h.s);
-      cible = null; const cap = face !== undefined ? face : !voisine || (h.hall && ici.hall) ? h.cap : recule ? moi.cap : h.s && !ici.hall ? h.cap + (Math.abs(tour(a - h.cap)) > 1.6 ? Math.PI : 0) : a; ici = h; aller({ x: h.x, z: h.z, cap, haut: .02 }, voisine);
+      cible = null; const cap = face !== undefined ? face : !voisine || (h.hall && ici.hall) ? h.cap : recule ? moi.cap : h.s && !ici.hall ? h.cap + (Math.abs(tour(a - h.cap)) > 1.6 ? Math.PI : 0) : a; ici = h; aller({ x: h.x, z: h.z, cap, haut: .02, s: h.s }, voisine && !h.passage && h.s === piece);
     };
     const entrer = s => s ? cheminer(s.haltes[0]) : cheminer(haltes.entree, 0);       // dans le hall, on arrive face à la fleur
     // Les passages possibles depuis l'endroit où l'on est.
     const passages = () => {
-      const l = [], vers = (x, z, nom, f, a = Math.atan2(x - moi.x, moi.z - z)) => { if (l.every(q => Math.abs(tour(q.a - a)) > (musee.parcours ? .85 : .5))) l.push({ a, nom, f }); }, halte = h => vers(h.x, h.z, h.nom, () => cheminer(h)), oeuvre = e => vers(e.x, e.z, `See: ${e.c.nom}`, () => voir(e));
+      const l = [], vers = (x, z, nom, f, a = Math.atan2(x - moi.x, moi.z - z)) => { if (l.every(q => Math.abs(tour(q.a - a)) > (musee.ensemble ? .85 : .5))) l.push({ a, nom, f }); }, halte = h => vers(h.x, h.z, h.nom, () => cheminer(h)), oeuvre = e => vers(e.x, e.z, `See: ${e.c.nom}`, () => voir(e));
+      if (ici.e && ici.e.statue) {
+        // Devant une statue : on en fait le tour, ou l'on repart vers la salle.
+        const e = ici.e, face = Math.atan2(-e.n[0], e.n[1]), l2 = [...e.salle.haltes].filter(h => !h.passage).sort((a, b) => Math.hypot(a.x - moi.x, a.z - moi.z) - Math.hypot(b.x - moi.x, b.z - moi.z))[0];
+        for (const k of [-1, 1]) vers(0, 0, 'Walk around the statue', () => { const c = Math.cos(k * Math.PI / 3), s = Math.sin(k * -Math.PI / 3), n = e.n; e.n = [n[0] * c - n[1] * s, n[0] * s + n[1] * c]; voir(e, true); }, face + k * Math.PI / 2);
+        vers(0, 0, 'Step back into the room', () => cheminer(l2), face + Math.PI); return l;
+      }
       if (ici.e) {
         // Devant une œuvre : ses deux voisines de chaque côté, et un pas en arrière vers le milieu de la salle.
         const o = ici.e.salle.oeuvres, i = o.indexOf(ici.e), face = Math.atan2(-ici.e.n[0], ici.e.n[1]), h = [...ici.e.salle.haltes].sort((a, b) => Math.hypot(a.x - ici.e.x, a.z - ici.e.z) - Math.hypot(b.x - ici.e.x, b.z - ici.e.z))[0];
         for (const k of [-1, 1]) if (o[i + k]) vers(0, 0, `See: ${o[i + k].c.nom}`, () => voir(o[i + k]), face + k * Math.PI / 2); vers(0, 0, 'Step back into the room', () => cheminer(h), face + Math.PI); return l;
       }
       for (const h of ici.liens) halte(h); if (!ici.s) return l; const g = ici.s.oeuvres.find(e => !e.nl[0]); if (g && ici === ici.s.haltes.at(-1)) oeuvre(g);
-      for (const c of [-1, 1]) { const e = ici.s.oeuvres.filter(e => e.nl[0] === -c).sort((a, b) => Math.hypot(a.x - moi.x, a.z - moi.z) - Math.hypot(b.x - moi.x, b.z - moi.z))[0]; if (e) oeuvre(e); } return l;
+      for (const c of [-1, 1]) { const e = ici.s.oeuvres.filter(e => e.nl[0] === -c).sort((a, b) => Math.hypot(a.x - moi.x, a.z - moi.z) - Math.hypot(b.x - moi.x, b.z - moi.z))[0]; if (e) oeuvre(e); } for (const e of ici.s.statues || []) if (Math.hypot(e.x - moi.x, e.z - moi.z) < 7) oeuvre(e); return l;
     };
     // Les flèches au sol : de vrais boutons, couchés en perspective, qui tournent avec le regard.
     const disque = fleches.querySelector('.disque'), legende = fleches.querySelector('p'); let posees = [], pourQui = null, capPose = 9;
@@ -310,12 +388,15 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     const TOUCHES = { ArrowUp: 'av', KeyW: 'av', ArrowDown: 'ar', KeyS: 'ar', ArrowLeft: 'g', ArrowRight: 'd', KeyA: 'g', KeyD: 'd' }, marque = [0, 0, 0]; let prise = null, actif = false, survol = null;
     const rayon = (px, py) => { const b = toile.getBoundingClientRect(), x = ((px - b.left) / b.width * 2 - 1) / lens[0], y = (1 - (py - b.top) / b.height * 2 - lens[3]) / lens[1], c = Math.cos(moi.haut), s = Math.sin(moi.haut), y2 = y * c + s, d2 = c - y * s, f = avant(moi.cap); return [x * Math.cos(moi.cap) + f[0] * d2, y2, x * Math.sin(moi.cap) + f[1] * d2]; };
     const viser = (px, py) => {
-      const r = rayon(px, py), chez = reperer(musee, moi.x, moi.z).s; let mieux = null, dist = 1e9;
-      for (const e of musee.oeuvres) { const nd = r[0] * e.n[0] + r[2] * e.n[1]; if (nd > -1e-3) continue; const t = ((e.x - moi.x) * e.n[0] + (e.z - moi.z) * e.n[1]) / nd; if (t < 0 || t > dist) continue; const x = moi.x + r[0] * t, y = YEUX + r[1] * t, z = moi.z + r[2] * t, u = -(x - e.x) * e.n[1] + (z - e.z) * e.n[0]; if (Math.abs(u) > e.l / 2 || Math.abs(y - e.y) > e.h / 2) continue; if (e.salle !== chez && !passe(e.salle, chez, x, z)) continue; mieux = { e, x: .5 - u / e.l, y: (e.y + e.h / 2 - y) / e.h }; dist = t; }
-      if (mieux) return mieux; if (r[1] > -.03) return null;
+      const r = rayon(px, py), chez = reperer(musee, moi.x, moi.z, piece).s; let mieux = null, dist = 1e9;
+      for (const e of musee.ensemble ? [...visibles.keys()].flatMap(s => s.suite) : musee.oeuvres) { let n = e.n; if (e.statue) { const dx = moi.x - e.x, dz = moi.z - e.z, k = Math.hypot(dx, dz) || 1; n = [dx / k, dz / k]; } const nd = r[0] * n[0] + r[2] * n[1]; if (nd > -1e-3) continue; const t = ((e.x - moi.x) * n[0] + (e.z - moi.z) * n[1]) / nd; if (t < 0 || t > dist) continue; const x = moi.x + r[0] * t, y = YEUX + r[1] * t, z = moi.z + r[2] * t, u = -(x - e.x) * n[1] + (z - e.z) * n[0]; if (Math.abs(u) > (e.statue ? e.l * .42 : e.l / 2) || Math.abs(y - e.y) > e.h / 2) continue; if (e.salle !== chez && !passe(e.salle, chez, x, z)) continue; mieux = { e, x: .5 - u / e.l, y: (e.y + e.h / 2 - y) / e.h }; dist = t; }
+      if (mieux) return mieux;
+      // Dans le hall, toucher une porte ou son nom suffit pour y entrer.
+      if (musee.ensemble && chez === musee.hall) { const s = chez, t = Math.abs(r[0]) > 1e-3 ? ((r[0] > 0 ? s.demi : -s.demi) - moi.x) / r[0] : 1e9, f = r[2] < 0 ? (-s.long - moi.z) / r[2] : 1e9, d = Math.min(t, f), y = YEUX + r[1] * d; if (d > 0 && y > 0 && y < 5.8) { if (f < t) { if (Math.abs(moi.x + r[0] * f) < musee.portail[0] + .3) return { h: haltes.toutes.find(h => h.passage) }; } else { const v = -(moi.z + r[2] * t), q = s.sorties.find(([m, e, q]) => (m === 'd') === r[0] > 0 && Math.abs(v - e) < q.porte[0] + .6); if (q) return { h: q[2].haltes[0] }; } } }
+      if (r[1] > -.03) return null;
       // Sur le sol : la halte la plus proche du point visé, ou à défaut le passage dans cette direction.
-      const t = -YEUX / r[1], x = moi.x + r[0] * t, z = moi.z + r[2] * t, la = reperer(musee, x, z).s; if (la !== chez && !passe(la || chez, la ? chez : null, x, z)) return null;
-      let h = null, loin = 3.4; for (const k of haltes.toutes) { const d = Math.hypot(k.x - x, k.z - z); if (k !== ici && (k.s || null) === la && d < loin) { loin = d; h = k; } } if (h) return { h }; const p = Math.hypot(x - moi.x, z - moi.z) > 1.2 && vers(Math.atan2(x - moi.x, moi.z - z)); return p ? { p } : null;
+      const t = -YEUX / r[1], x = moi.x + r[0] * t, z = moi.z + r[2] * t, la = reperer(musee, x, z, chez).s; if (la !== chez && !passe(la || chez, la ? chez : null, x, z)) return null;
+      let h = null, loin = 3.4; for (const k of haltes.toutes) { const d = Math.hypot(k.x - x, k.z - z); if (k !== ici && !k.passage && (k.s || null) === la && d < loin) { loin = d; h = k; } } if (h) return { h }; const p = Math.hypot(x - moi.x, z - moi.z) > 1.2 && vers(Math.atan2(x - moi.x, moi.z - z)); return p ? { p } : null;
     };
     // Une œuvre d'une autre salle se voit seulement à travers les portes.
     const passe = (s, ici, x, z) => { const l = portesEntre(ici, s); return l.length < 3 && l.every(([q]) => { const [x0, z0] = q.monde(0, 0), a = (moi.x - x0) * q.d[0] + (moi.z - z0) * q.d[1], b = (x - x0) * q.d[0] + (z - z0) * q.d[1], k = (q.seuil - a) / (b - a); if (k <= 0 || k >= 1) return true; const u = (moi.x + (x - moi.x) * k - x0) * q.r[0] + (moi.z + (z - moi.z) * k - z0) * q.r[1]; return Math.abs(u) <= q.porte[0]; }); };
@@ -331,7 +412,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     const finir = e => {
       if (!prise || prise.id !== e.pointerId) return; const p = prise; prise = null; toile.style.cursor = 'grab'; if (p.tire || e.type === 'pointercancel') return; guidee = 0; survol = null; if (trajet) return;
       const v = viser(e.clientX, e.clientY); if (!v || tenu) return;
-      if (v.e) { const q = poste(v.e); if (v.e === devant && Math.hypot(q.x - moi.x, q.z - moi.z) < 1.2) { if (vivante === v.e) { clic = [v.x * 576, v.y * 632, performance.now()]; change({ toucher: v.e }); } return; } voir(v.e); }
+      if (v.e) { const q = poste(v.e); if (v.e === devant && Math.hypot(q.x - moi.x, q.z - moi.z) < 1.2) { if (v.e.statue) { const p = vers(moi.cap + Math.PI / 2); if (p) p.f(); return; } if (vivante === v.e) { clic = [v.x * 576, v.y * 632, performance.now()]; change({ toucher: v.e }); } return; } voir(v.e); }
       else if (v.h) cheminer(v.h); else v.p.f();
     };
     for (const n of ['pointerup', 'pointercancel']) scene.addEventListener(n, finir);
@@ -344,7 +425,7 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     });
 
     // La visite guidée passe d'une œuvre à l'autre, douze secondes devant chacune.
-    let guidee = 0, tenu = false; const voisine = n => { const l = musee.oeuvres, i = ici.e ? l.indexOf(ici.e) : -1; if (i >= 0) return musee.parcours ? l[i + n] : l[(i + n + l.length) % l.length]; const s = reperer(musee, moi.x, moi.z).s || musee.lieux[0]; return n > 0 ? s.oeuvres[0] : musee.parcours ? l[l.indexOf(s.oeuvres[0]) - 1] || s.oeuvres[0] : s.oeuvres.at(-1); };
+    let guidee = 0, tenu = false; const voisine = n => { const l = musee.oeuvres, i = ici.e ? l.indexOf(ici.e) : -1; if (i >= 0) return musee.ensemble ? l[i + n] : l[(i + n + l.length) % l.length]; const s = reperer(musee, moi.x, moi.z, piece).s || musee.lieux[0]; if (musee.ensemble) { const p = s.suite[0] || l[0]; return n > 0 ? p : l[l.indexOf(p) - 1] || p; } return n > 0 ? s.oeuvres[0] : s.oeuvres.at(-1); };
     // Au bout d'un parcours il n'y a plus de voisine : la page propose la suite.
     const avancer = n => { const e = voisine(n); if (e) voir(e); else if (n > 0) { guidee = 0; change({ fini: musee.parcours }); } };
     const marcher = dt => {
@@ -362,11 +443,14 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
     // ---------- Ce qu'on regarde ----------
     let lieu = null;
     const observer = maintenant => {
-      const s = reperer(musee, moi.x, moi.z).s; if (s !== lieu) { lieu = s; affiner(s); if (musee.parcours) affiner(musee.lieux[s.i + 1]); change({ lieu }); }
+      const s = reperer(musee, moi.x, moi.z, piece).s; if (s !== lieu) {
+        lieu = piece = s; affiner(s); if (musee.ensemble) { sculpter(s); if (s !== musee.hall) s.enfants.forEach(affiner); if (s.tour !== musee.parcours) { musee.installer(s.tour); if (copies) demander(); change({ musee, lieu }); } else change({ lieu }); } else change({ lieu });
+      }
+      if (!trajet && ici.passage) { ici = haltes.entree; change({ passage: true }); return; }
       const mieux = !trajet && ici.e && Math.abs(tour(poste(ici.e).cap - moi.cap)) < .8 ? ici.e : null;
       if (mieux !== devant) { devant = mieux; calmeDepuis = maintenant; change({ devant }); }
-      const repos = !trajet; if (!repos) calmeDepuis = maintenant; if (devant && !calme) chauffer(devant);
-      if (devant && !calme && vivante !== devant && maintenant - calmeDepuis > 500) animer(devant, 9);
+      const repos = !trajet; if (!repos) calmeDepuis = maintenant; if (devant && !calme && !devant.statue) chauffer(devant);
+      if (devant && !calme && !devant.statue && vivante !== devant && maintenant - calmeDepuis > 500) animer(devant, 9);
       if (guidee && !trajet && devant && maintenant - calmeDepuis > musee.pause) avancer(1);
       if (guidee && !trajet && !devant && maintenant - calmeDepuis > 1500) { calmeDepuis = maintenant; avancer(1); }
     };
@@ -387,13 +471,22 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
       return !(g === 4 || d === 4 || b === 4 || t === 4 || der === 4);
     };
     let oeilY = YEUX;
-    let bat = 0; const decor = s => musee.parcours ? { uCiel: s.ciel[0], uCiel2: s.ciel[1] } : {};
+    let bat = 0; const decor = s => musee.ensemble ? { uCiel: s.ciel[0], uCiel2: s.ciel[1], uStyle: s.tour.style } : {};
+    // Les salles à dessiner : celles qu'on aperçoit vraiment par les portes ouvertes, de proche en proche.
+    let visibles = new Map(); const chercher = () => {
+      visibles = new Map(); const voirDepuis = (s, d, w) => {
+        visibles.set(s, d); if (d > 3) return; for (const [q, v] of [...(s.parent ? [[s, s.parent]] : []), ...s.enfants.map(q => [q, q])]) {
+          if (visibles.has(v)) continue; const [x0, z0] = q.monde(0, q.seuil + MUR / 2), dx = x0 - moi.x, dz = z0 - moi.z, large = q.porte[0] + .1; if (d === 0 && Math.abs(dx * q.d[0] + dz * q.d[1]) < .75 && Math.abs(dx * q.r[0] + dz * q.r[1]) < large) { voirDepuis(v, d + 1, w); continue; }
+          const c = Math.atan2(dx, -dz), b = [-1, 1].flatMap(k => [-1, 1].map(e => tour(Math.atan2(dx + q.r[0] * large * k + q.d[0] * e * MUR / 2, -(dz + q.r[1] * large * k + q.d[1] * e * MUR / 2)) - c))), dec = w ? tour(w[0] - c) : 0, lo = Math.max(Math.min(...b), w ? dec - w[1] : -9), hi = Math.min(Math.max(...b), w ? dec + w[1] : 9); if (hi > lo) voirDepuis(v, d + 1, [c + (lo + hi) / 2, (hi - lo) / 2]);
+        }
+      }; voirDepuis(reperer(musee, moi.x, moi.z, piece).s, 0, null);
+    };
     const peindre = (t, my) => {
       const vue = { uOeil: [moi.x, oeilY, moi.z], uLens: lens, uRegard: [moi.cap, moi.haut], uMiroir: my, uT: t, uStyle: musee.style, uBat: bat }, haut = [0, 1, 0]; gl.bindVertexArray(vide); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.disable(gl.BLEND);
       P.mur.utiliser({ ...vue, uPuls: Math.sin(t * 1.3) }); const vus = [];
-      const chez = musee.parcours && reperer(musee, moi.x, moi.z).s.i; for (const p of musee.pans) { if (musee.parcours && Math.abs(p.s.i - chez) > 2) continue; if ((moi.x - p.o[0]) * p.n[0] + (moi.z - p.o[2]) * p.n[1] < 0 || !paraitre(p.o, p.u, haut, p.t[0], p.t[1], my)) continue; vus.push(p); const c = p.hall ? musee.entree : p.s.couleur; P.mur.mettre({ uO: p.o, uU: p.u, uV: haut, uTaille: p.t, uMur: c, uFilet: p.lueur || p.s.filet, uPorte: p.trou || [0, 0, 0], uMilieu: p.porte || 0, uNb: p.sur.length, uAmb: p.hall ? 1.05 : p.s.amb, ...decor(p.s), ...p.o5, ...p.t5 }); carre(); }
-      P.arche.utiliser({ ...vue }); for (const s of musee.lieux) { if (musee.parcours && (!s.i || Math.abs(s.i - chez) > 2)) continue; const p = s.porte, [x, z] = s.monde(0, s.seuil), g = s.monde(-p[0], s.seuil); if (!paraitre([g[0], 0, g[1]], [s.r[0], 0, s.r[1]], haut, p[0] * 2, p[2], my) && lieu !== s) continue; P.arche.mettre({ uPorte: p, uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0] * MUR, 0, s.d[1] * MUR], uMur: s.couleur, uFilet: s.filet }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 64); }
-      P.plafond.utiliser({ ...vue }); if (!musee.parcours) { P.plafond.mettre({ uO: [-A, HALL, -A], uU: [1, 0, 0], uV: [0, 0, 1], uTaille: [2 * A, 2 * A], uHall: 1, uMur: musee.entree }); carre(); }
+      for (const p of musee.pans) { if (musee.ensemble && !visibles.has(p.s)) continue; if ((moi.x - p.o[0]) * p.n[0] + (moi.z - p.o[2]) * p.n[1] < 0 || !paraitre(p.o, p.u, haut, p.t[0], p.t[1], my)) continue; vus.push(p); const c = p.hall ? musee.entree : p.s.couleur; P.mur.mettre({ uO: p.o, uU: p.u, uV: haut, uTaille: p.t, uMur: c, uFilet: p.lueur || p.s.filet, uPorte: p.trou || [0, 0, 0], uMilieu: p.porte || 0, uNb: p.sur.length, uAmb: p.hall ? 1.05 : p.s.amb, ...decor(p.s), ...p.o5, ...p.t5 }); carre(); }
+      P.arche.utiliser({ ...vue }); for (const s of musee.lieux) { if (musee.ensemble && (!s.parent || !visibles.has(s) && !visibles.has(s.parent))) continue; const p = s.porte, [x, z] = s.monde(0, s.seuil), g = s.monde(-p[0], s.seuil); if (!paraitre([g[0], 0, g[1]], [s.r[0], 0, s.r[1]], haut, p[0] * 2, p[2], my) && lieu !== s) continue; P.arche.mettre({ uPorte: p, uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0] * MUR, 0, s.d[1] * MUR], uMur: s.couleur, uFilet: s.filet }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 64); }
+      P.plafond.utiliser({ ...vue }); if (!musee.ensemble) { P.plafond.mettre({ uO: [-A, HALL, -A], uU: [1, 0, 0], uV: [0, 0, 1], uTaille: [2 * A, 2 * A], uHall: 1, uMur: musee.entree }); carre(); }
       const salles = musee.lieux.filter(s => vus.some(p => p.s === s && !p.hall)); P.plafond.mettre({ uHall: 0 }); for (const s of salles) { const [x, z] = s.monde(-s.demi, s.v0); P.plafond.mettre({ ...decor(s), uFilet: s.filet, uTaille: [s.demi * 2, s.v1 - s.v0], uO: [x, s.haut, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uMur: s.couleur, uNb: s.oeuvres.length, ...s.lampes }); carre(); }
       P.image.utiliser({ ...vue, uImg: 0, uV: haut, uRond: .13, uTexte: 0, uBout: [0, 0, 1, 1] });
       for (const s of salles) for (const e of s.oeuvres) {
@@ -402,52 +495,59 @@ void main(){ vec3 c = texture(uImg, uv).rgb; vec2 q = uv - .5; c *= 1. - .55*dot
         lier(0, e === vivante ? vif.tex : imageDe(e.c).tex || noir); P.image.mettre({ uO: pose(.095), uPlein: 0, uClair: e === devant ? 1.08 : .96, uFlou: e === vivante ? borne(.95 - (e.h / Math.max(.5, Math.hypot(moi.x - e.x, moi.z - e.z)) * lens[1] * ecran.h / 2 / 198 / fin[0] - 1.8) * .45, 0, .95) : 0, uBout: e === vivante ? [0, 1, 1, -1] : [0, 0, 1, 1] }); carre();
       }
       P.rond.utiliser({ ...vue }); const cyl = (lieuP, g, c, f) => { P.rond.mettre({ uLieu: lieuP, uGalbe: g, uMur: c, uFilet: f, uDessus: 0 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82); P.rond.mettre({ uDessus: 1 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 82); };
-      if (!musee.parcours) { cyl([0, 0, 0], [1.35, .5], musee.entree.map(x => x * .9 + .02), [1, .72, .45]); cyl([0, .5, 0], [.95, .22], musee.entree.map(x => x * 1.1 + .03), [1, .72, .45]); } for (const s of salles) for (const [u, v] of s.poufs) { const [x, z] = s.monde(u, v); cyl([x, 0, z], [.62, .44], s.couleur.map(x => x * 1.15 + .03), s.filet); }
-      if (!musee.parcours) lier(0, glyphes), P.lotus.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes }), gl.drawArraysInstanced(gl.TRIANGLES, 0, 504, 40);
+      if (musee.ensemble) {
+        const statues = salles.flatMap(s => s.statues); for (const e of statues) { const [r, , dx = 0, dz = 0] = e.c.socle, c = Math.cos(capDe(e)), s = Math.sin(capDe(e)); cyl([e.x + dx * c - dz * s, 0, e.z + dx * s + dz * c], [r, e.c.socle[1]], e.salle.couleur.map(x => x * .8 + .05), e.salle.filet); }
+        lier(0, glyphes); P.statue.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes }); for (const e of statues) { const f = formes.get(e.c.id); if (!f || !paraitre([e.x - .9 * Math.cos(moi.cap) * e.l, 0, e.z - .9 * Math.sin(moi.cap) * e.l], [Math.cos(moi.cap), 0, Math.sin(moi.cap)], haut, 1.8 * e.l, e.pied + e.c.h, my)) continue; const m = e.c.matiere; P.statue.mettre({ uBas: f.bas, uHaut: f.haut, uLieu: [e.x, e.pied, e.z], uCap: capDe(e), uOmbre: m[0], uClarte: m[1], uBrille: m[2], uFilet: e.salle.filet, uMur: e.salle.couleur, uH: e.c.h }); gl.bindVertexArray(f.vao); gl.drawElements(gl.TRIANGLES, f.m, gl.UNSIGNED_SHORT, 0); }
+        gl.bindVertexArray(vide); if (visibles.has(musee.hall)) { const [a, , b] = musee.portail, s = musee.hall; P.voile.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uFilet: s.filet }); const [x, z] = s.monde(-a - .3, s.long + .25); P.voile.mettre({ uO: [x, 0, z], uU: [1, 0, 0], uV: haut, uTaille: [2 * a + .6, b + .3] }); carre(); }
+      }
+      P.rond.utiliser({ ...vue }); if (!musee.ensemble) { cyl([0, 0, 0], [1.35, .5], musee.entree.map(x => x * .9 + .02), [1, .72, .45]); cyl([0, .5, 0], [.95, .22], musee.entree.map(x => x * 1.1 + .03), [1, .72, .45]); } for (const s of salles) for (const [u, v] of s.poufs) { const [x, z] = s.monde(u, v); cyl([x, 0, z], [.62, .44], s.couleur.map(x => x * 1.15 + .03), s.filet); }
+      if (!musee.ensemble) lier(0, glyphes), P.lotus.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes }), gl.drawArraysInstanced(gl.TRIANGLES, 0, 504, 40);
       gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); return { salles, vue, vus, haut };
     };
+    const capDe = e => Math.atan2(-e.face[0], e.face[1]);
     const textes = ({ salles, vue, vus, haut }, my) => {
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); P.image.utiliser({ ...vue, uImg: 0, uV: haut, uTexte: 1, uPlein: 0, uFlou: 0 });
       if (musee.cartels) { lier(0, musee.cartels); for (const s of salles) for (const e of s.oeuvres) { const d = Math.hypot(e.x - moi.x, e.z - moi.z); if (d > 13 || (moi.x - e.x) * e.n[0] + (moi.z - e.z) * e.n[1] < 0) continue; const u = [e.n[1], 0, -e.n[0]], l = 1.72, k = e.geant ? 3.12 : 0, y = e.geant ? 1.25 : .19; P.image.mettre({ uO: [e.x + e.n[0] * .02 + u[0] * (k - l / 2), y, e.z + e.n[1] * .02 + u[2] * (k - l / 2)], uU: u, uTaille: [l, .43], uBout: e.cartel, uFilet: [1, .95, .91], uClair: borne((13 - d) / 3, 0, 1) * .95 }); carre(); } }
-      if (musee.enseignes) { lier(0, musee.enseignes); for (const p of vus) if (p.nom !== undefined) { const i = p.nom, l = p.grand, h = l / 8, k = p.porte || p.t[0] / 2, v = [p.n[1], 0, -p.n[0]], f = p.lueur || p.s.filet; P.image.mettre({ uO: [p.o[0] + p.u[0] * k - v[0] * l / 2 + p.n[0] * .03, p.dessus, p.o[2] + p.u[2] * k - v[2] * l / 2 + p.n[1] * .03], uU: v, uTaille: [l, h], uBout: [0, i / 8, 1, 1 / 8], uFilet: f.map(x => x * .55 + .45), uClair: .96 }); carre(); } }
+      if (musee.enseignes) { lier(0, musee.enseignes); for (const p of vus) if (p.nom !== undefined) { const i = p.nom, l = p.grand, h = l / 8, k = p.porte || p.t[0] / 2, v = [p.n[1], 0, -p.n[0]], f = p.lueur || p.s.filet; P.image.mettre({ uO: [p.o[0] + p.u[0] * k - v[0] * l / 2 + p.n[0] * .03, p.dessus, p.o[2] + p.u[2] * k - v[2] * l / 2 + p.n[1] * .03], uU: v, uTaille: [l, h], uBout: [0, i / musee.nbNoms, 1, 1 / musee.nbNoms], uFilet: f.map(x => x * .55 + .45), uClair: .96 }); carre(); } }
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE); lier(0, glyphes);
-      if (!musee.parcours) { P.fleur.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uTailleP: ecran.h * .05 * lens[1] }); gl.drawArrays(gl.POINTS, 0, 160); }
-      else { P.grain.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uTailleP: ecran.h * .042 * lens[1] }); for (const s of salles) { const g = s.grain || musee.parcours.grain, [x, z] = s.monde(0, 0); P.grain.mettre({ uGenre: g[0], uC1: rgb(g[1]), uC2: rgb(g[2]), uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uVol: [s.demi, s.haut, s.long] }); gl.drawArrays(gl.POINTS, 0, g[3]); } }
+      if (!musee.ensemble) { P.fleur.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uTailleP: ecran.h * .05 * lens[1] }); gl.drawArrays(gl.POINTS, 0, 160); }
+      else { P.grain.utiliser({ ...vue, uGlyphes: 0, uNbG: nbGlyphes, uTailleP: ecran.h * .042 * lens[1] }); for (const s of salles) { const g = s.grain || s.tour.grain, [x, z] = s.monde(0, 0); P.grain.mettre({ uGenre: g[0], uC1: rgb(g[1]), uC2: rgb(g[2]), uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uVol: [s.demi, s.haut, s.long] }); gl.drawArrays(gl.POINTS, 0, g[3]); } }
       gl.depthMask(true); gl.disable(gl.BLEND);
     };
     const debut = performance.now(); const FIN = [1.5, 1.5, 0], GROS = [1, 1, 0]; let fin = FIN, fondu = 0, tours = 0, capAvant = 0, tAvant = 0;
     const rendre = maintenant => {
       if (file.length && (!trajet || file.length > 20)) file.shift()(); tours++;                      // une image à la fois, jamais pendant un déplacement
       const d = Math.min(devicePixelRatio || 1, 1.5), L = scene.clientWidth || 1, H = scene.clientHeight || 1, r = Math.min(d, Math.sqrt(2.6e6 / (L * H))) * finesse(), l = Math.max(2, Math.round(L * r)), h = Math.max(2, Math.round(H * r)); if (toile.width !== l || toile.height !== h) { toile.width = l; toile.height = h; }
-      { const v = viseeVerticale(); decalage = calme ? v : decalage + (v - decalage) * .07; } lens = objectif(L, H); oeilY = YEUX + (musee.roulis && trajet && !calme ? musee.roulis * Math.sin(trajet.t * 2.6) * Math.min(1, trajet.t, Math.max(0, trajet.d - trajet.t)) : 0); bat = calme ? .3 : battement(maintenant); const t = calme ? 9 : (maintenant - debut) / 1000; fondu = calme ? 1 : Math.min(1, fondu + .03);
+      { const v = viseeVerticale(); decalage = calme ? v : decalage + (v - decalage) * .07; } lens = objectif(L, H); oeilY = YEUX + (musee.roulis && trajet && !calme ? musee.roulis * Math.sin(trajet.t * 2.6) * Math.min(1, trajet.t, Math.max(0, trajet.d - trajet.t)) : 0); bat = calme ? .3 : battement(maintenant); const t = calme ? 9 : (maintenant - debut) / 1000; fondu = calme ? 1 : Math.min(1, fondu + .03); const voile = trajet && ici.passage ? 1 - Math.max(0, trajet.t / trajet.d * 2.6 - 1.6) : 1; if (musee.ensemble) chercher();
       // Pendant un déplacement l'œuvre vivante retient son souffle ; quand la tête tourne, elle se redessine une image sur deux.
       fin = finesse() === 1 ? FIN : GROS; const tourne = Math.abs(moi.cap - capAvant) > 1e-3; capAvant = moi.cap; if (trajet) depuis += maintenant - tAvant; tAvant = maintenant;
       if (vivante && !trajet && !(tourne && tours & 1) && vivante === devant) { moteur.rendre(Math.max(0, (maintenant - depuis) / 1000), { palette, graine: 0, souris: mire, angle: [0, 0], clic: [clic[0], clic[1], Math.min(99, (maintenant - clic[2]) / 1000)], vers: vif, detail: fin }); lier(0, vif.tex); gl.generateMipmap(gl.TEXTURE_2D); }
       tailler(l, h); gl.bindFramebuffer(gl.FRAMEBUFFER, ecran.fb); gl.viewport(0, 0, l, h); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const m = peindre(t, -1); textes(m, -1); gl.clear(gl.DEPTH_BUFFER_BIT);                                    // d'abord le reflet, puis le sol par-dessus
       gl.bindVertexArray(vide); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (survol) { marque[0] = survol.x; marque[1] = survol.z; } marque[2] += ((survol && !trajet ? 1 : 0) - marque[2]) * (calme ? 1 : .2);
-      P.sol.utiliser({ ...m.vue, uMarque: marque, uMiroir: 1, ...portes }); if (!musee.parcours) { P.sol.mettre({ uO: [-A, 0, -A], uU: [1, 0, 0], uV: [0, 0, 1], uTaille: [2 * A, 2 * A], uHall: 1, uMur: musee.entree }); carre(); }
-      P.sol.mettre({ uHall: 0 }); for (const s of musee.parcours ? m.salles : musee.lieux) { const [x, z] = s.monde(-s.demi, s.v0); if (!paraitre([x, 0, z], [s.r[0], 0, s.r[1]], [s.d[0], 0, s.d[1]], s.demi * 2, s.v1 - s.v0, 1)) continue; P.sol.mettre({ ...decor(s), uFilet: s.filet, uTaille: [s.demi * 2, s.v1 - s.v0], uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uMur: s.couleur, uNb: s.oeuvres.length, ...s.sol }); carre(); }
+      P.sol.utiliser({ ...m.vue, uMarque: marque, uMiroir: 1, ...portes }); if (!musee.ensemble) { P.sol.mettre({ uO: [-A, 0, -A], uU: [1, 0, 0], uV: [0, 0, 1], uTaille: [2 * A, 2 * A], uHall: 1, uMur: musee.entree }); carre(); }
+      P.sol.mettre({ uHall: 0 }); for (const s of musee.ensemble ? m.salles : musee.lieux) { const [x, z] = s.monde(-s.demi, s.v0); if (!paraitre([x, 0, z], [s.r[0], 0, s.r[1]], [s.d[0], 0, s.d[1]], s.demi * 2, s.v1 - s.v0, 1)) continue; P.sol.mettre({ ...decor(s), uFilet: s.filet, uTaille: [s.demi * 2, s.v1 - s.v0], uO: [x, 0, z], uU: [s.r[0], 0, s.r[1]], uV: [s.d[0], 0, s.d[1]], uMur: s.couleur, uNb: s.oeuvres.length, ...s.sol }); carre(); }
       textes(peindre(t, 1), 1);
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, ecran.fb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, ecran.fin); gl.blitFramebuffer(0, 0, l, h, 0, 0, l, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, l, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthFunc(gl.LESS); gl.clearColor(0, 0, 0, 0); lier(0, ecran.tex); P.fin.utiliser({ uImg: 0, uFondu: fondu }); plein();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, l, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthFunc(gl.LESS); gl.clearColor(0, 0, 0, 0); lier(0, ecran.tex); P.fin.utiliser({ uImg: 0, uFondu: fondu * Math.max(0, voile) }); plein();
     };
     let dernier = 0;
     const image1 = maintenant => { const dt = Math.min(.05, Math.max(.001, (maintenant - dernier) / 1000)); dernier = maintenant; marcher(dt); observer(maintenant); poserFleches(); rendre(maintenant); };
-    // Passe du musée entier à un parcours, et retour ; les images déjà chargées servent aux deux.
-    const plans = new Map([['', libre]]), charger = p => {
-      const id = p ? p.id : ''; if (musee.id === (id || undefined)) return; if (!plans.has(id)) { const m = batirParcours(p, trouver); m.haltes = jalonner(m); preparer(m); ecrire(m); plans.set(id, m); }
-      musee = plans.get(id); haltes = musee.haltes; if (copies) demander(); if (devant) change({ devant: null }); devant = vivante = trajet = virage = survol = cible = lieu = null; guidee = 0; zoom = zoomVise = 1; elan = 0; fondu = 0; pourQui = null; ici = haltes.entree; Object.assign(moi, { x: ici.x, z: ici.z, cap: ici.cap, haut: .02 }); affiner(musee.parcours && musee.lieux[0]);
-      if (!p) { moi.z = 7.2; moi.x = 0; moi.cap = 0; } change({ musee, lieu: reperer(musee, moi.x, moi.z).s }); lieu = reperer(musee, moi.x, moi.z).s;
+    // Passe du musée entier (rien) au grand bâtiment : dans son hall, ou au départ d'un parcours ; les images déjà chargées servent aux deux.
+    let ensemble = null; const charger = p => {
+      if (p && !ensemble) { ensemble = batirEnsemble(parcours, trouver); ensemble.haltes = jalonner(ensemble); preparer(ensemble); ecrire(ensemble); }
+      musee = p ? ensemble : libre; haltes = musee.haltes; if (p) musee.installer(p.hall ? null : p); const s = p ? musee.salles[0] : null;
+      if (copies) demander(); if (devant) change({ devant: null }); devant = vivante = trajet = virage = survol = cible = lieu = null; guidee = 0; zoom = zoomVise = 1; elan = 0; fondu = 0; pourQui = null; ici = s ? s.haltes[0] : haltes.entree; piece = s; Object.assign(moi, { x: ici.x, z: ici.z, cap: ici.cap, haut: .02 });
+      if (!p) { moi.z = 7.2; moi.x = 0; moi.cap = 0; } else { sculpter(s); affiner(s); if (s !== musee.hall) s.enfants.forEach(affiner); } lieu = p ? s : reperer(musee, moi.x, moi.z).s; change({ musee, lieu });
     };
     return {
       get musee() { return musee; }, get haltes() { return haltes; }, charger, moi, image: image1, voir, entrer, poste, tenir(oui) { tenu = oui; if (oui) guidee = 0; },
       ouvrir() { actif = true; vivante = null; chauffee = null; calmeDepuis = performance.now(); fondu = 0; toile.style.cursor = 'grab'; lens = objectif(scene.clientWidth || 1, scene.clientHeight || 1); },
       fermer() { actif = tenu = false; vivante = null; trajet = null; guidee = 0; prise = null; virage = survol = null; zoom = zoomVise = 1; elan = 0; toile.style.cursor = ''; },
       suivante() { guidee = 0; avancer(1); }, precedente() { guidee = 0; avancer(-1); },
-      guider(oui) { guidee = oui ? 1 : 0; if (oui && !devant) avancer(1); else calmeDepuis = performance.now() - musee.pause * .75; }, get guidee() { return !!guidee; },
-      peindre() { if (devant) animer(devant, 0); }, get devant() { return devant; }, get lieu() { return lieu; }, get actif() { return actif; }, placer(x, z, cap, haut = 0) { Object.assign(moi, { x, z, cap, haut }); trajet = null; const s = reperer(musee, x, z).s; ici = haltes.toutes.filter(h => (h.s || null) === s).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; pourQui = null; }, get ici() { return ici; }, get enRoute() { return !!trajet; },
+      guider(oui, enMarchant) { guidee = oui ? 1 : 0; if (oui && enMarchant) return; if (oui && !devant) avancer(1); else calmeDepuis = performance.now() - musee.pause * .75; }, get guidee() { return !!guidee; },
+      peindre() { if (devant) animer(devant, 0); }, get devant() { return devant; }, get lieu() { return lieu; }, get actif() { return actif; }, placer(x, z, cap, haut = 0, chez) { Object.assign(moi, { x, z, cap, haut }); trajet = null; const s = piece = chez || reperer(musee, x, z).s; ici = haltes.toutes.filter(h => (h.s || null) === s).sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; pourQui = null; }, get ici() { return ici; }, get enRoute() { return !!trajet; },
     };
   };
-  return { creer, batirParcours, reperer, COTE, A, V0, V1, DEMI };
+  return { creer, batirParcours, batirEnsemble, reperer, HALL: HALL_ENTREE, COTE, A, V0, V1, DEMI };
 })();

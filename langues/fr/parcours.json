@@ -61,5 +61,12 @@
    "Automne",
    "Hiver"
   ]
+ },
+ "hall": {
+  "nom": "Hall d'entrée",
+  "aide": "Quatre portes, quatre visites. Entre dans celle qui te plaît.",
+  "porte": "Tout le musée",
+  "liste": "Liste des visites",
+  "tourner": "Tourner autour de la statue"
  }
 }

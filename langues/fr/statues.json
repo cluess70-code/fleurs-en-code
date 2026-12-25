@@ -1,0 +1,42 @@
+{
+ "athena": {
+  "nom": "Minerve d'Arezzo",
+  "texte": "En 1541, à Arezzo, en Italie, des ouvriers trouvent au fond d'un vieux puits une déesse en bronze. Cosme de Médicis, qui gouverne Florence, l'aime tellement qu'il la garde dans son bureau. C'est la déesse de la sagesse et de la guerre : un casque sur la tête, et une main sur la hanche sous le manteau."
+ },
+ "eve": {
+  "nom": "Ève",
+  "texte": "Ève vient d'être chassée du paradis et se cache dans ses bras. Rodin remarquait que le corps de son modèle changeait de semaine en semaine : elle attendait un enfant. Elle n'a pas pu continuer à poser, alors il a laissé la figure un peu brute, et l'a montrée ainsi plus tard. Celle-ci vient d'une petite copie moderne."
+ },
+ "hermes": {
+  "nom": "Hermès rattachant sa sandale",
+  "texte": "Le messager des dieux noue sa sandale quand quelqu'un l'appelle. Il lève la tête sans se redresser : il écoute déjà. Le bronze grec a disparu, on ne le connaît que par les copies en marbre commandées par les Romains. Celle-ci vient d'un moulage en plâtre conservé à Vienne."
+ },
+ "theodoric": {
+  "nom": "Théodoric le Grand",
+  "texte": "L'empereur Maximilien voulait une foule de héros et d'ancêtres en bronze pour veiller sur son tombeau à Innsbruck. Vingt-huit sont encore là, plus grands que nature. Dürer a dessiné ce roi, appuyé sur ses armes et perdu dans ses pensées. Le tombeau, lui, est vide : l'empereur est enterré ailleurs."
+ },
+ "salmacis": {
+  "nom": "La nymphe Salmacis",
+  "texte": "Salmacis vivait dans une source claire. Quand un beau jeune homme vint s'y baigner, elle le serra contre elle et supplia les dieux de ne jamais les séparer. Ils la prirent au mot, et les deux ne firent plus qu'un seul corps. Bosio la montre avant tout cela, tranquille, assise au bord de l'eau."
+ },
+ "oceanus": {
+  "nom": "Océan",
+  "texte": "Pour les Grecs de l'Antiquité, Océan était le grand fleuve qui faisait le tour du monde. Caspar Gras l'a fondu pour une fontaine d'Innsbruck, où des dieux de l'eau sont assis aux pieds d'un cavalier de bronze. Il porte sa jarre sur l'épaule, et une jambe pend dans le vide."
+ },
+ "puck": {
+  "nom": "Puck",
+  "texte": "Puck est le petit farceur du Songe d'une nuit d'été, de Shakespeare. Il est assis sur un champignon, prêt à te lancer quelque chose. C'est l'œuvre la plus populaire de Harriet Hosmer, une Américaine partie à Rome pour devenir sculptrice, à une époque où très peu de femmes le pouvaient."
+ },
+ "thorn": {
+  "nom": "Le Tireur d'épine",
+  "texte": "Un garçon retire une épine de son pied, si occupé qu'il oublie qu'on est là. Le bronze antique est l'un des rares à n'avoir jamais été enterré. En 1471, le pape l'a donné au peuple de Rome, et les artistes le copient depuis. Celui-ci vient d'un moulage en plâtre conservé à Vienne."
+ },
+ "pan": {
+  "nom": "Pan et oursons",
+  "texte": "Pan est le dieu des bois et des bergers, mi-garçon mi-bouc. À plat ventre, il oublie le monde entier pour s'amuser avec des oursons. Frémiet adorait sculpter les animaux. Il a aussi fait la Jeanne d'Arc dorée qui chevauche au milieu de Paris."
+ },
+ "shepherd": {
+  "nom": "Le Berger endormi",
+  "texte": "Les moutons sont quelque part, et le berger s'est endormi assis. John Gibson venait du pays de Galles et a passé à Rome la plus grande partie de sa vie. Il a modelé ce garçon en 1818, puis l'a retaillé dans le marbre pour les visiteurs de son atelier."
+ }
+}
