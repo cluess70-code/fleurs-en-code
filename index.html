@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=62">
+<link rel="stylesheet" href="style.css?v=63">
 </head>
 <body>
 <header id="barre">
@@ -358,10 +358,10 @@
     <h2>The museum never closes</h2>
     <div class="apropos">
       <p>Fleurs en code is a free gallery of living illustrations. Each one is drawn live by your browser, character by character, with no video and no ads.</p>
-      <div class="appels"><a class="bouton plein" href="#atelier">Make your own</a><a class="bouton" href="#visite">Walk through the museum</a></div>
+      <div class="appels"><button id="voirGaleries" class="bouton plein" type="button" aria-expanded="false" aria-controls="plan"><span>Show the galleries</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><a class="bouton" href="#atelier">Make your own</a><a class="bouton" href="#visite">Walk through the museum</a></div>
     </div>
   </div>
-  <nav id="plan" aria-label="Galleries"><div class="rampe"></div></nav>
+  <nav id="plan" aria-label="Galleries" inert><div class="coulisse"><div class="rampe"></div></div></nav>
   <div class="sol">
     <nav id="ailleurs" aria-label="The rest of the site"></nav>
     <canvas id="signature" aria-hidden="true"></canvas>
@@ -377,23 +377,23 @@
 <div id="patience" role="status" hidden><span></span><button type="button" class="bouton">Try again</button></div>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=62"></script>
-<script src="js/moteur.js?v=62"></script>
-<script src="js/catalogue.js?v=62"></script>
-<script src="js/paquets.js?v=62"></script>
-<script src="js/atelier.js?v=62"></script>
-<script src="js/titre.js?v=62"></script>
-<script src="js/sens.js?v=62"></script>
-<script src="js/orchestre.js?v=62"></script>
-<script src="js/son.js?v=62"></script>
-<script src="js/heure.js?v=62"></script>
-<script src="js/envers.js?v=62"></script>
-<script src="js/loupe.js?v=62"></script>
-<script src="js/textes.js?v=62"></script>
-<script src="js/barre.js?v=62"></script>
-<script src="js/favoris.js?v=62"></script>
-<script src="js/fonds.js?v=62"></script>
-<script src="js/acceleration.js?v=62"></script>
-<script src="js/app.js?v=62"></script>
+<script src="js/vivant.js?v=63"></script>
+<script src="js/moteur.js?v=63"></script>
+<script src="js/catalogue.js?v=63"></script>
+<script src="js/paquets.js?v=63"></script>
+<script src="js/atelier.js?v=63"></script>
+<script src="js/titre.js?v=63"></script>
+<script src="js/sens.js?v=63"></script>
+<script src="js/orchestre.js?v=63"></script>
+<script src="js/son.js?v=63"></script>
+<script src="js/heure.js?v=63"></script>
+<script src="js/envers.js?v=63"></script>
+<script src="js/loupe.js?v=63"></script>
+<script src="js/textes.js?v=63"></script>
+<script src="js/barre.js?v=63"></script>
+<script src="js/favoris.js?v=63"></script>
+<script src="js/fonds.js?v=63"></script>
+<script src="js/acceleration.js?v=63"></script>
+<script src="js/app.js?v=63"></script>
 </body>
 </html>

@@ -204,19 +204,24 @@ Titre.dessiner($('titre'), ['Fleurs', 'en code'], calme);
 
 // Le bas de page : la dernière galerie du musée, la nuit. Une porte éclairée par salle, qui se reflète sur le sol ; en toucher une ouvre sa liste en dessous.
 {
-  const rampe = $('plan').firstElementChild, volets = [];
+  const coulisse = $('plan').firstElementChild, rampe = coulisse.firstElementChild, volets = [], bouton = $('voirGaleries');
   const lien = (nom, adresse) => { const a = el('a', '', nom); a.href = adresse; if (adresse.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
   for (const s of SALLES) {
     const b = el('button'), arche = el('span', 'arche'), reflet = el('span', 'reflet'), plaque = el('span', 'plaque'), volet = el('div', 'volet'), ul = el('ul', 'salleDuPlan');
     b.type = 'button'; b.style.setProperty('--salle', s.mur); arche.append(photo(trouver(s.ids[0]))); reflet.append(photo(trouver(s.ids[0]))); plaque.textContent = s.nom; b.append(plaque, arche, reflet);
     volet.id = 'plan-' + s.id; volet.inert = true; volet.style.setProperty('--salle', s.mur); b.setAttribute('aria-expanded', false); b.setAttribute('aria-controls', volet.id);
     for (const a of [lien('Visit this room', '#' + s.id), ...s.ids.map(i => lien(trouver(i).nom, '#' + i))]) { const li = el('li'); li.append(a); ul.append(li); }
-    volet.append(ul); rampe.append(b); $('plan').append(volet); volets.push([b, volet]);
+    volet.append(ul); rampe.append(b); coulisse.append(volet); b.style.setProperty('--n', volets.length); volets.push([b, volet]);
     b.addEventListener('click', () => {
       const oui = b.getAttribute('aria-expanded') !== 'true'; for (const [x, v] of volets) { const la = oui && x === b; x.setAttribute('aria-expanded', la); v.inert = !la; v.classList.toggle('ouvert', la); }
       if (oui) setTimeout(() => volet.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' }), calme ? 0 : 420);
     });
   }
+  // Les portes attendent dans le noir : le bouton les allume l'une après l'autre.
+  bouton.addEventListener('click', () => {
+    const oui = bouton.getAttribute('aria-expanded') !== 'true'; bouton.setAttribute('aria-expanded', oui); bouton.firstElementChild.textContent = oui ? 'Hide the galleries' : 'Show the galleries'; $('plan').inert = !oui; $('plan').classList.toggle('ouvert', oui);
+    if (oui) { for (const i of rampe.querySelectorAll('img')) i.loading = 'eager'; setTimeout(() => rampe.scrollIntoView({ block: innerWidth > 820 ? 'nearest' : 'start', behavior: calme ? 'auto' : 'smooth' }), calme ? 0 : 520); }
+  });
   $('ailleurs').append(...[['Museum tour', '#visite'], ['World', '#monde'], ['Studio', '#atelier'], ['Music', '#musique'], ['Code', '#codes'], ['Behind the scenes', '#envers'], ['My room', '#favoris'], ['About', '#apropos'], ['TikTok', 'https://www.tiktok.com/@fleursencode'], ['GitHub', 'https://github.com/cluess70-code/fleurs-en-code']].map(x => lien(...x)));
 }
 $('haut').addEventListener('click', () => scrollTo({ top: 0 }));
@@ -302,7 +307,7 @@ const visite = (() => {
     }
     if ('devant' in e) {
       const x = e.devant; progres(); $('fiche').hidden = !x; $('visite').classList.toggle('devant', !!x);
-      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = x.c.texte || TEXTES[x.c.id] || ''; $('versPage').hidden = $('redessiner').hidden = !!x.statue; $('contourner').hidden = !x.statue; $('versPage').href = '#' + x.c.id; $('fiche').firstElementChild.scrollTop = 0; ambiance(); }
+      if (x) { $('ficheNom').textContent = x.c.nom; $('ficheArtiste').textContent = x.c.artiste ? `${x.c.artiste}, ${x.c.date}` : ''; $('ficheTexte').textContent = x.c.texte || TEXTES[x.c.id] || ''; $('versPage').hidden = $('redessiner').hidden = !!x.statue; $('contourner').hidden = !x.statue; $('fiche').classList.toggle('aCartel', !x.statue); $('versPage').href = '#' + x.c.id; $('fiche').firstElementChild.scrollTop = 0; ambiance(); }
     }
     if (e.pas || 'lieu' in e || 'devant' in e) enchainer();
     if (e.toucher) Son.clic(e.toucher.c.id);
