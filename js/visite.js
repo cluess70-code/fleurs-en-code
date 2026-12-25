@@ -60,8 +60,11 @@ in vec2 p; in vec3 w; uniform vec2 uTaille, uCoin; uniform vec3 uMur, uFilet, uP
 void main(){
   float H = uH, y = p.y, al = 1., coin = min(p.x + uCoin.x, uTaille.x - p.x + uCoin.y); vec3 st = pierre(uMur)*uAmb, or = mix(vec3(.95, .68, .30), uFilet, .30);
   if (y > H) { float x = (p.x/uTaille.x - .5)*2., a = y - H - uVoute*sqrt(max(0., 1. - x*x)); al = clamp(.5 - a/max(fwidth(a), 1e-4), 0., 1.); if (al < .02) discard; }
+  // Ce qui ne se verra pas n'est pas calculé : le vide d'une porte, et le mur derrière une vitre.
+  float aP = arche(vec2(p.x - uMilieu, y), uPorte), fP = max(fwidth(aP), 1e-4); if (uPorte.x > 0. && aP < -.49*fP) discard;
   vec3 v = w - vec3(uOeil.x, uOeil.y*uMiroir, uOeil.z); vec2 dir = vec2(dot(v, uU), v.y)/max(abs(dot(v, vec3(-uU.z, 0., uU.x))), .02); float e = fwidth(p.y) + fwidth(p.x);
-  vec3 c = uMur*uAmb*(.72 + .28*smoothstep(H, 1., y)), lu = vec3(0.), halo = vec3(0.); float ombre = 1.;
+  vec3 c = uMur*uAmb*(.72 + .28*smoothstep(H, 1., y)), lu = vec3(0.), halo = vec3(0.); float ombre = 1., vitre = 1e3; for (int i = 0; i < 4; i++) { if (uFen[i] < -50.) break; vitre = min(vitre, fenetre(vec2(p.x - uFen[i], y))); }
+  if (vitre > -e*.5) {
   if (uPierre > .5 && y > .6 && y < H - .64) { vec2 g = vec2(p.x/1.24 + .5*mod(floor(y/.56), 2.), y/.56), f = abs(fract(g) - .5); c *= .93 + .13*h2(floor(g) + 5.); c *= 1. - .20*smoothstep(.010/1.24 + e*.4, 0., .5 - f.x) - .20*smoothstep(.010/.56 + e*.9, 0., .5 - f.y); }
   for (int i = 0; i < 5; i++) { if (float(i) >= uNb) break;
     vec4 e = uO5[i]; vec2 d = p - e.xy; float haut = max(H + .1 - y, .05), large = e.z*(.42 + .30*haut); lu += vec3(1.30, 1.16, .98)*exp(-d.x*d.x/(large*large))*smoothstep(0., .8, haut)*exp(-haut*.16);
@@ -82,12 +85,13 @@ void main(){
   if (uStyle == 1.) c += uFilet*.11*exp(-y*1.3);
   else if (uStyle == 2.) c += uFilet*onde(p*.8)*(.035 + .11*exp(-y*.55));
   else if (uStyle == 3.) { float z = fract(p.x*.22 + y*.16); c *= .90 + .24*smoothstep(.0, .012, z - .5)*smoothstep(1., .988, z); c += uFilet*smoothstep(.040, .015, abs(y - .64))*(.40 + .8*uBat); }
+  }
   // Les baies : un encadrement de pierre, une embrasure profonde, des petits bois, et le dehors derrière la vitre.
   for (int i = 0; i < 4; i++) { if (uFen[i] < -50.) break; vec2 q = vec2(p.x - uFen[i], y); if (abs(q.x) > 4.) continue; float d = fenetre(q); c += (st*.8 + .05)*uJ2*exp(-max(d, 0.)*1.3)*.34*(1. - .5*smoothstep(H, H + .5, y));
     if (d < .30) { float clef = step(abs(q.x) - .10 - .05*(y - uFenT.w), 0.)*step(uFenT.z, y), m = smoothstep(e, -e, d - .20 - .08*clef); if (y < uFenT.y) m = smoothstep(e, -e, max(abs(q.x) - uFenT.x - .30, uFenT.y - .16 - y)); c = mix(c, st*(1.12 + 1.0*bande(d, .20, .11) - .7*bande(d, .11, .03) + .15*clef + (y < uFenT.y ? .5*bande(y, uFenT.y - .16, uFenT.y) : 0.)), m); }
     if (d < e) { vec2 q2 = q + dir*.36; float d2 = fenetre(q2), g = smoothstep(e, -e, d2); vec3 f = st*.55 + st*uJ2*.75; if (g > 0.) { vec3 vue = uMiroir < 0. ? (uVue > 4.5 ? vitrail(q2) : mix(mix(uJ3, uJ2, .4), mix(uJ2, uJ1, .4), smoothstep(-.1, .35, dir.y))) : dehors(q2, dir); float b = bois(q2, d2, e*.8 + .003); f = mix(f, mix(vue, st*.55 + uJ2*.10, b), g); } c = mix(c, f, smoothstep(e*.5, -e*.5, d)); } }
   if (uVoute > 1.6 && y > H - .2) { vec2 q = vec2(p.x - uTaille.x*.5, y - H - .14); float l = length(q), R = uVoute*.72, d = max(l - R, -q.y), a = abs(fract(atan(q.y, q.x)/3.14159*6. + .5) - .5)/6.*3.14159*l; c += st*uJ2*exp(-max(d, 0.)*1.4)*.30; c = mix(c, st*(1.1 + bande(d, .20, .02)), smoothstep(e, -e, d - .20)); float b = min(min(a, abs(l - R*.5)) - .025, -d - .05); c = mix(c, mix(dehors(vec2(q.x, y), dir), st*.5, smoothstep(e, -e, b)), smoothstep(e, -e, d)); }   // la lunette, au bout de la voûte
-  if (uPorte.x > 0.) { float a = arche(vec2(p.x - uMilieu, y), uPorte), clef = step(abs(p.x - uMilieu) - .13 - .07*(y - uPorte.z), 0.)*step(uPorte.y, y), m = smoothstep(e, -e, a - .30 - .10*clef); al *= clamp(a/max(fwidth(a), 1e-4) + .5, 0., 1.);
+  if (uPorte.x > 0.) { float a = aP, clef = step(abs(p.x - uMilieu) - .13 - .07*(y - uPorte.z), 0.)*step(uPorte.y, y), m = smoothstep(e, -e, a - .30 - .10*clef); al *= clamp(a/fP + .5, 0., 1.);
     c = mix(c, st*(1.05 + .9*bande(a, .30, .20) + .5*bande(a, .20, .06) + .22*clef), m); c = mix(c, or*(.85 + .12*uPuls), smoothstep(e*.6 + .012, 0., abs(a - .045) - .014)); c += uFilet*exp(-max(a, 0.)*2.6)*.16; }
   if (uPlaque.z > 0.) { vec2 q = abs(p - uPlaque.xy) - uPlaque.zw + .10; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .10; c *= 1. - .35*smoothstep(.12, 0., d)*step(0., d); c = mix(c, uFilet*.07 + vec3(.045, .030, .040), smoothstep(e, -e, d)); c = mix(c, or, smoothstep(e*.6 + .010, 0., abs(d + .045) - .008)); }
   if (uStyle == 4. && y < H) { float h = H - .10 - y, g = .22 + .62*bruit(vec2(p.x*.8, 3.)) + .30*bruit(vec2(p.x*3.1, 7.)); vec2 k = p*7. + bruit(p*2.)*2.; float f = bruit(k), al2 = smoothstep(.10, -.02, h - g*(.55 + .75*f))*step(0., h); c = mix(c, mix(uCiel, uCiel2, bruit(k*.6 + 9.))*(.30 + .75*f)*(.55 + .45*smoothstep(0., .5, h)), al2); }   // la guirlande de feuillage

@@ -687,6 +687,50 @@
   {
    "fr": "aria-label=\"S’approcher\"",
    "en": "aria-label=\"Zoom in\""
+  },
+  {
+   "fr": "Par où commencer ?",
+   "en": "Where to first?"
+  },
+  {
+   "fr": "Le musée",
+   "en": "The museum"
+  },
+  {
+   "fr": "Parcours-le en 3D, librement ou en suivant l’un des quatre parcours à thème.",
+   "en": "Walk through it in 3D, on your own or along four themed tours."
+  },
+  {
+   "fr": "Bouquets",
+   "en": "Bouquets"
+  },
+  {
+   "fr": "Dix compositions à faire tourner à la main.",
+   "en": "Ten arrangements to turn around by hand."
+  },
+  {
+   "fr": "Le monde",
+   "en": "The world"
+  },
+  {
+   "fr": "Fais tourner le globe et pose-toi dans l’une des vingt villes.",
+   "en": "Spin the globe and land in one of twenty cities."
+  },
+  {
+   "fr": "L’atelier",
+   "en": "The studio"
+  },
+  {
+   "fr": "Compose ton bouquet, façonne une fleur, dessine.",
+   "en": "Tie your own bouquet, shape a flower, draw."
+  },
+  {
+   "fr": "Neuf morceaux électro qui s’écrivent en code.",
+   "en": "Nine electronic tracks that write themselves in code."
+  },
+  {
+   "fr": "Réessayer",
+   "en": "Try again"
   }
  ],
  "js/app.js": [
@@ -961,6 +1005,14 @@
   {
    "fr": "'Le monde, Fleurs en code'",
    "en": "'World, Fleurs en code'"
+  },
+  {
+   "fr": "Ouverture…",
+   "en": "Opening…"
+  },
+  {
+   "fr": "Cette page n’a pas pu se charger. Vérifie ta connexion, puis réessaie.",
+   "en": "This page didn’t load. Check your connection, then try again."
   }
  ],
  "js/barre.js": [

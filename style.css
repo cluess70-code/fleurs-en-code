@@ -475,7 +475,10 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 /* Le dehors : la lumière de l'heure et ce qui tombe du ciel, derrière la page */
 .dehors{position:fixed;inset:0;z-index:-1;pointer-events:none}
 #astre{position:absolute;z-index:-1;pointer-events:none;width:clamp(150px,17vw,270px);aspect-ratio:1;left:29vw;bottom:clamp(120px,22vh,230px)}
+@media(min-width:821px) and (max-width:1100px){#astre{width:120px;bottom:300px}}
 .accroche .deux{display:flex;flex-wrap:wrap;gap:12px;width:max-content;max-width:calc(100vw - 2*var(--bord))}
+@media(min-width:821px){#phrase{text-wrap:balance;max-width:min(520px,calc(50vw - var(--bord) - 30px))}.accroche .deux{max-width:calc(50vw - var(--bord) - 20px)}}
+@media(min-width:821px) and (max-width:1360px){.accroche .deux{gap:8px}.accroche .deux>*{padding-inline:15px;font-size:16px}}
 #heure{background:var(--verre);border:1px solid color-mix(in srgb,var(--encre) 30%,transparent);padding-inline:20px}
 #heure:hover{border-color:var(--encre)}
 #heure i{width:14px;height:14px;border-radius:50%;background:#ffd98a}
@@ -484,7 +487,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 [popover]:popover-open{display:grid;gap:18px}
 
 @media(max-width:900px) and (min-width:821px){#salles{gap:0}#salles :is(a,button){padding:0 10px;font-size:17px}#hasard{padding:0 15px 0 11px;font-size:16px}}
-@media(max-width:1180px) and (min-width:821px){#hasard{width:46px;padding:0;justify-content:center;font-size:0}#hasard span{font-size:0}.rampe{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1260px) and (min-width:821px){#hasard{width:46px;padding:0;justify-content:center;font-size:0}#hasard span{font-size:0}.rampe{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:1000px){
   #portes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto}
   .porte{height:clamp(150px,27svh,230px)}
@@ -541,6 +544,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #mesFavoris{grid-template-columns:repeat(2,minmax(0,1fr))}#mesFavoris :is(.envie,.maitresse,.cartel p){display:none}#mesFavoris .cartel{grid-template-columns:1fr}#piece .commandes{justify-content:center;flex-wrap:wrap}#piece .commandes #outils{flex:1 0 100%}#formats .choix span{font-size:13px}.ouverture,.volets{grid-template-columns:minmax(0,1fr)}.ouverture .image{justify-self:start}
   /* Au téléphone, l'image de l'atelier reste sous les yeux pendant qu'on règle */
   #atelier .scene{position:sticky;top:var(--barre);z-index:3;--l:min(100%,calc(40svh*576/632));margin:0 calc(var(--bord)*-1);padding:0 var(--bord) 6px;background:var(--mur);border-radius:0 0 28px 28px}
+  #atelier .commandes{width:100%;gap:6px}#atelier .commandes>button{width:42px}#atelier #outils{flex:1 1 0}#atelier #outils button{width:auto;flex:1 1 38px}#atelier #outils .texte{flex:0 0 auto;padding:0 8px 0 12px;font-size:clamp(13.5px,3.9vw,16px)}
   .plein #atelier .scene{z-index:9}#consigne{display:none}#atelier .reglette{justify-content:center}#atelier .pupitre{width:100%;padding-bottom:4px}
   #cadre{flex:none}#cadre:not(.grand){height:min(66svh,118vw)}
   #piece .pupitre{height:auto;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:12px}
@@ -571,16 +575,19 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 #texte{margin-top:12px;font-size:18px;text-wrap:pretty}
 #texte~#astuce{font-size:17px}
 
-/* L'invitation à la visite, sur l'accueil */
-#invitation{padding:clamp(70px,12vh,130px) var(--bord) 0}
-#invitation .image{aspect-ratio:2/1;max-height:min(78svh,820px);width:100%;overflow:hidden;text-decoration:none;box-shadow:0 0 110px -30px #ff9ac8}
-#invitation .image::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,rgb(20 3 8/.86))}
-#invitation img{transition:scale 1.2s cubic-bezier(.2,.7,.2,1)}
-#invitation .legende{position:absolute;z-index:1;inset:auto clamp(20px,3.4vw,52px) clamp(20px,3.2vw,46px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 30px;align-items:end;font-size:19px}
-.legende b{font:700 clamp(28px,4.4vw,66px)/1.04 "Unbounded",var(--police);letter-spacing:-.035em;grid-column:1}
-.legende span{grid-column:1;max-width:52ch}
-.legende i{grid-area:1/2/3/3;font-style:normal;font-weight:600;padding:13px 26px;border-radius:99px;background:var(--encre);color:var(--mur)}
-@media(hover:hover){#invitation .image:hover img{scale:1.03}}
+/* Les grandes portes, juste sous l'entrée : le musée, les bouquets, le globe, l'atelier, la musique */
+#depart{padding:clamp(64px,10vh,110px) var(--bord) 0}
+#depart h2{font-size:clamp(32px,4.4vw,66px);margin-bottom:clamp(20px,3vw,38px)}
+.portes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ecart)}
+.portes .image{aspect-ratio:auto;height:clamp(280px,30vw,480px);overflow:hidden;text-decoration:none}
+.portes .grande{grid-column:span 2}
+.portes .image::after{content:"";position:absolute;inset:36% 0 0;background:linear-gradient(transparent,rgb(16 4 10/.62) 45%,rgb(16 4 10/.9))}
+.portes img{transition:scale 1.2s cubic-bezier(.2,.7,.2,1)}
+.portes .legende{position:absolute;z-index:1;inset:auto clamp(18px,2vw,32px) clamp(16px,1.8vw,28px);display:grid;gap:6px;line-height:1.35}
+.legende b{font:700 clamp(22px,2.1vw,34px)/1.08 "Unbounded",var(--police);letter-spacing:-.035em}
+.grande .legende b{font-size:clamp(28px,3.6vw,58px)}
+@media(hover:hover){.portes .image:hover img{scale:1.04}}
+@media(max-width:580px){.portes{grid-template-columns:repeat(2,minmax(0,1fr))}.portes .image{height:58vw;border-radius:22px}.portes .grande{height:74vw}.portes .legende{inset:auto 14px 13px}.portes .image:not(.grande) .legende span{display:none}.legende b{font-size:clamp(17px,4.9vw,24px)}}
 
 /* Le choix d'un parcours : quatre cartes, chacune avec le vrai plan de ses couloirs */
 #choix{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--barre) + 24px) var(--bord) 28px;background:rgb(12 4 8/.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:22px;animation:monter .5s cubic-bezier(.2,.8,.2,1)}
@@ -610,7 +617,8 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
 #parcours .deux .fort:hover{background:var(--ton);color:#16060b;border-color:var(--ton)}
 #parcours li.fait{opacity:.62}
 .auChoix :is(#planVisite,#aideVisite,#commandes,#fleches,.ou,#fiche){visibility:hidden}
-.enParcours .ou{max-width:46vw}
+.ou{max-width:46vw}
+@media(min-width:821px){.ou{max-width:calc(50vw - min(280px,23vw) - var(--bord) - 24px)}}      /* le mode d'emploi, au milieu, ne recouvre pas le nom de la salle */
 .enVisite:has(.enParcours) #acceleration{top:calc(var(--barre) + 88px)}
 .enVisite:has(.auChoix) #acceleration{visibility:hidden}
 #etape{margin-top:6px;font-size:16px;font-weight:600}
@@ -688,11 +696,6 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   #fiche .deux .fort{background:var(--encre)}
   #commandes{bottom:14px;width:calc(100% - 20px);justify-content:space-between;gap:6px}
   #commandes button:not(.rond){flex:1;padding:6px 8px;font-size:15px;line-height:1.15;white-space:normal}
-  #invitation{padding-inline:20px}
-  #invitation .image{aspect-ratio:4/5;max-height:none}
-  #invitation .image::after{inset:30% 0 0;background:linear-gradient(transparent,#1d040b 48%)}
-  #invitation img{height:64%;border-radius:0}
-  #invitation .legende{grid-template-columns:minmax(0,1fr);font-size:17px}
   .legende i{grid-area:auto;justify-self:start;margin-top:8px}
 }
 @media(max-height:560px) and (min-width:821px){#fiche{bottom:70px;padding-block:10px}#commandes{bottom:10px}}
