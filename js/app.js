@@ -254,7 +254,7 @@ const fonds = Fonds.creer({
 });
 for (const id of ['ouvrirFond', 'ouvrirFond2']) $(id).addEventListener('click', () => { if (moteur && moteur.prete(creation)) fonds.ouvrir(); });
 const aimer = Favoris.bouton($('aimer'), () => (creation && !OUVRAGES.includes(creation) ? creation : null));
-const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte', 'codes', 'visite', 'favoris', 'apropos', 'musique', 'monde']) $(n).hidden = n !== id; if (id !== 'musique') musique.quitter(); if (id !== 'monde') monde.quitter(); fonds.fermer(); document.body.classList.toggle('enVisite', id === 'visite'); if (id !== 'visite') visite.quitter(); if (film.actif) projeter(); loupe.quitter(); };
+const montrer = id => { for (const n of ['accueil', 'piece', 'atelier', 'carte', 'codes', 'visite', 'favoris', 'apropos', 'musique', 'monde']) $(n).hidden = n !== id; if (id !== 'musique') musique.quitter(); if (id !== 'monde') monde.quitter(); if (id !== 'codes') { codage.quitter(); essaiCode = null; } fonds.fermer(); document.body.classList.toggle('enVisite', id === 'visite'); if (id !== 'visite') visite.quitter(); if (film.actif) projeter(); loupe.quitter(); };
 const rejouer = () => { debut = performance.now(); if (calme) rendre(); };
 const ouvrir = c => {
   const deVisite = !$('visite').hidden;
@@ -395,16 +395,16 @@ const visite = (() => {
     quitter() { if (!this.active) return; refermer(); V.fermer(); enVisite = false; sonner(false); creation = null; toile.width = toile.width; },
   };
 })();
-// La page des codes : toutes les créations par salle, chacune avec la place réservée à son code.
-const codes = () => {
-  enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('codes'); peindre(ENTREE);
-  barre.situer('#codes');
-  if (!$('listeCodes').children.length) for (const s of SALLES) {
-    const sec = el('section'), h = el('h3'), lien = el('a', '', s.nom), ul = el('ul'); lien.href = '#' + s.id; h.append(lien); sec.append(h, ul);
-    for (const c of s.ids.map(trouver)) { const li = el('li'), a = el('a'), p = photo(c); a.href = '#' + c.id; const titre = el('b', '', c.nom); a.append(p, titre); if (c.artiste) titre.append(el('small', '', `${c.artiste}, ${c.date}`)); const place = el('span', 'place', 'Code coming soon'); place.id = 'code-' + c.id; li.append(a, place); ul.append(li); }
-    $('listeCodes').append(sec);
-  }
-  scrollTo({ top: 0, behavior: 'instant' }); document.title = 'Code, Fleurs en code';
+// La page « Code » : une création, ses nombres à changer, et l'image qui réagit. Elle est dans js/codage.js.
+let codage = { quitter() {} }, essaiCode = null;
+const essayer = c => {
+  peindre(salleDe(c).mur); document.documentElement.style.setProperty('--teinte', c.teinte);
+  const attend = moteur && froide(c), ok = charger(c, 0, attend) && !attend; if (attend) moteur.attendre(c).then(() => { if (creation !== c || $('codes').hidden) return; try { moteur.charger(c); } catch (e) { console.error(c.id, e); return; } debut = performance.now(); toile.style.display = 'block'; $('cadreCode').style.backgroundImage = ''; rendre(); }, e => console.error(c.id, e));
+  toile.style.display = ok ? 'block' : 'none'; toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadreCode').append(toile); $('cadreCode').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
+};
+const coder = () => {
+  const deja = !$('codes').hidden && !!essaiCode; enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; if (!deja) montrer('codes'); barre.situer('#codes');
+  codage.ouvrir(new URLSearchParams(location.hash.split('?')[1] || '').get('id')); const haut = $('cadreCode').getBoundingClientRect().top; if (!deja) scrollTo({ top: 0, behavior: 'instant' }); else if (haut < 0 || haut > innerHeight * .5) scrollBy({ top: haut - 96, behavior: calme ? 'instant' : 'smooth' }); document.title = 'Code, Fleurs en code';
 };
 // La page « About » : l'histoire du projet.
 const apropos = () => {
@@ -450,6 +450,7 @@ const CONSTRUIRE = {
   visite() {},
   musique() { musique = Musique.creer({ $, calme, contexte: () => Son.allumer(), choisir: danser }); },
   monde() { monde = Monde.creer({ $, calme, trouver, photo }); },
+  codes() { codage = Codage.creer({ $, el, calme, trouver, photo, salles: [...SALLES, VILLES], colorer: (e, texte, n) => { ecrire.remplir(e, n || '', texte); if (!n) e.firstChild.remove(); }, montrer: essayer, relancer: rejouer, changer(o) { essaiCode = { hier: enBoucle(), ...o }; palette = o.palette; graine = o.graine; if (calme) rendre(); } }); },
   atelier() { OUVRAGES.push(FLEURISTE, COMPOSITEUR, TRACE); atelier = creerAtelier(); },
 }, construites = new Set();
 let annonce = 0;
@@ -465,7 +466,7 @@ for (const n of ['pointerover', 'pointerdown', 'focusin']) document.addEventList
 const router = premier => {
   const id = location.hash.slice(1).split('?')[0]; patienter();
   if (Paquets.a(id)) { if (!Paquets.pret(id)) { patienter(id, premier); return 'attend'; } if (!construites.has(id)) { construites.add(id); CONSTRUIRE[id](); } }
-  if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { codes(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; } if (id === 'musique') { ecouter(); return; } if (id === 'monde') { voyager(); return; }
+  if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { coder(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; } if (id === 'musique') { ecouter(); return; } if (id === 'monde') { voyager(); return; }
   const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
   if (!c && !enPage && !premier && !$('accueil').hidden) return;                               // simple défilement dans la galerie
   const deCarte = !$('carte').hidden || !$('favoris').hidden && !c || !$('apropos').hidden || !$('codes').hidden || !$('visite').hidden || !$('musique').hidden || !$('monde').hidden || !!c && !enPage && !cadreDe(c), agir = () => c === ATELIER ? atelier.ouvrir() : c ? ouvrir(c) : fermer(salle);
@@ -836,8 +837,9 @@ function rendre() {
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   suivre();
   const son = Son.musique.lire() || musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
+  if (essaiCode) { const n = enBoucle(); debut += Math.min(100, n - essaiCode.hier) * (1 - essaiCode.vitesse); essaiCode.hier = n; }
   const jeu = enPage && !fige ? jeux.avancer() : null, t = force ?? (calme && !jeu?.jeu ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, vie: varier(), graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, ...jeu, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
+  moteur.rendre(t, { palette, vie: varier(), graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, ...jeu, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(essaiCode && { lettrage: essaiCode.lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
 }
 addEventListener('peinture', () => { if (calme) rendre(); });          // sans boucle, un tableau dont les coups de pinceau arrivent tard doit être redessiné
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));

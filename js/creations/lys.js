@@ -263,9 +263,9 @@ function preparer(gl, { programme, plein, vide, VS_PLEIN }) {
   const dessinePetale = maille(56, 22), dessineRuban = maille(40, 4);
   let scene = null, graineActuelle = null;
 
-  return function dessiner(t, { graine = 0, palette = 'rose', souris = [0, 0], angle = [0, 0] } = {}) {
+  const moi = this; return function dessiner(t, { graine = 0, palette = 'rose', souris = [0, 0], angle = [0, 0] } = {}) {
     if (graine !== graineActuelle) { scene = composer(graine); graineActuelle = graine; }
-    const P = PALETTES[palette], VENT = 5;
+    const P = moi.palettes[palette], VENT = 5;
     const vent = y => VENT * Math.sin(t * .7 + y * .006) * ((632 - y) / 632) ** 2;
 
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);

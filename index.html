@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="stylesheet" href="style.css?v=64">
 </head>
 <body>
 <header id="barre">
@@ -164,8 +164,16 @@
 </main>
 
 <main id="codes" hidden>
-  <header><h2 id="titreCodes" tabindex="-1">Code</h2><p>Every creation will soon have its code here, ready to copy. In the meantime, click an image to open it, or a room’s name to visit it.</p></header>
-  <div id="listeCodes"></div>
+  <header><h2 id="titreCodes" tabindex="-1">Code</h2><p>Change a number, watch the image react.</p></header>
+  <div class="paillasse">
+    <details id="choixCode" open><summary>Choose a creation</summary><div id="listeCodes"></div></details>
+    <div id="cadreCode" class="image"></div>
+    <section id="carteCode" aria-labelledby="nomCode">
+      <h3 id="nomCode"></h3>
+      <div id="blocsCode"></div>
+      <div class="deux"><button id="remettreCode" type="button">Reset</button><a id="versCreation" class="bouton" href="#rose">Open its page</a></div>
+    </section>
+  </div>
 </main>
 
 <main id="favoris" hidden>
@@ -377,23 +385,23 @@
 <div id="patience" role="status" hidden><span></span><button type="button" class="bouton">Try again</button></div>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=63"></script>
-<script src="js/moteur.js?v=63"></script>
-<script src="js/catalogue.js?v=63"></script>
-<script src="js/paquets.js?v=63"></script>
-<script src="js/atelier.js?v=63"></script>
-<script src="js/titre.js?v=63"></script>
-<script src="js/sens.js?v=63"></script>
-<script src="js/orchestre.js?v=63"></script>
-<script src="js/son.js?v=63"></script>
-<script src="js/heure.js?v=63"></script>
-<script src="js/envers.js?v=63"></script>
-<script src="js/loupe.js?v=63"></script>
-<script src="js/textes.js?v=63"></script>
-<script src="js/barre.js?v=63"></script>
-<script src="js/favoris.js?v=63"></script>
-<script src="js/fonds.js?v=63"></script>
-<script src="js/acceleration.js?v=63"></script>
-<script src="js/app.js?v=63"></script>
+<script src="js/vivant.js?v=64"></script>
+<script src="js/moteur.js?v=64"></script>
+<script src="js/catalogue.js?v=64"></script>
+<script src="js/paquets.js?v=64"></script>
+<script src="js/atelier.js?v=64"></script>
+<script src="js/titre.js?v=64"></script>
+<script src="js/sens.js?v=64"></script>
+<script src="js/orchestre.js?v=64"></script>
+<script src="js/son.js?v=64"></script>
+<script src="js/heure.js?v=64"></script>
+<script src="js/envers.js?v=64"></script>
+<script src="js/loupe.js?v=64"></script>
+<script src="js/textes.js?v=64"></script>
+<script src="js/barre.js?v=64"></script>
+<script src="js/favoris.js?v=64"></script>
+<script src="js/fonds.js?v=64"></script>
+<script src="js/acceleration.js?v=64"></script>
+<script src="js/app.js?v=64"></script>
 </body>
 </html>

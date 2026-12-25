@@ -6,6 +6,7 @@ window.Paquets = (() => {
   const PAGES = {
     musique: ['js/platine.js', 'js/musique.js'],
     jeux: ['js/jouer.js'],
+    codes: ['js/codage.js'],
     monde: ['js/terres.js', 'js/monde.js'],
     visite: ['js/statues.js', 'js/parcours.js', 'js/visite.js', 'js/platine.js', 'js/musique.js'],
     atelier: ['js/flore.js', 'js/relief.js', 'js/creations/bouquet.js', 'js/bouquetier.js', 'js/fleuriste.js', 'js/compositeur.js', 'js/trace.js'],

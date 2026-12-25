@@ -71,16 +71,17 @@ const fleur = d => mise(d, {
   astuce: d.astuce || 'Click to make it close and bloom again, drag to turn around it.', source: d.composer.toString() + '\n' + d.motif.trim() + '\n' + VS_PETALE,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, additif, maille, rubans }) {
     const fond = programme(VS_PLEIN, ENTETE + d.fond), devant = d.devant && programme(VS_PLEIN, ENTETE + d.devant), petale = programme(VS_PETALE, FS_PETALE.replace('BRUIT', BRUIT).replace('MOTIF', d.motif)), grain = programme(VS_GRAIN.replace('GESTE', d.geste || SANS_GESTE), FS_GRAIN.replace('TEINTE', d.teintes || 'vec3 teinte(float k, float g, float x){ return k < .5 ? uC : k < 1.5 ? uB : uD; }'));
-    const m = maille(...(d.finesse || [16, 12])), tP = gl.createBuffer(), tG = gl.createBuffer(), vG = gl.createVertexArray(), bois = rubans(); let g0 = null, v0, nP = 0, nG = 0, tetes = [];
+    const m = maille(...(d.finesse || [16, 12])), tP = gl.createBuffer(), tG = gl.createBuffer(), vG = gl.createVertexArray(), bois = rubans(); let g0 = null, v0, r0, nP = 0, nG = 0, tetes = [];
     const brancher = (vao, tampon, n) => { gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, tampon); for (let i = 0; i < n; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, n * 16, i * 16); gl.vertexAttribDivisor(i + 1, 1); } };
     brancher(m.vao, tP, 4); brancher(vG, tG, 3);
     return (t, o) => {
-      if (g0 !== o.graine || v0 !== d.version) {
-        v0 = d.version; g0 = o.graine; const P = [], G = [], tiges = []; tetes = []; const r = Moteur.hasard(g0 * 7 + 3), j = a => (r() * 2 - 1) * a;
+      const regle = this.regle;   // les nombres changés dans la page « Code »
+      if (g0 !== o.graine || v0 !== d.version || r0 !== regle) {
+        v0 = d.version; r0 = regle; g0 = o.graine; const P = [], G = [], tiges = []; tetes = []; const r = Moteur.hasard(g0 * 7 + 3), j = a => (r() * 2 - 1) * a;
         const L = {
           r, j, v: g0 ? 1 : 0,
           tete(x, y, s, lacet = 0, tang = 0, o = {}) { tetes.push({ x, y, z: 0, s, lacet, tang, roulis: 0, retard: 0, duree: 2.6, suit: 1, bal: 1, ...o }); return tetes.length - 1; },
-          petale(k, az, ouv, courbe, long, large, o = {}) { P.push(k, az, o.r || 0, o.h || 0, ouv, courbe, long, large, o.creux ?? .6, o.onde ?? .3, o.forme ?? 1.2, o.pointe ?? .7, o.ne ?? 0, r(), o.type || 0, 0); },
+          petale(k, az, ouv, courbe, long, large, o = {}) { if (regle && !o.type) { az *= (regle.turn ?? 137.5) / 137.5; ouv *= regle.open; long *= regle.length; } P.push(k, az, o.r || 0, o.h || 0, ouv, courbe, long, large, o.creux ?? .6, o.onde ?? .3, o.forme ?? 1.2, o.pointe ?? .7, o.ne ?? 0, r(), o.type || 0, 0); },
           grain(k, A, B, ra, rb, type = 0, g = r()) { G.push(...A, ra, ...B, rb, type, k, g, 0); },
           feuille(x, y, long, large, lacet, tang, roulis, o = {}) { const k = L.tete(x, y, 1, lacet, tang, { roulis, suit: 0, bal: .4, retard: .3, ...o }); L.petale(k, 0, 1.45, o.courbe ?? .35, long, large, { creux: .5, onde: o.onde ?? .25, forme: .85, pointe: 1, type: 9 }); return k; },
           tige(a, b, c, l0, l1, rgb = [.16, .36, .14], t = 0, d = 1.6) { if (a[1] >= 630) { const k = 380 / Math.max(40, a[1] - b[1]), p = [a[0] - (b[0] - a[0]) * k * .5, a[1] + 380]; tiges.push({ a: p, b: [a[0] - (b[0] - a[0]) * k * .42, a[1] + 170], c: a, l: [l0 * 1.08, l0], rgb, t: 0, d: .2 }); }   // la tige continue sous le cadre, pour les écrans tout en hauteur
@@ -136,12 +137,12 @@ const arbre = d => mise(d, {
   astuce: d.astuce || 'Click to shake the branches, move the mouse to change the wind.', source: d.composer.toString() + '\n' + d.feuille.trim() + '\n' + VS_FEUILLE,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, BRUIT, communs, alpha, rubans }) {
     const fond = programme(VS_PLEIN, ENTETE + d.fond), devant = d.devant && programme(VS_PLEIN, ENTETE + d.devant), fs = FS_FEUILLE.replace('FEUILLE', d.feuille), feuille = programme(VS_FEUILLE, fs), chute = d.chute && programme(VS_CHUTE.replace('BRUIT', BRUIT), fs);
-    const bois = rubans(), vao = gl.createVertexArray(), tampon = gl.createBuffer(); let g0 = null, nb = 0;
+    const bois = rubans(), vao = gl.createVertexArray(), tampon = gl.createBuffer(); let g0 = null, r0, nb = 0;
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, tampon); for (const i of [0, 1]) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, 4, gl.FLOAT, false, 32, i * 16); gl.vertexAttribDivisor(i + 1, 1); }
     return (t, o) => {
-      if (g0 !== o.graine) {
-        g0 = o.graine; const r = Moteur.hasard(g0 * 5 + 11), j = a => (r() * 2 - 1) * a, branches = [], feuilles = [];
-        const L = { r, j, v: g0 ? 1 : 0, branche(a, b, c, l0, l1, rgb, t = 0, d = 1) { branches.push({ a, b, c, l: [l0, l1], rgb, t, d }); }, feuille(x, y, taille, ne, angle = r() * 6.28, teinte = r(), type = 0, souple = 0) { feuilles.push([x, y, taille, ne, angle, teinte, type, souple]); } };
+      if (g0 !== o.graine || r0 !== this.regle) {
+        g0 = o.graine; r0 = this.regle; const r = Moteur.hasard(g0 * 5 + 11), j = a => (r() * 2 - 1) * a, branches = [], feuilles = [];
+        const L = { r, j, v: g0 ? 1 : 0, ecart: this.regle ? this.regle.spread : 1, branche(a, b, c, l0, l1, rgb, t = 0, d = 1) { branches.push({ a, b, c, l: [l0, l1], rgb, t, d }); }, feuille(x, y, taille, ne, angle = r() * 6.28, teinte = r(), type = 0, souple = 0) { feuilles.push([x, y, taille, ne, angle, teinte, type, souple]); } };
         d.composer(L, g0); if (d.trier) feuilles.sort((a, b) => a[5] - b[5]); bois.remplir(branches); nb = feuilles.length; gl.bindBuffer(gl.ARRAY_BUFFER, tampon); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(feuilles.flat()), gl.STATIC_DRAW);
       }
       const u = communs(t, o, this.palettes[o.palette]), force = (d.vent ?? 8) * u.uVent * (1 + 1.2 * Math.abs(u.uSouris[0])); Object.assign(u, { uForce: force, uEau: d.eau || 0 });
@@ -162,7 +163,7 @@ const pousser = (L, x, y, angle, long, large, n, t, o) => {
   L.branche([x, y], [xm, ym], [x2, y2], large, fin, o.bois.map(v => v * f), t, d);
   if (o.long && n <= (o.des ?? 2)) o.long(x, y, x2, y2, t, n);
   if (n <= 0) return o.bout && o.bout(x2, y2, a2, t + d);
-  const m = n > 1 && r() < (o.trois ?? .35) ? 3 : 2, e = o.ecart ?? .55;
+  const m = n > 1 && r() < (o.trois ?? .35) ? 3 : 2, e = (o.ecart ?? .55) * L.ecart;
   for (let i = 0; i < m; i++) { let a = a2 + (i - (m - 1) / 2) * e * (m > 2 ? .85 : 1.15) + j(.2); a += (-1.571 - a) * (o.monte ?? .08); pousser(L, x2, y2, a, long * ((o.court ?? .78) + j(.08)), fin * (.72 + .2 * r()), n - 1, t + d * .8, o); }
 };
 // Une scène peinte pixel par pixel, avec par-dessus des essaims : lanternes, lucioles, étincelles, pluie...
