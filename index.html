@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fleurs en code</title>
-<meta name="claude:search" content="Gallery of animated illustrations drawn entirely in code, also open as a virtual 3D museum tour, in nine rooms: garden (grand bouquet, lilies, rose, sunflowers, lotus, orchid, poppies, dahlia, dandelion, tulips, butterflies), bouquets (peonies, tulips, roses, sunflowers and six florist combinations with calla lilies, anthuriums, orchids, chrysanthemums, hydrangeas), trees (thousand-year-old tree, cherry, willow, maple, wisteria, baobab, bonsai, palms, birches, Christmas tree), water (great reef, whale, sea turtle, big wave, coral reef, dolphins, octopus, koi, seahorse, jellyfish), landscapes you can circle in 3D (Mont Blanc, Mount Fuji, Kilimanjaro, the open sea, Amazon rainforest, Sahara, Grand Canyon, Norwegian fjord, Ha Long Bay, Iguazu Falls), animals (savanna, dragon, lion, fox, peacock, owl, panda, elephant, parrot, cat), sky (solar system, hot-air balloons, Saturn, northern lights, eclipse, black hole, Earth, thunderstorm, rocket, galaxy), night (city of lights, lanterns, haunted castle, funfair, city in the rain, night train, lighthouse, campfire, fireflies, fireworks) and paintings (The Starry Night, The Great Wave, Mona Lisa, The Scream, Girl with a Pearl Earring, The Kiss, Stańczyk, Wanderer above the Sea of Fog, Impression Sunrise), painted stroke by stroke and then opened up in 3D. Change their colors, generate new ones and play with them.">
+<meta name="claude:search" content="Gallery of animated illustrations drawn entirely in code, also open as a virtual 3D museum with four themed tours, in nine rooms: garden (grand bouquet, lilies, rose, sunflowers, lotus, orchid, poppies, dahlia, dandelion, tulips, butterflies), bouquets (peonies, tulips, roses, sunflowers and six florist combinations with calla lilies, anthuriums, orchids, chrysanthemums, hydrangeas), trees (thousand-year-old tree, cherry, willow, maple, wisteria, baobab, bonsai, palms, birches, Christmas tree), water (great reef, whale, sea turtle, big wave, coral reef, dolphins, octopus, koi, seahorse, jellyfish), landscapes you can circle in 3D (Mont Blanc, Mount Fuji, Kilimanjaro, the open sea, Amazon rainforest, Sahara, Grand Canyon, Norwegian fjord, Ha Long Bay, Iguazu Falls), animals (savanna, dragon, lion, fox, peacock, owl, panda, elephant, parrot, cat), sky (solar system, hot-air balloons, Saturn, northern lights, eclipse, black hole, Earth, thunderstorm, rocket, galaxy), night (city of lights, lanterns, haunted castle, funfair, city in the rain, night train, lighthouse, campfire, fireflies, fireworks) and paintings (The Starry Night, The Great Wave, Mona Lisa, The Scream, Girl with a Pearl Earring, The Kiss, Stańczyk, Wanderer above the Sea of Fog, Impression Sunrise), painted stroke by stroke and then opened up in 3D. Change their colors, generate new ones and play with them.">
 <meta name="description" content="Pick an image and watch code draw it.">
 <meta property="og:title" content="Fleurs en code">
 <meta property="og:description" content="Living images, drawn character by character. Blow on them, catch them, give them away.">
@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <header id="barre">
@@ -64,7 +64,7 @@
     </div>
   </section>
   <section id="invitation" class="salle" data-mur="#4f0d1a" data-lien="visite">
-    <a class="image" href="#visite"><img src="img/visite.jpg" alt="The 3D museum hall, with doors to the rooms around a flower of light" width="1600" height="800" loading="lazy"><span class="legende"><b>Step into the museum</b><span>Wander through eight rooms in 3D, with eighty images hanging on the walls.</span><i>Start the tour</i></span></a>
+    <a class="image" href="#visite"><img src="img/visite.jpg" alt="The 3D museum hall, with doors to the rooms around a flower of light" width="1600" height="800" loading="lazy"><span class="legende"><b>Step into the museum</b><span>Follow one of four themed tours, or wander through eight rooms in 3D with eighty images on the walls.</span><i>Start the tour</i></span></a>
   </section>
   <section id="jouer" class="salle" data-mur="#6d2410">
     <header><h2>They react to you</h2><p>Three ways to play with them, right now.</p></header>
@@ -89,7 +89,7 @@
 
 <main id="visite" hidden>
   <div id="musee" tabindex="0" role="group" aria-labelledby="titreVisite" aria-describedby="aideVisite"></div>
-  <div class="ou"><h2 id="titreVisite" tabindex="-1">Museum tour</h2><p id="lieu" role="status">The hall</p></div>
+  <div class="ou"><h2 id="titreVisite" tabindex="-1">Museum tour</h2><p id="lieu" role="status">The hall</p><p id="etape"></p></div>
   <nav id="planVisite" aria-label="Museum map"></nav>
   <p id="aideVisite"></p>
   <div id="fleches" role="group" aria-label="Move around the museum"><p aria-hidden="true"></p><div class="disque"></div></div>
@@ -99,10 +99,15 @@
   </section>
   <div id="commandes">
     <button id="oeuvreAvant" class="rond" type="button" aria-label="Previous artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5"/></svg></button>
+    <button id="autresParcours" type="button">Choose a tour</button>
     <button id="guider" type="button" aria-pressed="false">Guided tour</button>
     <button id="ambianceVisite" type="button" aria-pressed="false">Play ambient sound</button>
     <button id="oeuvreApres" class="rond" type="button" aria-label="Next artwork"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5"/></svg></button>
   </div>
+  <section id="choix" aria-labelledby="titreChoix" hidden>
+    <div class="entete"><div><h2 id="titreChoix" tabindex="-1">Choose your tour</h2><p id="texteChoix"></p></div><button id="libre" type="button">Wander freely</button></div>
+    <ul id="parcours"></ul>
+  </section>
   <div id="sansVisite" hidden><p>The 3D tour needs WebGL 2, which is turned off in this browser. All the images are waiting for you in the gallery.</p><a class="fort" href="#jardin">Go to the gallery</a></div>
 </main>
 
@@ -343,68 +348,69 @@
 <canvas id="toile" role="img"></canvas>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=49"></script>
-<script src="js/moteur.js?v=49"></script>
-<script src="js/creations/tableaux.js?v=49"></script>
-<script src="js/creations/lys.js?v=49"></script>
-<script src="js/creations/terre.js?v=49"></script>
-<script src="js/creations/papillon.js?v=49"></script>
-<script src="js/creations/meduse.js?v=49"></script>
-<script src="js/creations/galaxie.js?v=49"></script>
-<script src="js/creations/koi.js?v=49"></script>
-<script src="js/creations/baleine.js?v=49"></script>
-<script src="js/creations/cerisier.js?v=49"></script>
-<script src="js/creations/aurore.js?v=49"></script>
-<script src="js/creations/artifice.js?v=49"></script>
-<script src="js/creations/dragon.js?v=49"></script>
-<script src="js/creations/renard.js?v=49"></script>
-<script src="js/flore.js?v=49"></script>
-<script src="js/faune.js?v=49"></script>
-<script src="js/relief.js?v=49"></script>
-<script src="js/chair.js?v=49"></script>
-<script src="js/creations/fleurs.js?v=49"></script>
-<script src="js/creations/bouquet.js?v=49"></script>
-<script src="js/bouquetier.js?v=49"></script>
-<script src="js/creations/bouquets.js?v=49"></script>
-<script src="js/creations/millenaire.js?v=49"></script>
-<script src="js/creations/barriere.js?v=49"></script>
-<script src="js/creations/systeme.js?v=49"></script>
-<script src="js/creations/metropole.js?v=49"></script>
-<script src="js/creations/savane.js?v=49"></script>
-<script src="js/reliefs.js?v=49"></script>
-<script src="js/paysage.js?v=49"></script>
-<script src="js/creations/montagnes.js?v=49"></script>
-<script src="js/creations/natures.js?v=49"></script>
-<script src="js/ville.js?v=49"></script>
-<script src="js/creations/villes1.js?v=49"></script>
-<script src="js/creations/villes2.js?v=49"></script>
-<script src="js/creations/villes3.js?v=49"></script>
-<script src="js/creations/villes4.js?v=49"></script>
-<script src="js/creations/arbres.js?v=49"></script>
-<script src="js/creations/nuits.js?v=49"></script>
-<script src="js/creations/animaux.js?v=49"></script>
-<script src="js/creations/eaux.js?v=49"></script>
-<script src="js/creations/ciels.js?v=49"></script>
-<script src="js/atelier.js?v=49"></script>
-<script src="js/fleuriste.js?v=49"></script>
-<script src="js/trace.js?v=49"></script>
-<script src="js/titre.js?v=49"></script>
-<script src="js/sens.js?v=49"></script>
-<script src="js/orchestre.js?v=49"></script>
-<script src="js/son.js?v=49"></script>
-<script src="js/heure.js?v=49"></script>
-<script src="js/envers.js?v=49"></script>
-<script src="js/loupe.js?v=49"></script>
-<script src="js/textes.js?v=49"></script>
-<script src="js/visite.js?v=49"></script>
-<script src="js/barre.js?v=49"></script>
-<script src="js/favoris.js?v=49"></script>
-<script src="js/fonds.js?v=49"></script>
-<script src="js/acceleration.js?v=49"></script>
-<script src="js/platine.js?v=49"></script>
-<script src="js/musique.js?v=49"></script>
-<script src="js/terres.js?v=49"></script>
-<script src="js/monde.js?v=49"></script>
-<script src="js/app.js?v=49"></script>
+<script src="js/vivant.js?v=50"></script>
+<script src="js/moteur.js?v=50"></script>
+<script src="js/creations/tableaux.js?v=50"></script>
+<script src="js/creations/lys.js?v=50"></script>
+<script src="js/creations/terre.js?v=50"></script>
+<script src="js/creations/papillon.js?v=50"></script>
+<script src="js/creations/meduse.js?v=50"></script>
+<script src="js/creations/galaxie.js?v=50"></script>
+<script src="js/creations/koi.js?v=50"></script>
+<script src="js/creations/baleine.js?v=50"></script>
+<script src="js/creations/cerisier.js?v=50"></script>
+<script src="js/creations/aurore.js?v=50"></script>
+<script src="js/creations/artifice.js?v=50"></script>
+<script src="js/creations/dragon.js?v=50"></script>
+<script src="js/creations/renard.js?v=50"></script>
+<script src="js/flore.js?v=50"></script>
+<script src="js/faune.js?v=50"></script>
+<script src="js/relief.js?v=50"></script>
+<script src="js/chair.js?v=50"></script>
+<script src="js/creations/fleurs.js?v=50"></script>
+<script src="js/creations/bouquet.js?v=50"></script>
+<script src="js/bouquetier.js?v=50"></script>
+<script src="js/creations/bouquets.js?v=50"></script>
+<script src="js/creations/millenaire.js?v=50"></script>
+<script src="js/creations/barriere.js?v=50"></script>
+<script src="js/creations/systeme.js?v=50"></script>
+<script src="js/creations/metropole.js?v=50"></script>
+<script src="js/creations/savane.js?v=50"></script>
+<script src="js/reliefs.js?v=50"></script>
+<script src="js/paysage.js?v=50"></script>
+<script src="js/creations/montagnes.js?v=50"></script>
+<script src="js/creations/natures.js?v=50"></script>
+<script src="js/ville.js?v=50"></script>
+<script src="js/creations/villes1.js?v=50"></script>
+<script src="js/creations/villes2.js?v=50"></script>
+<script src="js/creations/villes3.js?v=50"></script>
+<script src="js/creations/villes4.js?v=50"></script>
+<script src="js/creations/arbres.js?v=50"></script>
+<script src="js/creations/nuits.js?v=50"></script>
+<script src="js/creations/animaux.js?v=50"></script>
+<script src="js/creations/eaux.js?v=50"></script>
+<script src="js/creations/ciels.js?v=50"></script>
+<script src="js/atelier.js?v=50"></script>
+<script src="js/fleuriste.js?v=50"></script>
+<script src="js/trace.js?v=50"></script>
+<script src="js/titre.js?v=50"></script>
+<script src="js/sens.js?v=50"></script>
+<script src="js/orchestre.js?v=50"></script>
+<script src="js/son.js?v=50"></script>
+<script src="js/heure.js?v=50"></script>
+<script src="js/envers.js?v=50"></script>
+<script src="js/loupe.js?v=50"></script>
+<script src="js/textes.js?v=50"></script>
+<script src="js/parcours.js?v=50"></script>
+<script src="js/visite.js?v=50"></script>
+<script src="js/barre.js?v=50"></script>
+<script src="js/favoris.js?v=50"></script>
+<script src="js/fonds.js?v=50"></script>
+<script src="js/acceleration.js?v=50"></script>
+<script src="js/platine.js?v=50"></script>
+<script src="js/musique.js?v=50"></script>
+<script src="js/terres.js?v=50"></script>
+<script src="js/monde.js?v=50"></script>
+<script src="js/app.js?v=50"></script>
 </body>
 </html>

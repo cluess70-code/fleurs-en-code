@@ -5,8 +5,8 @@ import base64, io, json, pathlib
 from PIL import Image
 
 racine = pathlib.Path(__file__).resolve().parent.parent
-sauf = {'partage', 'atelier', 'exemple-chat', 'visite',  # et les villes, qui ne sont pas dans le musée
-        'paris', 'londres', 'rome', 'lecaire', 'newyork', 'rio', 'tokyo', 'pekin', 'sydney', 'istanbul', 'bouquet-automne', 'bouquet-corail', 'bouquet-lilas', 'bouquet-pivoines', 'bouquet-soleil', 'bouquet-tulipes', 'bouquet-prune', 'bouquet-roses', 'bouquet-baies', 'bouquet-tournesols',
+sauf = {'partage', 'atelier', 'exemple-chat', 'visite',  # et ce qui n'est pas dans le musée : les villes et deux bouquets
+        'paris', 'londres', 'rome', 'lecaire', 'newyork', 'rio', 'tokyo', 'pekin', 'sydney', 'istanbul', 'bouquet-lilas', 'bouquet-roses',
         'moscou', 'barcelone', 'dubai', 'singapour', 'sanfrancisco', 'athenes', 'venise', 'agra', 'bangkok', 'lecap'}
 images = {}
 for f in sorted((racine / 'img').glob('*.jpg')):

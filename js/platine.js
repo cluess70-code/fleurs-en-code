@@ -121,5 +121,22 @@ window.Platine = (() => {
   // L'état exact à une mesure donnée, comme si on avait tout écouté depuis le début.
   const etatA = (m, mesure) => { const L = depart(m); for (const g of m.gestes) if (g[0] < mesure) { appliquer(L, g); for (const l of L) pentes(l, mesure); } for (const l of L) if (l.ecrite) l.sonne = Math.min(l.sonne, mesure); return L; };
 
-  return { creer, lire, couper, depart, appliquer, pentes, etatA, FRAPPES, TAPE, lireNote, lireAccord };
+  // Joue un morceau entier sans montrer son code : la musique d'un parcours du musée. « coup » donne l'instant du dernier coup de grosse caisse.
+  const jouer = (ctx, m, mesure = 0) => {
+    const lignes = etatA(m, mesure), s16 = 15 / m.tempo, table = creer(ctx, ctx.destination); let pas = mesure * 16, quand = ctx.currentTime + .15, coup = -9, coups = []; table.temps(s16, m.tempo);
+    const lireTout = n => { for (const l of lignes) if (l.ecrite) l.partition = lire(l, n); }; lireTout(mesure); for (const l of lignes) table.regler(l, ctx.currentTime, true);
+    const avancer = () => {
+      if (quand < ctx.currentTime - .3) quand = ctx.currentTime + .05;
+      while (quand < ctx.currentTime + .25) {
+        const n = Math.floor(pas / 16), q = pas % 16, t = quand + (q % 2 ? m.swing * s16 : 0);
+        if (!q) { if (n >= m.fin) { const L = etatA(m, m.reprise); lignes.forEach((l, i) => Object.assign(l, L[i])); pas = m.reprise * 16; lireTout(m.reprise); continue; } for (const g of m.gestes) if (g[0] === n) appliquer(lignes, g); lireTout(n); }
+        for (const l of lignes) { if (l.pentes) pentes(l, pas / 16); if (!(q % 2)) table.regler(l, quand); }
+        for (const l of lignes) if (l.ecrite && !l.coupee && l.sonne <= n) for (const e of l.partition || []) if (Math.abs(e.pas - q) < .01) { table.jouer(l, e, t, lignes); if (l.instrument === 'kick') coups.push(t); }
+        quand += s16; pas++;
+      }
+    };
+    const minuteur = setInterval(avancer, 30), veiller = () => { document.hidden ? ctx.suspend() : ctx.resume(); }; document.addEventListener('visibilitychange', veiller); avancer();
+    return { arreter() { clearInterval(minuteur); document.removeEventListener('visibilitychange', veiller); table.fermer(); }, get coup() { while (coups.length && coups[0] <= ctx.currentTime) coup = coups.shift(); return ctx.currentTime - coup; } };
+  };
+  return { creer, jouer, lire, couper, depart, appliquer, pentes, etatA, FRAPPES, TAPE, lireNote, lireAccord };
 })();

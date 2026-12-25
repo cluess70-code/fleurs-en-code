@@ -1,0 +1,65 @@
+{
+ "choix": {
+  "titre": "Choisis ta visite",
+  "texte": "Quatre façons de traverser le musée. Chacune a ses couloirs, son allure et sa musique.",
+  "libre": "Se promener librement",
+  "musique": "Commencer en musique",
+  "silence": "Commencer en silence",
+  "fin": "C'était … . Choisis-en une autre, ou promène-toi dans tout le musée."
+ },
+ "nuit": {
+  "nom": "Du crépuscule à l'aube",
+  "phrase": "Traverse une nuit entière, des dernières lueurs du soir au lever du soleil.",
+  "rythme": "Lent et calme",
+  "plan": "Un zigzag de couloirs bas et sombres",
+  "musique": "un piano doux parmi les grillons",
+  "salles": [
+   "Dernières lueurs",
+   "Lumières de la ville",
+   "Le bois endormi",
+   "Minuit",
+   "Premières lueurs"
+  ]
+ },
+ "eau": {
+  "nom": "Au fil de l'eau",
+  "phrase": "Pars d'une cascade, suis la rivière jusqu'à la mer, puis descends tout au fond.",
+  "rythme": "Fluide",
+  "plan": "Une spirale qui tourne toujours à droite",
+  "musique": "une harpe qui ne s'arrête jamais",
+  "salles": [
+   "La source",
+   "L'étang",
+   "La côte",
+   "Le large",
+   "Les profondeurs"
+  ]
+ },
+ "couleurs": {
+  "nom": "Pleines couleurs",
+  "phrase": "Des plumes, des flammes, une fête foraine. Que du vif, l'un après l'autre, à bonne allure.",
+  "rythme": "Rapide et énergique",
+  "plan": "De grandes halles lumineuses à la suite",
+  "musique": "de la house française, et le sol danse avec elle",
+  "salles": [
+   "Plumes",
+   "Flammes",
+   "Le récif",
+   "La fête foraine",
+   "Le bouquet final"
+  ]
+ },
+ "jardin": {
+  "nom": "Une année au jardin",
+  "phrase": "Quatre cours, quatre saisons, et tu termines juste à côté du point de départ.",
+  "rythme": "Une promenade tranquille",
+  "plan": "Quatre cours carrées en boucle",
+  "musique": "une valse, jouée autrement à chaque saison",
+  "salles": [
+   "Printemps",
+   "Été",
+   "Automne",
+   "Hiver"
+  ]
+ }
+}
