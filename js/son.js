@@ -1,7 +1,7 @@
 // Les ambiances : aucun enregistrement, chaque son est fabriqué ici avec des ondes et du bruit. Rien ne joue sans un clic.
 // Règle : chaque création a une ambiance dans son thème (PROPRES, plus bas), avec les instruments de js/orchestre.js.
 window.Son = (() => {
-  let ctx = null, sortie, salle, blanc, groupe = null; const hz = n => 440 * 2 ** ((n - 69) / 12), au = (a, b) => a + Math.random() * (b - a), parmi = l => l[Math.floor(Math.random() * l.length)];
+  let ctx = null, sortie, salle, blanc, groupe = null, gestes = null; const hz = n => 440 * 2 ** ((n - 69) / 12), au = (a, b) => a + Math.random() * (b - a), parmi = l => l[Math.floor(Math.random() * l.length)];
   const allumer = () => {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)(); sortie = ctx.createGain(); sortie.gain.value = 1.8; const limite = ctx.createDynamicsCompressor(); limite.threshold.value = -14; limite.ratio.value = 5; sortie.connect(limite).connect(ctx.destination);
@@ -214,11 +214,20 @@ window.Son = (() => {
       return { bande, fort };
     },
   };
-  document.addEventListener('visibilitychange', () => { if (ctx && groupe) document.hidden ? ctx.suspend() : ctx.resume(); });
+  document.addEventListener('visibilitychange', () => { if (ctx && (groupe || gestes)) document.hidden ? ctx.suspend() : ctx.resume(); });
   return {
     musique, allumer,
     scene(id, salleId) { allumer(); if (groupe) groupe.eteindre(); const G = groupe = nouveau(FORCES[id]); G.id = id; for (const [nom, o] of PROPRES[id] || SALLES[salleId] || JARDIN) nom === 'souvent' ? G.souvent(t => o.f(G, t), o.min, o.max, au(.8, 2)) : I[nom](G, o); return G; },
     clic(id) { if (!groupe) return; if (CLICS[id]) CLICS[id](groupe); else for (const i of [0, 1, 2]) I.note(groupe, { n: 74 + [0, 5, 10][i] + parmi([0, 2]), t: ctx.currentTime + i * .07, v: .07, long: 2 }); },
-    taire() { if (groupe) groupe.eteindre(); groupe = null; }, get actif() { return !!groupe; }, get contexte() { return ctx; }, get sortie() { return sortie; }, PROPRES, SALLES, FORCES, O,
+    // Les petits bruits des gestes. Ils ne viennent qu'après un toucher du visiteur.
+    geste(nom, x = 288) {
+      allumer(); const G = gestes ||= nouveau(1.5), t = ctx.currentTime + .01, p = Math.max(-.8, Math.min(.8, x / 288 - 1)), n = (...l) => l.forEach(([m, d, v, i = 'celesta']) => O.jouer(G, i, { n: m, t: t + d, v, p })), bruit = (f, long, v, monte = .02) => { const s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = blanc; s.loop = true; fi.type = 'bandpass'; fi.frequency.value = f; fi.Q.value = .8; enveloppe(g, t, monte, 0, long, v); s.connect(fi).connect(g).connect(G.g); G.jouer(s, t, t + monte + long + .05); };
+      ({ eau: () => { for (let i = 0; i < 5; i++) { const f = au(700, 1900); I.glisse(G, { de: f, a: f * 1.6, t: t + i * .05, long: .05, v: au(.01, .03), monte: .004, p }); } }, goutte: () => I.glisse(G, { de: 520, a: 1150, t, long: .10, v: .07, monte: .004, p }), ploc: () => { I.glisse(G, { de: 340, a: 820, t, long: .09, v: .10, monte: .003, p }); bruit(1800, .08, .05, .004); }, bulle: () => { for (let i = 0; i < 3; i++) { const f = au(300, 700); I.glisse(G, { de: f, a: f * 2, t: t + i * .07, long: .07, v: .04, monte: .006, p }); } },
+        eclat: () => n([72, 0, .10], [76, .08, .10], [79, .16, .10], [84, .26, .11]), clochette: () => n([parmi([72, 74, 76, 79, 81, 84]), 0, .09]), feu: () => { I.grondement(G, { t, v: .30, f: 120, long: 1.5 }); }, siffle: () => I.glisse(G, { de: 700, a: 2100, t, long: .75, v: .018, monte: .1, p }), boum: () => I.grondement(G, { t, v: .30, f: 110, long: 1.9 }), tonnerre: () => I.grondement(G, { t, v: .45, f: 95, long: 3 }),
+        feuilles: () => bruit(3600, .5, .06, .12), fourrure: () => bruit(1500, .30, .035, .12), vent: () => bruit(600, .8, .08, .3), gratte: () => bruit(4600, .16, .06, .02), pinceau: () => bruit(2300, .22, .03, .06), paf: () => bruit(900, .20, .22, .004), croque: () => { for (const d of [0, .14, .27]) O.jouer(G, 'claque', { t: t + d, v: .10, p }); }, toc: () => O.jouer(G, 'bois', { t, v: .22, p }), ciseaux: () => { for (const d of [0, .07]) O.jouer(G, 'clave', { t: t + d, v: .06, p }); }, ailes: () => { for (let i = 0; i < 7; i++) setTimeout(() => bruit(1100, .05, .05, .012), i * 62); }, bruleur: () => bruit(420, .9, .20, .1), compte: () => n([72, 0, .16, 'cloche']),
+        ronron: () => { for (let i = 0; i < 26; i++) { const s = ctx.createBufferSource(), fi = ctx.createBiquadFilter(), g = ctx.createGain(), d = i * .042; s.buffer = blanc; fi.type = 'lowpass'; fi.frequency.value = 230; enveloppe(g, t + d, .008, 0, .03, .30 * Math.sin(Math.PI * (i + .5) / 26)); s.connect(fi).connect(g).connect(G.g); G.jouer(s, t + d, t + d + .06); } } }[nom] || (() => {}))();
+    },
+    note(instrument, n, x) { allumer(); const G = gestes ||= nouveau(1.5); O.jouer(G, instrument, { n, t: ctx.currentTime + .01, v: .20, long: 1.6, p: Math.max(-.8, Math.min(.8, x / 288 - 1)) }); },
+    taire() { if (groupe) groupe.eteindre(); groupe = null; if (gestes) gestes.eteindre(); gestes = null; }, get actif() { return !!groupe; }, get contexte() { return ctx; }, get sortie() { return sortie; }, PROPRES, SALLES, FORCES, O,
   };
 })();

@@ -13,6 +13,7 @@ On your computer, double-click `index.html`. There is nothing to install.
 - `js/paysage.js`: the landscape engine (land, sky, water, clouds, camera that circles the scene). `js/reliefs/` holds the real shape of five places, one file each, prepared by `outils/reliefs.py` from public elevation data.
 - `js/creations/tableaux.js` and `js/tableaux/`: nine famous paintings, repainted stroke by stroke. The strokes are computed in advance by `outils/peindre.py` and `outils/plans.py` from a reproduction; the site loads no photo of them.
 - `js/app.js`: gallery, rooms, buttons, cards. `js/barre.js`: top bar. `js/loupe.js`: full screen and zoom. `js/envers.js`: behind the scenes. `js/visite.js`: the 3D museum. `js/parcours.js`: its four themed tours (rooms, artworks, pace, music); to add one, copy a block and change it. `js/atelier.js`: the studio.
+- `js/jouer.js`: the ways to play. `JEUX` lists what each creation offers (water a flower, feed the koi, skip a stone), `MOTEURS` says how each gesture works; whatever appears is drawn into the scene before it turns into characters.
 - `js/sens.js` and `js/son.js`: microphone, camera and sound. Nothing starts without a click and nothing leaves the browser.
 - `js/heure.js`: walls, light, moon and seasons follow the visitor's clock.
 - `js/compositeur.js`: the studio's bouquet maker: every flower of the site (color, season, care), how the stems arrange themselves, moving them by hand, the florist's list. Pictures of the stems are in `img/tiges/`.

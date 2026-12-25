@@ -5,19 +5,21 @@ window.Paquets = (() => {
   // Chaque page et ce qu'elle demande, dans l'ordre.
   const PAGES = {
     musique: ['js/platine.js', 'js/musique.js'],
+    jeux: ['js/jouer.js'],
     monde: ['js/terres.js', 'js/monde.js'],
     visite: ['js/statues.js', 'js/parcours.js', 'js/visite.js', 'js/platine.js', 'js/musique.js'],
     atelier: ['js/flore.js', 'js/relief.js', 'js/creations/bouquet.js', 'js/bouquetier.js', 'js/fleuriste.js', 'js/compositeur.js', 'js/trace.js'],
   };
   // La page connaît tout de suite toutes les créations ; chacune reçoit son code plus tard, dans le même objet.
   for (const c of creations) CREATIONS.push(c);
-  const ranger = CREATIONS.push; CREATIONS.push = (...l) => { for (const c of l) { const d = CREATIONS.find(x => x.id === c.id); if (!d) ranger.call(CREATIONS, c); else for (const k in c) if (!(k in d)) d[k] = c[k]; } return CREATIONS.length; };
+  // Un fichier porte plusieurs créations. Celle qui attend encore son relief (plus) n'est prête qu'une fois ce relief arrivé.
+  const gardes = new Map(), ranger = CREATIONS.push; CREATIONS.push = (...l) => { for (const c of l) { const d = CREATIONS.find(x => x.id === c.id); if (!d) ranger.call(CREATIONS, c); else for (const k in c) if (!(k in d)) { if (k === 'preparer' && d.plus) gardes.set(d, c[k]); else d[k] = c[k]; } } return CREATIONS.length; };
   // async = false : téléchargés ensemble, exécutés dans l'ordre. Un fichier qui n'arrive pas pourra être redemandé.
   const fichier = f => fichiers.get(f) || fichiers.set(f, new Promise((ok, non) => { const s = document.createElement('script'); s.async = false; s.src = f + VERSION; s.onload = () => { s.remove(); ok(); }; s.onerror = () => { s.remove(); fichiers.delete(f); non(new Error('Missing file: ' + f)); }; document.head.append(s); })).get(f);
   const tous = l => Promise.all(l.map(fichier)), prets = new Set();
   return {
     pret: page => prets.has(page), a: page => page in PAGES,
     page: page => tous(PAGES[page]).then(() => { prets.add(page); }),
-    creation: c => c.preparer ? Promise.resolve() : tous([...(c.plus || []), ...SUITES[c.fichier]]).then(() => { if (!c.preparer) throw new Error(c.id); }),
+    creation: c => c.preparer ? Promise.resolve() : tous([...(c.plus || []), ...SUITES[c.fichier]]).then(() => { if (gardes.has(c)) c.preparer = gardes.get(c); if (!c.preparer) throw new Error(c.id); }),
   };
 })();

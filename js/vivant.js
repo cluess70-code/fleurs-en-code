@@ -122,8 +122,12 @@ void main(){ vec2 p = vec2(uv.x*576., (1. - uv.y)*632.); if (uMode < .5) { o = v
     renard: s => s.replace('void main(){\n  vec2 p = P; float ne', '#define SOLN (uSaison > .5 ? uTapis : uC)\nvoid main(){\n  vec2 p = P; float ne').replace('uC*(.62 - .06*k), smoothstep(.40', 'SOLN*(.62 - .06*k)*(uSaison > .5 ? .55 : 1.), smoothstep(.40').replace('mix(uA*.9, uC, .62), smoothstep(0., .85, d))', 'mix(uA*.9, uC, .62), smoothstep(0., .85, d)); if (uSaison > .5) s = mix(mix(uA, uTapis, .55), uTapis*.95, smoothstep(0., .85, d))*(.70 + .55*h2(floor(p/vec2(3., 5.))))*(.9 + .2*step(.96, h2(floor(p/5.))))').replace('s += uC*.30*exp', 's += SOLN*.30*exp').replace('min(tr, 1.)*.62)', 'min(tr, 1.)*.62*step(uSaison, .5))').replace('s += vec3(1.)*step(.985', 's += vec3(1.)*step(uSaison, .5)*step(.985'),
   };
   const coudre = (creation, s) => { const v = creation.reel; if (!v) return s; if (COUTURES[creation.id]) s = COUTURES[creation.id](s); return v.terre && s.includes('vec3 vivre(') && s.includes('P') && !s.includes('P.y <') ? s.replace(FIN, 'o = vec4(vivre(c, P)') : s; };
-  const BASE = { uSaison: 0, uVie: 0, uTerre: [9e3, 9e3, 0, 0], uNu: 0, uGel: 0, uEclos: 1, uSuivre: 0, uVent: 1, uCalme: 0, uPoil: 1, uBlanc: 0, uTapis: [0, 0, 0] };
-  const valeurs = (u, t, v) => Object.assign(u, BASE, v && (typeof v.u === 'function' ? v.u(u, t) : v.u));
+  const BASE = { uSaison: 0, uVie: 0, uTerre: [9e3, 9e3, 0, 0], uNu: 0, uGel: 0, uEclos: 1, uSuivre: 0, uVent: 1, uCalme: 0, uPoil: 1, uBlanc: 0, uTapis: [0, 0, 0], uAppat: [0, 0, 0] };
+  // tient : ce que le visiteur fait changer en jouant ; son poids va et vient en douceur.
+  const valeurs = (u, t, v, tient) => {
+    Object.assign(u, BASE, v && (typeof v.u === 'function' ? v.u(u, t) : v.u)); if (!tient) return u;
+    const k = tient.poids, m = (a, b) => a + (b - a) * k; for (const n in tient.valeurs) { const b = tient.valeurs[n]; u[n] = n === 'uAppat' ? [b[0], b[1], b[2] * k] : m(u[n], b); } return u;
+  };
   const pose = liste => { for (const c of liste) if (VIE[c.id]) { c.reel = VIE[c.id]; c.reel.terre = c.reel.choix.some(x => x.u && x.u.uTerre); } };
   return { GLSL, atmosphere, coudre, valeurs, pose, BASE };
 })();

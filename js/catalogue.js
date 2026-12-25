@@ -77,10 +77,17 @@ fichiers: {
   "js/relief.js",
   "js/creations/millenaire.js"
  ],
+ "js/creations/savane.js": [
+  "js/flore.js",
+  "js/relief.js",
+  "js/chair.js",
+  "js/creations/savane.js"
+ ],
  "js/creations/montagnes.js": [
   "js/relief.js",
   "js/chair.js",
   "js/flore.js",
+  "js/creations/savane.js",
   "js/paysage.js",
   "js/creations/montagnes.js"
  ],
@@ -88,6 +95,7 @@ fichiers: {
   "js/relief.js",
   "js/chair.js",
   "js/flore.js",
+  "js/creations/savane.js",
   "js/paysage.js",
   "js/creations/natures.js"
  ],
@@ -100,12 +108,6 @@ fichiers: {
  ],
  "js/creations/renard.js": [
   "js/creations/renard.js"
- ],
- "js/creations/savane.js": [
-  "js/flore.js",
-  "js/relief.js",
-  "js/chair.js",
-  "js/creations/savane.js"
  ],
  "js/creations/terre.js": [
   "js/creations/terre.js"
@@ -207,6 +209,7 @@ creations: [
 {"id":"meduse","nom":"Jellyfish","envie":"I want jellyfish","autre":"Generate other jellyfish","astuce":"Drag to turn around them.","teinte":"#7fe3e8","palettes":{"lagon":{"nom":"Lagoon","a":[0.05,0.26,0.52],"b":[0.24,0.66,0.92],"c":[0.72,0.96,1],"d":[1,0.52,0.72]},"rose":{"nom":"Pink","a":[0.36,0.08,0.36],"b":[0.92,0.36,0.66],"c":[1,0.8,0.88],"d":[1,0.72,0.36]},"absinthe":{"nom":"Absinthe","a":[0.02,0.28,0.24],"b":[0.26,0.86,0.56],"c":[0.86,1,0.68],"d":[0.42,0.82,1]},"braise":{"nom":"Ember","a":[0.36,0.08,0.05],"b":[1,0.44,0.2],"c":[1,0.86,0.56],"d":[1,0.3,0.44]}},"fichier":"js/creations/meduse.js"},
 {"id":"metropole","nom":"The city of lights","envie":"I want the city of lights","autre":"Rebuild the city","astuce":"Drag to fly over the island, click to cut the power.","teinte":"#ffb35c","pastille":"d","palettes":{"nuit":{"nom":"Clear night","a":[0.02,0.035,0.11],"b":[0.12,0.2,0.42],"c":[0.62,0.78,1],"d":[1,0.62,0.24]},"soir":{"nom":"Last light","a":[0.09,0.05,0.17],"b":[0.5,0.2,0.26],"c":[1,0.72,0.62],"d":[1,0.52,0.2]},"neon":{"nom":"Neon","a":[0.05,0.01,0.13],"b":[0.38,0.1,0.52],"c":[0.36,0.9,1],"d":[1,0.22,0.62]},"neige":{"nom":"Snowy night","a":[0.05,0.08,0.15],"b":[0.26,0.33,0.46],"c":[0.82,0.9,1],"d":[1,0.7,0.36]}},"maitresse":true,"repos":5,"largeur":744,"hauteur":816,"fichier":"js/creations/metropole.js"},
 {"id":"millenaire","nom":"The thousand-year-old tree","envie":"I want the ancient tree","autre":"Grow another giant","astuce":"Drag to walk around the tree, move the mouse to shift the sun, click to raise the wind.","teinte":"#a8d65c","pastille":"c","palettes":{"ete":{"nom":"Late summer","a":[0.2,0.3,0.14],"b":[0.2,0.4,0.05],"c":[0.56,0.76,0.14],"d":[1,0.86,0.52]},"automne":{"nom":"Autumn","a":[0.36,0.2,0.1],"b":[0.78,0.2,0.02],"c":[1,0.62,0.08],"d":[1,0.74,0.42]},"printemps":{"nom":"Spring","a":[0.3,0.36,0.3],"b":[0.9,0.5,0.6],"c":[1,0.86,0.88],"d":[1,0.92,0.76]},"lune":{"nom":"Moonlight","a":[0.05,0.12,0.24],"b":[0.05,0.24,0.28],"c":[0.22,0.58,0.58],"d":[0.56,0.78,1]}},"maitresse":true,"repos":5,"largeur":744,"hauteur":816,"fichier":"js/creations/millenaire.js"},
+{"id":"savane","nom":"The savanna","envie":"I want the savanna","autre":"Meet another herd","astuce":"Drag to circle the waterhole, click to send the animals galloping.","teinte":"#ffae5c","pastille":"d","palettes":{"couchant":{"nom":"Sunset","a":[0.34,0.12,0.16],"b":[0.16,0.24,0.05],"c":[0.52,0.56,0.12],"d":[1,0.56,0.2]},"jour":{"nom":"Broad daylight","a":[0.22,0.42,0.66],"b":[0.18,0.32,0.06],"c":[0.56,0.68,0.16],"d":[1,0.9,0.66]},"orage":{"nom":"Before the storm","a":[0.16,0.2,0.26],"b":[0.1,0.24,0.08],"c":[0.4,0.54,0.16],"d":[1,0.78,0.44]},"lune":{"nom":"Moonlight","a":[0.03,0.06,0.16],"b":[0.04,0.14,0.14],"c":[0.2,0.42,0.42],"d":[0.62,0.8,1]}},"maitresse":true,"repos":5,"largeur":744,"hauteur":816,"fichier":"js/creations/savane.js"},
 {"id":"montblanc","nom":"Mont Blanc","envie":"I want Mont Blanc","autre":"Another dusting of snow","astuce":"Drag to fly all the way around the summit, click to set off an avalanche.","teinte":"#a9d4ff","pastille":"d","palettes":{"aube":{"nom":"Sunrise","a":[0.13,0.25,0.56],"b":[0.74,0.6,0.7],"c":[1,0.78,0.66],"d":[1,0.72,0.58]},"jour":{"nom":"Daylight","a":[0.09,0.27,0.62],"b":[0.64,0.79,0.93],"c":[1,1,1],"d":[0.62,0.84,1]},"soir":{"nom":"Sunset","a":[0.16,0.17,0.42],"b":[0.8,0.46,0.38],"c":[1,0.6,0.4],"d":[1,0.54,0.26]},"nuit":{"nom":"Moonlight","a":[0.012,0.025,0.085],"b":[0.055,0.1,0.21],"c":[0.36,0.46,0.68],"d":[0.6,0.76,1]}},"maitresse":true,"repos":9,"largeur":744,"hauteur":816,"fichier":"js/creations/montagnes.js","plus":["js/reliefs/montblanc.js"]},
 {"id":"kilimandjaro","nom":"Kilimanjaro","envie":"I want Kilimanjaro","autre":"Another savanna","astuce":"Drag to circle the volcano, click to hurry the herds along.","teinte":"#ffb36b","pastille":"d","palettes":{"aube":{"nom":"Sunrise","a":[0.13,0.25,0.56],"b":[0.74,0.6,0.7],"c":[1,0.78,0.66],"d":[1,0.72,0.58]},"soir":{"nom":"Sunset","a":[0.16,0.17,0.42],"b":[0.8,0.46,0.38],"c":[1,0.6,0.4],"d":[1,0.54,0.26]},"jour":{"nom":"Daylight","a":[0.09,0.27,0.62],"b":[0.64,0.79,0.93],"c":[1,1,1],"d":[0.62,0.84,1]},"nuit":{"nom":"Moonlight","a":[0.012,0.025,0.085],"b":[0.055,0.1,0.21],"c":[0.36,0.46,0.68],"d":[0.6,0.76,1]}},"maitresse":true,"repos":5,"largeur":744,"hauteur":816,"fichier":"js/creations/montagnes.js","plus":["js/reliefs/kilimandjaro.js"]},
 {"id":"fuji","nom":"Mount Fuji","envie":"I want Mount Fuji","autre":"Another spring","astuce":"Drag to walk around the volcano, click to raise a gust of cherry blossom.","teinte":"#ffc0d4","pastille":"d","palettes":{"aube":{"nom":"Sunrise","a":[0.28,0.36,0.66],"b":[0.74,0.6,0.7],"c":[1,0.84,0.82],"d":[1,0.72,0.58]},"jour":{"nom":"Daylight","a":[0.09,0.27,0.62],"b":[0.64,0.79,0.93],"c":[1,1,1],"d":[0.62,0.84,1]},"soir":{"nom":"Sunset","a":[0.16,0.17,0.42],"b":[0.8,0.46,0.38],"c":[1,0.6,0.4],"d":[1,0.54,0.26]},"nuit":{"nom":"Moonlight","a":[0.012,0.025,0.085],"b":[0.055,0.1,0.21],"c":[0.36,0.46,0.68],"d":[0.6,0.76,1]}},"maitresse":true,"repos":5,"largeur":744,"hauteur":816,"fichier":"js/creations/montagnes.js","plus":["js/reliefs/fuji.js"]},
@@ -227,7 +230,6 @@ creations: [
 {"id":"train","nom":"The night train","envie":"I want a night train","autre":"Catch another train","astuce":"Click to blow the train’s whistle, the mouse moves the valley.","teinte":"#ffc76b","pastille":"c","palettes":{"bleue":{"nom":"Blue night","a":[0.03,0.07,0.24],"b":[0.22,0.34,0.72],"c":[1,0.82,0.44],"d":[0.84,0.92,1]},"violette":{"nom":"Violet","a":[0.1,0.04,0.24],"b":[0.5,0.26,0.72],"c":[1,0.8,0.54],"d":[1,0.86,1]},"verte":{"nom":"Forest","a":[0.01,0.1,0.14],"b":[0.1,0.44,0.46],"c":[1,0.88,0.5],"d":[0.8,1,0.94]},"rouge":{"nom":"Autumn","a":[0.14,0.05,0.12],"b":[0.62,0.26,0.26],"c":[1,0.8,0.4],"d":[1,0.86,0.74]}},"fichier":"js/creations/nuits.js"},
 {"id":"papillon","nom":"Butterflies","envie":"I want butterflies","autre":"Generate other butterflies","astuce":"Move your hand in front of your camera and they come to you. Click to send them flying.","teinte":"#ffb46b","palettes":{"monarque":{"nom":"Monarch","a":[0.72,0.2,0.04],"b":[1,0.52,0.1],"c":[1,0.93,0.8],"d":[1,0.78,0.26]},"morpho":{"nom":"Morpho","a":[0.04,0.16,0.62],"b":[0.12,0.56,1],"c":[0.88,0.97,1],"d":[0.42,0.92,1]},"prune":{"nom":"Plum","a":[0.34,0.06,0.42],"b":[0.82,0.28,0.76],"c":[1,0.88,0.96],"d":[1,0.62,0.42]},"menthe":{"nom":"Mint","a":[0.03,0.32,0.24],"b":[0.32,0.84,0.52],"c":[0.94,1,0.86],"d":[0.98,0.9,0.38]}},"fichier":"js/creations/papillon.js"},
 {"id":"renard","nom":"The fox","envie":"I want a fox","autre":"Try another forest","astuce":"Its eyes follow you. Click to stir up the snow.","teinte":"#ffa66b","palettes":{"roux":{"nom":"Ginger","a":[0.13,0.22,0.46],"b":[1,0.33,0.06],"c":[1,0.97,0.93],"d":[0.66,0.8,1]},"aube":{"nom":"Dawn","a":[0.32,0.2,0.44],"b":[0.94,0.36,0.12],"c":[1,0.93,0.9],"d":[1,0.62,0.52]},"polaire":{"nom":"Arctic","a":[0.1,0.27,0.4],"b":[0.8,0.88,0.96],"c":[1,1,1],"d":[0.5,0.95,0.86]},"argente":{"nom":"Silver","a":[0.11,0.13,0.27],"b":[0.36,0.39,0.5],"c":[0.9,0.93,1],"d":[0.74,0.76,1]}},"fichier":"js/creations/renard.js"},
-{"id":"savane","nom":"The savanna","envie":"I want the savanna","autre":"Meet another herd","astuce":"Drag to circle the waterhole, click to send the animals galloping.","teinte":"#ffae5c","pastille":"d","palettes":{"couchant":{"nom":"Sunset","a":[0.34,0.12,0.16],"b":[0.16,0.24,0.05],"c":[0.52,0.56,0.12],"d":[1,0.56,0.2]},"jour":{"nom":"Broad daylight","a":[0.22,0.42,0.66],"b":[0.18,0.32,0.06],"c":[0.56,0.68,0.16],"d":[1,0.9,0.66]},"orage":{"nom":"Before the storm","a":[0.16,0.2,0.26],"b":[0.1,0.24,0.08],"c":[0.4,0.54,0.16],"d":[1,0.78,0.44]},"lune":{"nom":"Moonlight","a":[0.03,0.06,0.16],"b":[0.04,0.14,0.14],"c":[0.2,0.42,0.42],"d":[0.62,0.8,1]}},"maitresse":true,"repos":5,"largeur":744,"hauteur":816,"fichier":"js/creations/savane.js"},
 {"id":"terre","nom":"The Earth","envie":"I want the Earth","autre":"Invent another planet","astuce":"Drag to spin it.","teinte":"#7cc4ff","pastille":"d","palettes":{"bleue":{"nom":"Blue","a":[0.08,0.26,0.62],"b":[0.16,0.46,0.2],"c":[0.62,0.5,0.28],"d":[0.36,0.66,1]},"rouge":{"nom":"Red","a":[0.32,0.08,0.07],"b":[0.66,0.26,0.12],"c":[0.86,0.52,0.28],"d":[1,0.52,0.32]},"menthe":{"nom":"Mint","a":[0.05,0.34,0.36],"b":[0.3,0.62,0.48],"c":[0.8,0.86,0.62],"d":[0.46,1,0.82]},"violette":{"nom":"Violet","a":[0.2,0.1,0.46],"b":[0.52,0.24,0.66],"c":[0.92,0.56,0.7],"d":[0.74,0.52,1]}},"fichier":"js/creations/terre.js"},
 {"id":"systeme","nom":"The solar system","envie":"I want the solar system","autre":"Shuffle the planets","astuce":"Drag to fly around the planets, click to speed up time.","teinte":"#ffb35c","pastille":"d","palettes":{"soleil":{"nom":"Our Sun","a":[0.03,0.05,0.14],"b":[0.34,0.24,0.46],"c":[0.48,0.62,0.92],"d":[1,0.72,0.34]},"rouge":{"nom":"Red dwarf","a":[0.1,0.02,0.05],"b":[0.46,0.14,0.22],"c":[0.92,0.46,0.4],"d":[1,0.3,0.14]},"bleue":{"nom":"Blue star","a":[0.01,0.05,0.16],"b":[0.1,0.34,0.56],"c":[0.4,0.84,1],"d":[0.46,0.7,1]},"rose":{"nom":"Nebula","a":[0.09,0.03,0.18],"b":[0.72,0.24,0.56],"c":[0.86,0.64,1],"d":[1,0.66,0.56]}},"maitresse":true,"repos":5,"largeur":744,"hauteur":816,"fichier":"js/creations/systeme.js"},
 {"id":"nuit-etoilee","nom":"The Starry Night","envie":"Watch it being painted","autre":"Change brushes","astuce":"Click to pull the layers apart, then drag to turn around them.","artiste":"Vincent van Gogh","date":"1889","teinte":"#7fa6ff","pastille":"b","palettes":{"originale":{"nom":"Original","a":[0,0,0],"b":[0.16,0.34,0.72],"c":[1,1,1],"d":[0,0,0]},"nuit":{"nom":"Midnight blue","a":[0.01,0.02,0.12],"b":[0.14,0.34,0.86],"c":[0.92,0.97,1],"d":[0.8,0,0]},"sepia":{"nom":"Sepia","a":[0.09,0.04,0.02],"b":[0.7,0.42,0.2],"c":[1,0.94,0.8],"d":[0.88,0,0]},"neon":{"nom":"Neon","a":[0.1,0.01,0.28],"b":[1,0.16,0.52],"c":[1,0.94,0.36],"d":[0.72,0,0]}},"repos":1,"fichier":"js/creations/tableaux.js"},

@@ -1,4 +1,4 @@
-// Le micro et la caméra, seulement si le visiteur les allume. Tout est calculé ici, dans son navigateur : rien n'est enregistré ni envoyé.
+// Le micro, la caméra et les mouvements du téléphone, seulement si le visiteur les allume. Tout est calculé ici, dans son navigateur : rien n'est enregistré ni envoyé.
 window.Sens = (() => {
   const refus = (e, quoi) => e && e.name === 'NotAllowedError' ? `Your browser didn’t allow access to the ${quoi}. You can allow it from the address bar, or carry on with the mouse.`
     : e && e.name === 'NotFoundError' ? `No ${quoi} was found. You can carry on with the mouse.` : `The ${quoi} can’t be reached right now. You can carry on with the mouse.`;
@@ -6,16 +6,18 @@ window.Sens = (() => {
   const couper = flux => flux && flux.getTracks().forEach(p => p.stop());
 
   // Souffle : un bruit fort et sans note. Une voix a des harmoniques bien séparées, un souffle non.
-  const micro = async ({ souffle, niveau, fin }) => {
+  const micro = async ({ souffle = () => {}, niveau = () => {}, claque = () => {}, genre = 'souffle', fin }) => {
     let flux; try { flux = await ouvrir({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw new Error(refus(e, 'microphone')); }
     const audio = new (window.AudioContext || window.webkitAudioContext)(), a = audio.createAnalyser(); a.fftSize = 2048; a.smoothingTimeConstant = .35;
     audio.createMediaStreamSource(flux).connect(a); audio.resume();
-    const onde = new Float32Array(a.fftSize), raies = new Float32Array(a.frequencyBinCount); let fond = .008, bruit = .4, depuis = 0, actif = true;
+    const onde = new Float32Array(a.fftSize), raies = new Float32Array(a.frequencyBinCount); let fond = .008, bruit = .4, depuis = 0, repos = 0, hier = 1, actif = true;
     const ecouter = () => {
       if (!actif) return; a.getFloatTimeDomainData(onde); a.getFloatFrequencyData(raies);
       let s = 0; for (const v of onde) s += v * v; const force = Math.sqrt(s / onde.length); fond += (force - fond) * (force < fond ? .2 : .0015);
+      // Une claque : un pic très bref, bien plus haut que ce qui précède.
+      if (genre === 'claque') { let pic = 0; for (const v of onde) pic = Math.max(pic, Math.abs(v)); const t = performance.now(); if (pic > .16 && pic > fond * 9 && hier < pic * .45 && t - repos > 550) { repos = t; claque(); } hier = pic; return; }
       let plat = 0, n = 0; for (let b = 8; b < 68; b += 12) { let somme = 0, log = 0; for (let i = b; i < b + 12; i++) { const p = 10 ** (Math.max(-140, raies[i]) / 10); somme += p; log += Math.log(p); } plat += Math.exp(log / 12) / (somme / 12); n++; }
-      bruit += (plat / n - bruit) * .25; const seuil = Math.max(.022, fond * 3), oui = force > seuil && bruit > .66, maintenant = performance.now();
+      bruit += (plat / n - bruit) * .25; const seuil = Math.max(.022, fond * 3), oui = force > seuil && (genre === 'voix' ? bruit < .60 : bruit > .66), maintenant = performance.now();
       if (!oui) depuis = 0; else depuis ||= maintenant; const v = oui ? Math.min(1, (force - seuil) / .12 + .25) : 0; niveau(v); if (depuis && maintenant - depuis > 110) souffle(v);
     }, tic = setInterval(ecouter, 33);
     const arreter = () => { if (!actif) return; actif = false; clearInterval(tic); couper(flux); audio.close(); niveau(0); fin(); }; flux.getAudioTracks()[0].addEventListener('ended', arreter); return arreter;
@@ -37,5 +39,17 @@ window.Sens = (() => {
     }, tic = setInterval(regarder, 40);
     const arreter = () => { if (!actif) return; actif = false; clearInterval(tic); couper(flux); film.srcObject = null; bouge(.5, .5, 0); fin(); }; flux.getVideoTracks()[0].addEventListener('ended', arreter); return arreter;
   };
-  return { micro, camera };
+  // Le téléphone qu'on secoue, ou qu'on incline. Les iPhone demandent l'accord du visiteur ; s'il refuse, il reste le doigt.
+  const accord = async E => { if (window[E]?.requestPermission) { try { return await window[E].requestPermission() === 'granted'; } catch { return false; } } return E in window; };
+  const secousse = async (quand) => {
+    if (!await accord('DeviceMotionEvent')) return () => {}; let lisse = null;
+    const f = e => { const a = e.accelerationIncludingGravity; if (!a || a.x === null) return; const v = [a.x, a.y, a.z]; if (!lisse) lisse = v; const d = Math.hypot(...v.map((x, i) => x - lisse[i])); lisse = lisse.map((x, i) => x + (v[i] - x) * .12); if (d > 5) quand(Math.min(.35, (d - 5) / 45)); };
+    addEventListener('devicemotion', f); return () => removeEventListener('devicemotion', f);
+  };
+  const pente = async (quand) => {
+    if (!await accord('DeviceOrientationEvent')) throw new Error('Your phone didn’t allow access to its motion sensor. You can carry on with your finger.'); let zero = null;
+    const borne = x => Math.max(-1, Math.min(1, x)), f = e => { if (e.gamma === null) return; const couche = innerWidth > innerHeight, x = couche ? e.beta : e.gamma, y = couche ? -e.gamma : e.beta; zero ||= [x, y]; for (const [i, v] of [x, y].entries()) if (Math.abs(v - zero[i]) < 60) zero[i] += (v - zero[i]) * .002; quand(borne((x - zero[0]) / 28), borne((y - zero[1]) / 28)); };
+    addEventListener('deviceorientation', f); return () => removeEventListener('deviceorientation', f);
+  };
+  return { micro, camera, secousse, pente };
 })();

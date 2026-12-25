@@ -29,8 +29,8 @@ const incliner = () => {
 const TOURNE = { terre: .16 };                    // celles qui tournent seules s'arrêtent dans la main
 let suivi = 0;
 const suivre = () => {
-  const n = performance.now(), dt = Math.min(.05, (n - suivi) / 1000), k = calme ? 1 : 1 - Math.exp(-dt * (prise ? 16 : 4.2)); suivi = n; if (prise && prise.bouge) tire[0] -= (TOURNE[creation.id] || 0) * dt;
-  for (const i of [0, 1]) { angle[i] += ((prise ? tire[i] : 0) - angle[i]) * k; if (!prise && Math.abs(angle[i]) < 1e-4) angle[i] = 0; } incliner();
+  const n = performance.now(), dt = Math.min(.05, (n - suivi) / 1000), vers = prise ? tire : jeux.angle, k = calme && !vers ? 1 : 1 - Math.exp(-dt * (vers ? 16 : 4.2)); suivi = n; if (prise && prise.bouge) tire[0] -= (TOURNE[creation.id] || 0) * dt;
+  for (const i of [0, 1]) { angle[i] += ((vers ? vers[i] : 0) - angle[i]) * k; if (!prise && Math.abs(angle[i]) < 1e-4) angle[i] = 0; } incliner();
 };
 
 const loupe = Loupe.creer({ toile, calme, rendre: () => rendre() });
@@ -248,8 +248,8 @@ const ouvrir = c => {
   if (attend) moteur.attendre(c).then(() => { if (creation !== c || !enPage || $('piece').hidden) return; try { moteur.charger(c); } catch (e) { console.error(c.id, e); return; } debut = performance.now(); toile.style.display = 'block'; $('cadre').style.backgroundImage = ''; rendre(); }, e => console.error(c.id, e));
   toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadre').append(toile); loupe.installer();
   toile.style.display = ok ? 'block' : 'none'; $('cadre').style.backgroundImage = ok ? '' : `url("${image(c)}")`;
-  aimer(); jeux.suivre(); couleurs(); vivre(); ecrire.depart(); rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = c.nom + ' in code';
-  const essai = new URLSearchParams(location.hash.split('?')[1] || '').get('essai'); for (const b of $('jeux').querySelectorAll('button')) b.classList.toggle('appel', b.id === essai); if (essai === 'offrir') cartes.composer();
+  aimer(); const essai = new URLSearchParams(location.hash.split('?')[1] || '').get('essai'); jeux.suivre(essai); couleurs(); vivre(); ecrire.depart(); rendre(); scrollTo({ top: 0, behavior: 'instant' }); document.title = c.nom + ' in code';
+  if (essai === 'offrir') cartes.composer();
 };
 const fermer = salle => {
   const c = creation, etait = enPage; enPage = false; jeux.arreter(); montrer('accueil'); Son.taire();
@@ -679,6 +679,7 @@ toile.addEventListener('pointerdown', e => {
   if (enVisite) return; if (film.actif) { film.toucher(e); return; } if (!enPage) return;
   if (creation === window.TRACE && !loupe.occupe) { if (plume !== null) { TRACE.fin(false); plume = null; return; } if (e.button) return; $('invite').hidden = true; plume = e.pointerId; toile.setPointerCapture(plume); TRACE.debut(loupe.point(e.clientX, e.clientY)); if (calme) rendre(); return; }
   if (creation === window.COMPOSITEUR && !loupe.occupe && !e.button) { if (bouture) return; const p = loupe.point(e.clientX, e.clientY); if (atelier.saisir(...p)) { bouture = [e.pointerId, ...p]; toile.setPointerCapture(e.pointerId); return; } }
+  if (jeux.saisir(e)) return;
   if (prise) { prise.bouge = true; return; } prise = { id: e.pointerId, x: e.clientX, y: e.clientY, ou: loupe.point(e.clientX, e.clientY) }; tire.fill(0); toile.setPointerCapture(e.pointerId);
 });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
@@ -686,30 +687,79 @@ for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
   if (!p.bouge && n === 'pointerup') { clic = [...p.ou, performance.now()]; Son.clic(creation.id); if (creation === window.COMPOSITEUR) atelier.toucher(...p.ou); } if (calme) rendre();      // sans glisser, c'est un clic
 });
 
-// ---------- Souffler dans le micro, bouger la main devant la caméra ----------
-const toucher = (x, y) => { const age = (performance.now() - clic[2]) / 1000; if (age < (creation.repos || 1.4)) return; clic = [x, y, performance.now()]; Son.clic(creation.id); if (calme) rendre(); };
-const jeux = (() => {
-  const dire = t => { $('dire').textContent = t; }, allumes = {};
-  // Le micro entendrait l'ambiance ou la musique : un seul des trois à la fois.
-  const UN_SEUL = { souffler: ['ambiance', 'danser'], ambiance: ['souffler', 'danser'], danser: ['souffler', 'ambiance'] };
-  const jeu = (bouton, attente, consigne, demarrer) => {
-    const b = $(bouton), eteindre = () => { b.setAttribute('aria-pressed', 'false'); delete allumes[bouton]; if (!Object.keys(allumes).length) dire(''); };
+// ---------- Les façons de jouer, propres à chaque création, et le son ----------
+const toucher = (x, y) => { const age = (performance.now() - clic[2]) / 1000; if (age < (creation.repos || 1.4)) return false; clic = [x, y, performance.now()]; Son.clic(creation.id); if (calme) rendre(); return true; };
+const sons = (() => {
+  const dire = t => { $('direSon').textContent = t; }, allumes = {};
+  // L'ambiance ou la musique du visiteur : une seule à la fois.
+  const bouton = (id, autre, consigne, demarrer) => {
+    const b = $(id), eteindre = () => { b.setAttribute('aria-pressed', 'false'); delete allumes[id]; if (!Object.keys(allumes).length) dire(''); };
     b.addEventListener('click', async () => {
-      if (allumes[bouton]) { allumes[bouton](); return; } if (b.dataset.attend) return;
-      b.dataset.attend = 1; dire(attente); for (const x of UN_SEUL[bouton] || []) if (allumes[x]) allumes[x]();
-      try { const stop = await demarrer(eteindre); allumes[bouton] = stop; b.setAttribute('aria-pressed', 'true'); dire(consigne); if (!enPage || enAtelier()) stop(); } catch (e) { dire(e.message); }
+      if (allumes[id]) { allumes[id](); return; } if (b.dataset.attend) return; b.dataset.attend = 1; if (allumes[autre]) allumes[autre](); jeux.taireMicro();
+      try { const stop = await demarrer(eteindre); allumes[id] = stop; b.setAttribute('aria-pressed', 'true'); dire(consigne); if (!enPage || enAtelier()) stop(); } catch (e) { dire(e.message); }
       delete b.dataset.attend;
     });
   };
-  jeu('souffler', 'Your browser is asking for access to the microphone.', 'Blow gently toward your mic. The sound stays on your device.', fin => Sens.micro({ fin, niveau: v => $('souffler').style.setProperty('--force', v), souffle: () => toucher(288, 260) }));
-  jeu('main', 'Your browser is asking for access to the camera.', 'Move your hand in front of your camera: the image follows it, and a big gesture makes it react. The video stays on your device.', fin => { const v = $('apercuCamera'); return Sens.camera({ apercu: v, fin: () => { v.hidden = true; guide = null; but.fill(0); fin(); },
-    bouge: (x, y, la) => { v.hidden = false; guide = [x * 576, y * 632, la]; but[0] = (x * 2 - 1) * la; but[1] = (y * 2 - 1) * la; }, geste: (x, y) => toucher(x * 576, y * 632) }); });
-  jeu('ambiance', '', 'Every sound is made in code. Tap the image to trigger another one.', async fin => { Son.scene(creation.id, salleDe(creation).id); return () => { Son.taire(); fin(); }; });
+  bouton('ambiance', 'danser', 'Every sound is made in code. Tap the image to trigger another one.', async fin => { Son.scene(creation.id, salleDe(creation).id); return () => { Son.taire(); fin(); }; });
   // Le visiteur choisit un morceau sur son appareil ; un second clic l'arrête.
-  let choisi = null; jeu('danser', '', 'The image dances to your music. The file stays on your device.', async fin => { try { await Son.musique.jouer(choisi); } catch { throw new Error('This file won’t play. Try an MP3, M4A or WAV.'); } return () => { Son.musique.arreter(); fin(); }; });
+  let choisi = null; bouton('danser', 'ambiance', 'The image dances to your music. The file stays on your device.', async fin => { try { await Son.musique.jouer(choisi); } catch { throw new Error('This file won’t play. Try an MP3, M4A or WAV.'); } return () => { Son.musique.arreter(); fin(); }; });
   $('danser').addEventListener('click', e => { if (!allumes.danser && !choisi) { e.stopImmediatePropagation(); $('morceau').click(); } }, true);
   $('morceau').addEventListener('change', e => { choisi = e.target.files[0]; e.target.value = ''; if (choisi) { $('danser').click(); choisi = null; } }); $('danser').hidden = calme;
   return { suivre() { if (allumes.ambiance) Son.scene(creation.id, salleDe(creation).id); }, arreter() { for (const k in allumes) allumes[k](); dire(''); } };
+})();
+const jeux = (() => {
+  // Sur téléphone et en plein écran, les boutons sont loin de l'image : la consigne s'affiche dessus, puis se replie.
+  let replier = 0; const dire = t => { $('dire').textContent = t; const c = $('consigne'); c.firstChild.textContent = t; c.hidden = !partie || !t; c.classList.remove('court'); clearTimeout(replier); replier = setTimeout(() => c.classList.add('court'), 6500); };
+  const liste = $('listeJeux'), ENTEND = ['souffle', 'voix', 'claque'];
+  let partie = null, essai = null, tour = 0, doigt = null, hier = 0;
+  const poids = { poids: 0, valeurs: {} }, joue = () => !!partie && !partie.fini;
+  const relancer = t => { debut = enBoucle() - t * 1000; };
+  const quitter = () => {
+    tour++; if (!partie) return; const p = partie; partie = null; doigt = null; p.stop?.(); p.bouton.setAttribute('aria-pressed', 'false'); p.bouton.style.removeProperty('--force'); $('cadre').classList.remove('enJeu'); $('apercuCamera').hidden = true;
+    if (p.m.temps !== null) relancer(p.m.temps); guide = null; but.fill(0); dire(''); if (calme) { poids.poids = 0; rendre(); }
+  };
+  // Le micro entendrait les bruits du jeu : ils se taisent quand il écoute.
+  const capter = (genre, m, b, fin) => {
+    const g = m.geste, force = v => { b.style.setProperty('--force', v); g.niveau?.(v); }, declic = v => g.declic?.(v);
+    if (genre === 'main') { const v = $('apercuCamera'); return Sens.camera({ apercu: v, fin, bouge: (x, y, la) => { if (partie?.m !== m) return; v.hidden = false; guide = [x * 576, y * 632, la]; but[0] = (x * 2 - 1) * la; but[1] = (y * 2 - 1) * la; }, geste: (x, y) => toucher(x * 576, y * 632) }); }
+    if (genre === 'secousse') return Sens.secousse(declic); if (genre === 'pente') return Sens.pente((x, y) => g.pente(x, y));
+    return Sens.micro({ genre, fin, niveau: force, souffle: declic, claque: declic });
+  };
+  const jouer = async (d, b) => {
+    if (partie?.bouton === b) { quitter(); return; } quitter(); const moi = tour, c = creation; if (!moteur) return; if (froide(c)) { dire('One moment, the image is getting ready.'); try { await moteur.attendre(c); } catch { return; } if (tour !== moi) return; }
+    const m = Jouer.lancer(d, { creation: c, palette: () => palette, clic: toucher, dire: t => { if (partie?.m === m) dire(t); }, son: (n, x) => { if (!ENTEND.includes(m.geste.capteur)) Son.geste(n, x); }, jouer: (i, n, x) => Son.note(i, n, x), recommencer: () => relancer(0), fixer: relancer });
+    const p = partie = { m, bouton: b, stop: null, d }, genre = m.geste.capteur; hier = performance.now(); if (calme) debut = hier - FIN * 1000;
+    poids.valeurs = m.tient; poids.poids = 0; b.setAttribute('aria-pressed', 'true'); $('cadre').classList.toggle('enJeu', !!m.geste.poser); dire(d.dit);
+    const v = $('cadre').getBoundingClientRect(); if (Math.min(v.bottom, innerHeight) - Math.max(v.top, 60) < v.height * .6) $('cadre').scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'center' });
+    if (genre) {
+      if (ENTEND.includes(genre)) { sons.arreter(); dire('Your browser is asking for access to the microphone.'); } if (genre === 'main') dire('Your browser is asking for access to the camera.');
+      try { const stop = await capter(genre, m, b, () => { if (partie === p) { p.stop = null; quitter(); } }); if (partie !== p) { stop(); return; } p.stop = stop; dire(d.dit); }
+      catch (e) { if (tour === moi || partie === p) { if (m.geste.poser && partie === p) { dire(e.message + ' Clicking the image works too.'); } else { quitter(); dire(e.message); } } }
+    }
+    if (calme) { const pas = () => { if (partie !== p) return; rendre(); requestAnimationFrame(pas); }; pas(); }
+  };
+  const montrer = () => {
+    const c = creation, L = window.Jouer && moteur ? Jouer.pour(c) : []; $('jeux').hidden = !L.length;
+    liste.replaceChildren(...L.map(d => { const b = document.createElement('button'); b.type = 'button'; b.dataset.jeu = d.cle; b.setAttribute('aria-pressed', 'false'); b.innerHTML = Jouer.dessin(d.ic); b.append(d.nom); b.classList.toggle('appel', d.cle === essai); b.addEventListener('click', () => jouer(d, b)); return b; }));
+  };
+  $('consigne').lastChild.addEventListener('click', quitter);
+  // Pendant un jeu, le doigt posé sur l'image joue au lieu de la faire tourner.
+  const geste = () => partie && enPage && !enAtelier() && !loupe.occupe ? partie.m.geste : null, ici = e => loupe.point(e.clientX, e.clientY);
+  addEventListener('pointermove', e => { const g = geste(); if (!g) return; if (e.pointerId === doigt) g.glisser?.(...ici(e)); else if (doigt === null && g.survol && e.pointerType === 'mouse' && e.target === toile) g.survol(...ici(e)); });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerId !== doigt) return; doigt = null; partie?.m.geste.lever?.(...ici(e)); });
+  return {
+    suivre(voulu) { quitter(); sons.suivre(); essai = voulu; $('jeux').hidden = true; liste.replaceChildren(); const c = creation; Paquets.page('jeux').then(() => { if (creation === c && enPage && !enAtelier()) montrer(); }, () => {}); },
+    arreter() { quitter(); sons.arreter(); }, taireMicro() { if (partie && ENTEND.includes(partie.m.geste.capteur)) quitter(); },
+    saisir(e) { const g = geste(); if (!g?.poser || e.button) return false; if (doigt !== null) return true; doigt = e.pointerId; toile.setPointerCapture(doigt); g.poser(...ici(e)); return true; },
+    get angle() { return partie?.m.angle; },
+    // Avant chaque image : le jeu avance, et dit ce qu'il change au temps, au vent, au regard.
+    avancer() {
+      const n = performance.now(), dt = Math.min(.4, Math.max(0, (n - hier) / 1000)); hier = n; poids.poids = Math.max(0, Math.min(1, poids.poids + dt * (partie ? 1.8 : -1.4))); if (!partie) return poids.poids ? { tient: poids } : null;
+      const m = partie.m; for (let r = dt; r > 1e-4 && partie; r -= .05) m.avancer(Math.min(.05, r)); if (!partie) return { tient: poids }; debut -= ((m.vitesse - 1) * dt + m.avance) * 1000; m.avance = 0; if (m.vitesse < 1) clic[2] += (1 - m.vitesse) * dt * 1000; debut = Math.min(debut, enBoucle());
+      if (m.temps !== null) relancer(m.temps); if (m.souris) for (const i of [0, 1]) { souris[i] += (m.souris[i] - souris[i]) * .22; but[i] = m.souris[i]; }
+      return { tient: poids, jeu: m.dessiner, main: m.main || guide };
+    },
+  };
 })();
 
 // ---------- Le vrai code de la création, qui s'écrit ligne après ligne ----------
@@ -758,8 +808,8 @@ function rendre() {
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   suivre();
   const son = Son.musique.lire() || musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
-  const t = force ?? (calme ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
-  moteur.rendre(t, { palette, vie: varier(), graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
+  const jeu = enPage && !fige ? jeux.avancer() : null, t = force ?? (calme && !jeu?.jeu ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
+  moteur.rendre(t, { palette, vie: varier(), graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, ...jeu, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });
 }
 addEventListener('peinture', () => { if (calme) rendre(); });          // sans boucle, un tableau dont les coups de pinceau arrivent tard doit être redessiné
 new ResizeObserver(() => { if (enPage && (calme || force !== null)) rendre(); }).observe($('cadre'));

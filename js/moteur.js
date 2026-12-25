@@ -225,7 +225,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
     const additif = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); };
     const alpha = () => { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); };
     // Réglages communs à toutes les créations.
-    const communs = (t, o, pal) => VIVANT.valeurs({ uT: t, uGraine: (o.graine || 0) % 997, uAngle: o.angle || [0, 0], uSouris: o.souris || [0, 0], uClic: o.clic || [0, 0, 99], uA: pal.a, uB: pal.b, uC: pal.c, uD: pal.d }, t, o.vie);
+    const communs = (t, o, pal) => VIVANT.valeurs({ uT: t, uGraine: (o.graine || 0) % 997, uAngle: o.angle || [0, 0], uSouris: o.souris || [0, 0], uClic: o.clic || [0, 0, 99], uA: pal.a, uB: pal.b, uC: pal.c, uD: pal.d }, t, o.vie, o.tient);
     const points = n => { gl.bindVertexArray(vide); gl.drawArrays(gl.POINTS, 0, n); };
     const air = VIVANT.atmosphere(gl, { programme, plein, vide, VS_PLEIN, BRUIT, alpha });
     const pour = (c, faire) => (vs, fs) => faire(VIVANT.coudre(c, vs), VIVANT.coudre(c, fs));       // certaines créations changent avec la saison : leurs dessins sont recousus ici
@@ -282,7 +282,7 @@ void main(){ o = vec4(vC.rgb*(1.2-.75*vA*vA), vC.a); }`;
         };
         gl.bindFramebuffer(gl.FRAMEBUFFER, c.scene.fb); if (z) gl.viewport(...z.fenetre); else gl.viewport(0, 0, s.scene.w, s.scene.h);
         gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-        grain = z ? D : 1; ecran = s.ecran || [1, 1]; const apres = s.dessiner(t, options); if (options.vie && options.vie.air) air(options.vie.air, t, options.souris, ecran); grain = 1; ecran = [1, 1];
+        grain = z ? D : 1; ecran = s.ecran || [1, 1]; const apres = s.dessiner(t, options); if (options.vie && options.vie.air) air(options.vie.air, t, options.souris, ecran); if (options.jeu) options.jeu(gl, outils); grain = 1; ecran = [1, 1];
         gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
         vers(c.a, c.scene, 1, 0, voir); vers(c.b, c.a, 0, .8, voir);      // halo serré
         vers(c.c, c.b, 1, 0, voir); vers(c.d, c.c, 0, 1, voir);           // halo large

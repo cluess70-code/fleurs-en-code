@@ -111,13 +111,18 @@ CREATIONS.push({
   source: KOI + EAU + NENUPHARS,
   preparer(gl, { programme, plein, vide, VS_PLEIN, ENTETE, communs, alpha }) {
     const eau = programme(VS_PLEIN, ENTETE + ONDES + EAU), koi = programme(VS_CARRE, ENTETE + ONDES + KOI), nen = programme(VS_PLEIN, ENTETE + ONDES + NENUPHARS);
+    let avant = 0; const banc = BANC.map(([x, y]) => [x, y, 0]);
     return (t, o) => {
       const u = communs(t, o, this.palettes[o.palette]), voile = Math.min(1, Math.max(0, (t - .1) / 1.4)), r = Moteur.hasard(o.graine || 0);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); eau.utiliser(u); plein(); alpha();
       koi.utiliser({ ...u, uVoile: voile });
-      BANC.forEach(([cx, cy, rx, ry, vit, ta, dep], id) => {
+      const [ax, ay, faim] = u.uAppat, dt = Math.min(.05, Math.max(0, t - avant)); avant = t; this.tetes = [];
+      BANC.forEach(([cx0, cy0, rx0, ry0, vit, ta, dep], id) => {
+        // Quand on les nourrit, elles resserrent leur ronde autour des granulés.
+        const b = banc[id], k = 1 - Math.exp(-dt * 1.1), f = b[2] += (faim - b[2]) * k; b[0] += ((faim > .05 ? ax : cx0) - b[0]) * k; b[1] += ((faim > .05 ? ay : cy0) - b[1]) * k; const cx = cx0 + (b[0] - cx0) * f, cy = cy0 + (b[1] - cy0) * f, serre = 1 - .52 * f, rx = rx0 * serre, ry = ry0 * serre;
         const d = dep + (o.graine ? r() * 6.28 : 0), a = t * vit + d, sg = Math.sign(vit), tx = -rx * Math.sin(a) * sg, ty = ry * Math.cos(a) * sg, L = Math.hypot(tx, ty);
         const x = cx + rx * Math.cos(a) - tx / L * 95 * ta, y = cy + ry * Math.sin(a) - ty / L * 95 * ta;   // milieu du corps
+        this.tetes.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
         koi.mettre({ uCtr: [cx, cy], uRay: [rx, ry], uId: id, uVit: vit, uTa: ta, uDep: d });
         gl.bindVertexArray(vide);
         for (const ombre of [1, 0]) { koi.mettre({ uOmbre: ombre, uCarre: [x + ombre * 15, y + ombre * 22, 150 * ta + 14, 0] }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }

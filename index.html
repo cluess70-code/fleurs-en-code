@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 <header id="barre">
@@ -190,7 +190,7 @@
 
 <main id="piece" class="piece" hidden>
   <section id="scene" class="scene" aria-label="Animated illustration">
-    <div id="cadre" class="image"><canvas id="apercuCamera" aria-hidden="true" hidden></canvas></div>
+    <div id="cadre" class="image"><canvas id="apercuCamera" aria-hidden="true" hidden></canvas><div id="consigne" hidden><span aria-hidden="true"></span><button type="button">Stop playing</button></div></div>
     <div class="pupitre">
       <pre id="code" aria-hidden="true"></pre>
       <div class="reglette">
@@ -215,17 +215,17 @@
       <legend id="titreVie">Season</legend>
       <div id="choixVie" class="puces"></div>
     </fieldset>
-    <fieldset id="jeux">
-      <legend>More ways to play</legend>
-      <div class="jeux">
-        <button id="souffler" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/></svg><span>Blow on it</span></button>
-        <button id="main" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13V7a1.6 1.6 0 0 1 3.2 0v4V5a1.6 1.6 0 0 1 3.2 0v6V6.2a1.6 1.6 0 0 1 3.2 0V13v-2.6a1.6 1.6 0 0 1 3.2 0V15a6 6 0 0 1-6 6h-1.6c-2.2 0-3.6-.9-4.8-2.7L4.2 14.4a1.6 1.6 0 0 1 2.6-1.8z"/></svg><span>Wave your hand</span></button>
-        <button id="ambiance" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span>Ambient sound</span></button>
-        <button id="danser" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.6 2.6 0 1 1-5.2 0A2.6 2.6 0 0 1 9 18zM19 16a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0z"/></svg><span>Dance to my music</span></button>
-      </div>
-      <input type="file" id="morceau" accept="audio/*" hidden>
+    <fieldset id="jeux" hidden>
+      <legend>Ways to play</legend>
+      <div id="listeJeux" class="jeux"></div>
       <p id="dire" class="note" role="status"></p>
     </fieldset>
+    <div class="sons" role="group" aria-label="Sound">
+      <button id="ambiance" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Ambient sound</span></button>
+      <button id="danser" type="button" aria-pressed="false" title="Choose a song from your device and the image dances to it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.6 2.6 0 1 1-5.2 0A2.6 2.6 0 0 1 9 18zM19 16a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0z"/></svg><span>Use my music</span></button>
+      <input type="file" id="morceau" accept="audio/*" hidden>
+      <p id="direSon" class="note" role="status"></p>
+    </div>
     <div class="actions">
       <button id="generer" class="fort"></button>
       <div class="deux"><button id="offrir" type="button">Send as a card</button><button id="rejouer" type="button">Replay</button></div>
@@ -369,23 +369,23 @@
 <div id="patience" role="status" hidden><span></span><button type="button" class="bouton">Try again</button></div>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=56"></script>
-<script src="js/moteur.js?v=56"></script>
-<script src="js/catalogue.js?v=56"></script>
-<script src="js/paquets.js?v=56"></script>
-<script src="js/atelier.js?v=56"></script>
-<script src="js/titre.js?v=56"></script>
-<script src="js/sens.js?v=56"></script>
-<script src="js/orchestre.js?v=56"></script>
-<script src="js/son.js?v=56"></script>
-<script src="js/heure.js?v=56"></script>
-<script src="js/envers.js?v=56"></script>
-<script src="js/loupe.js?v=56"></script>
-<script src="js/textes.js?v=56"></script>
-<script src="js/barre.js?v=56"></script>
-<script src="js/favoris.js?v=56"></script>
-<script src="js/fonds.js?v=56"></script>
-<script src="js/acceleration.js?v=56"></script>
-<script src="js/app.js?v=56"></script>
+<script src="js/vivant.js?v=57"></script>
+<script src="js/moteur.js?v=57"></script>
+<script src="js/catalogue.js?v=57"></script>
+<script src="js/paquets.js?v=57"></script>
+<script src="js/atelier.js?v=57"></script>
+<script src="js/titre.js?v=57"></script>
+<script src="js/sens.js?v=57"></script>
+<script src="js/orchestre.js?v=57"></script>
+<script src="js/son.js?v=57"></script>
+<script src="js/heure.js?v=57"></script>
+<script src="js/envers.js?v=57"></script>
+<script src="js/loupe.js?v=57"></script>
+<script src="js/textes.js?v=57"></script>
+<script src="js/barre.js?v=57"></script>
+<script src="js/favoris.js?v=57"></script>
+<script src="js/fonds.js?v=57"></script>
+<script src="js/acceleration.js?v=57"></script>
+<script src="js/app.js?v=57"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const racine = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), lire = f => fs.readFileSync(path.join(racine, f), 'utf8');
 // Les boîtes à outils partagées : le nom que chacune donne, et son fichier. Un fichier dépend de celles dont il cite le nom.
-const OUTILS = { FLORE: 'js/flore.js', FAUNE: 'js/faune.js', RELIEF: 'js/relief.js', CHAIR: 'js/chair.js', PAYSAGE: 'js/paysage.js', VILLE: 'js/ville.js', ESPECES: 'js/creations/bouquet.js', BOUQUETIER: 'js/bouquetier.js', CARTE_TERRE: 'js/creations/terre.js' };
+const OUTILS = { FLORE: 'js/flore.js', FAUNE: 'js/faune.js', RELIEF: 'js/relief.js', CHAIR: 'js/chair.js', MARCHE: 'js/creations/savane.js', PAYSAGE: 'js/paysage.js', VILLE: 'js/ville.js', ESPECES: 'js/creations/bouquet.js', BOUQUETIER: 'js/bouquetier.js', CARTE_TERRE: 'js/creations/terre.js' };
 const textes = new Map(), texte = f => textes.get(f) || textes.set(f, lire(f)).get(f);
 const besoins = f => Object.entries(OUTILS).filter(([nom, g]) => g !== f && !new RegExp(`\\bconst ${nom}\\b`).test(texte(f)) && new RegExp(`\\b${nom}\\b`).test(texte(f).replace(/^\s*\/\/.*$/gm, ''))).map(x => x[1]);
 const suite = (f, vus = new Set()) => { if (!vus.has(f)) { vus.add(f); const l = besoins(f).flatMap(g => suite(g, vus)); return [...l, f]; } return []; };
