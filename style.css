@@ -520,7 +520,7 @@ legend{padding:0;margin-bottom:10px;color:var(--doux)}
   /* Au téléphone, l'image de l'atelier reste sous les yeux pendant qu'on règle */
   #atelier .scene{position:sticky;top:var(--barre);z-index:3;--l:min(100%,calc(40svh*576/632));margin:0 calc(var(--bord)*-1);padding:0 var(--bord) 6px;background:var(--mur);border-radius:0 0 28px 28px}
   .plein #atelier .scene{z-index:9}#consigne{display:none}#atelier .reglette{justify-content:center}#atelier .pupitre{width:100%;padding-bottom:4px}
-  #cadre{flex:none;height:min(66svh,118vw)}
+  #cadre{flex:none}#cadre:not(.grand){height:min(66svh,118vw)}
   #piece .pupitre{height:auto;grid-template-columns:minmax(0,1fr);gap:8px;padding-top:12px}
   #piece .reglette{order:-1;align-items:stretch}
   #outils{flex:1}#outils button{flex:1}#outils .texte{flex:3;padding:0 10px}
