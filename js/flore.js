@@ -96,7 +96,7 @@ const fleur = d => mise(d, {
       const tanh = Math.tanh, doux = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
       tetes.forEach((k, i) => {
         const b = k.bal * (d.eau ? .3 : 1); u[`uPos[${i}]`] = [k.x + vent(k.y) * b, k.y + (d.eau ? 2 * Math.sin(t * .9) : 0), k.z, k.s];
-        u[`uAxe[${i}]`] = [k.lacet + k.suit * (u.uSuivre + 1.25 * tanh(u.uAngle[0]) + .16 * u.uSouris[0]) + .05 * k.bal * Math.sin(t * .7 + i * 1.7), k.tang + k.suit * (1.1 * tanh(u.uAngle[1]) + .10 * u.uSouris[1]) + .04 * k.bal * Math.sin(t * .55 + i), doux((t - k.retard) / k.duree), k.roulis + .04 * k.bal * Math.sin(t * .6 + i * 2)];
+        u[`uAxe[${i}]`] = [k.lacet + k.suit * (u.uSuivre + 1.25 * tanh(u.uAngle[0]) + .16 * u.uSouris[0]) + .05 * k.bal * Math.sin(t * .7 + i * 1.7), k.tang + k.suit * (1.1 * tanh(u.uAngle[1]) + .10 * u.uSouris[1]) + .04 * k.bal * Math.sin(t * .55 + i), doux((t - k.retard) / k.duree) * (k.max ?? 1), k.roulis + .04 * k.bal * Math.sin(t * .6 + i * 2)];
       });
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); fond.utiliser(u); plein(); alpha();
       if (nP) for (const sens of d.eau ? [-1, 1] : [1]) {

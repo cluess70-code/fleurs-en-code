@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=64">
+<link rel="stylesheet" href="style.css?v=65">
 </head>
 <body>
 <header id="barre">
@@ -55,6 +55,7 @@
       <a class="image" href="#monde"><img src="img/porte-monde.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>The world</b><span>Spin the globe and land in one of twenty cities.</span></span></a>
       <a class="image" href="#atelier"><img src="img/porte-studio.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>The studio</b><span>Tie your own bouquet, shape a flower, draw.</span></span></a>
       <a class="image" href="#musique"><img src="img/porte-musique.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>Music</b><span>Nine electronic tracks that write themselves in code.</span></span></a>
+      <a class="image longue" href="#semis"><img src="img/porte-jardin.jpg" alt="" width="1600" height="560" loading="lazy"><span class="legende"><b>Your garden</b><span>Plant a seed today, come back to see it bloom.</span></span></a>
     </div>
   </section>
   <section id="envers" class="salle" data-mur="#5c1420">
@@ -173,6 +174,18 @@
       <div id="blocsCode"></div>
       <div class="deux"><button id="remettreCode" type="button">Reset</button><a id="versCreation" class="bouton" href="#rose">Open its page</a></div>
     </section>
+  </div>
+</main>
+
+<main id="semis" hidden>
+  <header><h2 id="titreSemis" tabindex="-1">Your garden</h2><p>Plant a seed. It grows in real days, even while you’re away.</p></header>
+  <div id="cadreSemis"><div id="placesSemis"></div><p id="sansSemis" hidden>This browser can’t draw the garden: it needs WebGL 2.</p></div>
+  <div id="soinSemis">
+    <div class="gestes"><button id="arroser" class="fort" type="button"><svg class="dessin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c4 5 6 7.8 6 11a6 6 0 0 1-12 0c0-3.200 2-6 6-11z"/></svg><span>Water the garden</span></button><button id="devancer" type="button" aria-pressed="false">Peek ahead</button><p id="direSemis" role="status"></p></div>
+    <section id="grainesSemis" aria-label="Seeds" hidden><h3>Pick a seed</h3><div id="sachets"></div></section>
+    <section id="planteSemis" aria-labelledby="nomPlante" hidden><div><h3 id="nomPlante"></h3><p id="etatPlante"></p></div><progress id="barrePlante" max="1" value="0" aria-label="Growth"></progress><button id="cueillir" type="button"></button></section>
+    <section id="panier" aria-label="Your basket" hidden><b id="motPanier"></b><div id="fleursPanier"></div><a id="nouer" class="bouton" href="#atelier">Tie them into a bouquet</a></section>
+    <p id="gardeSemis"></p>
   </div>
 </main>
 
@@ -385,23 +398,23 @@
 <div id="patience" role="status" hidden><span></span><button type="button" class="bouton">Try again</button></div>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=64"></script>
-<script src="js/moteur.js?v=64"></script>
-<script src="js/catalogue.js?v=64"></script>
-<script src="js/paquets.js?v=64"></script>
-<script src="js/atelier.js?v=64"></script>
-<script src="js/titre.js?v=64"></script>
-<script src="js/sens.js?v=64"></script>
-<script src="js/orchestre.js?v=64"></script>
-<script src="js/son.js?v=64"></script>
-<script src="js/heure.js?v=64"></script>
-<script src="js/envers.js?v=64"></script>
-<script src="js/loupe.js?v=64"></script>
-<script src="js/textes.js?v=64"></script>
-<script src="js/barre.js?v=64"></script>
-<script src="js/favoris.js?v=64"></script>
-<script src="js/fonds.js?v=64"></script>
-<script src="js/acceleration.js?v=64"></script>
-<script src="js/app.js?v=64"></script>
+<script src="js/vivant.js?v=65"></script>
+<script src="js/moteur.js?v=65"></script>
+<script src="js/catalogue.js?v=65"></script>
+<script src="js/paquets.js?v=65"></script>
+<script src="js/atelier.js?v=65"></script>
+<script src="js/titre.js?v=65"></script>
+<script src="js/sens.js?v=65"></script>
+<script src="js/orchestre.js?v=65"></script>
+<script src="js/son.js?v=65"></script>
+<script src="js/heure.js?v=65"></script>
+<script src="js/envers.js?v=65"></script>
+<script src="js/loupe.js?v=65"></script>
+<script src="js/textes.js?v=65"></script>
+<script src="js/barre.js?v=65"></script>
+<script src="js/favoris.js?v=65"></script>
+<script src="js/fonds.js?v=65"></script>
+<script src="js/acceleration.js?v=65"></script>
+<script src="js/app.js?v=65"></script>
 </body>
 </html>
