@@ -6,15 +6,15 @@ window.Paquets = (() => {
   const AIRS_DE = ['jardin', 'bouquets', 'arbres', 'eau', 'paysages', 'animaux', 'ciel', 'nuit', 'tableaux'], airs = s => `js/airs/${s}.js`;
   // Chaque page et ce qu'elle demande, dans l'ordre.
   const PAGES = {
-    musique: ['js/platine.js', 'js/escales.js', 'js/airs.js', ...AIRS_DE.map(airs), 'js/musique.js'],
-    pupitre: ['js/platine.js', 'js/musique.js'],
-    escales: ['js/platine.js', 'js/escales.js'],
-    ...Object.fromEntries(AIRS_DE.map(s => ['airs-' + s, ['js/platine.js', 'js/airs.js', airs(s)]])),
+    musique: ['js/lutherie.js', 'js/platine.js', 'js/escales.js', 'js/airs.js', ...AIRS_DE.map(airs), 'js/musique.js'],
+    pupitre: ['js/lutherie.js', 'js/platine.js', 'js/musique.js'],
+    escales: ['js/lutherie.js', 'js/platine.js', 'js/escales.js'],
+    ...Object.fromEntries(AIRS_DE.map(s => ['airs-' + s, ['js/lutherie.js', 'js/platine.js', 'js/airs.js', airs(s)]])),
     jeux: ['js/jouer.js'],
     codes: ['js/codage.js'],
     semis: ['js/flore.js', 'js/semis.js', 'js/potager.js'],
-    monde: ['js/terres.js', 'js/monde.js', 'js/platine.js', 'js/escales.js'],
-    visite: ['js/statues.js', 'js/parcours.js', 'js/visite.js', 'js/platine.js', 'js/musique.js'],
+    monde: ['js/terres.js', 'js/monde.js', 'js/lutherie.js', 'js/platine.js', 'js/escales.js'],
+    visite: ['js/statues.js', 'js/parcours.js', 'js/visite.js', 'js/lutherie.js', 'js/platine.js', 'js/musique.js'],
     atelier: ['js/flore.js', 'js/relief.js', 'js/creations/bouquet.js', 'js/bouquetier.js', 'js/fleuriste.js', 'js/compositeur.js', 'js/trace.js'],
   };
   // La page connaît tout de suite toutes les créations ; chacune reçoit son code plus tard, dans le même objet.

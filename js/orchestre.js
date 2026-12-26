@@ -8,7 +8,7 @@ window.Orchestre = ({ contexte, bruit, au, parmi, cote, hz }) => {
   const CORDES = {
     koto: { perte: .22, tient: 3.4, pos: .11, clair: .75, plie: .22 }, guzheng: { perte: .16, tient: 4.2, pos: .1, clair: .8, plie: .3 }, shamisen: { perte: .30, tient: .9, pos: .07, clair: 1, peau: .5 }, danbau: { perte: .3, tient: 3.6, pos: .2, clair: .5, plie: .6 },
     oud: { perte: .46, tient: 1.7, pos: .16, clair: .5 }, luth: { perte: .40, tient: 2.4, pos: .17, clair: .55 }, guitare: { perte: .42, tient: 3, pos: .21, clair: .5 }, harpe: { perte: .42, tient: 4, pos: .38, clair: .35 }, kora: { perte: .30, tient: 2.4, pos: .14, clair: .62 },
-    clavecin: { perte: .10, tient: 2.8, pos: .08, clair: 1 }, sitar: { perte: .10, tient: 4, pos: .06, clair: 1, plie: .35, frise: 1 }, ukulele: { perte: .42, tient: 1.1, pos: .2, clair: .55 }, balalaika: { perte: .3, tient: .8, pos: .12, clair: .8 }, banjo: { perte: .24, tient: .75, pos: .09, clair: 1, peau: .3 }, strat: { perte: .30, tient: 3.6, pos: .16, clair: .42 }, pizz: { perte: .5, tient: .6, pos: .28, clair: .3, peau: .25 }, basse: { perte: .5, tient: 2.2, pos: .3, clair: .22 },
+    clavecin: { perte: .10, tient: 2.8, pos: .08, clair: 1 }, sitar: { perte: .10, tient: 4, pos: .06, clair: 1, plie: .35, frise: 1 }, ukulele: { perte: .42, tient: 1.1, pos: .2, clair: .55 }, balalaika: { perte: .3, tient: .8, pos: .12, clair: .8 }, banjo: { perte: .24, tient: .75, pos: .09, clair: 1, peau: .3 }, strat: { perte: .30, tient: 3.6, pos: .16, clair: .42 }, pizz: { perte: .5, tient: .6, pos: .28, clair: .3, peau: .25 }, basse: { perte: .5, tient: 2.2, pos: .3, clair: .22 }, ...window.LUTHERIE?.CORDES,
   };
   const pincer = (k, f, sr) => {
     const P = sr / f, N = Math.floor(P - k.perte), long = Math.min(k.tient * 1.15, 4.4), out = new Float32Array(Math.floor(sr * long)), g = 10 ** (-3 / (f * k.tient)), c = Math.max(1, Math.round(N * k.pos)); let y = 0;
@@ -23,7 +23,7 @@ window.Orchestre = ({ contexte, bruit, au, parmi, cote, hz }) => {
   // ---------- Les lames, les cloches et les marteaux : des sons purs qui s'éteignent chacun à leur vitesse ----------
   const LAMES = {
     piano: { p: [[1, 1], [2.001, .46], [3.004, .24], [4.01, .13], [5.02, .07], [6.03, .04]], tient: 3.4, choc: .10, vite: .55 }, celesta: { p: [[1, 1], [4, .12], [6.9, .05]], tient: 2.4, choc: .03 }, boite: { p: [[1, 1], [2, .1], [5.93, .14], [9.1, .04]], tient: 2.2, choc: .05 }, marimba: { p: [[1, 1], [3.93, .18], [9.2, .04]], tient: .9, choc: .06 },
-    balafon: { p: [[1, 1], [2.72, .30], [5.2, .14]], tient: .6, choc: .16 }, kalimba: { p: [[1, 1], [2, .06], [5.4, .12], [8.9, .04]], tient: 1.5, choc: .08 }, steel: { p: [[1, 1], [2, .55], [3, .26], [4.1, .12]], tient: 1.3, choc: .03 }, cloche: { p: [[.5, .35], [1, .9], [1.19, .45], [1.5, .25], [2, .55], [2.52, .2], [3.01, .16]], tient: 5, choc: .04, vite: .3 }, verre: { p: [[1, 1], [2.76, .14], [5.4, .04]], tient: 4.2, choc: 0, monte: .09 }, gong: { p: [[1, 1], [1.41, .7], [1.93, .65], [2.63, .5], [3.31, .34], [4.2, .2]], tient: 7, choc: 0, monte: .05, vite: .4 },
+    balafon: { p: [[1, 1], [2.72, .30], [5.2, .14]], tient: .6, choc: .16 }, kalimba: { p: [[1, 1], [2, .06], [5.4, .12], [8.9, .04]], tient: 1.5, choc: .08 }, steel: { p: [[1, 1], [2, .55], [3, .26], [4.1, .12]], tient: 1.3, choc: .03 }, cloche: { p: [[.5, .35], [1, .9], [1.19, .45], [1.5, .25], [2, .55], [2.52, .2], [3.01, .16]], tient: 5, choc: .04, vite: .3 }, verre: { p: [[1, 1], [2.76, .14], [5.4, .04]], tient: 4.2, choc: 0, monte: .09 }, gong: { p: [[1, 1], [1.41, .7], [1.93, .65], [2.63, .5], [3.31, .34], [4.2, .2]], tient: 7, choc: 0, monte: .05, vite: .4 }, ...window.LUTHERIE?.LAMES,
   };
   const frapper = (k, f, sr) => {
     const out = new Float32Array(Math.floor(sr * Math.min(k.tient, 6))), T = k.tient / 6.9;
@@ -70,7 +70,7 @@ window.Orchestre = ({ contexte, bruit, au, parmi, cote, hz }) => {
     if (TENUS[nom]) return tenir(G, nom, { n, t, long, v: v * .8, p, de });
     const ctx = contexte(), [b, r] = echantillon(nom, n), s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = r; g.gain.setValueAtTime(v, t);
     const k = CORDES[nom]; if (k?.plie && long > .5 && Math.random() < k.plie) { const d = parmi([1, 2]), a = t + Math.min(.32, long * .35); s.playbackRate.setValueAtTime(r, a); s.playbackRate.linearRampToValueAtTime(r * 2 ** (d / 12), a + .09); s.playbackRate.setValueAtTime(r * 2 ** (d / 12), a + .2); s.playbackRate.linearRampToValueAtTime(r, a + .34); }  // la main gauche appuie sur la corde
-    let fin = t + b.duration / r; if (n !== undefined && (nom === 'piano' || nom === 'clavecin' || nom === 'basse')) { fin = Math.min(fin, t + long + .35); g.gain.setValueAtTime(v, Math.max(t, fin - .35)); g.gain.linearRampToValueAtTime(0, fin); }
+    let fin = t + b.duration / r; if (n !== undefined && (nom === 'piano' || nom === 'clavecin' || nom === 'basse' || nom === 'feltpiano' || nom === 'tackpiano' || k?.etouffe)) { fin = Math.min(fin, t + long + .35); g.gain.setValueAtTime(v, Math.max(t, fin - .35)); g.gain.linearRampToValueAtTime(0, fin); }
     s.connect(g).connect(sortir(G, p, echo)); G.jouer(s, t, fin + .02);
   };
 
