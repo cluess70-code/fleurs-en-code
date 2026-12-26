@@ -435,23 +435,24 @@ const ecouter = () => {
   enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('musique'); barre.situer('#musique'); musique.ouvrir(new URLSearchParams(location.hash.split('?')[1] || '').get('id'));
   scrollTo({ top: 0, behavior: 'instant' }); document.title = 'Music, Fleurs en code';
 };
-// La musique des villes : allumée sur le globe ou sur la page d'une ville, elle suit le visiteur de ville en ville, comme une radio qu'on emporte.
-// Sur la page d'une ville, le code du morceau s'écrit en direct à côté de l'image, avec la même machine que la page « Music ».
+// La musique des créations et des villes : allumée sur une page ou sur le globe, elle suit le visiteur d'une image à l'autre, comme une radio qu'on emporte.
+// Chaque création a son morceau (js/airs/), chaque ville aussi (js/escales.js). Sur leur page, le code du morceau s'écrit en direct à côté de l'image, avec la même machine que la page « Music ».
 // Elle ne démarre que sur un clic, et se tait dès qu'on quitte le voyage.
+const aSonAir = c => !!c && trouver(c.id) === c, boiteDe = c => c.ville ? 'escales' : 'airs-' + salleDe(c).id, airDe = c => (c.ville ? window.ESCALES : window.AIRS?.tous)?.find(m => m.creation === c.id);
 const radio = (() => {
   let ctx = null, ville = '', pret = false, joueur = null, attente = 0; const suiveurs = [], prevenir = () => { for (const f of suiveurs) f(); };
   const taire = doux => { if (joueur) { joueur.arreter(doux); joueur = null; } };
   const lancer = id => {
     ville = id; pret = true; clearTimeout(attente); taire(.35); prevenir(); if (!$('piece').hidden) { ecrireVille(id); return; }
-    const m = ESCALES.find(m => m.id === id); if (m) joueur = Platine.jouer(ctx, m, m.depart);
+    const m = window.ESCALES?.find(m => m.id === id); if (m) joueur = Platine.jouer(ctx, m, m.depart);
   };
-  const ecrireVille = id => Paquets.page('musique').then(() => { if (ville !== id || $('piece').hidden || creation.id !== id) return; if (!construites.has('musique')) { construites.add('musique'); CONSTRUIRE.musique(); } musique.ouvrir(id, $('voixVille')); musique.demarrer(0); }, () => radio.arreter());
+  const ecrireVille = id => Paquets.page('pupitre').then(() => { if (ville !== id || $('piece').hidden || creation.id !== id) return; if (!construites.has('musique')) { construites.add('musique'); CONSTRUIRE.musique(); } musique.ouvrir(airDe(creation), $('voixVille')); musique.demarrer(0); }, () => radio.arreter());
   return {
     get ville() { return ville; }, lire: () => joueur && !calme ? joueur.lire() : null, prevenir: f => { suiveurs.push(f); },
     // Le son se débloque pendant le clic, avant d'attendre les fichiers.
-    async allumer(id) { ctx = Son.allumer(); const moi = ville = id; pret = false; try { await Paquets.page('escales'); } catch { ville = ''; prevenir(); throw new Error('The music didn’t load. Check your connection, then try again.'); } if (ville === moi) lancer(moi); },
-    // Une ville frôlée ne change pas la musique : il faut s'y arrêter un instant.
-    suivre(id, tout) { if (!ville || !window.ESCALES) return; clearTimeout(attente); if (tout) { if (pret) lancer(id); return; } if (id === ville) return; attente = setTimeout(lancer, 550, id); },
+    async allumer(id) { ctx = Son.allumer(); const moi = ville = id; pret = false; try { await Paquets.page(boiteDe(trouver(id))); } catch { ville = ''; prevenir(); throw new Error('The music didn’t load. Check your connection, then try again.'); } if (ville === moi) lancer(moi); },
+    // Une ville frôlée ne change pas la musique : il faut s'y arrêter un instant. D'une page à l'autre, elle attend le fichier du morceau suivant.
+    suivre(id, tout) { if (!ville) return; clearTimeout(attente); if (tout) { if (pret) { ville = id; Paquets.page(boiteDe(trouver(id))).then(() => { if (ville === id) lancer(id); }, () => { if (ville === id) this.arreter(); }); } return; } if (id === ville) return; attente = setTimeout(lancer, 550, id); },
     // De retour sur le globe, la musique continue ; mise en pause dans une ville, elle reste éteinte.
     reprendre() { if (ville && pret && !joueur) lancer(ville); },
     verifier() { if (ville && pret && !joueur && !musique.joue) this.arreter(); },
@@ -483,7 +484,7 @@ const salon = (() => {
 // Ces pages reçoivent leur code quand on y entre, ou dès qu'on approche de leur lien.
 const CONSTRUIRE = {
   visite() {},
-  musique() { musique = Musique.creer({ $, calme, contexte: () => Son.allumer(), choisir: danser }); },
+  musique() { musique = Musique.creer({ $, calme, salles: SALLES, contexte: () => Son.allumer(), choisir: danser }); },
   monde() { monde = Monde.creer({ $, calme, trouver, photo, radio }); },
   semis() { potager = Potager.creer({ $, el, calme, entrer: montrerJardin, redessiner: () => rendre() }); },
   codes() { codage = Codage.creer({ $, el, calme, trouver, photo, salles: [...SALLES, VILLES], colorer: (e, texte, n) => { ecrire.remplir(e, n || '', texte); if (!n) e.firstChild.remove(); }, montrer: essayer, relancer: rejouer, changer(o) { essaiCode = { hier: enBoucle(), ...o }; palette = o.palette; graine = o.graine; if (calme) rendre(); } }); },
@@ -500,7 +501,7 @@ const patienter = (id, premier) => {
 };
 for (const n of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(n, e => { const id = e.target.closest?.('a[href^="#"]')?.hash.slice(1).split('?')[0]; if (id && Paquets.a(id)) Paquets.page(id).catch(() => {}); }, { passive: true });
 const router = premier => {
-  const id = location.hash.slice(1).split('?')[0]; patienter(); if (id === 'monde' || trouver(id)?.ville) radio.verifier(); else radio.arreter();
+  const id = location.hash.slice(1).split('?')[0]; patienter(); if (id === 'monde' ? trouver(radio.ville)?.ville : trouver(id)) radio.verifier(); else radio.arreter();
   if (Paquets.a(id)) { if (!Paquets.pret(id)) { patienter(id, premier); return 'attend'; } if (!construites.has(id)) { construites.add(id); CONSTRUIRE[id](); } }
   if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { coder(); return; } if (id === 'semis') { jardiner(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; } if (id === 'musique') { ecouter(); return; } if (id === 'monde') { voyager(); return; }
   const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
@@ -770,15 +771,15 @@ const sons = (() => {
   let choisi = null; bouton('danser', 'ambiance', 'The image dances to your music. The file stays on your device.', async fin => { try { await Son.musique.jouer(choisi); } catch { throw new Error('This file won’t play. Try an MP3, M4A or WAV.'); } return () => { Son.musique.arreter(); fin(); }; });
   $('danser').addEventListener('click', e => { if (!allumes.danser && !choisi) { e.stopImmediatePropagation(); $('morceau').click(); } }, true);
   $('morceau').addEventListener('change', e => { choisi = e.target.files[0]; e.target.value = ''; if (choisi) { $('danser').click(); choisi = null; } }); $('danser').hidden = calme;
-  // Une ville a aussi son morceau : la première pastille le lance, et dit d'où il vient.
+  // Chaque création a aussi son morceau, écrit en code : la première pastille le lance, et dit d'où il vient.
   const air = $('airVille'), lien = (t, h) => { const a = el('a', '', t); a.href = h; return a; };
   const titrer = () => {
-    const v = creation && creation.ville; $('sonVille').hidden = !v; const ecrit = !!v && radio.ville === creation.id, avant = $('piece').classList.contains('enMusique'); $('piece').classList.toggle('enMusique', ecrit); $('voixVille').hidden = !ecrit; if (ecrit !== avant) { if (calme) rendre(); if (ecrit) scrollTo({ top: 0, behavior: calme ? 'instant' : 'smooth' }); } if (!v) return; const m = window.ESCALES && ESCALES.find(m => m.id === creation.id), joue = radio.ville === creation.id, p = $('direAir'); air.setAttribute('aria-pressed', joue);
-    $('nomAir').textContent = m ? m.nom : 'City music'; $('styleAir').textContent = m ? `${m.style} from ${creation.nom}` : creation.nom; p.replaceChildren(); $('styleVoix').textContent = m ? `${m.style} from ${creation.nom}, ${m.tempo} bpm` : ''; $('nomVoix').textContent = m ? m.nom : ''; p.hidden = !m || !joue || !m.esprit; if (!p.hidden) { const a = lien(`“${m.esprit.titre}” by ${m.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + m.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('An original track, in the spirit of ', a, '.'); }
+    const v = aSonAir(creation); $('sonVille').hidden = !v; const ecrit = !!v && radio.ville === creation.id, avant = $('piece').classList.contains('enMusique'); $('piece').classList.toggle('enMusique', ecrit); $('voixVille').hidden = !ecrit; if (ecrit !== avant) { if (calme) rendre(); if (ecrit) scrollTo({ top: 0, behavior: calme ? 'instant' : 'smooth' }); } if (!v) return; const m = airDe(creation), joue = radio.ville === creation.id, p = $('direAir'); air.setAttribute('aria-pressed', joue);
+    const style = m && (m.ville ? `${m.style} from ${creation.nom}` : m.style); $('nomAir').textContent = m ? m.nom : 'Its music, in code'; $('styleAir').textContent = m ? style : creation.nom; p.replaceChildren(); $('styleVoix').textContent = m ? `${style}, ${m.tempo} bpm` : ''; $('nomVoix').textContent = m ? m.nom : ''; p.hidden = !m || !joue || !(m.esprit || m.air); if (!p.hidden && m.air) p.textContent = m.texte; else if (!p.hidden) { const a = lien(`“${m.esprit.titre}” by ${m.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + m.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('An original track, in the spirit of ', a, '.'); }
   };
   $('fermerVoix').addEventListener('click', () => { radio.arreter(); air.focus({ preventScroll: true, focusVisible: false }); });
   radio.prevenir(titrer); air.addEventListener('click', () => { if (radio.ville === creation.id) { radio.arreter(); return; } for (const k in allumes) allumes[k](); jeux.taireMicro(); radio.allumer(creation.id).catch(e => dire(e.message)); titrer(); });
-  return { suivre() { if (creation.ville) { radio.suivre(creation.id, true); Paquets.page('escales').then(titrer, () => {}); } titrer(); if (allumes.ambiance) Son.scene(creation.id, salleDe(creation).id); }, arreter() { for (const k in allumes) allumes[k](); dire(''); } };
+  return { suivre() { if (aSonAir(creation)) { radio.suivre(creation.id, true); Paquets.page(boiteDe(creation)).then(titrer, () => {}); } titrer(); if (allumes.ambiance) Son.scene(creation.id, salleDe(creation).id); }, arreter() { for (const k in allumes) allumes[k](); dire(''); } };
 })();
 const jeux = (() => {
   // Sur téléphone et en plein écran, les boutons sont loin de l'image : la consigne s'affiche dessus, puis se replie.
