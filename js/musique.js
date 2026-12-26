@@ -124,14 +124,13 @@ window.Musique = (() => {
         [26, 'couper', 'kick', 'basse', 'clap', 'hat'], [26, 'glisser', 'arpege', 'lowpass', 600, 2], [27, 'ecrire', 'chant'], [29, 'glisser', 'arpege', 'lowpass', 4600, 7], [30, 'glisser', 'nappe', 'lowpass', 4200, 6], [33, 'ecrire', 'caisse'], [36, 'couper', 'caisse'], [36, 'rendre', 'kick', 'basse', 'clap', 'hat'], [44, 'recopier', 'arpege', 'rhythm', '0213 2435 0213 4642'], [52, 'couper', 'chant'], [54, 'glisser', 'arpege', 'lowpass', 1400, 4]], plein: 36, reprise: 20, fin: 60 },
   ];
   // Jusqu'où chaque réglage peut glisser ; « log » pour les fréquences, comme l'oreille.
-  const BORNES = { gain: [0, 1.2], lowpass: [80, 8000, 'log'], highpass: [20, 2000, 'log'], room: [0, 1], echo: [0, 1], duck: [0, 1], pan: [-1, 1], squelch: [1, 22], decay: [.05, 2, 'log'], tune: [.5, 2, 'log'], wobble: [0, 1], drive: [0, 1], late: [0, .05] }, JAUGES = new Set(['lowpass', 'squelch']);
+  const BORNES = { gain: [0, 1.6], lowpass: [80, 8000, 'log'], highpass: [20, 2000, 'log'], room: [0, 1], echo: [0, 1], duck: [0, 1], pan: [-1, 1], squelch: [1, 22], decay: [.05, 2, 'log'], tune: [.5, 2, 'log'], wobble: [0, 1], drive: [0, 1], late: [0, .05] }, JAUGES = new Set(['lowpass', 'squelch']);
   const part = (k, v) => { const [a, b, g] = BORNES[k]; return g ? Math.log(v / a) / Math.log(b / a) : (v - a) / (b - a); }, valeur = (k, x) => { const [a, b, g] = BORNES[k]; x = Math.max(0, Math.min(1, x)); const v = g ? a * (b / a) ** x : a + (b - a) * x; return v > 20 ? Math.round(v) : Math.round(v * 100) / 100; };
   const ecrit = v => String(v).replace(/^(-?)0\./, '$1.');
 
-  // Les villes de l'onglet World ont chacune leur morceau (js/escales.js) : ils s'ouvrent et se modifient ici aussi.
-  const creer = ({ $, calme, contexte, choisir }) => {
+  // Chaque création (js/airs/) et chaque ville (js/escales.js) a son morceau : ils s'ouvrent et se modifient ici aussi, rangés par salle.
+  const creer = ({ $, calme, contexte, choisir, salles = [] }) => {
     let hote = $('musique');                          // la page qui accueille le code : Music, ou celle d'une ville
-    const TOUS = [...MORCEAUX, ...(window.ESCALES || [])];
     const el = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t !== undefined) e.textContent = t; return e; }, partition = $('partition'), onde = $('onde'), crayon = onde.getContext('2d');
     let M = MORCEAUX[0], lignes = Platine.depart(M), vues = [], table = null, minuteur = 0, joue = false, pas = 0, quand = 0, file = [], histoire = [], ici = -1, coup = -9, tempsFort = false, image = 0, ouvert = false, aRemettre = false, teinte = '#fff', encre = '#fff';
     const s16 = () => 15 / M.tempo;
@@ -197,8 +196,8 @@ window.Musique = (() => {
     const etat = () => { hote.classList.toggle('enJeu', joue); hote.classList.toggle('ecoutee', joue || aRemettre); $('jouerMusique').setAttribute('aria-pressed', joue); $('jouerMusique').querySelector('span').textContent = joue ? 'Pause' : aRemettre ? 'Resume' : 'Play'; $('grandJouer').hidden = joue || aRemettre; situer(); };
     const situer = () => { const m = Math.max(0, ici), n = lignes.filter(x => x.ecrite).length; $('avancee').style.setProperty('--v', joue || aRemettre ? m / M.fin : 0); $('oueEst').textContent = joue || aRemettre ? `Bar ${m + 1}, ${n} of ${lignes.length} lines written` : `${lignes.length} lines of code, ${M.tempo} beats per minute`; };
     // Un morceau de ville renvoie à sa ville et à la chanson qui a donné l'envie de l'écrire.
-    const esprit = () => { const p = $('espritMusique'), lien = (t, h) => { const a = el('a', '', t); a.href = h; return a; }; p.replaceChildren(); p.hidden = !M.ville; if (!M.ville) return; p.append(lien('See the city', '#' + M.creation)); if (M.esprit) { const a = lien(`“${M.esprit.titre}” by ${M.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + M.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('. In the spirit of ', a, '.'); } };
-    const reglerMorceau = (n, garder) => { const jouait = joue; if (jouait) arreter(); M = n; lignes = Platine.depart(M); ici = 0; aRemettre = false; dresser(); etat(); for (const b of $('morceaux').children) { const la = b.dataset.id === M.id, rang = $('morceaux'); b.toggleAttribute('aria-current', la); if (la && rang.scrollWidth > rang.clientWidth) rang.scrollTo({ left: b.offsetLeft - rang.offsetLeft - 16, behavior: calme ? 'auto' : 'smooth' }); } $('titreMusique').textContent = M.nom; $('texteMusique').textContent = M.texte; $('styleMusique').textContent = `${M.style}, ${M.tempo} bpm`; esprit(); choisir(M); mesurer(); if (jouait && garder) demarrer(0); };
+    const esprit = () => { const p = $('espritMusique'), lien = (t, h) => { const a = el('a', '', t); a.href = h; return a; }; p.replaceChildren(); p.hidden = !M.ville && !M.air; if (p.hidden) return; p.append(lien(M.ville ? 'See the city' : 'See the creation', '#' + M.creation)); if (M.esprit) { const a = lien(`“${M.esprit.titre}” by ${M.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + M.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('. In the spirit of ', a, '.'); } };
+    const reglerMorceau = (n, garder) => { const jouait = joue; if (jouait) arreter(); M = n; lignes = Platine.depart(M); ici = 0; aRemettre = false; dresser(); etat(); situerRayon(); for (const b of $('morceaux').children) { const la = b.dataset.id === M.id, rang = $('morceaux'); b.toggleAttribute('aria-current', la); if (la) glisser(rang, b); } $('titreMusique').textContent = M.nom; $('texteMusique').textContent = M.texte; $('styleMusique').textContent = `${M.style}, ${M.tempo} bpm`; esprit(); choisir(M); mesurer(); if (jouait && garder) demarrer(0); };
 
     // ---------- Chaque image : ce qui sonne s'allume, les notes défilent sous leur ligne ----------
     const dessiner = () => {
@@ -237,13 +236,25 @@ window.Musique = (() => {
     const basculer = () => { if (joue) arreter(); else demarrer(aRemettre ? Math.max(0, ici) : 0); }; $('jouerMusique').addEventListener('click', basculer); $('grandJouer').addEventListener('click', () => { basculer(); $('jouerMusique').focus({ preventScroll: true, focusVisible: false }); });
     const neuf = () => { lignes = Platine.depart(M); ici = 0; dernier = 0; dresser(); }; $('debutMusique').addEventListener('click', () => { neuf(); demarrer(0); }); $('pleinMusique').addEventListener('click', () => demarrer(M.plein));
     addEventListener('keydown', e => { if (!ouvert || e.key !== ' ' || e.target.closest('button,a,input,[role=slider]')) return; e.preventDefault(); basculer(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) arreter(); });
-    for (const m of TOUS) { if (m === TOUS[MORCEAUX.length]) $('morceaux').append(el('p', 'rayon', 'Around the world'));
-      const b = el('button', 'morceau'); b.type = 'button'; b.dataset.id = m.id; const i = el('img'); i.src = `img/${m.creation}.jpg`; i.alt = ''; i.loading = 'lazy'; i.width = 576; i.height = 632; const t = el('span'); t.append(el('b', '', m.nom), el('small', '', `${m.style}, ${m.tempo} bpm`)); b.append(i, t); b.addEventListener('click', () => { if (m !== M) reglerMorceau(m, true); }); $('morceaux').append(b); }
+    // Les rayons : les morceaux écrits pour eux-mêmes d'abord, puis un rayon par salle, et le tour du monde. Un seul est ouvert à la fois.
+    let RAYONS = [], rayon = null;
+    const ranger = () => {
+      if (RAYONS.length) return; const airs = window.AIRS?.tous || [];
+      RAYONS = [{ nom: 'Custom creations', l: MORCEAUX }, ...salles.map(s => ({ nom: s.nom, l: s.ids.map(id => airs.find(m => m.creation === id)).filter(Boolean) })), { nom: 'Around the world', l: window.ESCALES || [] }].filter(r => r.l.length);
+      $('rayons').replaceChildren(...RAYONS.map(r => { const b = r.b = el('button', 'rayon', r.nom); b.type = 'button'; b.addEventListener('click', () => ouvrirRayon(r)); return b; }));
+    };
+    const glisser = (rang, b) => { if (rang.scrollWidth > rang.clientWidth) rang.scrollTo({ left: b.offsetLeft - rang.offsetLeft - 16, behavior: calme ? 'auto' : 'smooth' }); };
+    const ouvrirRayon = r => {
+      if (rayon === r) return; rayon = r; for (const x of RAYONS) x.b.setAttribute('aria-pressed', x === r); glisser($('rayons'), r.b);
+      $('morceaux').replaceChildren(...r.l.map(m => { const b = el('button', 'morceau'); b.type = 'button'; b.dataset.id = m.id; b.toggleAttribute('aria-current', m === M); const i = el('img'); i.src = `img/${m.creation}.jpg`; i.alt = ''; i.loading = 'lazy'; i.width = 576; i.height = 632; const t = el('span'); t.append(el('b', '', m.nom), el('small', '', `${m.style}, ${m.tempo} bpm`)); b.append(i, t); b.addEventListener('click', () => { if (m !== M) reglerMorceau(m, true); }); return b; })); $('morceaux').scrollLeft = 0;
+    };
+    // Le rayon du morceau choisi s'ouvre avec lui.
+    const situerRayon = () => { const r = RAYONS.find(r => r.l.includes(M)); if (r) ouvrirRayon(r); };
 
     const raies = new Uint8Array(1024);
     return {
       // Le même code sert sur deux pages : il s'installe dans celle qui l'appelle.
-      ouvrir(id, chez = $('musique')) { ouvert = true; const platine = $('ecran').parentNode; if (platine.parentNode !== chez) { if (chez.id === 'musique') chez.prepend(platine); else chez.append(platine); } hote = chez; reglerMorceau(TOUS.find(m => m.id === id) || M); cancelAnimationFrame(image); image = requestAnimationFrame(dessiner); }, quitter() { if (!ouvert) return; ouvert = false; arreter(); cancelAnimationFrame(image); },
+      ouvrir(quoi, chez = $('musique')) { ouvert = true; if (chez.id === 'musique') ranger(); const platine = $('ecran').parentNode; if (platine.parentNode !== chez) { if (chez.id === 'musique') chez.prepend(platine); else chez.append(platine); } hote = chez; reglerMorceau(typeof quoi === 'object' && quoi || RAYONS.flatMap(r => r.l).find(m => m.id === quoi) || M); cancelAnimationFrame(image); image = requestAnimationFrame(dessiner); }, quitter() { if (!ouvert) return; ouvert = false; arreter(); cancelAnimationFrame(image); },
       // La création accrochée à côté danse : graves, médiums, aigus, et vrai au premier temps de chaque phrase.
       lire() { if (!joue || !table) return null; const bande = Platine.bandes(table, raies, (performance.now() - coup) / 1000), fort = tempsFort; tempsFort = false; return { bande, fort }; },
       demarrer, get joue() { return joue; },

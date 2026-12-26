@@ -2,10 +2,14 @@
 // Des balises de script plutôt que des requêtes : le site marche aussi en ouvrant index.html d'un double clic.
 window.Paquets = (() => {
   const VERSION = (document.currentScript.src.match(/\?.*$/) || [''])[0], fichiers = new Map(), { fichiers: SUITES, creations } = CATALOGUE;
+  // Les salles dont chaque création a sa musique : un fichier par salle.
+  const AIRS_DE = ['jardin', 'bouquets', 'arbres', 'eau', 'paysages', 'animaux', 'ciel', 'nuit', 'tableaux'], airs = s => `js/airs/${s}.js`;
   // Chaque page et ce qu'elle demande, dans l'ordre.
   const PAGES = {
-    musique: ['js/platine.js', 'js/escales.js', 'js/musique.js'],
+    musique: ['js/platine.js', 'js/escales.js', 'js/airs.js', ...AIRS_DE.map(airs), 'js/musique.js'],
+    pupitre: ['js/platine.js', 'js/musique.js'],
     escales: ['js/platine.js', 'js/escales.js'],
+    ...Object.fromEntries(AIRS_DE.map(s => ['airs-' + s, ['js/platine.js', 'js/airs.js', airs(s)]])),
     jeux: ['js/jouer.js'],
     codes: ['js/codage.js'],
     semis: ['js/flore.js', 'js/semis.js', 'js/potager.js'],
