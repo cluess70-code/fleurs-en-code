@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#4f0d1a">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=65">
+<link rel="stylesheet" href="style.css?v=66">
 </head>
 <body>
 <header id="barre">
@@ -52,9 +52,9 @@
     <div class="portes">
       <a class="image grande" href="#visite"><img src="img/visite.jpg" alt="The museum’s entrance hall: statues, a glass roof and doors to four tours" width="1600" height="860" loading="lazy"><span class="legende"><b>The museum</b><span>Walk through it in 3D, on your own or along four themed tours.</span></span></a>
       <a class="image" href="#bouquets"><img src="img/bouquet-corail.jpg" alt="" width="576" height="632" loading="lazy"><span class="legende"><b>Bouquets</b><span>Ten arrangements to turn around by hand.</span></span></a>
-      <a class="image" href="#monde"><img src="img/porte-monde.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>The world</b><span>Spin the globe and land in one of twenty cities.</span></span></a>
+      <a class="image" href="#monde"><img src="img/porte-monde.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>The world</b><span>Spin the globe and land in one of twenty-four cities, each with its own music.</span></span></a>
       <a class="image" href="#atelier"><img src="img/porte-studio.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>The studio</b><span>Tie your own bouquet, shape a flower, draw.</span></span></a>
-      <a class="image" href="#musique"><img src="img/porte-musique.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>Music</b><span>Nine electronic tracks that write themselves in code.</span></span></a>
+      <a class="image" href="#musique"><img src="img/porte-musique.jpg" alt="" width="840" height="740" loading="lazy"><span class="legende"><b>Music</b><span>Thirty-three tracks that write themselves in code.</span></span></a>
       <a class="image longue" href="#semis"><img src="img/porte-jardin.jpg" alt="" width="1600" height="560" loading="lazy"><span class="legende"><b>Your garden</b><span>Plant a seed today, come back to see it bloom.</span></span></a>
     </div>
   </section>
@@ -129,8 +129,9 @@
     <canvas id="toileMonde" aria-hidden="true"></canvas>
     <div class="depart">
       <h2 id="titreMonde" tabindex="-1">World</h2>
-      <p>Every light is a city written in code. Spin the globe, then touch a light to fly there.</p>
+      <p>Every light is a city written in code, with its own music. Spin the globe, then touch a light to fly there.</p>
       <a id="escale" href="#paris"><span id="escaleImage"></span><span><b id="escaleNom"></b><small id="escaleLieu"></small></span></a>
+      <button id="ecouterVille" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="jouer" d="M8 5.2v13.6a.9.9 0 0 0 1.4.75l10-6.8a.9.9 0 0 0 0-1.5l-10-6.8A.9.9 0 0 0 8 5.2z"/><path class="pause" d="M8.5 5.5v13M15.5 5.5v13"/></svg><span><b id="ecouterNom">City music</b><small id="ecouterStyle"></small></span></button>
     </div>
     <div id="placeGlobe"><p>Your browser can’t draw the globe, but every city is waiting below.</p></div>
     <div id="nomsMonde"></div>
@@ -159,8 +160,9 @@
     <h2 id="titreMusique" tabindex="-1">Music</h2>
     <p id="styleMusique"></p>
     <p id="texteMusique"></p>
-    <div id="morceaux" role="group" aria-label="Tracks"></div>
+    <p id="espritMusique" class="doux" hidden></p>
     <p class="doux">Every line is an instrument, written live, and it lights up when it plays. Drag a number, click a step, or click a line’s number to mute it: you hear it right away.</p>
+    <div id="morceaux" role="group" aria-label="Tracks"></div>
   </div>
 </main>
 
@@ -247,6 +249,8 @@
       <p id="dire" class="note" role="status"></p>
     </fieldset>
     <div class="sons" role="group" aria-label="Sound">
+      <button id="airVille" type="button" aria-pressed="false" hidden><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span><strong id="nomAir">City music</strong><small id="styleAir"></small></span></button>
+      <p id="direAir" class="note" hidden></p>
       <button id="ambiance" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Ambient sound</span></button>
       <button id="danser" type="button" aria-pressed="false" title="Choose a song from your device and the image dances to it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a2.6 2.6 0 1 1-5.2 0A2.6 2.6 0 0 1 9 18zM19 16a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0z"/></svg><span>Use my music</span></button>
       <input type="file" id="morceau" accept="audio/*" hidden>
@@ -398,23 +402,23 @@
 <div id="patience" role="status" hidden><span></span><button type="button" class="bouton">Try again</button></div>
 <aside id="acceleration" role="status" hidden><button type="button" aria-label="Close this message">×</button><b></b><details><summary></summary><p></p><ol></ol></details></aside>
 
-<script src="js/vivant.js?v=65"></script>
-<script src="js/moteur.js?v=65"></script>
-<script src="js/catalogue.js?v=65"></script>
-<script src="js/paquets.js?v=65"></script>
-<script src="js/atelier.js?v=65"></script>
-<script src="js/titre.js?v=65"></script>
-<script src="js/sens.js?v=65"></script>
-<script src="js/orchestre.js?v=65"></script>
-<script src="js/son.js?v=65"></script>
-<script src="js/heure.js?v=65"></script>
-<script src="js/envers.js?v=65"></script>
-<script src="js/loupe.js?v=65"></script>
-<script src="js/textes.js?v=65"></script>
-<script src="js/barre.js?v=65"></script>
-<script src="js/favoris.js?v=65"></script>
-<script src="js/fonds.js?v=65"></script>
-<script src="js/acceleration.js?v=65"></script>
-<script src="js/app.js?v=65"></script>
+<script src="js/vivant.js?v=66"></script>
+<script src="js/moteur.js?v=66"></script>
+<script src="js/catalogue.js?v=66"></script>
+<script src="js/paquets.js?v=66"></script>
+<script src="js/atelier.js?v=66"></script>
+<script src="js/titre.js?v=66"></script>
+<script src="js/sens.js?v=66"></script>
+<script src="js/orchestre.js?v=66"></script>
+<script src="js/son.js?v=66"></script>
+<script src="js/heure.js?v=66"></script>
+<script src="js/envers.js?v=66"></script>
+<script src="js/loupe.js?v=66"></script>
+<script src="js/textes.js?v=66"></script>
+<script src="js/barre.js?v=66"></script>
+<script src="js/favoris.js?v=66"></script>
+<script src="js/fonds.js?v=66"></script>
+<script src="js/acceleration.js?v=66"></script>
+<script src="js/app.js?v=66"></script>
 </body>
 </html>

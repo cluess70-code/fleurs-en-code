@@ -4,11 +4,12 @@ window.Paquets = (() => {
   const VERSION = (document.currentScript.src.match(/\?.*$/) || [''])[0], fichiers = new Map(), { fichiers: SUITES, creations } = CATALOGUE;
   // Chaque page et ce qu'elle demande, dans l'ordre.
   const PAGES = {
-    musique: ['js/platine.js', 'js/musique.js'],
+    musique: ['js/platine.js', 'js/escales.js', 'js/musique.js'],
+    escales: ['js/platine.js', 'js/escales.js'],
     jeux: ['js/jouer.js'],
     codes: ['js/codage.js'],
     semis: ['js/flore.js', 'js/semis.js', 'js/potager.js'],
-    monde: ['js/terres.js', 'js/monde.js'],
+    monde: ['js/terres.js', 'js/monde.js', 'js/platine.js', 'js/escales.js'],
     visite: ['js/statues.js', 'js/parcours.js', 'js/visite.js', 'js/platine.js', 'js/musique.js'],
     atelier: ['js/flore.js', 'js/relief.js', 'js/creations/bouquet.js', 'js/bouquetier.js', 'js/fleuriste.js', 'js/compositeur.js', 'js/trace.js'],
   };

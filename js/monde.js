@@ -8,8 +8,9 @@ const Monde = (() => {
     ['paris', 48.86, 2.35, 'France', 'Europe/Paris', 'g'], ['londres', 51.51, -.13, 'United Kingdom', 'Europe/London', 'h'], ['rome', 41.9, 12.5, 'Italy', 'Europe/Rome', 'b'],
     ['istanbul', 41.01, 28.98, 'Turkey', 'Europe/Istanbul', 'd'], ['lecaire', 30.04, 31.24, 'Egypt', 'Africa/Cairo', 'd'], ['pekin', 39.9, 116.4, 'China', 'Asia/Shanghai', 'g'],
     ['tokyo', 35.68, 139.69, 'Japan', 'Asia/Tokyo', 'd'], ['sydney', -33.87, 151.21, 'Australia', 'Australia/Sydney', 'd'], ['rio', -22.91, -43.17, 'Brazil', 'America/Sao_Paulo', 'd'], ['newyork', 40.71, -74.01, 'United States', 'America/New_York', 'd'],
-    ['moscou', 55.75, 37.62, 'Russia', 'Europe/Moscow', 'd'], ['barcelone', 41.39, 2.17, 'Spain', 'Europe/Madrid', 'g'], ['dubai', 25.2, 55.27, 'United Arab Emirates', 'Asia/Dubai', 'd'], ['singapour', 1.35, 103.82, 'Singapore', 'Asia/Singapore', 'g'], ['sanfrancisco', 37.77, -122.42, 'United States', 'America/Los_Angeles', 'g'],
+    ['moscou', 55.75, 37.62, 'Russia', 'Europe/Moscow', 'd'], ['barcelone', 41.39, 2.17, 'Spain', 'Europe/Madrid', 'b'], ['dubai', 25.2, 55.27, 'United Arab Emirates', 'Asia/Dubai', 'd'], ['singapour', 1.35, 103.82, 'Singapore', 'Asia/Singapore', 'g'], ['sanfrancisco', 37.77, -122.42, 'United States', 'America/Los_Angeles', 'g'],
     ['athenes', 37.98, 23.73, 'Greece', 'Europe/Athens', 'b'], ['venise', 45.44, 12.34, 'Italy', 'Europe/Rome', 'h'], ['agra', 27.18, 78.01, 'India', 'Asia/Kolkata', 'd'], ['bangkok', 13.76, 100.5, 'Thailand', 'Asia/Bangkok', 'h'], ['lecap', -33.92, 18.42, 'South Africa', 'Africa/Johannesburg', 'd'],
+    ['taipei', 25.03, 121.56, 'Taiwan', 'Asia/Taipei', 'd'], ['hongkong', 22.3, 114.17, 'Hong Kong SAR, China', 'Asia/Hong_Kong', 'b'], ['mexico', 19.43, -99.13, 'Mexico', 'America/Mexico_City', 'g'], ['lisbonne', 38.72, -9.14, 'Portugal', 'Europe/Lisbon', 'g'],
   ].map(([id, lat, lon, pays, fuseau, cote]) => ({ id, lat, lon, pays, fuseau, cote }));
   const surSphere = (lat, lon) => { const a = lat * RAD, o = lon * RAD; return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)]; };
   // Le soleil : sa hauteur suit la saison, sa longitude suit l'heure.
@@ -69,7 +70,7 @@ const Monde = (() => {
     vec3 c = mer * dans + mix(vec3(.10, .16, .42), vec3(.34, .70, 1.), jour) * halo * (1. - dans); o = vec4(c, max(dans, halo * .30));
   }`;
 
-  const creer = ({ $, calme, trouver, photo }) => {
+  const creer = ({ $, calme, trouver, photo, radio }) => {
     const scene = $('globe'), toile = $('toileMonde'), noms = $('nomsMonde'), villes = VILLES.filter(v => trouver(v.id)).map(v => ({ ...v, c: trouver(v.id), p: surSphere(v.lat, v.lon) }));
     let gl = null, prog = [], tampons = [], pret = false, actif = false, cadre = 0, avant = 0, t = 0, dernier = null;
     let lon = 12, lat = 22, zoom = 1, vLon = 0, vLat = 0, tenu = null, vol = null, repos = 0, survol = null, montree = null, l = 0, h = 0, cx = 0, cy = 0, R = 1, M = [1, 0, 0, 0, 1, 0, 0, 0, 1], sol = soleil(new Date()), taille = 0;
@@ -85,7 +86,10 @@ const Monde = (() => {
       const carte = el('article'), a = el('a', 'image'), cartel = el('div', 'cartel'); a.href = '#' + v.id; a.setAttribute('aria-label', v.c.nom); a.append(photo(v.c)); v.heure = el('time'); cartel.append(el('h3', '', v.c.nom), v.heure, el('p', '', v.pays)); carte.append(a, cartel); $('villesMonde').append(carte);
     }
     $('escale').addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || !montree) return; e.preventDefault(); partir(montree); });
-    const montrer = v => { if (montree === v) return; montree = v; $('escale').href = '#' + v.id; $('escaleImage').replaceChildren(photo(v.c)); $('escaleNom').textContent = v.c.nom; ecrire(); for (const x of villes) x.a.classList.toggle('vise', x === v); };
+    const montrer = v => { if (montree === v) return; montree = v; $('escale').href = '#' + v.id; $('escaleImage').replaceChildren(photo(v.c)); $('escaleNom').textContent = v.c.nom; ecrire(); radio.suivre(v.id); titrer(); for (const x of villes) x.a.classList.toggle('vise', x === v); };
+    // La musique de la ville montrée : une fois allumée, elle change quand le globe s'arrête sur une autre ville.
+    const titrer = () => { if (!montree) return; const m = ESCALES.find(m => m.id === montree.id); $('ecouterVille').setAttribute('aria-pressed', !!radio.ville); $('ecouterNom').textContent = m.nom; $('ecouterStyle').textContent = m.style; };
+    radio.prevenir(titrer); $('ecouterVille').addEventListener('click', () => { if (!montree) return; if (radio.ville) radio.arreter(); else radio.allumer(montree.id).catch(() => {}); titrer(); });
     const ecrire = () => { for (const v of villes) v.heure.textContent = heure(v); if (montree) $('escaleLieu').textContent = `${montree.pays}, ${heure(montree)}`; };
 
     // ---------- La carte graphique ----------
@@ -118,8 +122,8 @@ const Monde = (() => {
         v.a.style.translate = `${v.x.toFixed(1)}px ${v.y.toFixed(1)}px`; v.a.style.setProperty('--clair', borne((q[2] - 1 / D) * 3.2, .15, 1).toFixed(2)); if (q[2] > note) { note = q[2]; mieux = v; }
       }
       // Quand deux noms se touchent, celui de la ville la plus proche de nous reste.
-      for (const v of [...villes].sort((a, b) => (b === survol) - (a === survol) || b.z - a.z)) { if (!v.devant) continue; const w = v.large || (v.large = v.a.lastChild.offsetWidth), x = v.cote === 'g' ? v.x - 14 - w : v.cote === 'd' ? v.x + 14 : v.x - w / 2, y = v.y + (v.cote === 'h' ? -26 : v.cote === 'b' ? 26 : 0), bo = [x, y - 11, x + w, y + 11], libre = !boites.some(b => bo[0] < b[2] && bo[2] > b[0] && bo[1] < b[3] && bo[3] > b[1]); v.a.classList.toggle('muet', !libre); if (libre) boites.push(bo); }
-      if (survol || (mieux && !vol && (!montree || !montree.devant || note > montree.z + .06))) montrer(survol || mieux);
+      for (const v of [...villes].sort((a, b) => (b === survol) - (a === survol) || (b === montree) - (a === montree) || b.z - a.z)) { if (!v.devant) continue; const w = v.large || (v.large = v.a.lastChild.offsetWidth), x = v.cote === 'g' ? v.x - 14 - w : v.cote === 'd' ? v.x + 14 : v.x - w / 2, y = v.y + (v.cote === 'h' ? -26 : v.cote === 'b' ? 26 : 0), bo = [x, y - 11, x + w, y + 11], libre = !boites.some(b => bo[0] < b[2] && bo[2] > b[0] && bo[1] < b[3] && bo[3] > b[1]); v.a.classList.toggle('muet', !libre); if (libre) boites.push(bo); }
+      if (survol || (mieux && !vol && (!radio.ville || tenu || vLon || vLat) && (!montree || !montree.devant || note > montree.z + .06))) montrer(survol || mieux);
     };
     const dessiner = () => {
       tourner(); placer(); if (!pret) return; const u0 = prog[0].u, u1 = prog[1].u, r = R * zoom * taille, c = [cx * taille, (h - cy) * taille]; gl.viewport(0, 0, toile.width, toile.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -136,7 +140,7 @@ const Monde = (() => {
       } else if (!tenu) {
         lon += vLon * dt; lat += vLat * dt; const f = Math.exp(-dt * 2.6); vLon *= f; vLat *= f; if (Math.abs(vLon) + Math.abs(vLat) < .6) vLon = vLat = 0;
         if (lat > 82 || lat < -82) { lat = borne(lat, -82, 82); vLat = 0; }
-        if (!survol && !calme) { repos -= dt; if (repos < 0) lon += dt * 5 * Math.min(1, -repos) / Math.max(1, zoom); }
+        if (!survol && !calme && !radio.ville) { repos -= dt; if (repos < 0) lon += dt * 5 * Math.min(1, -repos) / Math.max(1, zoom); }
       }
       dessiner(); if (!calme || vol || vLon || vLat || tenu) cadre = requestAnimationFrame(image);
     };

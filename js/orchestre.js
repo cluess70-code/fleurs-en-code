@@ -8,7 +8,7 @@ window.Orchestre = ({ contexte, bruit, au, parmi, cote, hz }) => {
   const CORDES = {
     koto: { perte: .22, tient: 3.4, pos: .11, clair: .75, plie: .22 }, guzheng: { perte: .16, tient: 4.2, pos: .1, clair: .8, plie: .3 }, shamisen: { perte: .30, tient: .9, pos: .07, clair: 1, peau: .5 }, danbau: { perte: .3, tient: 3.6, pos: .2, clair: .5, plie: .6 },
     oud: { perte: .46, tient: 1.7, pos: .16, clair: .5 }, luth: { perte: .40, tient: 2.4, pos: .17, clair: .55 }, guitare: { perte: .42, tient: 3, pos: .21, clair: .5 }, harpe: { perte: .42, tient: 4, pos: .38, clair: .35 }, kora: { perte: .30, tient: 2.4, pos: .14, clair: .62 },
-    clavecin: { perte: .10, tient: 2.8, pos: .08, clair: 1 }, sitar: { perte: .10, tient: 4, pos: .06, clair: 1, plie: .35, frise: 1 }, ukulele: { perte: .42, tient: 1.1, pos: .2, clair: .55 }, balalaika: { perte: .3, tient: .8, pos: .12, clair: .8 }, pizz: { perte: .5, tient: .6, pos: .28, clair: .3, peau: .25 }, basse: { perte: .5, tient: 2.2, pos: .3, clair: .22 },
+    clavecin: { perte: .10, tient: 2.8, pos: .08, clair: 1 }, sitar: { perte: .10, tient: 4, pos: .06, clair: 1, plie: .35, frise: 1 }, ukulele: { perte: .42, tient: 1.1, pos: .2, clair: .55 }, balalaika: { perte: .3, tient: .8, pos: .12, clair: .8 }, strat: { perte: .30, tient: 3.6, pos: .16, clair: .42 }, pizz: { perte: .5, tient: .6, pos: .28, clair: .3, peau: .25 }, basse: { perte: .5, tient: 2.2, pos: .3, clair: .22 },
   };
   const pincer = (k, f, sr) => {
     const P = sr / f, N = Math.floor(P - k.perte), long = Math.min(k.tient * 1.15, 4.4), out = new Float32Array(Math.floor(sr * long)), g = 10 ** (-3 / (f * k.tient)), c = Math.max(1, Math.round(N * k.pos)); let y = 0;

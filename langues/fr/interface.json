@@ -669,8 +669,8 @@
    "en": "<h2 id=\"titreMonde\" tabindex=\"-1\">World</h2>"
   },
   {
-   "fr": "Chaque lumière est une ville écrite en code. Fais tourner le globe, puis touche une lumière pour t’y envoler.",
-   "en": "Every light is a city written in code. Spin the globe, then touch a light to fly there."
+   "fr": "Chaque lumière est une ville écrite en code, avec sa propre musique. Fais tourner le globe, puis touche une lumière pour t’y envoler.",
+   "en": "Every light is a city written in code, with its own music. Spin the globe, then touch a light to fly there."
   },
   {
    "fr": "Ton navigateur ne peut pas dessiner le globe, mais toutes les villes t’attendent en dessous.",
@@ -713,8 +713,8 @@
    "en": "The world"
   },
   {
-   "fr": "Fais tourner le globe et pose-toi dans l’une des vingt villes.",
-   "en": "Spin the globe and land in one of twenty cities."
+   "fr": "Fais tourner le globe et pose-toi dans l’une des vingt-quatre villes, chacune avec sa musique.",
+   "en": "Spin the globe and land in one of twenty-four cities, each with its own music."
   },
   {
    "fr": "L’atelier",
@@ -725,8 +725,8 @@
    "en": "Tie your own bouquet, shape a flower, draw."
   },
   {
-   "fr": "Neuf morceaux électro qui s’écrivent en code.",
-   "en": "Nine electronic tracks that write themselves in code."
+   "fr": "Trente-trois morceaux qui s’écrivent en code.",
+   "en": "Thirty-three tracks that write themselves in code."
   },
   {
    "fr": "Réessayer",
