@@ -1230,6 +1230,54 @@
     "Aube"
    ]
   },
+  "taipei": {
+   "nom": "Taipei",
+   "envie": "Je veux aller à Taipei",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour voler autour de la tour.",
+   "pal": [
+    "Soir",
+    "Clair de lune",
+    "Aube",
+    "Plein jour"
+   ]
+  },
+  "hongkong": {
+   "nom": "Hong Kong",
+   "envie": "Je veux aller à Hong Kong",
+   "autre": "Reconstruire les tours",
+   "astuce": "Glisse pour naviguer dans le port.",
+   "pal": [
+    "Clair de lune",
+    "Soir",
+    "Aube",
+    "Plein jour"
+   ]
+  },
+  "mexico": {
+   "nom": "Mexico",
+   "envie": "Je veux aller à Mexico",
+   "autre": "Redessiner les rues",
+   "astuce": "Glisse pour tourner autour du palais.",
+   "pal": [
+    "Plein jour",
+    "Soir",
+    "Clair de lune",
+    "Aube"
+   ]
+  },
+  "lisbonne": {
+   "nom": "Lisbonne",
+   "envie": "Je veux aller à Lisbonne",
+   "autre": "Redessiner les collines",
+   "astuce": "Glisse pour voler au-dessus des toits.",
+   "pal": [
+    "Plein jour",
+    "Soir",
+    "Clair de lune",
+    "Aube"
+   ]
+  },
   "bouquet-automne": {
    "nom": "L’automne à la main",
    "envie": "Je veux le bouquet d’automne",

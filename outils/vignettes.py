@@ -7,7 +7,7 @@ from PIL import Image
 racine = pathlib.Path(__file__).resolve().parent.parent
 sauf = {'partage', 'atelier', 'exemple-chat', 'visite',  # et ce qui n'est pas dans le musée : les villes et deux bouquets
         'paris', 'londres', 'rome', 'lecaire', 'newyork', 'rio', 'tokyo', 'pekin', 'sydney', 'istanbul', 'bouquet-lilas', 'bouquet-roses',
-        'moscou', 'barcelone', 'dubai', 'singapour', 'sanfrancisco', 'athenes', 'venise', 'agra', 'bangkok', 'lecap'}
+        'moscou', 'barcelone', 'dubai', 'singapour', 'sanfrancisco', 'athenes', 'venise', 'agra', 'bangkok', 'lecap', 'taipei', 'hongkong', 'mexico', 'lisbonne'}
 images = {}
 for f in sorted((racine / 'img').glob('*.jpg')):
     if f.stem in sauf:

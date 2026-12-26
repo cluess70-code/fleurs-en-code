@@ -434,6 +434,21 @@ const ecouter = () => {
   enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; montrer('musique'); barre.situer('#musique'); musique.ouvrir(new URLSearchParams(location.hash.split('?')[1] || '').get('id'));
   scrollTo({ top: 0, behavior: 'instant' }); document.title = 'Music, Fleurs en code';
 };
+// La musique des villes : allumée sur le globe ou sur la page d'une ville, elle suit le visiteur de ville en ville, comme une radio qu'on emporte.
+// Elle ne démarre que sur un clic, et se tait dès qu'on quitte le voyage.
+const radio = (() => {
+  let ctx = null, ville = '', joueur = null, attente = 0; const suiveurs = [], prevenir = () => { for (const f of suiveurs) f(); };
+  const taire = doux => { if (joueur) { joueur.arreter(doux); joueur = null; } };
+  const lancer = id => { ville = id; clearTimeout(attente); taire(.35); const m = ESCALES.find(m => m.id === id); if (m) joueur = Platine.jouer(ctx, m, m.depart); prevenir(); };
+  return {
+    get ville() { return ville; }, lire: () => joueur && !calme ? joueur.lire() : null, prevenir: f => { suiveurs.push(f); },
+    // Le son se débloque pendant le clic, avant d'attendre les fichiers.
+    async allumer(id) { ctx = Son.allumer(); const moi = ville = id; try { await Paquets.page('escales'); } catch { ville = ''; prevenir(); throw new Error('The music didn’t load. Check your connection, then try again.'); } if (ville === moi) lancer(moi); },
+    // Une ville frôlée ne change pas la musique : il faut s'y arrêter un instant.
+    suivre(id, tout) { if (!ville || !window.ESCALES) return; clearTimeout(attente); if (id === ville) return; if (tout) lancer(id); else attente = setTimeout(lancer, 550, id); },
+    arreter() { clearTimeout(attente); if (!ville) return; ville = ''; taire(.12); prevenir(); },
+  };
+})();
 // La page « World » : le globe et ses villes.
 let monde = { quitter() {}, depuis() {} };
 const voyager = () => {
@@ -460,7 +475,7 @@ const salon = (() => {
 const CONSTRUIRE = {
   visite() {},
   musique() { musique = Musique.creer({ $, calme, contexte: () => Son.allumer(), choisir: danser }); },
-  monde() { monde = Monde.creer({ $, calme, trouver, photo }); },
+  monde() { monde = Monde.creer({ $, calme, trouver, photo, radio }); },
   semis() { potager = Potager.creer({ $, el, calme, entrer: montrerJardin, redessiner: () => rendre() }); },
   codes() { codage = Codage.creer({ $, el, calme, trouver, photo, salles: [...SALLES, VILLES], colorer: (e, texte, n) => { ecrire.remplir(e, n || '', texte); if (!n) e.firstChild.remove(); }, montrer: essayer, relancer: rejouer, changer(o) { essaiCode = { hier: enBoucle(), ...o }; palette = o.palette; graine = o.graine; if (calme) rendre(); } }); },
   atelier() { OUVRAGES.push(FLEURISTE, COMPOSITEUR, TRACE); atelier = creerAtelier(); },
@@ -476,7 +491,7 @@ const patienter = (id, premier) => {
 };
 for (const n of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(n, e => { const id = e.target.closest?.('a[href^="#"]')?.hash.slice(1).split('?')[0]; if (id && Paquets.a(id)) Paquets.page(id).catch(() => {}); }, { passive: true });
 const router = premier => {
-  const id = location.hash.slice(1).split('?')[0]; patienter();
+  const id = location.hash.slice(1).split('?')[0]; patienter(); if (id !== 'monde' && !trouver(id)?.ville) radio.arreter();
   if (Paquets.a(id)) { if (!Paquets.pret(id)) { patienter(id, premier); return 'attend'; } if (!construites.has(id)) { construites.add(id); CONSTRUIRE[id](); } }
   if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { coder(); return; } if (id === 'semis') { jardiner(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; } if (id === 'musique') { ecouter(); return; } if (id === 'monde') { voyager(); return; }
   const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
@@ -736,7 +751,7 @@ const sons = (() => {
   const bouton = (id, autre, consigne, demarrer) => {
     const b = $(id), eteindre = () => { b.setAttribute('aria-pressed', 'false'); delete allumes[id]; if (!Object.keys(allumes).length) dire(''); };
     b.addEventListener('click', async () => {
-      if (allumes[id]) { allumes[id](); return; } if (b.dataset.attend) return; b.dataset.attend = 1; if (allumes[autre]) allumes[autre](); jeux.taireMicro();
+      if (allumes[id]) { allumes[id](); return; } if (b.dataset.attend) return; b.dataset.attend = 1; if (allumes[autre]) allumes[autre](); radio.arreter(); jeux.taireMicro();
       try { const stop = await demarrer(eteindre); allumes[id] = stop; b.setAttribute('aria-pressed', 'true'); dire(consigne); if (!enPage || enAtelier()) stop(); } catch (e) { dire(e.message); }
       delete b.dataset.attend;
     });
@@ -746,7 +761,15 @@ const sons = (() => {
   let choisi = null; bouton('danser', 'ambiance', 'The image dances to your music. The file stays on your device.', async fin => { try { await Son.musique.jouer(choisi); } catch { throw new Error('This file won’t play. Try an MP3, M4A or WAV.'); } return () => { Son.musique.arreter(); fin(); }; });
   $('danser').addEventListener('click', e => { if (!allumes.danser && !choisi) { e.stopImmediatePropagation(); $('morceau').click(); } }, true);
   $('morceau').addEventListener('change', e => { choisi = e.target.files[0]; e.target.value = ''; if (choisi) { $('danser').click(); choisi = null; } }); $('danser').hidden = calme;
-  return { suivre() { if (allumes.ambiance) Son.scene(creation.id, salleDe(creation).id); }, arreter() { for (const k in allumes) allumes[k](); dire(''); } };
+  // Une ville a aussi son morceau : la première pastille le lance, et dit d'où il vient.
+  const air = $('airVille'), lien = (t, h) => { const a = el('a', '', t); a.href = h; return a; };
+  const titrer = () => {
+    const v = creation && creation.ville; air.hidden = $('direAir').hidden = !v; if (!v) return; const m = window.ESCALES && ESCALES.find(m => m.id === creation.id), joue = radio.ville === creation.id, p = $('direAir'); air.setAttribute('aria-pressed', joue);
+    $('nomAir').textContent = m ? m.nom : 'City music'; $('styleAir').textContent = m ? `${m.style} from ${creation.nom}` : creation.nom; p.replaceChildren(); if (!m || !joue) { p.hidden = true; return; }
+    p.append(lien('Open its code', '#musique?id=' + m.id)); if (m.esprit) { const a = lien(`“${m.esprit.titre}” by ${m.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + m.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('. An original track, in the spirit of ', a, '.'); }
+  };
+  radio.prevenir(titrer); air.addEventListener('click', () => { if (radio.ville === creation.id) { radio.arreter(); return; } for (const k in allumes) allumes[k](); jeux.taireMicro(); radio.allumer(creation.id).catch(e => dire(e.message)); titrer(); });
+  return { suivre() { if (creation.ville) { radio.suivre(creation.id, true); Paquets.page('escales').then(titrer, () => {}); } titrer(); if (allumes.ambiance) Son.scene(creation.id, salleDe(creation).id); }, arreter() { for (const k in allumes) allumes[k](); dire(''); } };
 })();
 const jeux = (() => {
   // Sur téléphone et en plein écran, les boutons sont loin de l'image : la consigne s'affiche dessus, puis se replie.
@@ -773,7 +796,7 @@ const jeux = (() => {
     poids.valeurs = m.tient; poids.poids = 0; b.setAttribute('aria-pressed', 'true'); $('cadre').classList.toggle('enJeu', !!m.geste.poser); dire(d.dit);
     const v = $('cadre').getBoundingClientRect(); if (Math.min(v.bottom, innerHeight) - Math.max(v.top, 60) < v.height * .6) $('cadre').scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'center' });
     if (genre) {
-      if (ENTEND.includes(genre)) { sons.arreter(); dire('Your browser is asking for access to the microphone.'); } if (genre === 'main') dire('Your browser is asking for access to the camera.');
+      if (ENTEND.includes(genre)) { sons.arreter(); radio.arreter(); dire('Your browser is asking for access to the microphone.'); } if (genre === 'main') dire('Your browser is asking for access to the camera.');
       try { const stop = await capter(genre, m, b, () => { if (partie === p) { p.stop = null; quitter(); } }); if (partie !== p) { stop(); return; } p.stop = stop; dire(d.dit); }
       catch (e) { if (tour === moi || partie === p) { if (m.geste.poser && partie === p) { dire(e.message + ' Clicking the image works too.'); } else { quitter(); dire(e.message); } } }
     }
@@ -848,7 +871,7 @@ function rendre() {
   if (!fige && (toile.width !== l || toile.height !== h)) { toile.width = l; toile.height = h; }
   for (const i of [0, 1]) souris[i] += (but[i] - souris[i]) * .07;
   suivre(); if (creation === window.SEMIS) { cultiver(d); return; }
-  const son = Son.musique.lire() || musique.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
+  const son = Son.musique.lire() || musique.lire() || radio.lire(); if (son) { debut -= son.bande[0] * 22; if (son.fort && !prise) { const age = (performance.now() - clic[2]) / 1000; if (age > (creation.repos || 2.6)) clic = [130 + Math.random() * 316, 130 + Math.random() * 250, performance.now()]; } }
   if (essaiCode) { const n = enBoucle(); debut += Math.min(100, n - essaiCode.hier) * (1 - essaiCode.vitesse); essaiCode.hier = n; }
   const jeu = enPage && !fige ? jeux.avancer() : null, t = force ?? (calme && !jeu?.jeu ? FIN : Math.max(0, (enBoucle() - debut) / 1000));
   moteur.rendre(t, { palette, vie: varier(), graine, souris, angle, tenu: !!prise && !!prise.bouge && !loupe.occupe, clic: [clic[0], clic[1], Math.min(99, (performance.now() - clic[2]) / 1000)], main: guide, ...jeu, musique: son && son.bande, ...(enAtelier() && { lettrage }), ...(essaiCode && { lettrage: essaiCode.lettrage }), ...(enPage && !fige ? loupe.viser(l, h, finesse) : { cadre: ouverture(l, h) }) });

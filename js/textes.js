@@ -120,4 +120,8 @@ const TEXTES = {
   agra: 'Emperor Shah Jahan had the Taj Mahal built for his wife Mumtaz Mahal, who died in 1631. About 20,000 people worked on it. The four minarets lean very slightly outward, probably so that they would fall away from the tomb in an earthquake.',
   bangkok: 'Wat Arun is the Temple of Dawn, on the bank of the Chao Phraya River. Its towers are covered with thousands of pieces of porcelain and seashells, which catch the light. Across the water stand the golden roofs of the Grand Palace.',
   lecap: 'Table Mountain rises 1,086 meters above the city, and its top is almost flat for about 3 kilometers. When the wind comes from the southeast, a cloud settles on it and spills over the edge. People here call it the tablecloth.',
+  taipei: 'Taipei 101 was the tallest building in the world from 2004 to 2010, at 508 meters. Inside, near the top, hangs a golden steel ball of about 660 tonnes. When a typhoon pushes the tower one way, the ball swings the other way and calms it down.',
+  hongkong: 'The Star Ferry has crossed Victoria Harbour since 1888. The tower with the white triangles is the Bank of China, drawn by I. M. Pei. Behind it rises Victoria Peak, and a few junks with red sails still go out on the water.',
+  mexico: 'Mexico City stands on the bed of a lake, on top of the Aztec capital Tenochtitlan. The ground is so soft that the marble Palace of Fine Arts has sunk by several meters. Next to it, the Latinoamericana Tower has come through several great earthquakes since 1956.',
+  lisbonne: 'Lisbon climbs steep hills above the Tagus, and small yellow trams have been climbing them for more than a century. The red bridge opened in 1966. On the far bank, the Christ the King statue was inspired by the one in Rio.',
 };
