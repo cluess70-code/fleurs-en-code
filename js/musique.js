@@ -130,6 +130,7 @@ window.Musique = (() => {
 
   // Les villes de l'onglet World ont chacune leur morceau (js/escales.js) : ils s'ouvrent et se modifient ici aussi.
   const creer = ({ $, calme, contexte, choisir }) => {
+    let hote = $('musique');                          // la page qui accueille le code : Music, ou celle d'une ville
     const TOUS = [...MORCEAUX, ...(window.ESCALES || [])];
     const el = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t !== undefined) e.textContent = t; return e; }, partition = $('partition'), onde = $('onde'), crayon = onde.getContext('2d');
     let M = MORCEAUX[0], lignes = Platine.depart(M), vues = [], table = null, minuteur = 0, joue = false, pas = 0, quand = 0, file = [], histoire = [], ici = -1, coup = -9, tempsFort = false, image = 0, ouvert = false, aRemettre = false, teinte = '#fff', encre = '#fff';
@@ -162,7 +163,7 @@ window.Musique = (() => {
         boite.append(num, mot, code, roule); const v = { x, boite, num, code, roule, trait: roule.getContext('2d'), cases: {}, nombres: {}, allumees: [], eclat: 0 }; peindreLigne(v); marquer(v); boite.classList.toggle('attente', !x.ecrite); return v;
       }); partition.replaceChildren(...vues.map(v => v.boite)); mesurer();
     };
-    const mesurer = () => { const d = Math.min(2, devicePixelRatio || 1); for (const c of [onde, ...vues.map(v => v.roule)]) { const w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (w && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; } } const st = getComputedStyle($('musique')); teinte = st.getPropertyValue('--teinte').trim() || '#fff'; encre = st.color; };
+    const mesurer = () => { const d = Math.min(2, devicePixelRatio || 1); for (const c of [onde, ...vues.map(v => v.roule)]) { const w = Math.round(c.clientWidth * d), h = Math.round(c.clientHeight * d); if (w && (c.width !== w || c.height !== h)) { c.width = w; c.height = h; } } const st = getComputedStyle($('ecran')); teinte = st.getPropertyValue('--teinte').trim() || '#fff'; encre = st.color; };
     new ResizeObserver(mesurer).observe(partition);
 
     // ---------- Le métronome : il prépare les notes un peu à l'avance, pour que rien ne tremble ----------
@@ -193,7 +194,7 @@ window.Musique = (() => {
       for (const x of lignes) table.regler(x, ctx.currentTime, true); quand = ctx.currentTime + .12; clearInterval(minuteur); minuteur = setInterval(avancer, 30); avancer(); etat();
     };
     const arreter = () => { if (!joue) return; joue = false; clearInterval(minuteur); if (table) table.fermer(); table = null; file = []; for (const v of vues) { for (const [s] of v.allumees) s.classList.remove('sonne'); v.allumees = []; if (v.tape) { v.tape = null; peindreLigne(v); } } aRemettre = true; etat(); };
-    const etat = () => { $('musique').classList.toggle('enJeu', joue); $('musique').classList.toggle('ecoutee', joue || aRemettre); $('jouerMusique').setAttribute('aria-pressed', joue); $('jouerMusique').querySelector('span').textContent = joue ? 'Pause' : aRemettre ? 'Resume' : 'Play'; $('grandJouer').hidden = joue || aRemettre; situer(); };
+    const etat = () => { hote.classList.toggle('enJeu', joue); hote.classList.toggle('ecoutee', joue || aRemettre); $('jouerMusique').setAttribute('aria-pressed', joue); $('jouerMusique').querySelector('span').textContent = joue ? 'Pause' : aRemettre ? 'Resume' : 'Play'; $('grandJouer').hidden = joue || aRemettre; situer(); };
     const situer = () => { const m = Math.max(0, ici), n = lignes.filter(x => x.ecrite).length; $('avancee').style.setProperty('--v', joue || aRemettre ? m / M.fin : 0); $('oueEst').textContent = joue || aRemettre ? `Bar ${m + 1}, ${n} of ${lignes.length} lines written` : `${lignes.length} lines of code, ${M.tempo} beats per minute`; };
     // Un morceau de ville renvoie à sa ville et à la chanson qui a donné l'envie de l'écrire.
     const esprit = () => { const p = $('espritMusique'), lien = (t, h) => { const a = el('a', '', t); a.href = h; return a; }; p.replaceChildren(); p.hidden = !M.ville; if (!M.ville) return; p.append(lien('See the city', '#' + M.creation)); if (M.esprit) { const a = lien(`“${M.esprit.titre}” by ${M.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + M.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('. In the spirit of ', a, '.'); } };
@@ -241,10 +242,11 @@ window.Musique = (() => {
 
     const raies = new Uint8Array(1024);
     return {
-      ouvrir(id) { ouvert = true; reglerMorceau(TOUS.find(m => m.id === id) || M); cancelAnimationFrame(image); image = requestAnimationFrame(dessiner); }, quitter() { if (!ouvert) return; ouvert = false; arreter(); cancelAnimationFrame(image); },
+      // Le même code sert sur deux pages : il s'installe dans celle qui l'appelle.
+      ouvrir(id, chez = $('musique')) { ouvert = true; const platine = $('ecran').parentNode; if (platine.parentNode !== chez) { if (chez.id === 'musique') chez.prepend(platine); else chez.append(platine); } hote = chez; reglerMorceau(TOUS.find(m => m.id === id) || M); cancelAnimationFrame(image); image = requestAnimationFrame(dessiner); }, quitter() { if (!ouvert) return; ouvert = false; arreter(); cancelAnimationFrame(image); },
       // La création accrochée à côté danse : graves, médiums, aigus, et vrai au premier temps de chaque phrase.
       lire() { if (!joue || !table) return null; const bande = Platine.bandes(table, raies, (performance.now() - coup) / 1000), fort = tempsFort; tempsFort = false; return { bande, fort }; },
-      get joue() { return joue; },
+      demarrer, get joue() { return joue; },
     };
   };
   return { creer, MORCEAUX };

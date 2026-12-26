@@ -424,8 +424,9 @@ const apropos = () => {
 };
 // La page « Music » : la création choisie pour chaque morceau danse à côté du code.
 // Elle n'est construite qu'à la première visite, comme le globe et le Studio.
-let musique = { quitter() {}, lire: () => null };
+let musique = { quitter() {}, lire: () => null, joue: false };
 const danser = m => {
+  if ($('musique').hidden) return;                    // sur la page d'une ville, l'image est déjà là
   const c = trouver(m.creation); peindre(salleDe(c).mur); document.documentElement.style.setProperty('--teinte', c.teinte);
   const attend = moteur && !c.preparer, ok = charger(c, 0, attend) && !attend; if (attend) moteur.attendre(c).then(() => { if (creation === c && !$('musique').hidden) danser(m); }, () => {});
   toile.style.display = ok ? 'block' : 'none'; toile.setAttribute('aria-label', c.nom + ', animated illustration'); $('cadreMusique').append(toile); if (!$('cadreMusique').clientWidth) { toile.style.display = 'none'; return; } $('cadreMusique').style.backgroundImage = ok ? '' : `url("${image(c)}")`; if (ok) rendre();
@@ -435,25 +436,33 @@ const ecouter = () => {
   scrollTo({ top: 0, behavior: 'instant' }); document.title = 'Music, Fleurs en code';
 };
 // La musique des villes : allumée sur le globe ou sur la page d'une ville, elle suit le visiteur de ville en ville, comme une radio qu'on emporte.
+// Sur la page d'une ville, le code du morceau s'écrit en direct à côté de l'image, avec la même machine que la page « Music ».
 // Elle ne démarre que sur un clic, et se tait dès qu'on quitte le voyage.
 const radio = (() => {
-  let ctx = null, ville = '', joueur = null, attente = 0; const suiveurs = [], prevenir = () => { for (const f of suiveurs) f(); };
+  let ctx = null, ville = '', pret = false, joueur = null, attente = 0; const suiveurs = [], prevenir = () => { for (const f of suiveurs) f(); };
   const taire = doux => { if (joueur) { joueur.arreter(doux); joueur = null; } };
-  const lancer = id => { ville = id; clearTimeout(attente); taire(.35); const m = ESCALES.find(m => m.id === id); if (m) joueur = Platine.jouer(ctx, m, m.depart); prevenir(); };
+  const lancer = id => {
+    ville = id; pret = true; clearTimeout(attente); taire(.35); prevenir(); if (!$('piece').hidden) { ecrireVille(id); return; }
+    const m = ESCALES.find(m => m.id === id); if (m) joueur = Platine.jouer(ctx, m, m.depart);
+  };
+  const ecrireVille = id => Paquets.page('musique').then(() => { if (ville !== id || $('piece').hidden || creation.id !== id) return; if (!construites.has('musique')) { construites.add('musique'); CONSTRUIRE.musique(); } musique.ouvrir(id, $('voixVille')); musique.demarrer(0); }, () => radio.arreter());
   return {
     get ville() { return ville; }, lire: () => joueur && !calme ? joueur.lire() : null, prevenir: f => { suiveurs.push(f); },
     // Le son se débloque pendant le clic, avant d'attendre les fichiers.
-    async allumer(id) { ctx = Son.allumer(); const moi = ville = id; try { await Paquets.page('escales'); } catch { ville = ''; prevenir(); throw new Error('The music didn’t load. Check your connection, then try again.'); } if (ville === moi) lancer(moi); },
+    async allumer(id) { ctx = Son.allumer(); const moi = ville = id; pret = false; try { await Paquets.page('escales'); } catch { ville = ''; prevenir(); throw new Error('The music didn’t load. Check your connection, then try again.'); } if (ville === moi) lancer(moi); },
     // Une ville frôlée ne change pas la musique : il faut s'y arrêter un instant.
-    suivre(id, tout) { if (!ville || !window.ESCALES) return; clearTimeout(attente); if (id === ville) return; if (tout) lancer(id); else attente = setTimeout(lancer, 550, id); },
-    arreter() { clearTimeout(attente); if (!ville) return; ville = ''; taire(.12); prevenir(); },
+    suivre(id, tout) { if (!ville || !window.ESCALES) return; clearTimeout(attente); if (tout) { if (pret) lancer(id); return; } if (id === ville) return; attente = setTimeout(lancer, 550, id); },
+    // De retour sur le globe, la musique continue ; mise en pause dans une ville, elle reste éteinte.
+    reprendre() { if (ville && pret && !joueur) lancer(ville); },
+    verifier() { if (ville && pret && !joueur && !musique.joue) this.arreter(); },
+    arreter() { clearTimeout(attente); if (!ville) return; ville = ''; taire(.12); if (!$('piece').hidden) musique.quitter(); prevenir(); },
   };
 })();
 // La page « World » : le globe et ses villes.
 let monde = { quitter() {}, depuis() {} };
 const voyager = () => {
   enPage = true; jeux.arreter(); Son.taire(); cartes.arreter(); if (vive) vive.boite.classList.remove('vive'); vive = null; toile.style.display = 'none'; montrer('monde'); peindre(VILLES.mur); barre.situer('#monde');
-  scrollTo({ top: 0, behavior: 'instant' }); document.title = 'World, Fleurs en code'; monde.ouvrir();
+  scrollTo({ top: 0, behavior: 'instant' }); document.title = 'World, Fleurs en code'; monde.ouvrir(); radio.reprendre();
 };
 // La salle du visiteur : les créations qu'il a aimées, vivantes comme sur les autres murs.
 const salon = (() => {
@@ -491,7 +500,7 @@ const patienter = (id, premier) => {
 };
 for (const n of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(n, e => { const id = e.target.closest?.('a[href^="#"]')?.hash.slice(1).split('?')[0]; if (id && Paquets.a(id)) Paquets.page(id).catch(() => {}); }, { passive: true });
 const router = premier => {
-  const id = location.hash.slice(1).split('?')[0]; patienter(); if (id !== 'monde' && !trouver(id)?.ville) radio.arreter();
+  const id = location.hash.slice(1).split('?')[0]; patienter(); if (id === 'monde' || trouver(id)?.ville) radio.verifier(); else radio.arreter();
   if (Paquets.a(id)) { if (!Paquets.pret(id)) { patienter(id, premier); return 'attend'; } if (!construites.has(id)) { construites.add(id); CONSTRUIRE[id](); } }
   if ($('ecrireCarte').open) $('ecrireCarte').close(); if (id === 'carte' && cartes.recevoir()) return; if (id === 'codes') { coder(); return; } if (id === 'semis') { jardiner(); return; } if (id === 'visite') { visite.ouvrir(); return; } if (id === 'favoris') { salon.ouvrir(); return; } if (id === 'apropos') { apropos(); return; } if (id === 'musique') { ecouter(); return; } if (id === 'monde') { voyager(); return; }
   const c = id === 'atelier' ? ATELIER : trouver(id), salle = SALLES.find(s => s.id === id) || (id === 'envers' ? { id, ids: [] } : undefined);
@@ -764,10 +773,10 @@ const sons = (() => {
   // Une ville a aussi son morceau : la première pastille le lance, et dit d'où il vient.
   const air = $('airVille'), lien = (t, h) => { const a = el('a', '', t); a.href = h; return a; };
   const titrer = () => {
-    const v = creation && creation.ville; air.hidden = $('direAir').hidden = !v; if (!v) return; const m = window.ESCALES && ESCALES.find(m => m.id === creation.id), joue = radio.ville === creation.id, p = $('direAir'); air.setAttribute('aria-pressed', joue);
-    $('nomAir').textContent = m ? m.nom : 'City music'; $('styleAir').textContent = m ? `${m.style} from ${creation.nom}` : creation.nom; p.replaceChildren(); if (!m || !joue) { p.hidden = true; return; }
-    p.append(lien('Open its code', '#musique?id=' + m.id)); if (m.esprit) { const a = lien(`“${m.esprit.titre}” by ${m.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + m.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('. An original track, in the spirit of ', a, '.'); }
+    const v = creation && creation.ville; $('sonVille').hidden = !v; const ecrit = !!v && radio.ville === creation.id, avant = $('piece').classList.contains('enMusique'); $('piece').classList.toggle('enMusique', ecrit); $('voixVille').hidden = !ecrit; if (ecrit !== avant) { if (calme) rendre(); if (ecrit) scrollTo({ top: 0, behavior: calme ? 'instant' : 'smooth' }); } if (!v) return; const m = window.ESCALES && ESCALES.find(m => m.id === creation.id), joue = radio.ville === creation.id, p = $('direAir'); air.setAttribute('aria-pressed', joue);
+    $('nomAir').textContent = m ? m.nom : 'City music'; $('styleAir').textContent = m ? `${m.style} from ${creation.nom}` : creation.nom; p.replaceChildren(); $('styleVoix').textContent = m ? `${m.style} from ${creation.nom}, ${m.tempo} bpm` : ''; $('nomVoix').textContent = m ? m.nom : ''; p.hidden = !m || !joue || !m.esprit; if (!p.hidden) { const a = lien(`“${m.esprit.titre}” by ${m.esprit.artiste}`, 'https://www.tiktok.com/@zigzagfm.music/video/' + m.esprit.video); a.target = '_blank'; a.rel = 'noopener'; p.append('An original track, in the spirit of ', a, '.'); }
   };
+  $('fermerVoix').addEventListener('click', () => { radio.arreter(); air.focus({ preventScroll: true, focusVisible: false }); });
   radio.prevenir(titrer); air.addEventListener('click', () => { if (radio.ville === creation.id) { radio.arreter(); return; } for (const k in allumes) allumes[k](); jeux.taireMicro(); radio.allumer(creation.id).catch(e => dire(e.message)); titrer(); });
   return { suivre() { if (creation.ville) { radio.suivre(creation.id, true); Paquets.page('escales').then(titrer, () => {}); } titrer(); if (allumes.ambiance) Son.scene(creation.id, salleDe(creation).id); }, arreter() { for (const k in allumes) allumes[k](); dire(''); } };
 })();
